@@ -2990,8 +2990,8 @@ namespace VuonTra.Game.UI
                 }
                 if (kind == Lantern)
                 {
-                    var at = new Vector2(x + 14f * DecorScale, y + 150f * DecorScale);
-                    var glow = UiKit.Rect("LanternGlow", _street).Place(0f, 0f, at.x, at.y, 300f, 300f);
+                    var at = new Vector2(x + 14f * DecorScale, y + 70f * DecorScale);
+                    var glow = UiKit.Rect("LanternGlow", _street).Place(0f, 0f, at.x, at.y, 440f, 300f);
                     _lanternGlows.Add(glow.AddImage(catalog.Glow, Palette.Alpha(Palette.Lantern, LanternGlowAlpha)));
                     standing.Add(new KeyValuePair<float, Transform>(y + 0.5f, glow));
                     _glowSpots.Add(at);

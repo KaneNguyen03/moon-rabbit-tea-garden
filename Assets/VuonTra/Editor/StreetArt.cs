@@ -131,12 +131,12 @@ namespace VuonTra.EditorTools
                 return new Color(0.80f, 0.90f, 1f, shafts * sides * fade * 0.25f);
             });
 
-            Color edge = Hex("0b0f2a");
+            Color edge = Hex("1b1e45");
             Write("bg_vignette", 256, 144, (u, v) =>
             {
                 float dx = (u - 0.5f) * 1.9f, dy = (v - 0.46f) * 2.2f;
                 float d = Mathf.Sqrt(dx * dx + dy * dy);
-                float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d - 0.62f) / 0.75f)) * 0.62f;
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d - 0.72f) / 0.75f)) * 0.22f;
                 return new Color(edge.r, edge.g, edge.b, a);
             });
 
