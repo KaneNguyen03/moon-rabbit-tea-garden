@@ -45,8 +45,8 @@ ID cố định ở [tr-registry.yaml](tr-registry.yaml). Báo cáo đầy đủ
 | TR-tronho-001 | [tro-choi-nho.md](../../design/gdd/tro-choi-nho.md) | Trò nhỏ | Feature | Luật trò nhỏ (lượt ngày, trần thưởng) nằm trong Core | ADR-0001 | ✅ |
 | TR-tronho-002 | [tro-choi-nho.md](../../design/gdd/tro-choi-nho.md) | Trò nhỏ | Feature | Thêm lượt qua video (Ads.ExtraRound) | ADR-0003 | ✅ |
 | TR-tronho-003 | [tro-choi-nho.md](../../design/gdd/tro-choi-nho.md) | Trò nhỏ | Presentation | Màn trò nhỏ là view uGUI dựng bằng code, mở trên GardenScreen | — | ❌ Gap |
-| TR-mua-001 | [mua-va-le-hoi.md](../../design/gdd/mua-va-le-hoi.md) | Mưa và lễ hội | Feature | Mùa, lễ và hội chợ theo ngày trong Core, không mở lại khi lùi đồng hồ | ADR-0001 | ✅ |
-| TR-mua-002 | [mua-va-le-hoi.md](../../design/gdd/mua-va-le-hoi.md) | Mưa và lễ hội | Feature | Mưa theo giờ địa phương, lịch seed theo số ngày | ADR-0001 | ⚠️ Partial |
+| TR-mua-001 | [mua-va-le-hoi.md](../../design/gdd/mua-va-le-hoi.md) | Mùa và lễ hội | Feature | Mùa, lễ và hội chợ theo ngày trong Core, không mở lại khi lùi đồng hồ | ADR-0001 | ✅ |
+| TR-mua-002 | [mua-va-le-hoi.md](../../design/gdd/mua-va-le-hoi.md) | Mùa và lễ hội | Feature | Mưa theo giờ địa phương, lịch seed theo số ngày | ADR-0001 | ⚠️ Partial |
 | TR-luu-001 | [luu-vuon.md](../../design/gdd/luu-vuon.md) | Lưu vườn | Foundation | Save JSON có phiên bản (CurrentVersion), nâng cấp tiến, chỉ đọc khi save mới hơn bản game | — | ❌ Gap |
 | TR-luu-002 | [luu-vuon.md](../../design/gdd/luu-vuon.md) | Lưu vườn | Foundation | Ghi an toàn qua save.tmp rồi đổi tên; giữ save.bad.json khi hỏng | — | ❌ Gap |
 | TR-luu-003 | [luu-vuon.md](../../design/gdd/luu-vuon.md) | Lưu vườn | Foundation | Đồng bộ mây chọn bản theo tóm tắt và hỏi người chơi khi mây đi trước | ADR-0003 | ⚠️ Partial |

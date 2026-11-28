@@ -195,5 +195,5 @@ Không cần: ADR ghi điều code đang làm. Khi duyệt, câu 23–25 của `
 2. Save không mã hoá, không ký: chấp nhận được không. Đã có là câu 23 trong `cau-hoi-cho-chu.md`.
 3. `save.tmp` không được đọc khi `save.json` vắng. Đã có là câu 25.
 4. Save hỏng chỉ gửi thư bù, không mời khôi phục bản sao lưu. Đã có là câu 24 (GDD `luu-vuon.md` §5 nói "không có màn hình báo"; thực ra có thư bù `LetterKind.MakeUp`; lệch GDD theo dõi ở #252).
-6. Lỗi IO khi đọc làm cả phiên chỉ đọc: chủ ý (giữ `save.json` cũ an toàn) nhưng người chơi không biết tiến độ phiên đó không được lưu. Không thêm câu: hướng sửa (báo người chơi) nằm chung câu 24.
 5. Cài đặt máy không theo người chơi sang máy mới (GDD `am-thanh-va-rung.md` câu mở 3). Không thêm câu: không phải `INTENT UNKNOWN` trong GDD và chỉ đổi code nếu chủ project muốn lưu cài đặt lên mây.
+6. Lỗi IO khi đọc làm cả phiên chỉ đọc: chủ ý (giữ `save.json` cũ an toàn) nhưng người chơi không biết tiến độ phiên đó không được lưu. Không thêm câu: hướng sửa (báo người chơi) nằm chung câu 24.

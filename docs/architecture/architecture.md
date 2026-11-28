@@ -81,7 +81,7 @@ Tầng trong Core là quy ước, không có assembly riêng: tầng trên gọi
 
 **Nội dung.** Bảng hàng trong `Editor/ContentSeeder` → `Content/**/*.asset` (ScriptableObject) → `GameCatalog` → `GameRunner` dựng `*Def` thuần cho Core. Sửa số liệu là sửa seeder rồi seed lại (`tools/verify.sh` có bước seed).
 
-**Thời gian.** Core nhận `now` (giây Unix) làm tham số; `GameRunner` cung cấp giờ thật. Hai chỗ Game còn đọc `DateTime.Now` trực tiếp (`Game/Audio/Sfx.cs`, `Game/UI/GardenScreen.cs`), nguồn của test chập chờn theo giờ (#166, #179).
+**Thời gian.** Core nhận `now` (giây Unix) làm tham số; `GameRunner` cung cấp giờ thật. Game còn đọc giờ trực tiếp: `DateTime.Now` được gọi 5 lần trong 2 tệp (`Game/Audio/Sfx.cs` 2, `Game/UI/GardenScreen.cs` 3); `DateTimeOffset.Now` được đọc thẳng ở `GardenScreen.cs` dòng 1285 và 4329, `GameRunner.Offers.cs` dòng 17 và `GameRunner.PlanReminders` (`GameRunner.cs` dòng 1283). Test chập chờn theo giờ: #166 đến từ `PlanReminders`, #179 từ `GardenScreen.cs` ([ADR-0010](adr-0010-nguon-thoi-gian.md)); sửa ở #253.
 
 ## API Boundaries
 
@@ -117,7 +117,7 @@ Quyết định đang chạy trong code mà chưa có ADR, xếp theo tầng:
 | # | Tầng | Quyết định cần ghi | Vì sao cần | Skill |
 |---|---|---|---|---|
 | 1 | Foundation | **Định dạng save và nâng cấp phiên bản** (JSON viết tay, `CurrentVersion`, tệp tạm, chỉ đọc khi bản mới hơn, không mã hoá) | mọi hệ thống thêm khối save; GDD `luu-vuon.md` đề xuất | `/architecture-decision` |
-| 2 | Foundation | **Nguồn thời gian** (Core nhận `now`; Game cấp giờ; tiêm đồng hồ cho test) | hai chỗ đọc `DateTime.Now` gây test chập chờn (#166, #179) | `/architecture-decision` |
+| 2 | Foundation | **Nguồn thời gian** (Core nhận `now`; Game cấp giờ; tiêm đồng hồ cho test) | Game còn đọc giờ trực tiếp (`DateTime.Now` 5 lần trong 2 tệp, `DateTimeOffset.Now` ở 4 chỗ); #166 từ `PlanReminders`, #179 từ `GardenScreen.cs`; nay là ADR-0010 (Proposed), sửa ở #253 | `/architecture-decision` |
 | 3 | Presentation | **UI dựng bằng code với uGUI** (không UI Toolkit, không prefab màn hình; `GardenScreen` partial theo màn) | 68 tệp UI và `GardenScreen.cs` 8 984 dòng theo mô hình này; kế hoạch UI art (#215) cần biết khung thẻ, 9-slice đi vào đâu | `/architecture-decision` |
 | 4 | Presentation | **Đưa ADR-0007 lên main** (tỉ lệ billboard và khoảng cách camera của #146) hoặc gộp nội dung vào ADR-0008 | ADR-0008 sửa một ADR không có trên main | chủ project + B |
 | 5 | Platform | **Bản web**: WebGPU với dự phòng WebGL 2, DPR và kích thước canvas (#167, #200) | engine reference không có nguồn cho Web | `/architecture-decision` sau khi #200 kiểm bằng trình duyệt |

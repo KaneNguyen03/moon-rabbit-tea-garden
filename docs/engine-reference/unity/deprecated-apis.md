@@ -17,7 +17,7 @@
 | `#if DEVELOPMENT_BUILD` | `UNITY_ENABLE_CHECKS` (kiểm), `UNITY_INCLUDE_INSTRUMENTATION` (đo), `Debug.isDebugBuild` (lúc chạy) | 6.6 |
 | `BuildOptions.ForceEnableAssertions` | `PlayerSettings.SetManagedCodeVariant(target, ManagedCodeVariant.Checked)` | 6.6 |
 | `CoreBuildData.developmentBuild` | `CoreBuildData.useDiagnosticChecks` | 6.6 |
-| `PlayerSettings.openGLRequireES31` | không cần (ES 3.1 là tối thiểu); `openGLRequireES31AEP`, `openGLRequireES32` để đòi cao hơn | 6.6 |
+| `PlayerSettings.openGLRequireES31` | không cần (ES 3.1 là tối thiểu); tuỳ chọn "Use OpenGL ES 3.0 shaders" thay "Require ES3.1" và tự bật khi dự án chưa từng bật Require ES3.1; `openGLRequireES31AEP`, `openGLRequireES32` để đòi cao hơn | 6.6 |
 | Dynamic batching | SRP Batcher, GPU instancing | 6.6 |
 | `DebugState*`, `DebugUIDrawer` | `ISerializedDebugDisplaySettings`, `DebugUI.Widget.Create()` | 6.6 |
 | UXML `UxmlFactory`/`UxmlTraits` | `[UxmlElement]`, `[UxmlAttribute]` | 6.6 |

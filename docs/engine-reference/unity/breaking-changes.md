@@ -25,7 +25,7 @@ Nguồn: [Upgrade to Unity 6.6](https://docs.unity.com/en-us/engine/6000.6/manua
 | Rủi ro | Thay đổi | Game này |
 |---|---|---|
 | MEDIUM | `UNITY_64`, `DEVELOPMENT_BUILD` deprecated (cảnh báo UAC0008/UAC0009, lỗi ở 6.8); thêm **Managed Code Variant** (Release/Instrumented/Checked/Debug). Với Release mặc định, bản Development **không còn** Rendering Debugger, Frame Debugger, Render Graph Viewer… | không dùng hai define; muốn công cụ chẩn đoán trên bản dev thì đặt variant **Checked** (story-149 đo hiệu năng) |
-| MEDIUM | Android: OpenGL ES tối thiểu 3.1 (máy chỉ ES 3.0 không Vulkan bị lọc khỏi Play Store); `openGLRequireES31` no-op; tuỳ chọn mới "Use OpenGL ES 3.0 shaders" | `openGLRequireES31: 0` trong ProjectSettings sẽ bị bỏ qua; xem lại danh sách máy tối thiểu (Snapdragon 665 có Vulkan) |
+| MEDIUM | Android: OpenGL ES tối thiểu 3.1 (máy chỉ ES 3.0 không Vulkan bị lọc khỏi Play Store); `openGLRequireES31` no-op; tuỳ chọn mới "Use OpenGL ES 3.0 shaders" | `openGLRequireES31: 0` trong ProjectSettings: dự án chưa từng bật Require ES3.1 nên bản nâng cấp **tự bật "Use OpenGL ES 3.0 shaders"** (shader dùng `SHADER_API_GLES30`, giữ trần 16 đèn thấy được; tắt nó thì lên GLES31 và 32 đèn). Không gọi `PlayerSettings.openGLRequireES31` (getter luôn `true`, setter no-op, cảnh báo obsolete). Xem lại danh sách máy tối thiểu (Snapdragon 665 có Vulkan) |
 | MEDIUM | Android: chỉ còn icon Adaptive; icon Legacy/Round bị loại khỏi build | kiểm Player > Android > Icon trước #41 |
 | MEDIUM | Bỏ dynamic batching | không dựa vào nó; story-149 dùng SRP Batcher |
 | LOW | YAML không ngắt dòng; bỏ "Reduce Version Control Noise" — tệp asset có thể đổi dù không sửa | giải thích thêm cho các tệp Unity tự ghi trong `CLAUDE.md` "Files Unity rewrites" |
