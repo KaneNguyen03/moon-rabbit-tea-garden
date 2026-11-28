@@ -1,3 +1,4 @@
+import json
 import os
 import pathlib
 import subprocess
@@ -16,8 +17,13 @@ class WorktreeTests(unittest.TestCase):
         self.repo = self.base / "main"
         self.root = self.base / "trees"
         self.repo.mkdir()
+        self.pulls = self.base / "pulls.json"
+        self.pulls.write_text("[]")
+        self.gh = self.base / "gh"
+        self.gh.write_text('#!/bin/sh\ncat "%s"\n' % self.pulls)
+        self.gh.chmod(0o755)
         self.env = dict(os.environ, MRTG_WT_ROOT=str(self.root), GIT_CONFIG_NOSYSTEM="1",
-                        GIT_CONFIG_GLOBAL=os.devnull, UNITY_GATE_BUSY=str(self.base / "busy"), GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="test@example.invalid",
+                        GIT_CONFIG_GLOBAL=os.devnull, UNITY_GATE_BUSY=str(self.base / "busy"), MRTG_GH=str(self.gh), MRTG_ORCA_WORKSPACES="", GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="test@example.invalid",
                         GIT_COMMITTER_NAME="Test", GIT_COMMITTER_EMAIL="test@example.invalid")
         self.git("init", "-b", "main")
         (self.repo / "ProjectSettings").mkdir()
@@ -110,6 +116,86 @@ class WorktreeTests(unittest.TestCase):
         self.run_tool("clean", "--yes", "--min-age-hours", "0")
         for dest in (dirty, unmerged, locked, running):
             self.assertTrue(dest.exists(), str(dest))
+
+
+    def test_unity_and_ide_files_count_as_cache(self):
+        dest = self.make("generated")
+        for name in ("Library/a", "Temp/b", "UserSettings/c", "Logs/d", ".vscode/e", "tools/__pycache__/f.pyc",
+                     "tools/ci/bin/Debug/CoreTests.dll", "tools/ci/obj/pure-tests.props"):
+            (dest / name).parent.mkdir(parents=True, exist_ok=True)
+            (dest / name).write_text("x")
+        for name in ("Assembly-CSharp.csproj", "generated.slnx", "TestResults.xml"):
+            (dest / name).write_text("x")
+        (self.repo / ".gitignore").write_text("Library/\nTemp/\nLogs/\nUserSettings/\n.vscode/\n__pycache__/\n"
+                                              "*.csproj\n*.slnx\nTestResults*.xml\n*.keystore\ntools/ci/bin/\ntools/ci/obj/\n")
+        self.git("add", ".")
+        self.git("commit", "-m", "ignore")
+        self.git("checkout", "--detach", "main", cwd=dest)
+        self.assertRegex(self.run_tool("clean", "--min-age-hours", "0"), r"finished .*generated")
+        (dest / "release.keystore").write_text("secret")
+        output = self.run_tool("clean", "--yes", "--min-age-hours", "0")
+        self.assertIn("release.keystore", output)
+        self.assertTrue(dest.exists())
+
+    def test_orca_workspaces_are_never_finished(self):
+        orca = self.base / "orca"
+        self.env["MRTG_ORCA_WORKSPACES"] = str(orca)
+        self.env["MRTG_WT_ROOT"] = str(orca / "game")
+        self.root = orca / "game"
+        dest = self.make("workspace")
+        output = self.run_tool("clean", "--all", "--yes", "--min-age-hours", "0")
+        self.assertIn("Orca workspace", output)
+        self.assertTrue(dest.exists())
+
+    def test_open_pull_request_heads_are_never_finished(self):
+        by_branch = self.make("by-branch", "--branch", "pr-branch")
+        by_sha = self.make("by-sha")
+        sha = self.git("rev-parse", "HEAD", cwd=by_sha)
+        self.pulls.write_text(json.dumps([{"number": 7, "headRefName": "pr-branch", "headRefOid": "0" * 40},
+                                          {"number": 8, "headRefName": "x", "headRefOid": sha}]))
+        output = self.run_tool("clean", "--yes", "--min-age-hours", "0")
+        self.assertIn("open pull request #7", output)
+        self.assertIn("open pull request #8", output)
+        self.assertTrue(by_branch.exists() and by_sha.exists())
+
+    def test_unknown_pull_requests_keep_everything(self):
+        dest = self.make("unknown")
+        self.gh.write_text("#!/bin/sh\nexit 1\n")
+        output = self.run_tool("clean", "--yes", "--min-age-hours", "0")
+        self.assertIn("open pull requests unknown", output)
+        self.assertTrue(dest.exists())
+
+    def test_a_process_working_inside_keeps_the_worktree(self):
+        dest = self.make("busy-cwd")
+        sleeper = subprocess.Popen(["sleep", "30"], cwd=dest)
+        self.addCleanup(sleeper.wait)
+        self.addCleanup(sleeper.kill)
+        output = self.run_tool("clean", "--yes", "--min-age-hours", "0")
+        self.assertIn("process %d works in it" % sleeper.pid, output)
+        self.assertTrue(dest.exists())
+
+    def test_failed_library_copy_leaves_no_partial_library(self):
+        source = self.make("source")
+        (source / "Library").mkdir()
+        (source / "Library/ok").write_text("x")
+        (source / "Library/dangling").symlink_to(self.base / "missing")
+        os.chmod(source / "Library", 0o300)
+        self.addCleanup(os.chmod, source / "Library", 0o700)
+        if os.geteuid() == 0:
+            self.skipTest("root reads every folder")
+        self.run_tool("new", "warm", "--warm", ok=False)
+        self.assertFalse((self.root / "warm" / "Library").exists())
+        self.assertFalse((self.root / "warm" / "Library.partial").exists())
+
+    def test_unreadable_busy_folder_refuses_cleanup(self):
+        locked = self.base / "locked"
+        locked.mkdir()
+        self.env["UNITY_GATE_BUSY"] = str(locked / "flag")
+        os.chmod(locked, 0)
+        self.addCleanup(os.chmod, locked, 0o700)
+        if os.geteuid() == 0:
+            self.skipTest("root reads every folder")
+        self.assertIn("cannot check the busy flag", self.run_tool("clean", "--yes", ok=False))
 
 
 if __name__ == "__main__":
