@@ -4,7 +4,7 @@
 > **GDD**: không áp dụng; luật ở `CLAUDE.md`, `docs/save-va-test.md`, `docs/studio/HUONG-DAN-STUDIO.md`
 > **Architecture Module**: `tools/` (gate Unity, test, ảnh, worktree), `.githooks`, `.github/workflows/checks.yml`, `docs/studio/`
 > **Status**: In Progress
-> **Stories**: 6 trong sprint 2
+> **Stories**: 6; 1 trong sprint 2 (story-191), 5 đã gộp trước sprint, chờ `/story-done`
 
 ## Overview
 

@@ -1,6 +1,6 @@
 # Smoke Tests — Vườn Trà Thỏ Trăng
 
-> **Owner**: QA (issue #218). `/smoke-check` đọc file này khi QA plan của sprint không có mục "Smoke Test Scope" riêng; QA plan sprint 2 dẫn về đây.
+> **Owner**: QA (issue #218). `/smoke-check` lấy mục "Smoke Test Scope" của QA plan sprint trước, rồi mới tới file này. Vì vậy mục đó trong QA plan phải ghi rõ "Checklist = smoke-tests.md A1–A5, B1–B3, cộng …"; QA plan sprint 2 ghi như vậy.
 > **Last Updated**: 2026-11-28
 > **Luật**: không thêm script mới. Mọi bước dưới đây dùng lệnh có sẵn: `python3 -I tools/conventions.py`, `tools/ci/core-tests.sh`, `tools/test.sh`, `tools/shot.sh`, `tools/verify.sh`, `tools/unity-gate.sh`. Lệnh Unity tự xếp hàng qua gate; không bao giờ mở `Unity.exe` cách khác.
 

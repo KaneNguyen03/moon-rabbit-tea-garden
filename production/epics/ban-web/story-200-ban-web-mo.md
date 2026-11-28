@@ -37,13 +37,13 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 - [ ] `devicePixelRatio` theo thiết bị, không khoá ở 2, và cập nhật khi phóng to trình duyệt (mục 2)
 - [ ] Ảnh UI thu nhỏ không răng cưa: mipmap + Trilinear cho ảnh UI, so trước/sau (mục 3)
 - [ ] Chữ in đậm dùng phông đậm thật hoặc bỏ đậm ở chữ nhỏ (mục 4); chữ nhỏ nhất ≥ 12 px CSS ở khung 430 khi design duyệt
-- [ ] Ảnh bản web thật trước/sau dưới WebGPU và WebGL 2 cùng khung; `visual-critic-gate` APPROVED; `tools/test.sh web` xanh
+- [ ] Ảnh bản web thật trước/sau dưới WebGPU và WebGL 2 cùng khung; `visual-critic-gate` APPROVED; `tools/test.sh 'WebGraphicsTests|BuildSettingsTests'` xanh (filter vùng `web` của `tools/test-areas.tsv`)
 
 ---
 
 ## Implementation Notes
 
-- PR #201 sửa template cho mục 1 và 2, chưa render kiểm tra; mục 3–6 chưa làm. Story xong khi mọi AC đạt, có thể qua nhiều PR (mỗi PR `Refs #200`).
+- PR #201 gộp ngày 28/11 (`a94fac8`): template cho mục 1 và 2, đo trong Edge ở DPR 1/2/3 trên WebGPU và WebGL 2 (`docs/anh/qa/201/VERDICT.md`); `visual-critic-gate` REJECTED ở mục chữ nhỏ (lỗi có từ trước). Chưa kiểm: thu phóng trình duyệt, Safari, điện thoại thật. Mục 3–6 chưa làm. Story xong khi mọi AC đạt, có thể qua nhiều PR (mỗi PR `Refs #200`).
 - Phân tích nguyên nhân đầy đủ trong thân #200.
 
 ---

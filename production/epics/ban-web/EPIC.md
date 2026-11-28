@@ -27,5 +27,5 @@ Chưa có ADR cho nền tảng web (WebGPU/WebGL 2, DPR, kích thước canvas).
 ## Definition of Done
 
 - Ảnh chụp bản web thật trên trình duyệt (WebGPU và WebGL 2) trước/sau, cùng kích thước khung; `visual-critic-gate` APPROVED do QA chấm
-- `tools/test.sh web` xanh; `python3 -I tools/conventions.py` không tăng baseline
-- Bản build web dựng qua `tools/build.sh` (qua gate), không dựng tay
+- `tools/test.sh 'WebGraphicsTests|BuildSettingsTests'` xanh (filter vùng `web` của `tools/test-areas.tsv`); `python3 -I tools/conventions.py` không tăng baseline
+- Bản build web dựng bằng `tools/build.sh webgl` (qua gate) hoặc `tools/verify.sh --build`, không dựng tay

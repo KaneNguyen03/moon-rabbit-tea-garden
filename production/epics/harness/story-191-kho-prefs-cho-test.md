@@ -40,7 +40,7 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 
 ## Implementation Notes
 
-- PR #199 đã mở; #188 (PR #197) là đầu mối các test đỏ trước đó.
+- PR #199 gộp ngày 28/11 (`a8622c3`), issue #191 đã đóng; AC-2 (20 lượt qua gate) chưa chạy, nên story còn `In Review` tới khi QA ghi 20/20 và `/story-done` đóng. #188 (PR #197) là đầu mối các test đỏ trước đó.
 
 ---
 

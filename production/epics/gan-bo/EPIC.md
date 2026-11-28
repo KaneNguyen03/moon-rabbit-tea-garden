@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/tho-va-so-suu-tam.md, design/gdd/nhiem-vu-ngay-tuan-thang.md, design/gdd/chuyen-dem-qua.md, design/gdd/am-thanh-va-rung.md (hai GDD sau ở #217)
 > **Architecture Module**: Core (luật, mô phỏng) + Game (màn hình); mỗi tính năng có test Core và mô phỏng nhịp
 > **Status**: In Progress
-> **Stories**: 3 trong sprint 2
+> **Stories**: 3; 1 trong sprint 2 (story-173), 2 đã gộp trước sprint, chờ `/story-done`
 
 ## Overview
 
