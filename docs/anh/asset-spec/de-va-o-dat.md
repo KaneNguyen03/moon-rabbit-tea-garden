@@ -85,7 +85,7 @@ Bản (b): Qwen trên ảnh cọc đã duyệt: "add a small carrot-orange #FF9B
 | Issue | #138, #170 |
 | Cỡ | đường kính 0,8 thỏ = 0,92 m → 276 px, ảnh 288×288 |
 | Trạng thái | (a) trống; (b) có thỏ rảnh: viền sáng `#FFC866` nhịp thở bằng Animator trên lớp sáng riêng (không vẽ dính) |
-| Biểu tượng | thay chữ "+" bằng biểu tượng UI-B-15 (đầu thỏ +) trên World Space, chữ cạnh nó ≥ 30 đơn vị trên màn ở zoom mặc định (#170, `ui-chu-va-bo-cuc.md` §2) |
+| Biểu tượng | thay chữ "+" bằng biểu tượng UI-B-15 (đầu thỏ +) trên World Space, chữ cạnh nó ≥ 32 đơn vị trên màn ở zoom mặc định (đề xuất Q6) (#170, `ui-chu-va-bo-cuc.md` §2) |
 | Tên tệp | `pad_chieu.png`, `pad_chieu_sang.png` (lớp sáng cộng màu) |
 
 ```text

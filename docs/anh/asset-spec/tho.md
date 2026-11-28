@@ -2,6 +2,8 @@
 
 Loại D (tĩnh) và E (hoạt ảnh) trong `quy-trinh.md`. Chuẩn: art bible mục 13, 15, 16, 20. Issue: #146 (thỏ dựng đứng), #164 (giống khác), #132 và #139–#141 (vòng làm việc), #220 (thỏ B và hoạt ảnh Wan).
 
+Đường thỏ ở đây (khung sprite thay rig PSB, giống thỏ đổi màu theo dữ liệu, thỏ to hơn) lệch ADR-0005, ADR-0007 và luật 2 của `CLAUDE.md`; phần sửa ADR nằm ở [ADR-0008](../../architecture/adr-0008-hinh-2-5d-theo-tho-b.md), chờ duyệt.
+
 Thỏ B là **chuẩn phong cách cho mọi hình** (thay thỏ Kem của PR #171 mục 13). Ảnh gốc: `_chuan/tho-b.png` (đã sạch, nền kem), `_chuan/tho-b-cat.png` (đã cắt nền), bảng so sánh chủ dự án chọn: `_chuan/bang-so-sanh-tho.png`.
 
 ## Số đo của thỏ B (đo 28/11 trên `tho-b.png` 1024×1024)
@@ -12,7 +14,7 @@ Thỏ B là **chuẩn phong cách cho mọi hình** (thay thỏ Kem của PR #17
 | Nét ngoài | khoảng 6 px ở 941 px cao (0,64 % chiều cao) |
 | Màu nét | nâu mận ấm, trung bình khoảng `#7E3F3C` (cụm màu nhiều nhất `#84423C`, `#7E3C36`) |
 | Ở mật độ 448 px/thỏ | nét khoảng 2,9 px nguồn |
-| Trên màn 1080×1920, zoom mặc định | thỏ 142 px → nét khoảng 0,9 px; nếu thỏ 170 px → khoảng 1,1 px (quyết định Q2) |
+| Trên màn 1080×1920, zoom mặc định | thỏ khoảng 110 px (ADR-0007 mục 2) → nét khoảng 0,7 px; nếu thỏ 170 px → khoảng 1,1 px (đề xuất Q2) |
 
 ## THO-01 — Thỏ B nhìn trước (gốc)
 
@@ -26,7 +28,7 @@ Thỏ B là **chuẩn phong cách cho mọi hình** (thay thỏ Kem của PR #17
 | Tên tệp | `Art/Rabbit25D/B/tho-b_truoc.png` |
 | Trạng thái | **Đã có**. Việc còn lại: thu về 448, tràn màu mép, nhập |
 
-Không có prompt: không sinh lại. Prompt gốc để tham khảo nằm trong `_chuan/tho-b-sinh.workflow_api.json` (SDXL + LoRA màu nước 0,75 + IP-Adapter 0,55, seed 72003) và `_chuan/tho-b-sach.workflow_api.json` (Qwen bỏ vũng nước, seed 74001).
+Không có prompt: không sinh lại. Thỏ B ra đời qua hai bước: `_chuan/tho-b-sinh.workflow_api.json` (SDXL + LoRA màu nước 0,75 + IP-Adapter 0,55 với `_chuan/v6_style_ref.png`, seed 72003) cho ảnh màu nước gần như không nét; rồi `_chuan/tho-b-sach.workflow_api.json` (Qwen-Image-Edit, seed 74001) bỏ vũng nước, **vẽ thêm nét mảnh nâu mận hơi đứt** và hai chấm sáng ở mắt. Vì vậy nét của thỏ B là nét Qwen; pha 0 làm A/B để biết đồ vật có cần cùng bước đó không.
 
 ## THO-02 — Thỏ B góc 3/4 (quay trái; phải là lật gương)
 

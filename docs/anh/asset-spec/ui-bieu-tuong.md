@@ -8,7 +8,7 @@ Loại H trong `quy-trinh.md`. Chuẩn: art bible mục 22; `design/art/art-bibl
 |---|---|
 | Nguồn | 256×256, vật chiếm 65–70 % ô, nền trong suốt |
 | Hiện ở | 48–128 đơn vị (vẽ ở 2× cho ô 128) |
-| Nền sinh | `#FFF4E0` (hầu hết nằm trên thẻ kem) |
+| Nền sinh | `#8C96A8` xanh xám (biểu tượng có phần kem; không cắt kem khỏi nền kem). Hiện trên thẻ kem |
 | Đọc được | ở 48 px và ảnh xám 25 % vẫn nhận ra; tối đa 3 mảng màu chính |
 | Nét | nâu mận mảnh như thỏ B, không viền trắng sticker |
 | Tên tệp | giữ tên hiện có nếu đã có (`icon_*`, `carrot.png`…), không đổi để không vỡ `ContentSeeder`/`MetaSeeder` |
@@ -16,7 +16,7 @@ Loại H trong `quy-trinh.md`. Chuẩn: art bible mục 22; `design/art/art-bibl
 Dương (thay `<VẬT>`):
 
 ```text
-{STYLE}, one small <VẬT>, simple readable silhouette, at most 3 colour areas, chubby rounded, centered, plain flat pale cream paper #FFF4E0 background
+{STYLE}, one small <VẬT>, simple readable silhouette, at most 3 colour areas, chubby rounded, centered, plain flat muted blue-grey background
 ```
 
 Âm:

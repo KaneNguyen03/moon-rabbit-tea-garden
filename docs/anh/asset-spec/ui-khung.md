@@ -4,7 +4,7 @@ Loại G trong `quy-trinh.md`. Luật chữ, vùng chạm, tương phản: `ui-c
 
 ## Hướng nhìn chung
 
-- Giữ nhận diện đã duyệt: **thẻ giấy kem có gờ đậm như nút kẹo**, nút cà rốt nổi. Thêm chất sách tranh: giấy có vân màu nước rất nhẹ, mép bo vẽ tay hơi không đều nhưng **sạch** (không mép xé răng cưa ở cỡ nhỏ), nét mép mảnh màu nâu mận như thỏ B.
+- Giữ nhận diện đã duyệt: **thẻ giấy kem có gờ đậm như nút kẹo**, nút cà rốt nổi. Thêm chất sách tranh: giấy có vân màu nước rất nhẹ, mép bo vẽ tay hơi không đều nhưng **sạch** (không mép xé răng cưa ở cỡ nhỏ), nét mép mảnh màu nâu mận như thỏ B (đề xuất, chờ Q1 và Q3).
 - UI vẫn phẳng hơn thế giới để đọc nhanh: phần giữa mỗi khung gần như đặc, vân giấy ≤ 4 % độ sáng.
 - Không viền sticker trắng, không gradient bóng nhựa, không bóng đổ đen dưới thẻ; "gờ" là một dải màu đặc `CardLip`, không phải bóng mờ.
 
@@ -13,7 +13,7 @@ Loại G trong `quy-trinh.md`. Luật chữ, vùng chạm, tương phản: `ui-c
 | | |
 |---|---|
 | Vẽ ở | 2× đơn vị canvas, `Pixels Per Unit` 200 (canvas 100) |
-| Nền sinh | `#FFF4E0` cho khung nằm trên cảnh tối thì sinh trên `#1B1E45` |
+| Nền sinh | `#8C96A8` (xanh xám) cho mọi khung; không sinh kem trên kem. Cắt theo mặt nạ bo góc vẽ bằng script, không BiRefNet (`quy-trinh.md` loại G) |
 | Mép 9-slice | góc giữ nguyên, cạnh giữa trơn để kéo giãn; ghi border (trái, dưới, phải, trên) bằng px nguồn |
 | Tô màu | khung có màu sẵn, vẽ không tint (PR #154: khi chỗ trống có sprite thì vẽ không tint và bỏ gờ phẳng) |
 | Tên tệp | `Art/Ui/khung_<tên>.png` |
@@ -21,13 +21,13 @@ Loại G trong `quy-trinh.md`. Luật chữ, vùng chạm, tương phản: `ui-c
 Dương chung (thay `<KHUNG>`):
 
 ```text
-{STYLE}, a game UI frame: <KHUNG>, clean soft hand-painted edges, very subtle watercolor paper grain only in the middle, flat even middle area for text, thin warm brown-plum edge line, seen straight on, centered, plain flat {BG} background
+{STYLE}, a game UI frame: <KHUNG>, clean soft hand-painted edges, very subtle watercolor paper grain only in the middle, flat even middle area for text, thin warm brown-plum edge line, seen straight on, centered, plain flat muted blue-grey background
 ```
 
-Âm chung:
+Âm chung (dùng `{NEG_UI}`, không dùng `{NEG}` vì `{NEG}` cấm "frame, border"):
 
 ```text
-{NEG}, torn jagged edges, ragged border, ornate, filigree, gold trim, bevel, emboss, glossy, drop shadow, text, icons inside, perspective
+{NEG_UI}, torn jagged edges, ragged border, ornate, filigree, gold trim, bevel, emboss, glossy, drop shadow, text, icons inside, perspective
 ```
 
 Nhiều khung đơn giản (thanh, chip, viên) làm bằng script nhanh và chắc hơn sinh AI: vẽ hình bo góc, phủ vân giấy lấy từ một ảnh SDXL đã duyệt, thêm nét mép. Cột "Cách" ghi cách đề xuất.
@@ -57,7 +57,7 @@ Nhiều khung đơn giản (thanh, chip, viên) làm bằng script nhanh và ch�
 | UI-K-19 | Khung hướng dẫn: vòng sáng | — | 256×256 | không cắt | script | vòng `#FFC866` mép mềm, dày 8 đơn vị, nhịp thở bằng Animator |
 | UI-K-20 | Bàn tay chỉ | — | 256×256 | — | SDXL loại H | `a chubby cream bunny paw pointing with one soft finger, watercolor` (thay `icon_hand` placeholder) |
 
-## UI-K-18 — Đèn rọi hướng dẫn (thay khung vuông hiện tại)
+## UI-K-18 — Đèn rọi hướng dẫn (thay khung vuông hiện tại; đề xuất, chủ dự án chưa trả lời Q7)
 
 Hiện tại (`TutorialView.cs:33`) lớp tối là **bốn hình chữ nhật** quanh một lỗ vuông, nên chỗ được chỉ là một ô vuông cứng (ảnh `docs/anh/ke-hoach-ui-art/ban-web-webgpu.png`, quanh thỏ ở ấm trà). Đề xuất:
 

@@ -76,12 +76,12 @@ Người thiết kế sửa trực tiếp các dòng dưới. Màu giữ trong b
 
 | | |
 |---|---|
-| Loại | H, nền sinh `#FFF4E0` |
+| Loại | H, nền sinh `#8C96A8` (xanh xám) |
 | Cỡ | 256×256 (vẽ ở 2× cho ô 128 đơn vị) |
 | Có rồi, vẽ lại theo nét thỏ B | 9 món trạm pha chế: `product_am-tra, noi-mut, lo-banh, tra-sua, binh-sao, tiem-banh, dai-sao, lo-keo, thuyen-tra` |
 | Chưa có | 7 món trạm nguyên liệu: `gio-la` (bó lá), `coi-hoa` (túi bột hoa), `to-mat` (hũ mật), `gian-nho` (thúng nho), `suoi-hoa` (chai nước hoa), `ho-sen` (bó sen), `ruong-nep` (bao nếp) (#141) |
 | Tên tệp | `product_<id>.png` |
 
-Dương: `{STYLE}, one small <MÓN>, simple readable silhouette, at most 3 colour areas, {VIEW34}` với nền `pale cream paper #FFF4E0`.
+Dương: `{STYLE}, one small <MÓN>, simple readable silhouette, at most 3 colour areas, {VIEW34}` với nền `muted blue-grey`.
 
 Âm: `{NEG}, plate, table, hands, rabbit`
