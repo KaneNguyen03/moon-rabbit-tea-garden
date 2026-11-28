@@ -253,7 +253,9 @@ gentle_mask() {
 
 gentle_terms() {
   local mask use cpus list how
-  if read -r mask use cpus list how < <(gentle_mask); then
+  if read -r mask use cpus list how < <(gentle_mask) && [ -n "${UNITY_EXE:-}" ] && [ -z "${how##*unknown*}" ]; then
+    printf -- 'nothing: the core types could not be read (tools/windows/cpu-sets.ps1), so gentle runs wait rather than risk performance cores (the fallback would be CPUs %s, mask 0x%X)' "$list" "$mask"
+  elif read -r mask use cpus list how < <(gentle_mask); then
     printf -- '-nographics, %s priority, CPUs %s (mask 0x%X, %s of %s logical processors, %s)' "${UNITY_GENTLE_PRIORITY:-BelowNormal}" \
       "$list" "$mask" "$use" "$cpus" "$how"
   elif [ -n "${UNITY_EXE:-}" ]; then
@@ -266,7 +268,13 @@ gentle_terms() {
 gentle_ready() {
   GENTLE_PROBLEM=
   [ -n "${UNITY_EXE:-}" ] || return 0
-  if ! gentle_mask >/dev/null; then GENTLE_PROBLEM="Windows gave no processor count, so Unity.exe cannot be held to a CPU mask"; return 1; fi
+  local mask use cpus list how
+  if ! read -r mask use cpus list how < <(gentle_mask); then
+    GENTLE_PROBLEM="Windows gave no processor count, so Unity.exe cannot be held to a CPU mask"; return 1
+  fi
+  case "$how" in
+    *unknown*) GENTLE_PROBLEM="the core types could not be read (tools/windows/cpu-sets.ps1), so the mask could land on performance cores"; return 1 ;;
+  esac
   if [ ! -f "$ROOT/tools/windows/gentle-unity.ps1" ]; then GENTLE_PROBLEM="tools/windows/gentle-unity.ps1 is missing"; return 1; fi
 }
 

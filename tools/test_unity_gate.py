@@ -561,6 +561,16 @@ class GateTest(unittest.TestCase):
         self.assertIn("Windows gave no processor count, so Unity.exe cannot be held to a CPU mask and gentle runs wait",
                       self.gentle_status(**windows))
 
+    def test_gentle_on_windows_with_unknown_core_types_holds_rather_than_risk_performance_cores(self):
+        self.gentle()
+        windows = dict(UNITY=os.path.join(self.state, "Unity.exe"), UNITY_GATE_CPUS="20", UNITY_GATE_WSL="0")
+        child = self.gate("50", self.fake_tool("test.sh"), "SaveStoreTests", UNITY_GATE_MAX_WAIT="1", **windows)
+        self.assertEqual(child.wait(timeout=30), 75)
+        self.assertIn("the core types could not be read", child.stderr.read())
+        self.assertEqual(self.started_line("test.sh"), [])
+        self.assertIn("gentle runs wait rather than risk performance cores (the fallback would be CPUs 14-19, mask 0xFC000)",
+                      self.gentle_status(**windows))
+
     def test_gentle_admits_only_the_real_test_and_verify_tools(self):
         self.gentle()
         folder = os.path.join(self.state, "elsewhere")
@@ -712,8 +722,8 @@ class GentleUnityTest(unittest.TestCase):
         env = dict(os.environ, UNITY_GATE_STATE=self.state, UNITY_GATE_POLL="0.1", UNITY_GATE_SAVE=os.path.join(self.state, "save.json"),
                    UNITY_GATE_BUSY=self.busy, UNITY_GATE_MAX_WAIT="20", UNITY=self.unity, HOME=self.state,
                    FAKE_UNITY_ARGS=self.args, FAKE_PS_ARGS=self.ps_args, FAKE_PS_UNITY_ARGS=self.ps_unity_args,
-                   UNITY_GENTLE_POWERSHELL=self.powershell, UNITY_GATE_CPUS="20")
-        for name in ("UNITY_GENTLE", "UNITY_GENTLE_MASK", "UNITY_PLAIN", "UNITY_EXE", "UNITY_GATE_CPU_CLASSES",
+                   UNITY_GENTLE_POWERSHELL=self.powershell, UNITY_GATE_CPU_CLASSES=CORE_ULTRA_265K)
+        for name in ("UNITY_GENTLE", "UNITY_GENTLE_MASK", "UNITY_PLAIN", "UNITY_EXE", "UNITY_GATE_CPUS",
                      "UNITY_GENTLE_PRIORITY", "UNITY_GENTLE_SHARE", "UNITY_WSL_LAUNCH"):
             env.pop(name, None)
         env.update(extra)
