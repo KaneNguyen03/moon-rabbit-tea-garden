@@ -15,11 +15,14 @@ namespace VuonTra.Core.Tests
     public class FeelLaneScreenTests
     {
         const float LeastWorldText = 24f, PhoneW = 1080f, PhoneH = 1920f;
+        const float QuestRowHeight = 176f, LeastRowsOnAFullSheet = 4f;
 
         readonly bool portrait;
         GameObject root;
         GameRunner runner;
         GardenScreen screen;
+        System.Func<Vector2> insetsBefore;
+        Vector2 canvasSize = new Vector2(PhoneW, PhoneH);
 
         public FeelLaneScreenTests(bool portrait)
         {
@@ -29,6 +32,7 @@ namespace VuonTra.Core.Tests
         [SetUp]
         public void SetUp()
         {
+            insetsBefore = GardenScreen.SafeInsets;
             L10n.SetLocale("en");
             Motion.SetReduced(false);
             var catalog = AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/VuonTra/Content/GameCatalog.asset");
@@ -56,9 +60,19 @@ namespace VuonTra.Core.Tests
             canvas.renderMode = RenderMode.WorldSpace;
             var rt = (RectTransform)canvas.transform;
             rt.localScale = Vector3.one;
-            rt.sizeDelta = new Vector2(PhoneW, PhoneH);
+            rt.sizeDelta = canvasSize;
             Canvas.ForceUpdateCanvases();
-            Assert.AreEqual(PhoneH, rt.rect.height, 0.01f);
+            Assert.AreEqual(canvasSize.y, rt.rect.height, 0.01f);
+        }
+
+        void Device(float pixelsW, float pixelsH)
+        {
+            var scaler = root.transform.Find("Canvas").GetComponent<CanvasScaler>();
+            float scale = Mathf.Pow(pixelsW / scaler.referenceResolution.x, 1f - scaler.matchWidthOrHeight) * Mathf.Pow(pixelsH / scaler.referenceResolution.y, scaler.matchWidthOrHeight);
+            canvasSize = new Vector2(pixelsW / scale, pixelsH / scale);
+            Phone();
+            screen.Refresh();
+            Step(0.2f);
         }
 
         void Rebuild()
@@ -74,6 +88,7 @@ namespace VuonTra.Core.Tests
             Object.DestroyImmediate(root);
             UiKit.SetLargeText(false);
             PlayerPrefs.DeleteKey("text.large");
+            GardenScreen.SafeInsets = insetsBefore;
             Motion.SetReduced(false);
             L10n.SetLocale("vi");
         }
@@ -119,8 +134,18 @@ namespace VuonTra.Core.Tests
 
         void ClaimDailyQuest()
         {
+            ReadyDailyQuest();
+            PressClaim();
+        }
+
+        void ReadyDailyQuest()
+        {
             for (int i = 0; i < 50; i++) root.transform.Find("Canvas/Garden/Content/Station am-tra").GetComponent<Button>().onClick.Invoke();
             screen.Refresh();
+        }
+
+        void PressClaim()
+        {
             Button claim = root.transform.Find("Canvas/Sheet/Panel/Quests/Content/Quest ngay-cham/Claim").GetComponent<Button>();
             Assert.IsTrue(claim.interactable);
             claim.onClick.Invoke();
@@ -193,10 +218,10 @@ namespace VuonTra.Core.Tests
         {
             screen.OpenSheet(2);
             Step(0.6f);
-            screen.DragSheet(GardenScreen.SheetFull);
+            screen.DragSheet(screen.SheetFull);
             screen.ReleaseSheet();
             Step(0.6f);
-            Assert.AreEqual(GardenScreen.SheetFull, screen.SheetHeight, 0.5f, "the sheet stands at full height");
+            Assert.AreEqual(screen.SheetFull, screen.SheetHeight, 0.5f, "the sheet stands at full height");
             screen.Feel.Moment(L10n.T("moment.gift.title", "Silver Bell"), "Silver ★ tier · +10% income at its station · equip it in the Rabbits tab");
             Step(0.5f);
             Assert.IsNull(CoversTheSheet());
@@ -220,13 +245,118 @@ namespace VuonTra.Core.Tests
             var faults = new List<string>();
             for (int frame = 0; frame < 40; frame++)
             {
-                if (frame == 10) { screen.DragSheet(GardenScreen.SheetFull); screen.ReleaseSheet(); }
+                if (frame == 10) { screen.DragSheet(screen.SheetFull); screen.ReleaseSheet(); }
                 screen.Advance(1f / 30f);
                 if (frame < 12 || !screen.Feel.BannerVisible) continue;
                 string fault = CoversTheSheet();
                 if (fault != null) faults.Add("frame " + frame + ": " + fault);
             }
             Assert.IsEmpty(faults, string.Join("\n", faults));
+        }
+
+        List<string> NumbersOverTheSheetHudOrCard(int frames)
+        {
+            var over = new List<string>();
+            var hudWords = new List<KeyValuePair<string, Rect>>();
+            int seen = 0;
+            for (int frame = 0; frame < frames; frame++)
+            {
+                screen.Advance(1f / 30f);
+                Canvas.ForceUpdateCanvases();
+                Rect sheet = InCanvas((RectTransform)root.transform.Find("Canvas/Sheet/Panel"));
+                var banner = (RectTransform)root.transform.Find("Canvas/Feel/Banner");
+                Rect card = InCanvas(banner);
+                hudWords = HudWords();
+                foreach (Text gain in Gains())
+                {
+                    if (gain.color.a < 0.05f) continue;
+                    seen++;
+                    Rect inked = Inked(gain);
+                    if (inked.Overlaps(sheet)) over.Add("frame " + frame + ": \"" + gain.text + "\" " + inked + " over the sheet " + sheet + " at height " + screen.SheetHeight);
+                    if (screen.Feel.BannerVisible && banner.localScale.x > 0.01f && inked.Overlaps(card)) over.Add("frame " + frame + ": \"" + gain.text + "\" " + inked + " under the card " + card);
+                    foreach (KeyValuePair<string, Rect> word in hudWords)
+                        if (inked.Overlaps(word.Value)) over.Add("frame " + frame + ": \"" + gain.text + "\" " + inked + " over " + word.Key + " " + word.Value);
+                }
+            }
+            if (seen == 0) over.Add("no number floated");
+            return over;
+        }
+
+        [TestCase(1080f, 1920f, 0f, 0f)]
+        [TestCase(1080f, 1920f, 1300f, 0f)]
+        [TestCase(1080f, 1920f, 1450f, 0f)]
+        [TestCase(1080f, 1920f, 1550f, 0f)]
+        [TestCase(1080f, 1920f, 5000f, 0f)]
+        [TestCase(1080f, 1920f, 5000f, 120f)]
+        [TestCase(1536f, 2048f, 0f, 0f)]
+        [TestCase(1536f, 2048f, 1150f, 0f)]
+        [TestCase(1536f, 2048f, 1300f, 0f)]
+        [TestCase(1536f, 2048f, 5000f, 0f)]
+        [TestCase(1536f, 2048f, 5000f, 60f)]
+        [TestCase(1200f, 1920f, 0f, 0f)]
+        [TestCase(1200f, 1920f, 1300f, 0f)]
+        [TestCase(1200f, 1920f, 1450f, 0f)]
+        [TestCase(1200f, 1920f, 5000f, 0f)]
+        [TestCase(1200f, 1920f, 5000f, 60f)]
+        public void At_Every_Sheet_Height_A_Claimed_Quest_s_Number_Floats_Clear_Of_The_Sheet_The_Hud_And_The_Card(float pixelsW, float pixelsH, float height, float notch)
+        {
+            if (!portrait) Assert.Ignore("this test sizes the canvas to a portrait phone or tablet itself; the batch canvas is a 640x480 landscape screen no player has");
+            GardenScreen.SafeInsets = () => new Vector2(0f, notch);
+            Device(pixelsW, pixelsH);
+            ReadyDailyQuest();
+            Step(0.2f);
+            screen.OpenSheet(2);
+            Step(0.6f);
+            if (height > 0f)
+            {
+                screen.DragSheet(height - screen.SheetHeight);
+                Step(0.2f);
+            }
+            float expected = height <= 0f ? screen.SheetHalf : Mathf.Min(height, screen.SheetFull - notch);
+            Assert.AreEqual(expected, screen.SheetHeight, 0.5f, "the sheet stands where it was pulled");
+            Assert.IsTrue(screen.SheetOpen);
+            PressClaim();
+            Assert.IsNotNull(runner.LastQuestItem, "the gift card comes up too");
+            List<string> over = NumbersOverTheSheetHudOrCard(60);
+            Assert.IsEmpty(over, string.Join("\n", over));
+        }
+
+        [TestCase(1080f, 1920f, 0f)]
+        [TestCase(1080f, 1920f, 120f)]
+        [TestCase(1536f, 2048f, 0f)]
+        [TestCase(1536f, 2048f, 60f)]
+        [TestCase(1200f, 1920f, 0f)]
+        [TestCase(1200f, 1920f, 60f)]
+        public void A_Full_Sheet_Stops_Under_The_Hud_s_Gain_Lane_And_The_Card_Never_Rises_Into_It(float pixelsW, float pixelsH, float notch)
+        {
+            if (!portrait) Assert.Ignore("this test sizes the canvas to a portrait phone or tablet itself");
+            GardenScreen.SafeInsets = () => new Vector2(0f, notch);
+            Device(pixelsW, pixelsH);
+            screen.OpenSheet(2);
+            Step(0.6f);
+            screen.DragSheet(screen.SheetFull);
+            screen.ReleaseSheet();
+            Step(0.6f);
+            Canvas.ForceUpdateCanvases();
+            Rect hud = InCanvas((RectTransform)root.transform.Find("Canvas/Hud"));
+            float laneFoot = hud.yMax - GardenScreen.HudGainFoot;
+            Rect panel = InCanvas((RectTransform)root.transform.Find("Canvas/Sheet/Panel"));
+            Assert.AreEqual(screen.SheetFull - notch, screen.SheetHeight, 0.5f, "the sheet stands at full height");
+            Assert.LessOrEqual(panel.yMax, laneFoot + 0.5f, "the full sheet stops under the lane where the HUD's numbers float");
+            Assert.LessOrEqual(panel.yMax, hud.yMin, "and never slides under the HUD");
+            Assert.Greater(screen.SheetFull, screen.SheetHalf + 150f, "pulling it up still shows more than the 60 % sheet");
+            float rows = InCanvas((RectTransform)root.transform.Find("Canvas/Sheet/Panel/Quests")).height / (QuestRowHeight + UiKit.CardGap);
+            Assert.GreaterOrEqual(rows, LeastRowsOnAFullSheet, "the full sheet's list still holds a handful of quest rows");
+            for (float h = screen.SheetHalf; h <= screen.SheetTop; h += 50f)
+            {
+                screen.DragSheet(h - screen.SheetHeight);
+                screen.Feel.Moment("Title", "Sub");
+                Step(0.5f);
+                Canvas.ForceUpdateCanvases();
+                Rect card = InCanvas((RectTransform)root.transform.Find("Canvas/Feel/Banner"));
+                Assert.LessOrEqual(card.yMax, laneFoot + 0.5f, "at height " + screen.SheetHeight + " the card stays under the lane");
+                Assert.IsNull(CoversTheSheet());
+            }
         }
 
         [Test]

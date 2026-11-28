@@ -268,12 +268,26 @@ namespace VuonTra.Game.UI
         /// <summary>How tall the open sheet stands, in canvas units from the bottom of the screen.</summary>
         public float SheetHeight { get; private set; }
         /// <summary>The sheet opens at about 60% of the screen, so the garden stays in view above it.</summary>
-        public const float SheetHalf = ScreenH * 0.6f;
+        public float SheetHalf => Mathf.Min(ScreenH, CanvasHeight) * 0.6f;
         /// <summary>Pulled all the way up it stops under the HUD.</summary>
-        public const float SheetFull = ScreenH - HudCover - 12f;
+        public float SheetFull => CanvasHeight - HudGainFoot - SheetUnderLane;
+        public float CanvasHeight
+        {
+            get
+            {
+                Canvas canvas = _canvas != null ? _canvas.GetComponent<Canvas>() : null;
+                if (canvas == null) return ScreenH;
+                if (canvas.renderMode == RenderMode.WorldSpace) return _canvas.rect.height;
+                Camera eye = canvas.renderMode == RenderMode.ScreenSpaceCamera ? canvas.worldCamera : null;
+                float w = eye != null ? eye.pixelWidth : Screen.width, h = eye != null ? eye.pixelHeight : Screen.height;
+                if (w <= 0f || h <= 0f) return ScreenH;
+                return h / Mathf.Sqrt(w / ScreenW * (h / ScreenH));
+            }
+        }
+        const float SheetUnderLane = 12f;
         const float SheetLeast = 260f, SheetSink = 90f, SheetFling = 1100f, SheetFoot = 196f;
         /// <summary>How far the garden's bottom edge may rise while a sheet is open, so the lowest stations can come above it.</summary>
-        const float SheetLift = SheetHalf - TabCover;
+        float SheetLift => SheetHalf - TabCover;
         /// <summary>The moon pond at the top left of the middle of the strip, where the camera starts from.</summary>
         public static Vector2 PondSpot => Heart + new Vector2(-450f, 430f);
         /// <summary>Nothing that must be read stands further right than this: the canopy's crowns reach in from the edge.</summary>
@@ -4005,9 +4019,11 @@ namespace VuonTra.Game.UI
             }
         }
 
+        public float SheetTop => SheetFull - SafeInsets().y;
+
         void SetSheetHeight(float height)
         {
-            SheetHeight = Mathf.Clamp(height, SheetLeast, SheetFull);
+            SheetHeight = Mathf.Clamp(height, SheetLeast, SheetTop);
             _panel.sizeDelta = new Vector2(0, SheetHeight);
         }
 
@@ -4047,15 +4063,15 @@ namespace VuonTra.Game.UI
         public void ReleaseSheet(float speed = 0f)
         {
             if (!SheetOpen) return;
-            float middle = (SheetHalf + SheetFull) / 2f;
-            if (speed > SheetFling) SnapSheet(SheetFull);
+            float middle = (SheetHalf + SheetTop) / 2f;
+            if (speed > SheetFling) SnapSheet(SheetTop);
             else if (speed < -SheetFling)
             {
                 if (SheetHeight > SheetHalf + 60f) SnapSheet(SheetHalf);
                 else CloseSheet();
             }
             else if (SheetHeight < SheetHalf * 0.8f) CloseSheet();
-            else SnapSheet(SheetHeight > middle ? SheetFull : SheetHalf);
+            else SnapSheet(SheetHeight > middle ? SheetTop : SheetHalf);
         }
 
         /// <summary>A row in the station list was touched: the garden above the sheet slides to that station.</summary>
@@ -4339,7 +4355,7 @@ namespace VuonTra.Game.UI
             if (_shownGardenLevel > 0 && gardenLevel > _shownGardenLevel && Shell.State != ShellState.Title)
             {
                 // A new garden level: say so, and say what it brought.
-                Sfx.Sting();
+                Sfx.GardenLevel();
                 Feel.Moment(L10n.T("moment.garden.title", gardenLevel), L10n.T("moment.garden.sub", (gardenLevel - _shownGardenLevel) * Garden.CloversPerLevel));
                 RectTransform badge = _levelBadge;
                 Tweens.Add(0.5f, t => { if (badge != null) badge.localScale = Vector3.one * (1f + 0.3f * Ease.Pop(t)); });
@@ -4993,7 +5009,7 @@ namespace VuonTra.Game.UI
             int before = Runner.State.Plots;
             if (!Runner.BuyPlot()) return;
             _plotBuy.Press(Tweens);
-            Sfx.Unlock();
+            Sfx.Plot();
             // Name what the new land is for.
             var names = new List<string>();
             for (int i = before; i < Runner.State.Plots && i < Runner.Defs.Count; i++) names.Add(L10n.Station(Runner.Defs[i].Id));
@@ -5627,7 +5643,7 @@ namespace VuonTra.Game.UI
         void PaySale(Vector2 from, BigNum paid, int golden)
         {
             if (paid <= BigNum.Zero && golden <= 0) return;
-            Sfx.Reward();
+            Sfx.Collect();
             Haptics.Light();
             GameCatalog catalog = Runner.Catalog;
             string gained = "+" + paid.Short();
