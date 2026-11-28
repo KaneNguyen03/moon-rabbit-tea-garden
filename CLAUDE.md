@@ -6,6 +6,19 @@ Never add comments to code. No `//`, `/* */`, `///` XML docs, `#` notes or comme
 ## Enforced Rules
 `tools/conventions.py` holds the rules a machine checks: no comments, no procedural animation math or scene searches in `Game`, no new per-frame `Update()`, and no quick-fix workarounds (a deferred frame, `Invoke` by name, `SendMessage`, a swallowed `catch {}`, a disabled warning). It counts them per file, with strings and comments told apart by a small C# lexer, against `tools/conventions.baseline`, which only goes down (`python3 tools/conventions.py --lower`). A Claude hook checks every edit, `.githooks/pre-commit` checks the staged snapshot (`git config core.hooksPath .githooks`), `tools/verify.sh` runs it first, and CI runs it with the Core tests (`tools/ci/core-tests.sh`, the pure-C# tests without Unity; its last line prints the count). When a check fails, fix the cause; a workaround copied once becomes the pattern everyone copies.
 
+## Studio Workflow On This Project
+Every agent works through the Claude Code Game Studios skills in `.claude/skills` (`docs/studio/HUONG-DAN-STUDIO.md` §7 has the full map). One GitHub issue is one story is one PR:
+
+| How we run | Studio step | Done when |
+|---|---|---|
+| Vietnamese GitHub issue enters the week | `/sprint-plan` puts it in `production/sprint-status.yaml`; `/create-stories` writes `production/epics/<epic>/story-<issue>-<slug>.md` with `> **GitHub**: …#<issue>`; the issue gets a `Spec:` line | The story holds the acceptance criteria; the issue keeps discussion, pictures and sign-off |
+| Coordinator briefs a builder from `docs/studio/brief-builder.md` | `/story-readiness <story>` | READY |
+| Builder worker: one branch, one PR, `Refs #<issue>` | `/dev-story <story>` (story In Progress), then `/smoke-check` per `production/qa/smoke-tests.md` (story In Review) | PR has the AC table with real output, the commands left for Unity, and no FAIL |
+| Separate Opus QA briefed from `docs/studio/brief-qa.md` | `/code-review` on the diff, the story's cases in `production/qa/qa-plan-sprint-<NN>-*.md`, `visual-critic-gate` on QA's own shots in `docs/anh/qa/<issue>/` | PR comment `## QA review @ <SHA>` with `Verdict: APPROVED` |
+| Merge on green CI and QA `APPROVED` | `/story-done <story>` (story Complete, sprint-status `done`); issue gets `chờ-PO-duyệt` | The owner signs off on the issue; `PO-trả-lại` puts the story back to In Progress |
+
+No builder starts on an issue that has no story in the current sprint; add it with `/sprint-plan update` first. A check that needs Unity and could not run (light mode, gate busy) is `NOT ASSESSED`, never PASS, and a visual or UI story does not merge on it.
+
 ## Checking Your Work
 Measured on this Mac on 26 Nov 2026, unless a row says otherwise.
 

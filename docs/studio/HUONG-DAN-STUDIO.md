@@ -17,7 +17,7 @@ Studio (Donchitos/Claude-Code-Game-Studios 1.3.0) đã cài ở `.claude/skills`
 | Nhật ký bàn giao cho PO | `docs/bao-cao-po.md` (giữ như cũ) |
 | Cấu hình studio | `project.yaml` (rigor `standard`, automation `guided`, engine Unity 6000.6.10f1) |
 
-Bản đồ đầy đủ: [design/gdd/systems-index.md](../../design/gdd/systems-index.md). Kế hoạch di trú còn mở: [adoption-plan-2026-11-26.md](adoption-plan-2026-11-26.md).
+Bản đồ đầy đủ: [design/gdd/systems-index.md](../../design/gdd/systems-index.md). Kế hoạch di trú còn mở: [adoption-plan-2026-11-28.md](adoption-plan-2026-11-28.md) (bản trước: [26/11](adoption-plan-2026-11-26.md)). Luồng một việc từ issue tới gộp: §7.
 
 ## 2. Mỗi session làm gì
 
@@ -91,7 +91,8 @@ Khi giao builder hoặc QA Opus, bắt đầu từ [brief-builder.md](brief-buil
 | mở, trong sprint | `Ready` | `/create-stories` |
 | `cần-chủ-project` hoặc `question` | `Blocked — BLOCKED: cần chủ project` | người gắn nhãn |
 | mở, đang làm | `In Progress` | `/dev-story` |
-| `chờ-PO-duyệt` | `Complete` | `/story-done` + B gắn nhãn |
+| PR mở, chờ QA Opus | `In Review` | builder, sau `/smoke-check` |
+| PR gộp (CI xanh, QA `APPROVED`), nhãn `chờ-PO-duyệt` | `Complete` | `/story-done`, do session gộp chạy |
 | `PO-trả-lại` | `In Progress` | B, khi nhận lại |
 | đóng (QA D) | `Complete` (giữ) | D đóng issue, không sửa file |
 | `bug`, `QA` | story `Type: Logic` hoặc `Visual/Feel` như việc thường | — |
@@ -133,3 +134,30 @@ Chi tiết thiếu gì để qua mốc: [production/gate-checks/2026-11-26-produ
 - 9 GDD và 5 ADR là **reverse-documented**: ghi điều code đang làm. Câu `INTENT UNKNOWN` chờ chủ dự án; sau khi trả lời mới `/design-review` và đổi sang `Approved`.
 - ADR để ở `docs/architecture/` (nơi studio đọc), các tài liệu chuyển đổi khác ở `docs/studio/`.
 - `project.stage: Production` đặt bằng `.claude/scripts/set-stage.sh` theo yêu cầu điều phối (sửa auto-detect, không qua gate); từ giờ chỉ `/gate-check` đổi nó.
+
+## 7. Luồng một việc: issue → story → builder → QA Opus → gộp
+
+Viết 28/11/2026 (#219). Đây là cách quy trình studio khớp với cách dự án thật sự chạy: một issue một PR, builder và QA Opus là hai worker riêng do điều phối giao, gộp khi CI xanh và QA đạt. Brief giao việc lấy từ [brief-builder.md](brief-builder.md) và [brief-qa.md](brief-qa.md) (PR #210, #205); luồng dưới đây không thay mẫu brief, chỉ nói bước nào của studio nằm ở đâu. `CLAUDE.md` mục "Studio Workflow On This Project" là bản tóm tắt.
+
+| # | Cách dự án chạy | Bước studio | Ai | Ra gì | Story `Status` / sprint-status |
+|---|---|---|---|---|---|
+| 1 | Issue tiếng Việt từ mẫu `.github/ISSUE_TEMPLATE/` | — (`/bug-report` cho thân issue lỗi) | ai thấy việc | issue có tiêu chí nghiệm thu | chưa có file |
+| 2 | Issue vào tuần làm | `/sprint-plan new` (đầu tuần) hoặc `/sprint-plan update` (giữa tuần) | điều phối | hàng trong `production/sprint-status.yaml` | `ready-for-dev` |
+| 3 | Viết spec | `/create-stories <epic>` (epic chưa có thì `/create-epics` trước); việc nhỏ thì `/quick-design` nhúng vào story | điều phối | `production/epics/<epic>/story-<issue>-<slug>.md`, dòng `GitHub` trong story, dòng `Spec:` trong issue | `Ready` |
+| 4 | Giao builder | `/story-readiness <story>` | điều phối | READY, hoặc câu hỏi cho chủ project | — |
+| 5 | Builder làm trên một nhánh, một PR, `Refs #n` | `/dev-story <story>` | builder (mẫu `brief-builder.md`) | code, test, ảnh `docs/anh/po-<n>/`, tự chấm `visual-critic-gate` (không thay QA) | `In Progress` / `in-progress` |
+| 6 | Builder bàn giao | `/smoke-check sprint` theo [smoke-tests.md](../../production/qa/smoke-tests.md); test hẹp theo bảng `CLAUDE.md` | builder | bảng AC + bảng lệnh thật trong PR, lệnh Unity còn lại | `In Review` / `review` |
+| 7 | QA Opus độc lập trên checkout riêng | `/code-review` trên diff; ca test của story trong `production/qa/qa-plan-sprint-<NN>-*.md` (`/qa-plan sprint` đầu tuần); `visual-critic-gate` trên ảnh QA tự chụp ở `docs/anh/qa/<n>/`; `/test-evidence-review <story>` khi cần | QA Opus (mẫu `brief-qa.md`) | comment `## QA review @ <SHA>`, `Verdict: APPROVED / CHANGES REQUESTED / NOT ASSESSED` | giữ `In Review` |
+| 8 | `CHANGES REQUESTED` | `/dev-story` lần nữa | builder | commit mới; QA kiểm lại trên SHA mới | `In Progress` rồi `In Review` |
+| 9 | Gộp khi CI `checks` xanh và `Verdict: APPROVED` | `/story-done <story>` | session gộp (B hoặc điều phối) | story `Complete`, sprint-status `done`, issue gắn `chờ-PO-duyệt` | `Complete` / `done` |
+| 10 | Chủ project duyệt hoặc trả lại | — | chủ project | đóng issue, hoặc `PO-trả-lại` | giữ `Complete`, hoặc `In Progress` |
+| 11 | Cuối tuần | `/sprint-status`, `/retrospective`, `/team-qa sprint` | điều phối, QA | sprint mới từ issue còn mở | — |
+
+Luật đi kèm:
+
+- **Không builder nào bắt đầu một issue chưa có story trong sprint.** Việc gấp giữa tuần đi qua bước 2–3 trước (`/sprint-plan update`, `/create-stories`); mất vài phút, không cần chờ đầu tuần.
+- **Story là nguồn tiêu chí duy nhất.** Mẫu brief dẫn tới AC của story; nếu thân issue và story khác nhau, sửa story và ghi lại trong issue.
+- **QA không sửa nhánh, không gộp, không đóng issue**; builder không gộp. Verdict là chữ trong comment, không phải trạng thái review của GitHub.
+- **Light mode** (chủ project đang dùng PC): bước 5–7 chỉ làm phần không cần Unity; phần cần Unity ghi `NOT ASSESSED` kèm lệnh đúng. Story Visual/Feel hay UI không gộp khi ảnh của QA còn `NOT ASSESSED`.
+- **Việc không thuộc game** (tool, tài liệu) vẫn là story trong epic `harness`; story Type `Config/Data` hoặc `Logic`, bằng chứng là test Python của tool.
+- **Ai gộp thì chạy `/story-done`**, kể cả khi gộp nhiều PR một lượt; `production/sprint-status.yaml` không sửa tay.
