@@ -1,62 +1,63 @@
 param(
-  [Parameter(Mandatory = $true)][string]$Project,
+  [Parameter(Mandatory = $true)][string]$Exe,
   [Parameter(Mandatory = $true)][long]$Mask,
   [ValidateSet('Idle', 'BelowNormal')][string]$Priority = 'BelowNormal',
-  [int]$FindSeconds = 180,
-  [int]$PollSeconds = 3
+  [Parameter(Mandatory = $true)][string]$Arguments
 )
 
-$pattern = '-projectpath\s+"?' + [regex]::Escape($Project.TrimEnd('\').ToLowerInvariant()) + '\\?"?(\s|$)'
-$deadline = (Get-Date).AddSeconds($FindSeconds)
-$tree = @{}
-$lowered = @{}
-$root = $null
+$ErrorActionPreference = 'Stop'
 $maskText = '0x{0:X}' -f $Mask
 
-while ($true) {
-  $all = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, Name, CommandLine)
-  if ($null -eq $root) {
-    $root = $all | Where-Object {
-      $_.Name -eq 'Unity.exe' -and $_.CommandLine -and
-      $_.CommandLine.ToLowerInvariant().Contains('-batchmode') -and
-      $_.CommandLine.ToLowerInvariant() -match $pattern
-    } | Select-Object -First 1
-    if ($null -eq $root) {
-      if ((Get-Date) -gt $deadline) {
-        Write-Output "gentle: no batch Unity.exe for $Project appeared in $FindSeconds s; nothing was lowered"
-        exit 1
-      }
-      Start-Sleep -Seconds 1
-      continue
-    }
-    $tree[[int]$root.ProcessId] = $true
-  }
-  if (-not ($all | Where-Object { $_.ProcessId -eq $root.ProcessId })) {
-    Write-Output "gentle: Unity.exe pid $($root.ProcessId) ended"
-    exit 0
-  }
-  $grew = $true
-  while ($grew) {
-    $grew = $false
-    foreach ($process in $all) {
-      $id = [int]$process.ProcessId
-      if (-not $tree.ContainsKey($id) -and $tree.ContainsKey([int]$process.ParentProcessId)) {
-        $tree[$id] = $true
-        $grew = $true
-      }
-    }
-  }
-  foreach ($id in @($tree.Keys)) {
-    if ($lowered.ContainsKey($id)) { continue }
-    $lowered[$id] = $true
-    try {
-      $process = Get-Process -Id $id -ErrorAction Stop
-      $process.PriorityClass = $Priority
-      $process.ProcessorAffinity = [IntPtr]$Mask
-      Write-Output "gentle: $($process.ProcessName) pid $id at $Priority priority on CPU mask $maskText"
-    } catch {
-      Write-Output "gentle: could not lower pid ${id}: $($_.Exception.Message)"
-    }
-  }
-  Start-Sleep -Seconds $PollSeconds
+function Quote-Argument([string]$Text) {
+  if ($Text -ne '' -and $Text -notmatch '[\s"]') { return $Text }
+  return '"' + (($Text -replace '(\\*)"', '$1$1\"') -replace '(\\+)$', '$1$1') + '"'
 }
+
+try {
+  $list = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($Arguments)).TrimEnd("`n").Split("`n")
+  $self = [Diagnostics.Process]::GetCurrentProcess()
+  $self.ProcessorAffinity = [IntPtr]$Mask
+  $self.PriorityClass = $Priority
+} catch {
+  Write-Output "gentle: refused: the launcher could not lower itself to $Priority on CPU mask $maskText ($($_.Exception.Message)), so Unity did not start"
+  exit 75
+}
+
+$info = New-Object Diagnostics.ProcessStartInfo
+$info.FileName = $Exe
+$info.Arguments = ($list | ForEach-Object { Quote-Argument $_ }) -join ' '
+$info.UseShellExecute = $false
+
+try {
+  $unity = [Diagnostics.Process]::Start($info)
+} catch {
+  Write-Output "gentle: refused: Unity.exe did not start ($($_.Exception.Message))"
+  exit 75
+}
+
+try {
+  $unity.PriorityClass = $Priority
+  $unity.ProcessorAffinity = [IntPtr]$Mask
+  $unity.Refresh()
+  $seen = [long]$unity.ProcessorAffinity
+  if ($unity.PriorityClass.ToString() -ne $Priority -or $seen -ne $Mask) {
+    throw ('Windows reports {0} priority on CPU mask 0x{1:X}' -f $unity.PriorityClass, $seen)
+  }
+} catch {
+  if ($unity.HasExited) {
+    Write-Output "gentle: Unity.exe pid $($unity.Id) ended at once with exit code $($unity.ExitCode)"
+    exit $unity.ExitCode
+  }
+  Write-Output "gentle: refused: Unity.exe pid $($unity.Id) could not be held to $Priority on CPU mask $maskText ($($_.Exception.Message)), so it was stopped"
+  try {
+    $unity.Kill()
+  } catch {
+    Write-Output "gentle: stopping Unity.exe pid $($unity.Id) failed too ($($_.Exception.Message))"
+  }
+  exit 75
+}
+
+Write-Output "gentle: Unity.exe pid $($unity.Id) started at $Priority priority on CPU mask $maskText; the processes it starts inherit both"
+$unity.WaitForExit()
+Write-Output "gentle: Unity.exe pid $($unity.Id) ended with exit code $($unity.ExitCode)"
+exit $unity.ExitCode

@@ -189,7 +189,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(ground.Z, World.Rig.Focus.Z, 0.02d);
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void Under_Reduced_Motion_The_Map_Jumps_Straight_To_The_Spot()
         {
             Open(true);

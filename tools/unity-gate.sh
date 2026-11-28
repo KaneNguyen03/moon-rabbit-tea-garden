@@ -33,7 +33,8 @@ usage: tools/unity-gate.sh <priority> <command...>   waits for a Unity slot, the
        tools/unity-gate.sh busy [reason]             the PC is busy (the owner plays): no new run starts, runs holding a slot go on
        tools/unity-gate.sh busy --gentle [reason]    the owner plays, but runs that need no GPU may start gently: tools/test.sh and
                                                      tools/verify.sh --fast start Unity with -nographics, at low priority on about
-                                                     30% of the processors (UNITY_GENTLE_SHARE); shots, builds and full verify wait
+                                                     30% of the processors, efficiency cores first (UNITY_GENTLE_SHARE);
+                                                     shots, builds and full verify wait
        tools/unity-gate.sh free                      the PC is free again: waiting runs start
        tools/unity-gate.sh history [count]           shows recent finished runs, their wait and hold times
 tools/verify.sh, tools/test.sh and tools/build.sh call this themselves (priority from UNITY_GATE_PRIORITY, default 50).
@@ -166,14 +167,14 @@ busy_problem() {
 
 is_busy() { [ -e "$BUSY" ] || [ -n "$(busy_problem)" ]; }
 
-is_gentle() { [ -z "$(busy_problem)" ] && grep -qx 'level=gentle' <(tr -d '\r' < "$BUSY" 2>/dev/null); }
+is_gentle() { [ -f "$BUSY" ] && [ -z "$(busy_problem)" ] && grep -qx 'level=gentle' <(tr -d '\r' < "$BUSY" 2>/dev/null); }
 
 needs_no_gpu() {
-  local tool=${1##*/} arg fast=0
+  local tool=$1 arg fast=0
   shift
   case "$tool" in
-    test.sh) return 0 ;;
-    verify.sh)
+    tools/test.sh|*/tools/test.sh) return 0 ;;
+    tools/verify.sh|*/tools/verify.sh)
       for arg in "$@"; do
         case "$arg" in
           --fast) fast=1 ;;
@@ -189,28 +190,84 @@ windows_cpus() {
   (cd /mnt/c 2>/dev/null && /mnt/c/Windows/System32/cmd.exe /d /c 'echo %NUMBER_OF_PROCESSORS%' 2>/dev/null) | tr -d '\r '
 }
 
+windows_cpu_classes() {
+  local script="$ROOT/tools/windows/cpu-sets.ps1"
+  [ -f "$script" ] && command -v wslpath >/dev/null 2>&1 || return 1
+  script=$(wslpath -w "$script")
+  (cd /mnt/c 2>/dev/null && timeout 60 /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -NonInteractive \
+    -ExecutionPolicy Bypass -File "$script" 2>/dev/null) | tr -d '\r' | grep -E '^[0-9]+ [0-9]+$'
+}
+
+cpu_classes() {
+  local cache="$STATE/unity-gate-cpu-classes" found
+  if [ -n "${UNITY_GATE_CPU_CLASSES:-}" ]; then
+    tr ' ' '\n' <<<"$UNITY_GATE_CPU_CLASSES" | tr ':' ' ' | grep -E '^[0-9]+ [0-9]+$'
+    return
+  fi
+  [ -z "${UNITY_GATE_CPUS:-}" ] || return 1
+  if [ -s "$cache" ]; then cat "$cache"; return; fi
+  on_wsl || return 1
+  found=$(windows_cpu_classes) || return 1
+  [ -n "$found" ] || return 1
+  printf '%s\n' "$found" > "$cache.$$" 2>/dev/null && mv -f "$cache.$$" "$cache" 2>/dev/null
+  printf '%s\n' "$found"
+}
+
+cpu_ranges() {
+  local cpu first= last= out=
+  for cpu in $(sort -n); do
+    if [ -n "$last" ] && [ "$cpu" -eq $((last + 1)) ]; then last=$cpu; continue; fi
+    [ -z "$first" ] || out="$out${out:+,}$first$([ "$first" = "$last" ] || echo "-$last")"
+    first=$cpu; last=$cpu
+  done
+  [ -z "$first" ] || out="$out${out:+,}$first$([ "$first" = "$last" ] || echo "-$last")"
+  printf '%s' "$out"
+}
+
 gentle_mask() {
-  local cpus share use
-  cpus="${UNITY_GATE_CPUS:-}"
-  [ -n "$cpus" ] || ! on_wsl || cpus=$(windows_cpus)
-  case "$cpus" in ''|*[!0-9]*|0) return 1 ;; esac
-  [ "$cpus" -le 62 ] || cpus=62
+  local classes cpus share use picked kinds lowest how mask=0 cpu
   share="${UNITY_GENTLE_SHARE:-30}"
   case "$share" in ''|*[!0-9]*) share=30 ;; esac
-  use=$(((cpus * share + 50) / 100))
-  [ "$use" -ge 1 ] || use=1
-  [ "$use" -le "$cpus" ] || use=$cpus
-  printf '%s %s %s\n' "$(( ((1 << use) - 1) << (cpus - use) ))" "$use" "$cpus"
+  if classes=$(cpu_classes) && classes=$(awk '$1 < 62' <<<"$classes") && [ -n "$classes" ]; then
+    cpus=$(wc -l <<<"$classes" | tr -d ' ')
+    use=$(((cpus * share + 50) / 100)); [ "$use" -ge 1 ] || use=1; [ "$use" -le "$cpus" ] || use=$cpus
+    picked=$(sort -k2,2n -k1,1nr <<<"$classes" | head -n "$use")
+    kinds=$(cut -d' ' -f2 <<<"$classes" | sort -u | wc -l | tr -d ' ')
+    lowest=$(cut -d' ' -f2 <<<"$classes" | sort -n | head -1)
+    if [ "$kinds" -le 1 ]; then how="one core type, highest-numbered"
+    elif [ -z "$(awk -v low="$lowest" '$2 != low' <<<"$picked")" ]; then how="efficiency cores only"
+    else how="every efficiency core, then the lowest class"; fi
+    picked=$(cut -d' ' -f1 <<<"$picked")
+  else
+    cpus="${UNITY_GATE_CPUS:-}"
+    [ -n "$cpus" ] || ! on_wsl || cpus=$(windows_cpus)
+    case "$cpus" in ''|*[!0-9]*|0) return 1 ;; esac
+    [ "$cpus" -le 62 ] || cpus=62
+    use=$(((cpus * share + 50) / 100)); [ "$use" -ge 1 ] || use=1; [ "$use" -le "$cpus" ] || use=$cpus
+    picked=$(seq $((cpus - use)) $((cpus - 1)))
+    how="highest-numbered, core types unknown"
+  fi
+  for cpu in $picked; do mask=$((mask | (1 << cpu))); done
+  printf '%s %s %s %s %s\n' "$mask" "$use" "$cpus" "$(cpu_ranges <<<"$picked")" "$how"
 }
 
 gentle_terms() {
-  local mask use cpus
-  if read -r mask use cpus < <(gentle_mask); then
-    printf -- '-nographics, %s priority, CPUs %s-%s (mask 0x%X, %s of %s logical processors)' "${UNITY_GENTLE_PRIORITY:-BelowNormal}" \
-      "$((cpus - use))" "$((cpus - 1))" "$mask" "$use" "$cpus"
+  local mask use cpus list how
+  if read -r mask use cpus list how < <(gentle_mask); then
+    printf -- '-nographics, %s priority, CPUs %s (mask 0x%X, %s of %s logical processors, %s)' "${UNITY_GENTLE_PRIORITY:-BelowNormal}" \
+      "$list" "$mask" "$use" "$cpus" "$how"
+  elif [ -n "${UNITY_EXE:-}" ]; then
+    printf -- 'nothing: Windows gave no processor count, so Unity.exe cannot be held to a CPU mask and gentle runs wait'
   else
     printf -- '-nographics, no CPU limit on this machine'
   fi
+}
+
+gentle_ready() {
+  GENTLE_PROBLEM=
+  [ -n "${UNITY_EXE:-}" ] || return 0
+  if ! gentle_mask >/dev/null; then GENTLE_PROBLEM="Windows gave no processor count, so Unity.exe cannot be held to a CPU mask"; return 1; fi
+  if [ ! -f "$ROOT/tools/windows/gentle-unity.ps1" ]; then GENTLE_PROBLEM="tools/windows/gentle-unity.ps1 is missing"; return 1; fi
 }
 
 busy_line() {
@@ -363,7 +420,7 @@ run() {
     echo "unity-gate: cannot see other processes or cannot write the queue in $STATE, so the command did not run. The Claude Code sandbox causes both; run the command outside it." >&2
     exit 73
   fi
-  local name save stamp code waited limit told=0 gentle=0 mask use cpus
+  local name save stamp code waited limit told=0 gentle=0 unready=0 mask use cpus list how
   command="$*"
   save="${UNITY_GATE_SAVE:-}"
   [ -n "$save" ] || save=$(player_save) || exit 1
@@ -379,10 +436,14 @@ run() {
   : > "$entry"
   echo "unity-gate: queued at priority $priority; tools/unity-gate.sh status shows the queue" >&2
   while true; do
-    gentle=0
-    if is_gentle && needs_no_gpu "$@"; then gentle=1; fi
+    gentle=0; unready=0
+    if is_gentle && needs_no_gpu "$@"; then
+      if gentle_ready; then gentle=1; else unready=1; fi
+    fi
     if is_busy && [ $gentle -eq 0 ]; then
-      if [ $told -eq 0 ] && is_gentle; then
+      if [ $told -eq 0 ] && [ $unready -eq 1 ]; then
+        echo "unity-gate: waiting, $(busy_line); gentle mode cannot start \"$*\" lowered: $GENTLE_PROBLEM. It waits for tools/unity-gate.sh free" >&2
+      elif [ $told -eq 0 ] && is_gentle; then
         echo "unity-gate: waiting, $(busy_line); gentle mode starts only runs that need no GPU (tools/test.sh, tools/verify.sh --fast), not \"$*\"; tools/unity-gate.sh free lets it go" >&2
       elif [ $told -eq 0 ]; then
         echo "unity-gate: waiting, $(busy_line); tools/unity-gate.sh free lets runs go" >&2
@@ -411,7 +472,7 @@ run() {
   echo "unity-gate: slot after $(span $((running_since - started)))" >&2
   if [ $gentle -eq 1 ]; then
     export UNITY_GENTLE=1
-    if read -r mask use cpus < <(gentle_mask); then export UNITY_GENTLE_MASK=$mask; else unset UNITY_GENTLE_MASK; fi
+    if read -r mask use cpus list how < <(gentle_mask); then export UNITY_GENTLE_MASK=$mask; else unset UNITY_GENTLE_MASK; fi
     echo "gentle=$(gentle_terms)" >> "$INFO/$$"
     echo "unity-gate: gentle run ($(busy_line)): Unity starts with $(gentle_terms); tests marked [Category(\"Graphics\")] are skipped" >&2
   fi

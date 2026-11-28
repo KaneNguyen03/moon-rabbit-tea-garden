@@ -28,12 +28,13 @@ STARTED=$SECONDS
 RESULTS="$PWD/Logs/TestResults-filter.xml"
 LOG="$PWD/Logs/test-filter.log"
 mkdir -p Logs
-rm -f "$RESULTS"
+rm -f "$RESULTS" "$LOG"
 PLAYER_DIR=$(player_dir) || exit 1
 "$UNITY" -batchmode -projectPath "$PWD" -runTests -testPlatform EditMode -testFilter "$FILTER" ${CATEGORY[@]+"${CATEGORY[@]}"} -testResults "$RESULTS" -logFile "$LOG" >/dev/null 2>&1
 rm -f "$PLAYER_DIR/TestResults.xml" "$PLAYER_DIR/PerformanceTestResults.json"
-cs=$(grep -E "error CS[0-9]+" "$LOG" | head -5)
+cs=$(grep -E "error CS[0-9]+" "$LOG" 2>/dev/null | head -5)
 if [ -n "$cs" ]; then printf '%s\n' "$cs" >&2; echo "test: FAIL (compile errors, see Logs/test-filter.log)"; exit 1; fi
+if [ ! -f "$RESULTS" ] && refusal=$(gentle_refusal); then echo "test: FAIL ($refusal; see Logs/gentle-unity.log)"; exit 75; fi
 if [ ! -f "$RESULTS" ]; then echo "test: FAIL (no results, see Logs/test-filter.log)"; exit 1; fi
 sum=$(grep -o 'total="[0-9]*" passed="[0-9]*" failed="[0-9]*"' "$RESULTS" | head -1)
 total=$(sed -E 's/.*total="([0-9]+)".*/\1/' <<<"$sum"); passed=$(sed -E 's/.*passed="([0-9]+)".*/\1/' <<<"$sum"); failed=$(sed -E 's/.*failed="([0-9]+)".*/\1/' <<<"$sum")
