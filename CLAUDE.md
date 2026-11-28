@@ -52,7 +52,7 @@ All game work now runs on the owner's PC: Orca and Claude Code in WSL2 (Ubuntu),
 - **Core tests.** WSL has no .NET SDK. Use the one inside Unity: `DOTNET=/mnt/d/Unity/Editors/6000.6.10f1/Editor/Data/DotNetSdk/dotnet.exe tools/ci/core-tests.sh` (outside the sandbox), or let CI run them on push.
 - **PlayerPrefs.** The Editor's PlayerPrefs live in the Windows registry, shared by every checkout and every parallel run. A test that reads a pref another run writes flakes (#188, #191). Tests that depend on the real clock (`DateTime.Now`) flake by the hour (#166, #179). Name these when a run fails, and do not count them against a change that does not touch them.
 - **Push.** Use `gh` as the credential helper: `git -c credential.helper='!gh auth git-credential' push -u origin <branch>`.
-- **Times.** A fresh worktree imports for 144–275 s and grows a Library of about 3.7 GB. QA runs held the gate 18–30 minutes (#185 to #197); give waits a limit with `UNITY_GATE_MAX_WAIT`.
+- **Times.** A fresh worktree imports for 144–275 s and grows a Library of about 3.7 GB. QA runs held the gate 18–30 minutes (#185 to #197); give waits a limit with `UNITY_GATE_MAX_WAIT`. `tools/unity-gate.sh status` shows the live queue; `tools/unity-gate.sh history` shows recent finished waits and holds.
 
 ## Unity Anti-Slop Rules
 1. **No Procedural Animation Math:** Never animate character limbs, props, or poses via `Mathf.Sin`/`Lerp` in C#. Use Unity `Animator`, `.anim` clips, or `2D Bone Rigging`.

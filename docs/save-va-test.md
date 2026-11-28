@@ -41,6 +41,7 @@ Mọi checkout dùng chung một máy Mac, nên mọi lần chạy Unity xếp c
 | `tools/unity-gate.sh <ưu tiên> <lệnh>` | Chờ tới lượt rồi chạy lệnh. Số nhỏ đi trước; cùng số thì ai tới trước đi trước |
 | `UNITY_GATE_PRIORITY=5 tools/verify.sh` | Đổi mức ưu tiên của một tool (mặc định 50) |
 | `UNITY_GATE_MAX_WAIT=1800 tools/test.sh <bộ lọc>` | Bỏ cuộc với mã thoát 75 nếu sau số giây đó chưa có lượt; lệnh không chạy |
+| `tools/unity-gate.sh history [số dòng]` | In các lần chạy đã xong, kể cả lần bỏ cuộc vì `UNITY_GATE_MAX_WAIT` (`gave up`, mã 75) và lần bị ngắt khi đang chờ hay đang chạy: chờ bao lâu (gồm cả lúc cờ PC bận giữ), giữ bao lâu, mã thoát, mức ưu tiên, checkout, lệnh, cùng tổng thời gian chờ/giữ trong các dòng đó. Nhật ký ở `/tmp/unity-gate-history.tsv` (hoặc `$UNITY_GATE_STATE`), mất khi máy khởi động lại |
 | `tools/unity-gate.sh busy [lý do]` / `free` | Đánh dấu PC đang bận (chủ project chơi game) / rảnh lại. Khi có tệp cờ, gate không cho lần chạy mới nào bắt đầu, lần đang giữ lượt vẫn chạy tiếp, `status` in dòng `HOLD:`. Tệp cờ: `UNITY_GATE_BUSY`, nếu không thì `D:\Projects\.pc-busy` (`/mnt/d/Projects/.pc-busy`) khi chạy trong WSL, `/tmp/unity-gate-busy` trên Mac. Nếu không kiểm được thư mục chứa cờ (ổ D: chưa mount, thiếu thư mục, không có quyền đọc) thì gate coi như PC bận và giữ mọi lần chạy mới, `status` in lý do. Từ Windows: bấm đúp `tools/windows/pc-busy.cmd` và `pc-free.cmd` |
 
 Gate bảo đảm:
