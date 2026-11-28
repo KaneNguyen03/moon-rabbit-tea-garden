@@ -2,7 +2,7 @@
 
 > **Status**: Under Review
 > **Created**: 2026-11-26
-> **Last Updated**: 2026-11-28 (#217: cột Layer, GDD Lưu vườn, Âm thanh và rung, Chuyện đêm qua; hàng 14–16)
+> **Last Updated**: 2026-11-29 (#217: cột Layer, GDD Lưu vườn, Âm thanh và rung, Chuyện đêm qua; hàng 14–16; GDD hàng 2 và 11 theo #175, #176 đã gộp)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---
@@ -27,14 +27,14 @@ Game idle/cozy màn dọc: vòng 30 giây là chạm trạm, thu cà rốt, nân
 | 8 | Trò nhỏ | Feature | Gameplay | Alpha | In Review | design/gdd/tro-choi-nho.md | Trạm và thu nhập, Mở rộng vườn |
 | 9 | Mưa và lễ hội | Feature | Gameplay | Alpha | In Review | design/gdd/mua-va-le-hoi.md | Trạm và thu nhập, Thỏ, Tiệm, Nhiệm vụ |
 | 10 | Lưu vườn | Foundation | Persistence | MVP | In Review | design/gdd/luu-vuon.md | — |
-| 11 | Hướng dẫn và người mới (inferred) | Feature | Meta | Vertical Slice | Not Started | — (một phần trong nhiem-vu-ngay-tuan-thang.md: `Newcomer`; thẻ giới thiệu `Intros` trong các GDD trò nhỏ, mùa, tiệm; #175 ở PR #183 dời thẻ khỏi 10 phút đầu) | Nhiệm vụ |
+| 11 | Hướng dẫn và người mới (inferred) | Feature | Meta | Vertical Slice | Not Started | — (một phần trong nhiem-vu-ngay-tuan-thang.md: `Newcomer`; thẻ giới thiệu `Intros` trong các GDD trò nhỏ, mùa, tiệm; #175 (PR #183, đã gộp) giữ thẻ tới 420 s chơi, xem tro-choi-nho.md) | Nhiệm vụ |
 | 12 | Cảnh vườn 2.5D | Presentation | UI | Vertical Slice | In Progress | — (chuẩn ở [docs/de-xuat-2-5d.md](../../docs/de-xuat-2-5d.md), ADR-0005, ADR-0006; epic `production/epics/vuon-2-5d`) | Mở rộng vườn và bản đồ |
 | 13 | Âm thanh và rung | Presentation | Audio | Alpha | In Review | design/gdd/am-thanh-va-rung.md | Mưa và lễ hội, Trạm và thu nhập |
 | 14 | Chuyện đêm qua | Feature | Progression | Vertical Slice | In Review | design/gdd/chuyen-dem-qua.md | Đi vắng, Thỏ, Lưu vườn |
 | 15 | Việc tiếp theo (#172) | Feature | Meta | Vertical Slice | Not Started | — (chưa có code; epic `production/epics/gan-bo`) | Nhiệm vụ, Trạm và thu nhập |
 | 16 | Điều ước của thỏ (#177) | Feature | Progression | Alpha | Not Started | — (chưa có code; epic `production/epics/gan-bo`) | Thỏ, Trạm và thu nhập |
 
-Tính năng gắn bó đang ở PR mở mở rộng hệ thống có sẵn, không thêm hàng: tính cách và món thích của từng loài (#176, PR #190) và gọi thỏ ưu tiên loài chưa gặp kèm đèn may mắn (#173, PR #180) thuộc hàng 2; dời thẻ giới thiệu (#175, PR #183) thuộc hàng 11. Mỗi PR đó sửa GDD của hàng tương ứng trước khi gộp (tiêu chí trong story của sprint 2).
+Tính năng gắn bó mở rộng hệ thống có sẵn, không thêm hàng. Tính cách và món thích của từng loài (#176, PR #190, gộp ở `3b0358a`) thuộc hàng 2. Dời trò nhỏ và thẻ giới thiệu ra khỏi những phút đầu (#175, PR #183, gộp ở `fe9a964`) thuộc hàng 11 và các GDD có `Intros`. Hai PR này gộp ngày 28/11 mà không sửa `design/`, nên ngày 29/11 các GDD được viết lại theo code đã gộp: [tho-va-so-suu-tam.md](tho-va-so-suu-tam.md) mục 3.12 (tính cách) và 3.11 (cấp của việc Tuần đầu), [tro-choi-nho.md](tro-choi-nho.md) (Lá cấp 7, Đom đóm cấp 9, thẻ chờ 420 s), [tiem-va-ca-rot-vang.md](tiem-va-ca-rot-vang.md) (nút hũ cấp 6). Gọi thỏ ưu tiên loài chưa gặp kèm đèn may mắn (#173, PR #180) còn mở và thuộc hàng 2; PR đó sửa GDD hàng 2 trước khi gộp (tiêu chí trong story của sprint 2).
 ---
 
 ## Dependency Map

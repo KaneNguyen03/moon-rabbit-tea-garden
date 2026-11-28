@@ -120,7 +120,8 @@ Chuẩn mức ghim bằng test: đỉnh mỗi clip dưới −3 dB, không clip 
 - [x] Nhạc theo giờ và mùa; chọn cố định được giữ; đổi bài mờ 1 giây; chợ phiên thêm lớp — `SeasonSoundTests.*` (11 test), `StationSoundTests.Auto_Plays_Daybreak_From_Five_To_Five_And_The_Moon_The_Rest`, `The_Three_Tunes_Are_Different_Loops_And_The_Clock_Picks_In_Auto`, `The_Tune_Pill_Cycles_Through_The_Four_Choices_And_Is_Kept`.
 - [x] Tiếng trạm: mọi trạm có vòng 4–6 giây; chỉ zoom gần; trạm vừa chạm được nghe; đan chéo nửa giây, không quá hai vòng; tăng tốc nhanh 10 %; thanh riêng, mặc định 0,5 — `StationSoundTests.*`.
 - [x] Mức vòng trạm và tiếng ao — `SoundLevelTests.No_Station_Loop_Hisses_Above_Four_Kilohertz`, `At_The_Default_Sliders_A_Station_Loop_Sits_At_Or_Under_The_Music`, `The_Low_Pond_Sounds_Reach_Up_Where_A_Phone_Plays`.
-- [ ] Rung: chưa thấy test riêng cho `Haptics` (chỉ dùng `FakeHapticMotor` trong test màn hình). `INTENT UNKNOWN` — cần một test ghim 12/28 ms và công tắc.
+- [x] Rung: công tắc tắt thì không xung nào tới máy rung, và trong Editor máy rung là bản giả đếm xung nhẹ/vừa, ghim `Haptics.MediumMilliseconds` (28 ms) — `JuiceTests.Switched_Off_Haptics_Reach_No_Motor`, `JuiceTests.The_Editor_Uses_A_Fake_Motor_That_Counts`.
+- [ ] Rung nhẹ 12 ms: chưa test nào ghim `Haptics.LightMilliseconds`.
 
 ## Open Questions and Follow-Up Work
 
