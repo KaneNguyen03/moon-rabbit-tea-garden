@@ -136,7 +136,7 @@ namespace VuonTra.EditorTools
             {
                 float dx = (u - 0.5f) * 1.9f, dy = (v - 0.46f) * 2.2f;
                 float d = Mathf.Sqrt(dx * dx + dy * dy);
-                float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d - 0.72f) / 0.75f)) * 0.22f;
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d - 0.72f) / 0.75f)) * 0.2f;
                 return new Color(edge.r, edge.g, edge.b, a);
             });
 
