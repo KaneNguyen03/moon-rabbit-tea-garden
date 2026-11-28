@@ -16,7 +16,7 @@ QA kiểm lại độc lập một PR. Không sửa code, push, merge, đóng is
 1. Đọc issue, story/AC, diff và CLAUDE.md trước output của builder. Ghi SHA. Nếu head đổi trong lúc review, dừng và báo lại.
 2. Kiểm từng AC bằng file:line và output tự chạy. Không chấp nhận “builder đã chạy” làm bằng chứng QA. Chạy lệnh hẹp nhất chứng minh AC, rồi mở rộng theo rủi ro và khu vực bị chạm.
 3. Với PC normal mode: worktree QA trên D: từ WSL git, gate với `UNITY_GATE_MAX_WAIT`. Với light mode: không Unity/build/render/heavy job; ghi các lệnh còn lại, kết luận phần cần Unity là **NOT ASSESSED**.
-4. Với hình: tự render base và head cùng frame, size, ngôn ngữ, clock/seed/prefs. Chạy `visual-critic-gate` trên ảnh của QA trước khi xem verdict builder. Visual chưa render/chấm là **NOT ASSESSED**, không APPROVED.
+4. Với hình: tự render base và head cùng frame, size, ngôn ngữ, clock/seed/prefs. Lưu ảnh và sheet của QA ở `docs/anh/qa/<n>/` (thư mục `visual-critic-gate` dùng), không bỏ vào `docs/anh/po-<n>/` của builder. Chạy `visual-critic-gate` trên ảnh của QA trước khi xem verdict builder. Visual chưa render/chấm là **NOT ASSESSED**, không APPROVED.
 5. Known failure chỉ được loại trừ khi tái hiện trên base cùng môi trường hoặc có bằng chứng hiện hành cùng full test name và lỗi. Không dùng issue cũ như miễn trừ chung; lỗi mới vẫn chặn.
 6. Sau khi chạy Unity: kiểm `git status`; chỉ trả file Unity rewrite đã chứng minh không thuộc PR. Không reset/clean cả checkout, không ghi save/PlayerPrefs thật để “làm xanh”.
 7. Review bằng comment PR, không sửa branch. Nếu có lỗi do Unity/tooling/quyền chặn, ghi cụ thể lệnh, exit code và phần chưa đánh giá.
@@ -52,4 +52,4 @@ QA kiểm lại độc lập một PR. Không sửa code, push, merge, đóng is
 <lệnh Unity/visual còn để lại>
 ```
 
-Chỉ dùng APPROVED khi mọi AC cần thiết PASS bằng bằng chứng tự kiểm và không còn finding chặn. Thiếu bằng chứng do light mode thì dùng NOT ASSESSED.
+`Verdict` là chữ trong comment, không phải trạng thái review của GitHub: QA chỉ đăng comment, không bấm Approve hay Request changes. Chỉ dùng APPROVED khi mọi AC cần thiết PASS bằng bằng chứng tự kiểm và không còn finding chặn. Thiếu bằng chứng do light mode thì dùng NOT ASSESSED.

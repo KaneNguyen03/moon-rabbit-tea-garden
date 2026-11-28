@@ -29,6 +29,7 @@ Of the four Unity rows only the area tests ran for this table: `tools/test.sh --
 | `tools/unity-gate.sh` or a tool that starts Unity | Rules and `python3 -I tools/test_unity_gate.py` (24 s, no Unity, outside the sandbox) |
 | `Assets/VuonTra/Core` or a pure test | Rules and Core tests |
 | `tools/test.sh` or `tools/test-areas.tsv` | Rules and `python3 -I tools/test_test_areas.py` (1 s) |
+| `tools/worktree.py` | Rules and `python3 -I tools/test_worktree.py` (2 s, no Unity) |
 | `Game`, `Editor`, a screen test, assets | Rules, Core tests, `tools/test.sh --changed`, then fast verify before merge |
 | A round of merges on `main`, or a release | Full verify |
 

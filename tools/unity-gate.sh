@@ -12,8 +12,16 @@ HISTORY="$STATE/unity-gate-history.tsv"
 POLL="${UNITY_GATE_POLL:-5}"
 MAX_WAIT="${UNITY_GATE_MAX_WAIT:-0}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PC_DIR="${UNITY_GATE_PC_DIR:-/mnt/d/Projects}"
+on_wsl() {
+  case "${UNITY_GATE_WSL:-}" in
+    0) return 1 ;;
+    '') grep -qi microsoft /proc/version 2>/dev/null ;;
+    *) return 0 ;;
+  esac
+}
 if [ -n "${UNITY_GATE_BUSY:-}" ]; then BUSY="$UNITY_GATE_BUSY"
-elif [ -d /mnt/d/Projects ]; then BUSY=/mnt/d/Projects/.pc-busy
+elif on_wsl; then BUSY="$PC_DIR/.pc-busy"
 else BUSY="$STATE/unity-gate-busy"; fi
 . "$ROOT/tools/unity-env.sh"
 
@@ -144,45 +152,62 @@ span() {
 
 age() { echo $(($(date +%s) - $(file_time "$1" 2>/dev/null || date +%s))); }
 
-is_busy() { [ -e "$BUSY" ]; }
+busy_problem() {
+  local dir
+  [ -e "$BUSY" ] && return 0
+  dir=$(dirname "$BUSY")
+  if [ ! -d "$dir" ]; then printf 'its folder %s is missing or cannot be reached' "$dir"
+  elif ! ls "$dir" >/dev/null 2>&1; then printf 'its folder %s cannot be read' "$dir"; fi
+}
+
+is_busy() { [ -e "$BUSY" ] || [ -n "$(busy_problem)" ]; }
 
 busy_line() {
-  local reason
+  local reason problem
+  problem=$(busy_problem)
+  if [ -n "$problem" ]; then
+    printf 'the busy flag %s cannot be checked (%s), so the gate holds every new run as if the PC were busy; fix the folder or set UNITY_GATE_BUSY' "$BUSY" "$problem"
+    return 0
+  fi
   reason=$(head -1 "$BUSY" 2>/dev/null | tr -d '\r' | sed 's/[[:space:]]*$//')
   printf 'the PC is busy (%s) for %s: %s' "${reason:-no reason given}" "$(span "$(age "$BUSY")")" "$BUSY"
 }
 
 busy() {
   local reason="${*:-busy}"
-  printf '%s\n' "$reason" > "$BUSY" || exit 1
+  if ! printf '%s\n' "$reason" > "$BUSY" 2>/dev/null; then
+    echo "unity-gate: cannot write the busy flag $BUSY; the gate still holds new runs while its folder cannot be checked" >&2
+    exit 1
+  fi
   echo "unity-gate: $(busy_line)"
   echo "  no new Unity run starts until tools/unity-gate.sh free; runs already holding a slot go on"
 }
 
 free() {
-  if is_busy; then rm -f "$BUSY" || exit 1; echo "unity-gate: the PC is free again; waiting runs start ($BUSY removed)"
+  if [ -n "$(busy_problem)" ]; then echo "unity-gate: $(busy_line)" >&2; exit 1
+  elif is_busy; then rm -f "$BUSY" || exit 1; echo "unity-gate: the PC is free again; waiting runs start ($BUSY removed)"
   else echo "unity-gate: the PC was not marked busy ($BUSY)"; fi
 }
 
 clean_field() { printf '%s' "$1" | tr '\t\r\n' '   '; }
 
 record_run() {
-  local priority=$1 queued=$2 started=$3 ended=$4 code=$5 command=$6
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$ended" "$priority" "$((started - queued))" "$((ended - started))" "$code" \
-    "$(clean_field "$PWD")" "$(clean_field "$command")" "$$" >> "$HISTORY" 2>/dev/null || true
+  local priority=$1 queued=$2 started=$3 ended=$4 code=$5 command=$6 outcome=$7
+  { { printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$ended" "$priority" "$((started - queued))" "$((ended - started))" "$code" \
+    "$(clean_field "$PWD")" "$(clean_field "$command")" "$$" "$outcome"; } >> "$HISTORY"; } 2>/dev/null || true
 }
 
 history() {
-  local count=${1:-20} rows wait_total=0 hold_total=0 finished priority waited held code checkout command pid
+  local count=${1:-20} rows wait_total=0 hold_total=0 finished priority waited held code checkout command pid outcome
   case "$count" in ''|*[!0-9]*|0) usage ;; esac
   if [ ! -s "$HISTORY" ]; then echo "unity-gate: no finished runs recorded in $HISTORY"; return 0; fi
   rows=$(tail -n "$count" "$HISTORY")
   echo "unity-gate: last $(printf '%s\n' "$rows" | wc -l | tr -d ' ') finished runs (state in $STATE)"
-  while IFS=$'\t' read -r finished priority waited held code checkout command pid; do
+  while IFS=$'\t' read -r finished priority waited held code checkout command pid outcome; do
     [ -n "$finished" ] || continue
     wait_total=$((wait_total + waited)); hold_total=$((hold_total + held))
-    printf '  %s  waited %s  held %s  exit %s  priority %s  pid %s  %s  $ %s\n' "$(date -d "@$finished" '+%Y-%m-%d %H:%M:%S' 2>/dev/null || date -r "$finished" '+%Y-%m-%d %H:%M:%S')" \
-      "$(span "$waited")" "$(span "$held")" "$code" "$priority" "$pid" "$checkout" "$command"
+    printf '  %s  waited %s  held %s  exit %s  %s  priority %s  pid %s  %s  $ %s\n' "$(date -d "@$finished" '+%Y-%m-%d %H:%M:%S' 2>/dev/null || date -r "$finished" '+%Y-%m-%d %H:%M:%S')" \
+      "$(span "$waited")" "$(span "$held")" "$code" "${outcome:-ran}" "$priority" "$pid" "$checkout" "$command"
   done <<<"$rows"
   echo "total waited $(span "$wait_total"), total held $(span "$hold_total")"
 }
@@ -246,8 +271,24 @@ status() {
   else echo "limit: $limit (battery ${BATTERY:-?}%, AC $([ "${ON_AC:-0}" -gt 0 ] && echo yes || echo no) at ${WATTS:-?} W, swap ${SWAP:-?} MB, memory free ${FREE:-?}%)"; fi
 }
 
+gate_exit() {
+  local code=$1 now outcome
+  [ $HAVE_LOCK -eq 1 ] && unlock
+  if [ "$RECORDED" -eq 0 ]; then
+    now=$(date +%s)
+    if [ -n "$running_since" ]; then outcome="interrupted while running"
+    elif [ "$code" -eq 75 ]; then outcome="gave up"
+    else outcome="interrupted while waiting"; fi
+    record_run "$priority" "$started" "${running_since:-$now}" "$now" "$code" "$command" "$outcome"
+  fi
+  rm -f "$entry" "$RUNNING/$$" "$INFO/$$"
+}
+
+RECORDED=1
+priority= started= entry= running_since= command=
+
 run() {
-  local priority=$1; shift
+  priority=$1; shift
   case "$priority" in ''|*[!0-9]*) usage ;; esac
   [ $# -ge 1 ] || usage
   if holder >/dev/null; then exec "$@"; fi
@@ -255,14 +296,16 @@ run() {
     echo "unity-gate: cannot see other processes or cannot write the queue in $STATE, so the command did not run. The Claude Code sandbox causes both; run the command outside it." >&2
     exit 73
   fi
-  local started entry name save stamp code waited limit told=0 running_since command="$*"
+  local name save stamp code waited limit told=0
+  command="$*"
   save="${UNITY_GATE_SAVE:-}"
   [ -n "$save" ] || save=$(player_save) || exit 1
   started=$(date +%s)
   name="$priority.$started.$$"
   entry="$WAIT/$name"
   printf 'priority=%s\ncheckout=%s\ncommand=%s\nqueued=%s\n' "$priority" "$PWD" "$*" "$started" > "$INFO/$$"
-  trap '[ $HAVE_LOCK -eq 1 ] && unlock; rm -f "$entry" "$RUNNING/$$" "$INFO/$$"' EXIT
+  RECORDED=0
+  trap 'gate_exit $?' EXIT
   trap 'exit 143' TERM
   trap 'exit 130' INT
   trap 'exit 129' HUP
@@ -297,7 +340,8 @@ run() {
   [ -f "$save" ] && cp -p "$save" "$GUARD/$stamp.json"
   "$@"
   code=$?
-  record_run "$priority" "$started" "$running_since" "$(date +%s)" "$code" "$command"
+  RECORDED=1
+  record_run "$priority" "$started" "$running_since" "$(date +%s)" "$code" "$command" ran
   if [ -f "$GUARD/$stamp.json" ] && ! cmp -s "$save" "$GUARD/$stamp.json"; then
     [ -f "$save" ] && cp -p "$save" "$GUARD/$stamp.after.json"
     echo "$(date) PRIO $priority: player save changed during the run (kept both copies, save NOT touched)" >> "$GUARD/changed.log"

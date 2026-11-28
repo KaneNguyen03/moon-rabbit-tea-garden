@@ -1,4 +1,6 @@
 import argparse
+import fnmatch
+import json
 import os
 import shutil
 import subprocess
@@ -13,8 +15,15 @@ python3 -I tools/worktree.py new <name> [--branch B] [--from REF] [--warm]
 python3 -I tools/worktree.py clean [--yes] [--all] [--min-age-hours H]
     lists worktrees under <root> and says which are finished: HEAD already in origin/main, no
     changes, no Unity lockfile, not used for H hours (default 12). Removes them only with --yes.
-    Never the main checkout, never the checkout it runs in. --all looks outside <root> too.
+    Never the main checkout, the checkout it runs in, an Orca workspace, a checkout a process works in,
+    or the head of an open pull request. --all also lists worktrees outside <root>.
 <root> is MRTG_WT_ROOT, else /mnt/d/Projects/mrtg-wt on the PC, else mrtg-wt next to the main checkout."""
+
+
+REGENERATED = ("Library", "Temp", "Obj", "obj", "Logs", "UserSettings", "MemoryCaptures", "Recordings",
+               ".vs", ".vscode", ".idea", "__pycache__", "*.csproj", "*.sln", "*.slnx", "*.suo", "*.user",
+               "*.pidb", "*.booproj", "*.unityproj", "TestResults*.xml", "PerformanceTestResults.json",
+               "*.pyc", ".DS_Store")
 
 
 class Refused(Exception):
@@ -111,7 +120,13 @@ def donor(cwd, dest):
 
 
 def copy_library(source, dest):
-    shutil.copytree(os.path.join(source, "Library"), os.path.join(dest, "Library"), symlinks=True)
+    partial = os.path.join(dest, "Library.partial")
+    try:
+        shutil.copytree(os.path.join(source, "Library"), partial, symlinks=True)
+    except BaseException:
+        shutil.rmtree(partial, ignore_errors=True)
+        raise
+    os.rename(partial, os.path.join(dest, "Library"))
 
 
 def crlf_files(path):
@@ -125,12 +140,33 @@ def crlf_files(path):
     return bad
 
 
+def on_wsl():
+    choice = os.environ.get("UNITY_GATE_WSL", "")
+    if choice:
+        return choice != "0"
+    try:
+        with open("/proc/version") as handle:
+            return "microsoft" in handle.read().lower()
+    except OSError:
+        return False
+
+
+def busy_flag():
+    if os.environ.get("UNITY_GATE_BUSY"):
+        return os.environ["UNITY_GATE_BUSY"]
+    if on_wsl():
+        return os.path.join(os.environ.get("UNITY_GATE_PC_DIR", "/mnt/d/Projects"), ".pc-busy")
+    return os.path.join(os.environ.get("UNITY_GATE_STATE", "/tmp"), "unity-gate-busy")
+
+
 def require_pc_free():
-    state = os.environ.get("UNITY_GATE_STATE", "/tmp")
-    default = "/mnt/d/Projects/.pc-busy" if os.path.isdir("/mnt/d/Projects") else os.path.join(state, "unity-gate-busy")
-    flag = os.environ.get("UNITY_GATE_BUSY") or default
+    flag = busy_flag()
     if os.path.exists(flag):
         raise Refused("PC busy: %s; no Library copy or cleanup while the owner plays" % flag)
+    try:
+        os.listdir(os.path.dirname(flag))
+    except OSError:
+        raise Refused("cannot check the busy flag %s; no Library copy or cleanup" % flag)
 
 
 def new(args):
@@ -177,7 +213,67 @@ def last_used(path):
     return max(stamps) if stamps else 0
 
 
-def verdict(item, main, current, root, ref, min_age, everywhere):
+REGENERATED_PATHS = ("tools/ci/bin", "tools/ci/obj")
+
+
+def regenerated(name):
+    clean = name.strip("/")
+    parts = [part for part in clean.split("/") if part]
+    if any(clean == path or clean.startswith(path + "/") for path in REGENERATED_PATHS):
+        return True
+    return any(fnmatch.fnmatch(part, pattern) for part in parts for pattern in REGENERATED)
+
+
+def orca_roots():
+    listed = os.environ.get("MRTG_ORCA_WORKSPACES")
+    if listed is not None:
+        return [os.path.realpath(p) for p in listed.split(os.pathsep) if p]
+    return [os.path.realpath(os.path.expanduser("~/orca/workspaces"))]
+
+
+def inside(path, root):
+    return (path + os.sep).startswith(root.rstrip(os.sep) + os.sep)
+
+
+def busy_processes():
+    found = {}
+    if not os.path.isdir("/proc"):
+        return found
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit() or int(pid) == os.getpid():
+            continue
+        try:
+            found[pid] = os.path.realpath(os.readlink("/proc/%s/cwd" % pid))
+        except OSError:
+            continue
+    return found
+
+
+def open_pulls(main):
+    command = os.environ.get("MRTG_GH", "gh")
+    try:
+        result = subprocess.run([command, "pr", "list", "--state", "open", "--limit", "200", "--json",
+                                 "number,headRefName,headRefOid"], cwd=main, capture_output=True, text=True,
+                                timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0:
+        return None
+    try:
+        return json.loads(result.stdout)
+    except ValueError:
+        return None
+
+
+def open_pull(item, pulls):
+    branch = item.get("branch", "").replace("refs/heads/", "")
+    for pull in pulls:
+        if pull.get("headRefOid") == item.get("HEAD") or (branch and pull.get("headRefName") == branch):
+            return pull.get("number")
+    return None
+
+
+def verdict(item, main, current, root, ref, min_age, everywhere, pulls, processes):
     path = item["worktree"]
     if path == main:
         return "keep", "main checkout"
@@ -187,6 +283,17 @@ def verdict(item, main, current, root, ref, min_age, everywhere):
         return "skip", "outside %s (--all looks there)" % root
     if "locked" in item:
         return "keep", "locked"
+    for orca in orca_roots():
+        if inside(path, orca):
+            return "keep", "Orca workspace; close it in Orca, never here"
+    working = sorted(pid for pid, cwd in processes.items() if inside(cwd, path))
+    if working:
+        return "keep", "process %s works in it" % ", ".join(working[:3])
+    if pulls is None:
+        return "keep", "open pull requests unknown (gh pr list failed)"
+    number = open_pull(item, pulls)
+    if number:
+        return "keep", "head of open pull request #%s" % number
     if "prunable" in item or not os.path.isdir(path):
         return "keep", "folder missing; git worktree prune (from WSL) drops the record"
     if git(main, "merge-base", "--is-ancestor", item["HEAD"], ref, check=False).returncode != 0:
@@ -195,9 +302,17 @@ def verdict(item, main, current, root, ref, min_age, everywhere):
     if changed:
         return "keep", "%d changed files" % len(changed)
     ignored = git(path, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z").stdout.split("\0")
-    caches = {"Library/", "Temp/", "Obj/", "obj/", "Logs/"}
-    if any(name and name not in caches for name in ignored):
-        return "keep", "ignored files outside regenerable cache folders; inspect manually"
+    kept = []
+    for name in ignored:
+        if not name or regenerated(name):
+            continue
+        if name.endswith("/"):
+            inner = git(path, "ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", name).stdout
+            kept += [entry for entry in inner.split("\0") if entry and not regenerated(entry)]
+        else:
+            kept.append(name)
+    if kept:
+        return "keep", "ignored files Unity does not regenerate (%s); inspect manually" % ", ".join(kept[:3])
     if unity_holds(path):
         return "keep", "Unity lockfile in Temp"
     hours = (time.time() - last_used(path)) / 3600
@@ -219,9 +334,11 @@ def clean(args):
     if has_origin(main):
         git(main, "fetch", "-q", "origin")
     ref = target(main)
+    pulls = open_pulls(main)
+    processes = busy_processes()
     finished = []
     for item in worktrees(main):
-        kind, why = verdict(item, main, current, root, ref, args.min_age_hours, args.all)
+        kind, why = verdict(item, main, current, root, ref, args.min_age_hours, args.all, pulls, processes)
         if kind == "skip":
             continue
         label = item.get("branch", "").replace("refs/heads/", "") or "detached"
@@ -236,7 +353,9 @@ def clean(args):
         return 0
     for path in finished:
         item = next((w for w in worktrees(main) if w["worktree"] == path), None)
-        if item is None or verdict(item, main, current, root, ref, args.min_age_hours, args.all)[0] != "finished":
+        again = verdict(item, main, current, root, ref, args.min_age_hours, args.all, open_pulls(main),
+                        busy_processes()) if item else None
+        if again is None or again[0] != "finished":
             raise Refused("%s changed since listing; not removed" % path)
         remove(main, path)
         print("removed   %s" % path)
