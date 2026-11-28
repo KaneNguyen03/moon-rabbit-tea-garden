@@ -32,7 +32,7 @@ Viết ngược từ code (agent, #246). Chưa ai duyệt; chủ project duyệt
 | **Knowledge Risk** | LOW — chỉ `System.DateTimeOffset` và `Time.unscaledDeltaTime`, không đổi ở 6.5/6.6 (`docs/engine-reference/unity/breaking-changes.md`, PR #240) |
 | **References Consulted** | `docs/engine-reference/unity/VERSION.md`, `breaking-changes.md`, `deprecated-apis.md` |
 | **Post-Cutoff APIs Used** | None |
-| **Verification Required** | None cho engine; test theo giờ thật chập chờn (#166, #179) phải hết sau khi các chỗ đọc `DateTime.Now` trực tiếp đi qua đồng hồ tiêm được |
+| **Verification Required** | None cho engine; test theo giờ thật chập chờn (#166, #179) phải hết sau khi các chỗ đọc giờ trực tiếp đi qua đồng hồ tiêm được (#253) |
 
 ## ADR Dependencies
 
@@ -47,7 +47,7 @@ Viết ngược từ code (agent, #246). Chưa ai duyệt; chủ project duyệt
 
 ### Problem Statement
 
-`/architecture-review` ngày 29/11 cho FAIL vì nguồn thời gian là yêu cầu tầng Foundation chưa có ADR. Game Unity còn đọc đồng hồ trực tiếp ở vài chỗ (`Game/Audio/Sfx.cs`, `Game/UI/GardenScreen.cs`), và test qua những chỗ đó chập chờn theo giờ chạy (#166, #179).
+`/architecture-review` ngày 29/11 cho FAIL vì nguồn thời gian là yêu cầu tầng Foundation chưa có ADR. Game Unity còn đọc đồng hồ trực tiếp ở vài chỗ, và test qua những chỗ đó chập chờn theo giờ chạy: #166 từ `GameRunner.PlanReminders` (`GameRunner.cs` dòng 1283, `DateTimeOffset.Now` vào `Notifications.GoingAway`), #179 từ giờ thật trong `Game/UI/GardenScreen.cs`.
 
 ### Constraints
 
@@ -133,7 +133,7 @@ Không có phương án nào được ghi lại. Kẹp ngày chống lùi đồn
 ### Negative
 
 - Tiến đồng hồ máy vẫn trả đi vắng tới trần và mở ngày mới sớm; ngày đã nhảy tới thì không lùi lại được (`MaxDaySeen` giữ ngày tương lai).
-- Còn chỗ đọc giờ trực tiếp trong Game: `Sfx.cs` dòng 71, 156; `GardenScreen.cs` dòng 1285, 2170, 2335, 4329; `GameRunner.Offers.cs` dòng 17; `GameRunner.PlanReminders`. Hai chỗ đầu là nguồn test chập chờn (#166, #179).
+- Còn chỗ đọc giờ trực tiếp trong Game: `Sfx.cs` dòng 71, 156; `GardenScreen.cs` dòng 1285, 2170, 2335, 4329; `GameRunner.Offers.cs` dòng 17; `GameRunner.PlanReminders` (`GameRunner.cs` dòng 1283). `PlanReminders` là nguồn của #166, `GardenScreen.cs` là nguồn của #179; `Sfx.cs` chưa gắn với test chập chờn nào. Đưa mọi chỗ qua đồng hồ thay được là #253.
 
 ### Neutral
 
@@ -144,7 +144,7 @@ Không có phương án nào được ghi lại. Kẹp ngày chống lùi đồn
 | Risk | Mitigation |
 |---|---|
 | Người chơi tiến giờ rồi quay lại: ngày bị khoá ở tương lai, nhiệm vụ ngày không đổi tới khi giờ thật đuổi kịp | Chấp nhận (game offline); ghi trong GDD nhiệm vụ |
-| Chỗ đọc `DateTime.Now` thẳng làm test chập chờn | Đưa qua trường `Func` theo Implementation Guidelines, story riêng cho #166/#179 |
+| Chỗ đọc `DateTime.Now` thẳng làm test chập chờn | Đưa qua trường `Func` theo Implementation Guidelines (#253, gốc của #166 và #179) |
 | Khung giật 2–30 s mất thu nhập vì đi đường `ClaimAway` dưới `AwayMinSeconds` | Câu 7 trong `docs/studio/cau-hoi-cho-chu.md` (PR #242) |
 
 ## GDD Requirements Addressed

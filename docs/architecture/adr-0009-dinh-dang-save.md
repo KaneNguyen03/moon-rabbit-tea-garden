@@ -82,9 +82,12 @@ Mọi hệ thống ghi trạng thái người chơi vào một `GameState`; cầ
 
 ```
 Save(): save.tmp ← Encode(state); xoá save.json; đổi tên save.tmp → save.json
-Load(): đọc save.json; Corrupt → chép thành save.bad.json; NewerVersion → chỉ đọc
+Load(): đọc save.json; lỗi IO khi đọc → Corrupt + chỉ đọc (không chép tệp)
+        Decode Corrupt → chép thành save.bad.json; NewerVersion → chỉ đọc
 Backup(): save.json → save.backup.json   (trước khi lấy bản mây, ReplaceWithCloud)
 ```
+
+**Lỗi IO khi đọc** (tệp có mà `File.ReadAllText` ném lỗi): `SaveStore.Load` trả `Corrupt` và đặt `ReadOnly`, nên cả phiên chơi đó dùng vườn mới mà **không ghi gì** (`Save` trả `false`); `save.json` cũ còn nguyên cho lần mở sau. Khác với save hỏng do nội dung (`Decode` → `Corrupt`), lúc đó store vẫn ghi được và vườn mới đè lên `save.json` ở lần tự lưu đầu tiên, chỉ còn bản `save.bad.json`.
 
 `GameRunner.Save()` đặt `LastSeenUnixSeconds` rồi ghi: mỗi `AutosaveSeconds` = 5 giây, sau các sự kiện chơi, khi app vào nền (`OnApplicationPause`) và khi thoát. Save hỏng lúc mở game: vườn mới, thỏ đầu tiên, và một thư bù trong hộp thư (`Mailbox.Compensate`, `LetterKind.MakeUp`).
 
@@ -152,7 +155,8 @@ Không có phương án nào được ghi lại khi chọn JSON viết tay. Các
 |---|---|
 | Mất điện giữa "xoá `save.json`" và "đổi tên" để lại chỉ `save.tmp`; `Load` không đọc `save.tmp` | Đọc `save.tmp` khi `save.json` vắng (câu 25 trong `docs/studio/cau-hoi-cho-chu.md`, PR #242) hoặc dùng `File.Replace` |
 | Quên tăng `CurrentVersion` khi đổi nghĩa khoá, bản cũ ghi đè save mới | Luật "không đổi nghĩa khoá cũ" ở trên; review |
-| Save hỏng: người chơi chỉ thấy thư bù, không được mời khôi phục `save.backup.json` | Câu 24 trong `cau-hoi-cho-chu.md` |
+| Save hỏng: người chơi chỉ thấy thư bù, không được mời khôi phục `save.backup.json` | Câu 24 trong `cau-hoi-cho-chu.md`; GDD lệch code là #252 |
+| Lỗi IO lúc đọc: cả phiên không lưu, mọi tiến độ phiên đó mất khi thoát, người chơi không được báo; `GameRunner` cũng gửi thư bù như save hỏng | Chưa có test; ghi vào #252 khi sửa đường save hỏng |
 
 ## GDD Requirements Addressed
 
@@ -190,5 +194,6 @@ Không cần: ADR ghi điều code đang làm. Khi duyệt, câu 23–25 của `
 1. Vì sao JSON viết tay thay vì thư viện; có muốn chuyển sang `System.Text.Json` khi 6.5 có sẵn không. Không đổi hành vi, không hỏi chủ project.
 2. Save không mã hoá, không ký: chấp nhận được không. Đã có là câu 23 trong `cau-hoi-cho-chu.md`.
 3. `save.tmp` không được đọc khi `save.json` vắng. Đã có là câu 25.
-4. Save hỏng chỉ gửi thư bù, không mời khôi phục bản sao lưu. Đã có là câu 24 (GDD `luu-vuon.md` §5 nói "không có màn hình báo"; thực ra có thư bù `LetterKind.MakeUp`).
+4. Save hỏng chỉ gửi thư bù, không mời khôi phục bản sao lưu. Đã có là câu 24 (GDD `luu-vuon.md` §5 nói "không có màn hình báo"; thực ra có thư bù `LetterKind.MakeUp`; lệch GDD theo dõi ở #252).
+6. Lỗi IO khi đọc làm cả phiên chỉ đọc: chủ ý (giữ `save.json` cũ an toàn) nhưng người chơi không biết tiến độ phiên đó không được lưu. Không thêm câu: hướng sửa (báo người chơi) nằm chung câu 24.
 5. Cài đặt máy không theo người chơi sang máy mới (GDD `am-thanh-va-rung.md` câu mở 3). Không thêm câu: không phải `INTENT UNKNOWN` trong GDD và chỉ đổi code nếu chủ project muốn lưu cài đặt lên mây.
