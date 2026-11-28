@@ -50,8 +50,11 @@ ADR-0007 hiện chỉ có trên nhánh `backup/agent-146-wip` (`da226fb`), chưa
 
 ## Performance Implications
 
-- **Memory (mipmap, mục 5):** chuỗi mipmap thêm khoảng 33 % bộ nhớ cho mỗi texture có mipmap (1 + 1/4 + 1/16 + … ≈ 4/3). Ước: một hình đứng 448×448 ASTC 6×6 khoảng 89 KB lên khoảng 119 KB; một atlas khung hoạt ảnh 2048×2048 ASTC 4×4 4 MB lên khoảng 5,3 MB. Ngân sách tổng đo ở #149.
-- **Memory (khung sprite, mục 1):** khoảng 20 clip × 10 khung × 448 px thay một rig PSB vài tấm: vài atlas 2048 (mỗi tấm 4–5,3 MB ở ASTC 4×4). Đổi màu theo dữ liệu (mục 4b) giữ một bộ khung cho mọi giống; phương án (a) nhân bộ khung theo số giống.
+- **Memory (mipmap, mục 5):** chuỗi mipmap thêm khoảng 33 % bộ nhớ cho mỗi texture có mipmap (1 + 1/4 + 1/16 + … ≈ 4/3). Ước: một hình đứng 448×448 ASTC 6×6 (trạm, đồ) khoảng 88 KiB lên khoảng 117 KiB; một khung thỏ 448×448 ASTC 4×4 (thỏ và UI dùng 4×4, `docs/anh/asset-spec/quy-trinh.md` §5) 196 KiB lên khoảng 261 KiB; một atlas 2048×2048 ASTC 4×4 4 MiB lên khoảng 5,3 MiB. Ngân sách tổng đo ở #149.
+- **Memory (khung sprite, mục 1):** khoảng 20 clip × 10 khung = 200 khung 448 px. Một atlas 2048 chứa 16 khung 448 px (ít hơn một chút nếu cần lề), nên cần **khoảng 10–13 atlas**: 40–52 MiB nếu tất cả nằm trong bộ nhớ không mipmap, 53–69 MiB có mipmap. Đó là quá nhiều cho máy yếu ở #149, nên hai cách giảm là bắt buộc:
+  - **Nạp clip theo trạm:** mỗi trạm chỉ nạp clip làm việc của nó (THO-11) khi trạm hiện trên khung, cộng các clip chung (thở, đi, ngủ, vui). Một clip 10 khung 448 px khoảng 2,6 MiB có mipmap. Cách nạp (Addressables hay `Resources` theo trạm) chốt ở #149.
+  - **Khung hoạt ảnh khoảng 256 px mỗi chiều cao thỏ** thay 448: vẫn trên cỡ hiện 150–170 px của Q2, nên không phóng to. Một atlas 2048 chứa 64 khung, 200 khung vừa 4 atlas, khoảng 17 MiB có mipmap cho cả bộ; một clip 10 khung khoảng 0,8 MiB. Hình thỏ đứng yên và chân dung giữ 448.
+  - Đổi màu theo dữ liệu (mục 4b) giữ một bộ khung cho mọi giống; phương án (a) nhân các số trên theo số giống có bộ khung riêng.
 - **GPU:** mipmap giảm cache miss và nhấp nháy khi hình thu nhỏ; Trilinear đắt hơn Bilinear một ít. Shader đổi màu lông thêm một lần đọc mặt nạ mỗi điểm ảnh của thỏ.
 - **CPU:** clip đổi sprite qua Animator, không thêm `Update()`; không đổi so với rig.
 - **Camera gần hơn (mục 3):** thấy ít ô đất hơn, ít billboard trong khung hơn, nên draw call không tăng.

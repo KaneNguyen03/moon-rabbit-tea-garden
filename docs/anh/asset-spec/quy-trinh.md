@@ -59,7 +59,7 @@ Cột "Nhẹ" cho biết bước đó chạy được khi chủ dự án đang c
 3. **Chọn khung** (✅): bỏ khung trùng, giữ 8–12 khung cho 1–1,5 s (8–10 fps đọc như sách tranh, ít nhấp nháy vân màu hơn 24 fps).
 4. **Cắt nền từng khung** (❌): BiRefNet; rồi `decontaminate` (✅).
 5. **Khử nhấp nháy** (✅): neo chân ở cùng toạ độ mọi khung (pivot chân), cùng khung cắt; so độ sáng trung bình từng khung với khung đầu, lệch > 3 % thì chỉnh mức hoặc bỏ khung.
-6. **Thu về cỡ** (✅): cùng mật độ 448 px/thỏ; đóng tấm sprite (atlas) bằng `img2game2d` hoặc script, cạnh ≤ 2048.
+6. **Thu về cỡ** (✅): đề xuất **256 px mỗi chiều cao thỏ** cho khung hoạt ảnh (448 cho hình đứng yên và chân dung), vì 200 khung ở 448 px cần 10–13 atlas 2048, 53–69 MiB có mipmap (ADR-0008, Performance); PPU đổi theo (256 px = 1,15 m → 223); đóng tấm sprite (atlas) bằng `img2game2d` hoặc script, cạnh ≤ 2048.
 7. **Unity** (❌): mỗi động tác là một `.anim` đổi `SpriteRenderer.sprite` theo khóa; Animator Controller dùng chung `StationWork` + `AnimatorOverrideController` mỗi trạm (#132). Không đổi vị trí tay chân bằng C# (luật 1 của `CLAUDE.md`).
 8. **Giống khác**: chưa chốt (quyết định Q5 trong `docs/ke-hoach-ui-art.md`): đề xuất đổi màu lông bằng shader theo mặt nạ lông trên cùng bộ khung thỏ B, thay vì sinh video riêng cho 76 giống.
 
@@ -110,7 +110,7 @@ Mỗi lượt sinh dựng một tấm bảng duyệt (✅ script), **đính vào
 | A hình đứng | Sprite (Single) | 390 (448 px = 1,15 m = 1 thỏ) | Bottom Center | Trilinear | **Bật**, Kaiser, Preserve Coverage nếu alpha clip | ASTC 6×6; thỏ ASTC 4×4 | Clamp |
 | B nằm đất | Sprite | 300 (300 px/m) | Center | Trilinear | Bật | ASTC 6×6 | Clamp |
 | C ô lặp | Default | — | — | Trilinear, Aniso 4 | Bật | ASTC 6×6 | Repeat |
-| E khung hoạt ảnh | Sprite (Multiple, atlas) | 390 | chân, cùng toạ độ mọi khung | Trilinear | Bật | ASTC 4×4 | Clamp |
+| E khung hoạt ảnh | Sprite (Multiple, atlas) | 223 (256 px = 1 thỏ, đề xuất); 390 nếu giữ 448 | chân, cùng toạ độ mọi khung | Trilinear | Bật | ASTC 4×4 | Clamp |
 | F hạt | Default | — | — | Bilinear | Bật | ASTC 6×6 | Clamp |
 | G khung UI | Sprite, Full Rect, border | 200 | Center | Trilinear | Bật | ASTC 4×4 | Clamp |
 | H biểu tượng | Sprite | 200 | Center | Trilinear | Bật | ASTC 4×4 | Clamp |
