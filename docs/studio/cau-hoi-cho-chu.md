@@ -2,9 +2,14 @@
 
 Cập nhật 29/11/2026 (#233). Đây là mọi chỗ ghi `INTENT UNKNOWN` trong `design/gdd/` và `docs/architecture/` trên `main`, cộng câu tách #146. Tài liệu viết ngược từ code ghi điều game **đang làm**; các câu dưới hỏi điều đó có **đúng ý chủ project** không.
 
-**Cách trả lời:** gửi số câu và chữ cái, ví dụ `1A, 7B, 31A`. Không gửi gì cho câu nào thì giữ **Đề xuất**. Muốn khác hẳn thì viết vài chữ sau số câu.
+**Cách trả lời:** gửi số câu và chữ cái, ví dụ `1A, 7B, 30A`. Không gửi gì cho câu nào thì giữ **Đề xuất**. Muốn khác hẳn thì viết vài chữ sau số câu.
 
 Sau khi có câu trả lời, session điều phối sửa GDD/ADR, chạy `/design-review` từng tệp và đổi trạng thái sang `Approved`.
+
+**Đã quyết, không cần trả lời:**
+- Hướng đồ hoạ **2.5D** (chủ project duyệt 26/11; [ADR-0005](../architecture/adr-0005-huong-2-5d.md)). Bản 2D vẫn là bản phát hành tới khi 2.5D thay được.
+- **Thỏ B** là chuẩn phong cách cho mọi hình (chủ project chọn 28/11; [ke-hoach-ui-art.md](../ke-hoach-ui-art.md), [art-bible.md](../art-bible.md) mục 13). Cách làm chi tiết trong ADR-0008 vẫn chờ Q1, Q2, Q5.
+- Giấy phép LoRA màu nước (Q4): đã đóng 28/11, Apache-2.0, cho dùng thương mại.
 
 ---
 
@@ -83,9 +88,10 @@ Sau khi có câu trả lời, session điều phối sửa GDD/ADR, chạy `/des
 
 ## 4. Thỏ, sổ thỏ, chuyện đêm qua
 
-**12. Bảng loài thỏ là hằng số trong code, không phải ScriptableObject**, trái luật 2 "dữ liệu là asset" trong `CLAUDE.md`.
-- A. Giữ trong Core (để test chạy không cần Unity); ghi ngoại lệ vào luật 2.
-- B. Chuyển sang ScriptableObject như trạm và nhiệm vụ.
+**12. Bảng loài thỏ, các gói (cà rốt vàng, ưu đãi) và bảng lễ hội, hội chợ là hằng số trong code, không phải ScriptableObject**, trái luật 2 "dữ liệu là asset" trong `CLAUDE.md`.
+- A. Giữ cả ba trong Core (để test chạy không cần Unity); ghi ngoại lệ vào luật 2.
+- B. Chuyển cả ba sang ScriptableObject như trạm và nhiệm vụ.
+- C. Chỉ chuyển bảng loài thỏ (hay đổi nhất); gói và lễ hội giữ trong Core.
 - **Đề xuất: A.**
 - Nguồn: [tho-va-so-suu-tam.md](../../design/gdd/tho-va-so-suu-tam.md) dòng 36, 231; [ADR-0002](../architecture/adr-0002-scriptableobject-data.md) dòng 100.
 
@@ -202,7 +208,7 @@ Sau khi có câu trả lời, session điều phối sửa GDD/ADR, chạy `/des
 
 ## 9. Việc đang làm
 
-**30. Tách #146 (trạm, đồ, thỏ đứng 2.5D) thành hai story?** Phần code đã chạy một phần; phần hình bị gate thị giác chê và chờ thỏ B (ADR-0008, Q1/Q2/Q5 ở [ke-hoach-ui-art.md](../ke-hoach-ui-art.md)).
+**30. Tách #146 (trạm, đồ, thỏ đứng 2.5D) thành hai story?** Phần code đã chạy một phần; phần hình bị gate thị giác chê và phải vẽ lại theo thỏ B (đã chọn 28/11; cách làm ở ADR-0008 chờ Q1/Q2/Q5 ở [ke-hoach-ui-art.md](../ke-hoach-ui-art.md)).
 - A. Tách: **146A code** (billboard cho mọi thứ còn thiếu: cây, bể cá, cối, tiệm; nhãn World Space ba bậc; đổi trạng thái đồ bằng SpriteResolver; test) và **146B hình** (hình theo thỏ B, qua `visual-critic-gate`), 146B chờ ADR-0008.
 - B. Giữ một story, đợi hình xong mới đóng.
 - C. Tách nhưng cho 146A đóng ngay với phần đã làm, phần còn thiếu thành story mới.
@@ -211,4 +217,4 @@ Sau khi có câu trả lời, session điều phối sửa GDD/ADR, chạy `/des
 
 ---
 
-Câu hỏi khác đang chờ chủ project nhưng không ghi `INTENT UNKNOWN` (để biết, không cần trả lời ở đây): Q1–Q7 ở [ke-hoach-ui-art.md](../ke-hoach-ui-art.md); các mục "cần PO quyết" trong [bao-cao-po.md](../bao-cao-po.md); mục Open Questions cuối mỗi GDD.
+Câu hỏi khác đang chờ chủ project nhưng không ghi `INTENT UNKNOWN` (để biết, không cần trả lời ở đây): Q1, Q2, Q3, Q5, Q6, Q7 ở [ke-hoach-ui-art.md](../ke-hoach-ui-art.md) (Q4 đã đóng); các mục "cần PO quyết" trong [bao-cao-po.md](../bao-cao-po.md); mục Open Questions cuối mỗi GDD.
