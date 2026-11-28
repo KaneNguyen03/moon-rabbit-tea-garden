@@ -11,8 +11,16 @@ OVERRIDE="$STATE/unity-gate-rules.sh"
 POLL="${UNITY_GATE_POLL:-5}"
 MAX_WAIT="${UNITY_GATE_MAX_WAIT:-0}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PC_DIR="${UNITY_GATE_PC_DIR:-/mnt/d/Projects}"
+on_wsl() {
+  case "${UNITY_GATE_WSL:-}" in
+    0) return 1 ;;
+    '') grep -qi microsoft /proc/version 2>/dev/null ;;
+    *) return 0 ;;
+  esac
+}
 if [ -n "${UNITY_GATE_BUSY:-}" ]; then BUSY="$UNITY_GATE_BUSY"
-elif [ -d /mnt/d/Projects ]; then BUSY=/mnt/d/Projects/.pc-busy
+elif on_wsl; then BUSY="$PC_DIR/.pc-busy"
 else BUSY="$STATE/unity-gate-busy"; fi
 . "$ROOT/tools/unity-env.sh"
 
@@ -142,23 +150,40 @@ span() {
 
 age() { echo $(($(date +%s) - $(file_time "$1" 2>/dev/null || date +%s))); }
 
-is_busy() { [ -e "$BUSY" ]; }
+busy_problem() {
+  local dir
+  [ -e "$BUSY" ] && return 0
+  dir=$(dirname "$BUSY")
+  if [ ! -d "$dir" ]; then printf 'its folder %s is missing or cannot be reached' "$dir"
+  elif ! ls "$dir" >/dev/null 2>&1; then printf 'its folder %s cannot be read' "$dir"; fi
+}
+
+is_busy() { [ -e "$BUSY" ] || [ -n "$(busy_problem)" ]; }
 
 busy_line() {
-  local reason
+  local reason problem
+  problem=$(busy_problem)
+  if [ -n "$problem" ]; then
+    printf 'the busy flag %s cannot be checked (%s), so the gate holds every new run as if the PC were busy; fix the folder or set UNITY_GATE_BUSY' "$BUSY" "$problem"
+    return 0
+  fi
   reason=$(head -1 "$BUSY" 2>/dev/null | tr -d '\r' | sed 's/[[:space:]]*$//')
   printf 'the PC is busy (%s) for %s: %s' "${reason:-no reason given}" "$(span "$(age "$BUSY")")" "$BUSY"
 }
 
 busy() {
   local reason="${*:-busy}"
-  printf '%s\n' "$reason" > "$BUSY" || exit 1
+  if ! printf '%s\n' "$reason" > "$BUSY" 2>/dev/null; then
+    echo "unity-gate: cannot write the busy flag $BUSY; the gate still holds new runs while its folder cannot be checked" >&2
+    exit 1
+  fi
   echo "unity-gate: $(busy_line)"
   echo "  no new Unity run starts until tools/unity-gate.sh free; runs already holding a slot go on"
 }
 
 free() {
-  if is_busy; then rm -f "$BUSY" || exit 1; echo "unity-gate: the PC is free again; waiting runs start ($BUSY removed)"
+  if [ -n "$(busy_problem)" ]; then echo "unity-gate: $(busy_line)" >&2; exit 1
+  elif is_busy; then rm -f "$BUSY" || exit 1; echo "unity-gate: the PC is free again; waiting runs start ($BUSY removed)"
   else echo "unity-gate: the PC was not marked busy ($BUSY)"; fi
 }
 

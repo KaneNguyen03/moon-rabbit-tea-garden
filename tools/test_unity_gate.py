@@ -323,6 +323,39 @@ class GateTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("was not marked busy", result.stdout)
 
+    def test_unreadable_flag_folder_holds_new_runs(self):
+        if os.geteuid() == 0:
+            self.skipTest("root reads every folder")
+        locked = os.path.join(self.state, "locked")
+        os.mkdir(locked)
+        self.busy = os.path.join(locked, "pc-busy")
+        os.chmod(locked, 0)
+        self.addCleanup(os.chmod, locked, 0o700)
+        waiter = self.gate("50", *self.job("waiter", 0), UNITY_GATE_MAX_WAIT="1")
+        self.assertEqual(waiter.wait(timeout=30), 75)
+        self.assertFalse(self.started("waiter"))
+        self.assertIn("cannot be checked", waiter.stderr.read())
+        self.assertIn("HOLD: the busy flag", self.status())
+        self.assertEqual(self.run_gate("free").returncode, 1)
+
+    def test_missing_pc_folder_on_wsl_holds_new_runs(self):
+        env = self.env(UNITY_GATE_WSL="1", UNITY_GATE_PC_DIR=os.path.join(self.state, "no-d-drive"), UNITY_GATE_MAX_WAIT="1")
+        del env["UNITY_GATE_BUSY"]
+        child = subprocess.Popen([GATE, "50", *self.job("waiter", 0)], env=env, stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE, text=True, start_new_session=True, cwd=ROOT)
+        self.children.append(child)
+        self.assertEqual(child.wait(timeout=30), 75)
+        self.assertFalse(self.started("waiter"))
+        self.assertIn("no-d-drive/.pc-busy cannot be checked", child.stderr.read())
+
+    def test_mac_default_flag_lives_in_the_state_folder(self):
+        env = self.env(UNITY_GATE_WSL="0")
+        del env["UNITY_GATE_BUSY"]
+        status = subprocess.run([GATE, "status"], env=env, capture_output=True, text=True, cwd=ROOT).stdout
+        self.assertIn("hold: none", status)
+        self.assertEqual(subprocess.run([GATE, "busy", "mac"], env=env, cwd=ROOT, capture_output=True).returncode, 0)
+        self.assertTrue(os.path.exists(os.path.join(self.state, "unity-gate-busy")))
+
     def test_bad_arguments_are_refused(self):
         for args in ([], ["fast", "true"], ["50"]):
             self.assertEqual(self.gate(*args).wait(timeout=10), 64)
