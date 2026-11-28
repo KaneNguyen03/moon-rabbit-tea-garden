@@ -1,0 +1,147 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "sd_xl_base_1.0.safetensors"
+    }
+  },
+  "2": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "clip": [
+        "1",
+        1
+      ],
+      "lora_name": "watercolor_v1_sdxl.safetensors",
+      "strength_model": 0.75,
+      "strength_clip": 0.75
+    }
+  },
+  "3": {
+    "class_type": "IPAdapterModelLoader",
+    "inputs": {
+      "ipadapter_file": "ip-adapter-plus_sdxl_vit-h.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "CLIPVisionLoader",
+    "inputs": {
+      "clip_name": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "v6_style_ref.png"
+    }
+  },
+  "6": {
+    "class_type": "IPAdapterAdvanced",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "ipadapter": [
+        "3",
+        0
+      ],
+      "image": [
+        "5",
+        0
+      ],
+      "clip_vision": [
+        "4",
+        0
+      ],
+      "weight": 0.55,
+      "weight_type": "style transfer",
+      "combine_embeds": "concat",
+      "start_at": 0.0,
+      "end_at": 1.0,
+      "embeds_scaling": "V only"
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "2",
+        1
+      ],
+      "text": "a very chubby huggable cream bunny like a soft mochi, head and body about the same size, round squishy silhouette, warm sparkling dark eyes with two white highlights, happy little smile, rosy blush, tiny round stubby paws resting on the round tummy, fluffy chest tuft, round cotton tail peeking out, short soft ears slightly tilted, standing on two tiny feet, three-quarter view leaning a little, hand-painted watercolor and gouache storybook illustration on textured paper, soft wet-on-wet washes, visible paper grain, (thin warm brown-plum ink line:1.2), slightly broken delicate linework, soft painterly shading for volume, light from the upper left, warm cream fur, soft pink blush cheeks, pink inner ears, cozy children's book, (single character centered, full body, plain flat pale cream paper background:1.3), nothing else"
+    }
+  },
+  "8": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "2",
+        1
+      ],
+      "text": "flowers, grass, plants, scenery, landscape, background painting, purple background, colored background, splashes, frame, border, thick outline, black outline, sticker, clip art, flat vector, cel shading, 3d render, photo, realistic, plastic, glossy, long thin arms, stick arms, skinny, tall, scary, deformed, extra limbs, extra ears, bad anatomy, text, watermark, multiple animals, cropped, ground shadow, cast shadow, blurry, muddy"
+    }
+  },
+  "9": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    }
+  },
+  "10": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "6",
+        0
+      ],
+      "positive": [
+        "7",
+        0
+      ],
+      "negative": [
+        "8",
+        0
+      ],
+      "latent_image": [
+        "9",
+        0
+      ],
+      "seed": 72003,
+      "steps": 32,
+      "cfg": 6.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "10",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "11",
+        0
+      ],
+      "filename_prefix": "B_72003"
+    }
+  }
+}

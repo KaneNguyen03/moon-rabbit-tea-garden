@@ -1,5 +1,24 @@
-UNITY="${UNITY:-/Applications/Unity/Hub/Editor/6000.6.10f1/Unity.app/Contents/MacOS/Unity}"
 UNITY_TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+unity_on_wsl() {
+  case "${UNITY_WSL:-}" in
+    0) return 1 ;;
+    '') grep -qi microsoft /proc/version 2>/dev/null ;;
+    *) return 0 ;;
+  esac
+}
+
+windows_editor() {
+  local version
+  version=$(sed -n 's/^m_EditorVersion: //p' "$UNITY_TOOLS/../ProjectSettings/ProjectVersion.txt" 2>/dev/null | tr -d '\r')
+  [ -n "$version" ] && printf '%s\n' "${UNITY_WINDOWS_EDITORS:-/mnt/d/Unity/Editors}/$version/Editor/Unity.exe"
+}
+
+if [ -z "${UNITY:-}" ] && unity_on_wsl; then
+  UNITY_DEFAULT_EXE=$(windows_editor)
+  [ -n "$UNITY_DEFAULT_EXE" ] && [ -f "$UNITY_DEFAULT_EXE" ] && UNITY="$UNITY_DEFAULT_EXE"
+fi
+UNITY="${UNITY:-/Applications/Unity/Hub/Editor/6000.6.10f1/Unity.app/Contents/MacOS/Unity}"
 UNITY_ENV_VARS=(VUONTRA_SHOTS VUONTRA_SHOT_NAMES_ONLY VUONTRA_MONETIZATION VUONTRA_ANDROID_KEYSTORE/p VUONTRA_ANDROID_KEYSTORE_PASSWORD VUONTRA_ANDROID_KEY_ALIAS VUONTRA_ANDROID_KEY_PASSWORD)
 UNITY_PROCESS='^(/Applications/Unity/Hub/Editor/[^ ]*/Unity\.app/Contents/MacOS/Unity|/init /mnt/[a-z]/.*/Unity\.exe) '
 
