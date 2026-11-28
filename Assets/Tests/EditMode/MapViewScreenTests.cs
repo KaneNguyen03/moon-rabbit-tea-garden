@@ -16,6 +16,9 @@ namespace VuonTra.Core.Tests
         GameRunner runner;
         GardenScreen screen;
 
+        static readonly System.DateTimeOffset MidOctoberNoon = new System.DateTimeOffset(2026, 10, 14, 12, 0, 0, System.TimeSpan.FromHours(7));
+        static long PinnedDay => Reminders.LocalDay(MidOctoberNoon.ToUnixTimeSeconds(), (int)MidOctoberNoon.Offset.TotalSeconds);
+
         [SetUp]
         public void SetUp()
         {
@@ -27,6 +30,8 @@ namespace VuonTra.Core.Tests
             cam.transform.SetParent(root.transform);
             runner = root.AddComponent<GameRunner>();
             runner.Catalog = catalog;
+            runner.WallClock = () => MidOctoberNoon;
+            runner.DayClock = () => PinnedDay;
             runner.Init(GameState.NewGame(catalog.BuildDefs()));
             screen = root.AddComponent<GardenScreen>();
             screen.Runner = runner;
@@ -443,6 +448,20 @@ namespace VuonTra.Core.Tests
         static bool OnScreen(Rect view) => view.xMax > 0f && view.xMin < 1080f && view.yMax > 0f && view.yMin < 1920f;
 
         static Rect SidePillRect(RectTransform pill) => new Rect(new Vector2(pill.anchorMin.x * 1080f, pill.anchorMin.y * 1920f) + pill.anchoredPosition - pill.sizeDelta / 2f, pill.sizeDelta);
+
+        [Test]
+        public void The_Sweep_Runs_On_The_Games_Clock_So_Bongs_Lines_Never_Follow_The_Machines_Time()
+        {
+            Assert.AreEqual(12.0, screen.ClockHours(), 1e-9, "the hour the lines and the light are picked for is the game's");
+            Assert.AreEqual(DayPhase.Day, Daylight.PhaseAt(screen.ClockHours()));
+            Assert.AreEqual(PinnedDay, runner.TodayNumber, "the day the season comes from is the game's");
+            Assert.AreEqual(Season.None, runner.SeasonNow);
+
+            runner.WallClock = () => new System.DateTimeOffset(2026, 12, 3, 21, 30, 0, System.TimeSpan.FromHours(7));
+            Assert.AreEqual(21.5, screen.ClockHours(), 1e-9, "a new hour on the game's clock is the screen's at once");
+            screen.ClockHours = () => 6.0;
+            Assert.AreEqual(6.0, screen.ClockHours(), 1e-9, "a preview's own hour still wins");
+        }
 
         [TestCase(0, GardenScreen.ZoomLevel.Far)]
         [TestCase(0, GardenScreen.ZoomLevel.Default)]
