@@ -74,7 +74,7 @@ Ma trận đầy đủ: [requirements-traceability.md](requirements-traceability
   ❌ TR-chuyendem-002: chuyen-dem-qua.md → Chuyện đêm qua → khối `"overnight"` trong save
      Suggested ADR: cùng ADR trên (luật thêm khối mới) · Domain: Persistence · Engine Risk: LOW
   ❌ TR-divang-002: di-vang.md → Đi vắng → nguồn thời gian tiêm được, chống lùi đồng hồ
-     Suggested ADR: "/architecture-decision Nguồn thời gian" · Domain: Timing · Engine Risk: LOW. `DateTime.Now` còn được gọi 5 lần trong 2 tệp (`Game/Audio/Sfx.cs` 2, `Game/UI/GardenScreen.cs` 3) (test chập chờn #166, #179)
+     Suggested ADR: "/architecture-decision Nguồn thời gian" · Domain: Timing · Engine Risk: LOW. `DateTime.Now` được gọi 5 lần trong 2 tệp (`Game/Audio/Sfx.cs` 2, `Game/UI/GardenScreen.cs` 3); `DateTimeOffset.Now` được đọc thẳng ở `GardenScreen.cs` dòng 1285 và 4329, `GameRunner.Offers.cs` dòng 17 và `GameRunner.PlanReminders` (`GameRunner.cs` dòng 1283). Test chập chờn theo giờ: #166 đến từ `PlanReminders`, #179 từ `GardenScreen.cs` (ADR-0010); sửa ở #253.
   ❌ TR-amthanh-003: am-thanh-va-rung.md → Âm thanh → cài đặt trong PlayerPrefs
      Suggested ADR: một mục của ADR save · Domain: Persistence · Engine Risk: MEDIUM trên PC (PlayerPrefs của Editor nằm trong registry Windows, dùng chung mọi checkout: #188, #191)
   ❌ TR-tronho-003: tro-choi-nho.md → Trò nhỏ → màn uGUI dựng bằng code
