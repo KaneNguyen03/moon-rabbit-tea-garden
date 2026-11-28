@@ -3489,9 +3489,7 @@ namespace VuonTra.Game.UI
             // "Trà lực 28" and "×2 · 30 giây" never run into each other (test).
             _energyLabel = UiKit.Rect("Label", _energyButton.FaceRect).Stretch(0, 0.56f, 0.5f, 1, 22, 0, 4, 8)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _energyLabel.resizeTextForBestFit = true; // "Tea power 100" stays on one line with large text
             _energyLabel.resizeTextMinSize = 16;
-            _energyLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _energyLabel.verticalOverflow = VerticalWrapMode.Truncate;
             _energyAction = UiKit.Rect("Action", _energyButton.FaceRect).Stretch(0.5f, 0.56f, 1, 1, 4, 0, 22, 8)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleRight, FontStyle.Bold);
@@ -4365,7 +4363,13 @@ namespace VuonTra.Game.UI
             RefreshForestRing(Runner.Defs, s); // #53
 
             _energyFill.anchorMax = new Vector2(Mathf.Clamp01((float)(s.Energy / Energy.Max)), 1f);
-            _energyLabelShown.Line(_energyLabel, "energy.label", Mathf.FloorToInt((float)s.Energy));
+            int energyShown = Mathf.FloorToInt((float)s.Energy);
+            if (_energyLabelShown.Changes(_energyLabel, energyShown, 0L, "energy.label"))
+            {
+                _energyLabel.fontSize = UiKit.Scaled(UiKit.TextBody);
+                _energyLabel.text = L10n.T("energy.label", energyShown);
+                _energyLabel.FitOneLine(_energyLabel.rectTransform.rect.size, _energyLabel.resizeTextMinSize);
+            }
             if (boosting) _energyActionShown.Line(_energyAction, "energy.boosting", Mathf.CeilToInt((float)s.BoostSecondsLeft));
             else if (can) _energyActionShown.Line(_energyAction, "energy.ready");
             else _energyActionShown.Line(_energyAction, "energy.need", (int)Energy.BoostCost);

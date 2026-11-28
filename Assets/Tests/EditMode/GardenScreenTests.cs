@@ -5336,6 +5336,41 @@ namespace VuonTra.Core.Tests
             L10n.SetLocale("vi");
         }
 
+        [TestCase("en", false, 0.4f)]
+        [TestCase("en", false, 0.8f)]
+        [TestCase("en", false, 1.198f)]
+        [TestCase("en", false, 1.5f)]
+        [TestCase("vi", false, 1.198f)]
+        [TestCase("en", true, 1.198f)]
+        [TestCase("vi", true, 1.5f)]
+        public void The_Tea_Bar_Name_Shows_Its_Whole_Number_At_Every_Screen_Scale(string locale, bool large, float scale)
+        {
+            L10n.SetLocale(locale);
+            UiKit.SetLargeText(large);
+            screen.RebuildUi();
+            var canvas = root.transform.Find("Canvas").GetComponent<Canvas>();
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+            scaler.scaleFactor = scale;
+            canvas.scaleFactor = scale;
+            screen.Shell.StartGame();
+            runner.State.Energy = 99;
+            screen.Refresh();
+            Text label = root.transform.Find("Canvas/Hud/Energy/Face/Label").GetComponent<Text>();
+            label.font = Resources.Load<Font>(UiKit.BundledFontPath);
+            runner.State.Energy = 100;
+            screen.Refresh();
+            Canvas.ForceUpdateCanvases();
+            Assert.AreEqual(L10n.T("energy.label", 100), label.text);
+            var gen = new TextGenerator();
+            gen.Populate(label.text, label.GetGenerationSettings(label.rectTransform.rect.size));
+            string visible = label.text.Substring(0, Mathf.Min(gen.characterCountVisible, label.text.Length));
+            Assert.AreEqual(label.text.Replace(" ", ""), visible.Replace(" ", ""), "\"" + label.text + "\" shows whole at scale " + scale + " (" + locale + (large ? ", large" : "") + "), not cut to \"" + visible + "\"");
+            Assert.AreEqual(1, gen.lineCount, "on one line at scale " + scale);
+            UiKit.SetLargeText(false);
+            L10n.SetLocale("vi");
+        }
+
         [TestCase("vi", false)]
         [TestCase("en", false)]
         [TestCase("vi", true)]
