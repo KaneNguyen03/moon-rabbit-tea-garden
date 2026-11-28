@@ -31,11 +31,15 @@ usage: tools/unity-gate.sh <priority> <command...>   waits for a Unity slot, the
        tools/unity-gate.sh status                    shows who holds Unity, who waits and for how long
        tools/unity-gate.sh held                      exits 0 when a parent process already holds a slot
        tools/unity-gate.sh busy [reason]             the PC is busy (the owner plays): no new run starts, runs holding a slot go on
+       tools/unity-gate.sh busy --gentle [reason]    the owner plays, but runs that need no GPU may start gently: tools/test.sh and
+                                                     tools/verify.sh --fast start Unity with -nographics, at low priority on about
+                                                     30% of the processors (UNITY_GENTLE_SHARE); shots, builds and full verify wait
        tools/unity-gate.sh free                      the PC is free again: waiting runs start
        tools/unity-gate.sh history [count]           shows recent finished runs, their wait and hold times
 tools/verify.sh, tools/test.sh and tools/build.sh call this themselves (priority from UNITY_GATE_PRIORITY, default 50).
 UNITY_GATE_MAX_WAIT=<seconds> gives up with exit 75 when no slot came in that time.
 The busy flag is a file: UNITY_GATE_BUSY, else /mnt/d/Projects/.pc-busy (D:\Projects\.pc-busy) on the PC, else $STATE/unity-gate-busy.
+Its first line is the reason; a line level=gentle makes it gentle, anything else holds every new run.
 EOF
   exit 64
 }
@@ -162,6 +166,53 @@ busy_problem() {
 
 is_busy() { [ -e "$BUSY" ] || [ -n "$(busy_problem)" ]; }
 
+is_gentle() { [ -z "$(busy_problem)" ] && grep -qx 'level=gentle' <(tr -d '\r' < "$BUSY" 2>/dev/null); }
+
+needs_no_gpu() {
+  local tool=${1##*/} arg fast=0
+  shift
+  case "$tool" in
+    test.sh) return 0 ;;
+    verify.sh)
+      for arg in "$@"; do
+        case "$arg" in
+          --fast) fast=1 ;;
+          *) return 1 ;;
+        esac
+      done
+      [ $fast -eq 1 ] ;;
+    *) return 1 ;;
+  esac
+}
+
+windows_cpus() {
+  (cd /mnt/c 2>/dev/null && /mnt/c/Windows/System32/cmd.exe /d /c 'echo %NUMBER_OF_PROCESSORS%' 2>/dev/null) | tr -d '\r '
+}
+
+gentle_mask() {
+  local cpus share use
+  cpus="${UNITY_GATE_CPUS:-}"
+  [ -n "$cpus" ] || ! on_wsl || cpus=$(windows_cpus)
+  case "$cpus" in ''|*[!0-9]*|0) return 1 ;; esac
+  [ "$cpus" -le 62 ] || cpus=62
+  share="${UNITY_GENTLE_SHARE:-30}"
+  case "$share" in ''|*[!0-9]*) share=30 ;; esac
+  use=$(((cpus * share + 50) / 100))
+  [ "$use" -ge 1 ] || use=1
+  [ "$use" -le "$cpus" ] || use=$cpus
+  printf '%s %s %s\n' "$(( ((1 << use) - 1) << (cpus - use) ))" "$use" "$cpus"
+}
+
+gentle_terms() {
+  local mask use cpus
+  if read -r mask use cpus < <(gentle_mask); then
+    printf -- '-nographics, %s priority, CPUs %s-%s (mask 0x%X, %s of %s logical processors)' "${UNITY_GENTLE_PRIORITY:-BelowNormal}" \
+      "$((cpus - use))" "$((cpus - 1))" "$mask" "$use" "$cpus"
+  else
+    printf -- '-nographics, no CPU limit on this machine'
+  fi
+}
+
 busy_line() {
   local reason problem
   problem=$(busy_problem)
@@ -170,17 +221,23 @@ busy_line() {
     return 0
   fi
   reason=$(head -1 "$BUSY" 2>/dev/null | tr -d '\r' | sed 's/[[:space:]]*$//')
-  printf 'the PC is busy (%s) for %s: %s' "${reason:-no reason given}" "$(span "$(age "$BUSY")")" "$BUSY"
+  printf 'the PC is busy%s (%s) for %s: %s' "$(is_gentle && echo ', gentle')" "${reason:-no reason given}" "$(span "$(age "$BUSY")")" "$BUSY"
 }
 
 busy() {
+  local level=
+  if [ "${1:-}" = --gentle ]; then level=gentle; shift; fi
   local reason="${*:-busy}"
-  if ! printf '%s\n' "$reason" > "$BUSY" 2>/dev/null; then
+  if ! { printf '%s\n' "$reason"; [ -z "$level" ] || printf 'level=%s\n' "$level"; } > "$BUSY" 2>/dev/null; then
     echo "unity-gate: cannot write the busy flag $BUSY; the gate still holds new runs while its folder cannot be checked" >&2
     exit 1
   fi
   echo "unity-gate: $(busy_line)"
-  echo "  no new Unity run starts until tools/unity-gate.sh free; runs already holding a slot go on"
+  if [ -n "$level" ]; then
+    echo "  gentle: tools/test.sh and tools/verify.sh --fast start with $(gentle_terms); every other run waits for tools/unity-gate.sh free"
+  else
+    echo "  no new Unity run starts until tools/unity-gate.sh free; runs already holding a slot go on"
+  fi
 }
 
 free() {
@@ -214,6 +271,12 @@ history() {
 
 field() { sed -n "s/^$2=//p" "$INFO/$1" 2>/dev/null | head -1; }
 
+gentle_note() {
+  local terms
+  terms=$(field "$1" gentle)
+  [ -z "$terms" ] || printf '  [gentle: %s]' "$terms"
+}
+
 describe() {
   local pid=$1 priority=${2:-} where what args
   if [ -e "$INFO/$pid" ]; then
@@ -234,7 +297,11 @@ status() {
   used=$(n 2>/dev/null); limit=$(lim 2>/dev/null)
   for entry in "$WAIT"/*; do [ -e "$entry" ] && waiting=$((waiting + 1)); done
   echo "unity-gate: ${used:-?} of ${limit:-?} slots in use, $waiting waiting (state in $STATE)"
-  if is_busy; then
+  if is_gentle; then
+    echo "GENTLE: $(busy_line)"
+    echo "  tools/test.sh and tools/verify.sh --fast start with $(gentle_terms)"
+    echo "  shots, builds and verify without --fast wait until tools/unity-gate.sh free; runs already holding a slot go on"
+  elif is_busy; then
     echo "HOLD: $(busy_line)"
     echo "  no new run starts until tools/unity-gate.sh free (or the file is deleted); runs already holding a slot go on"
   else
@@ -245,7 +312,7 @@ status() {
   for marker in "$RUNNING"/*; do
     [ -e "$marker" ] || continue
     pid="${marker##*/}"; count=$((count + 1))
-    echo "  held $(span "$(age "$marker")")  $(describe "$pid")"
+    echo "  held $(span "$(age "$marker")")  $(describe "$pid")$(gentle_note "$pid")"
   done
   [ $count -gt 0 ] || echo "  nobody"
   echo "waiting, next first:"
@@ -296,7 +363,7 @@ run() {
     echo "unity-gate: cannot see other processes or cannot write the queue in $STATE, so the command did not run. The Claude Code sandbox causes both; run the command outside it." >&2
     exit 73
   fi
-  local name save stamp code waited limit told=0
+  local name save stamp code waited limit told=0 gentle=0 mask use cpus
   command="$*"
   save="${UNITY_GATE_SAVE:-}"
   [ -n "$save" ] || save=$(player_save) || exit 1
@@ -312,11 +379,17 @@ run() {
   : > "$entry"
   echo "unity-gate: queued at priority $priority; tools/unity-gate.sh status shows the queue" >&2
   while true; do
-    if is_busy; then
-      [ $told -eq 1 ] || echo "unity-gate: waiting, $(busy_line); tools/unity-gate.sh free lets runs go" >&2
+    gentle=0
+    if is_gentle && needs_no_gpu "$@"; then gentle=1; fi
+    if is_busy && [ $gentle -eq 0 ]; then
+      if [ $told -eq 0 ] && is_gentle; then
+        echo "unity-gate: waiting, $(busy_line); gentle mode starts only runs that need no GPU (tools/test.sh, tools/verify.sh --fast), not \"$*\"; tools/unity-gate.sh free lets it go" >&2
+      elif [ $told -eq 0 ]; then
+        echo "unity-gate: waiting, $(busy_line); tools/unity-gate.sh free lets runs go" >&2
+      fi
       told=1
     else
-      [ $told -eq 1 ] && echo "unity-gate: the PC is free again" >&2
+      [ $told -eq 1 ] && echo "unity-gate: $([ $gentle -eq 1 ] && echo 'the PC is in gentle mode now' || echo 'the PC is free again')" >&2
       told=0
       load_override
       limit=$(lim)
@@ -336,6 +409,12 @@ run() {
   done
   running_since=$(date +%s)
   echo "unity-gate: slot after $(span $((running_since - started)))" >&2
+  if [ $gentle -eq 1 ]; then
+    export UNITY_GENTLE=1
+    if read -r mask use cpus < <(gentle_mask); then export UNITY_GENTLE_MASK=$mask; else unset UNITY_GENTLE_MASK; fi
+    echo "gentle=$(gentle_terms)" >> "$INFO/$$"
+    echo "unity-gate: gentle run ($(busy_line)): Unity starts with $(gentle_terms); tests marked [Category(\"Graphics\")] are skipped" >&2
+  fi
   stamp="$(date +%Y%m%d-%H%M%S)-p$priority-$$"
   [ -f "$save" ] && cp -p "$save" "$GUARD/$stamp.json"
   "$@"

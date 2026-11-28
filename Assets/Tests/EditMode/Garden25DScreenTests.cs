@@ -134,7 +134,7 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(_screen.IslandMap.Pill.gameObject.activeSelf);
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void The_Map_Pill_Opens_A_Top_Down_Shot_Under_The_Hud_That_Fits_Its_Frame_Even_Twice()
         {
             Open(true);
@@ -164,7 +164,7 @@ namespace VuonTra.Core.Tests
             }
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void Tapping_A_Spot_On_The_Map_Closes_It_And_Travels_The_Garden_There()
         {
             Open(true);

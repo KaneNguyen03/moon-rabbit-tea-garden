@@ -1,5 +1,7 @@
+import importlib.util
 import os
 import shutil
+import stat
 import signal
 import subprocess
 import tempfile
@@ -399,6 +401,119 @@ class GateTest(unittest.TestCase):
         self.assertEqual(subprocess.run([GATE, "busy", "mac"], env=env, cwd=ROOT, capture_output=True).returncode, 0)
         self.assertTrue(os.path.exists(os.path.join(self.state, "unity-gate-busy")))
 
+    def fake_tool(self, name):
+        folder = os.path.join(self.state, "fake-tools")
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, name)
+        with open(path, "w") as script:
+            script.write('#!/bin/sh\necho "start %s gentle=${UNITY_GENTLE:-0} mask=${UNITY_GENTLE_MASK:-none}" >> "%s"\n'
+                         % (name, self.log))
+        os.chmod(path, 0o755)
+        return path
+
+    def gentle(self, reason="playing", **extra):
+        return subprocess.run([GATE, "busy", "--gentle", reason], env=self.env(**extra), capture_output=True, text=True,
+                              cwd=ROOT)
+
+    def started_line(self, name):
+        return [line for line in self.events() if line[:2] == ["start", name]]
+
+    def test_gentle_flag_keeps_the_reason_and_names_its_level(self):
+        result = self.gentle("game night", UNITY_GATE_CPUS="20")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(self.read("pc-busy"), "game night\nlevel=gentle\n")
+        self.assertIn("the PC is busy, gentle (game night)", result.stdout)
+        self.assertIn("CPUs 14-19 (mask 0xFC000, 6 of 20 logical processors)", result.stdout)
+
+    def test_status_shows_the_gentle_level_and_the_cpu_mask(self):
+        self.gentle()
+        status = subprocess.run([GATE, "status"], env=self.env(UNITY_GATE_CPUS="20"), capture_output=True, text=True,
+                                cwd=ROOT).stdout
+        self.assertRegex(status, r"GENTLE: the PC is busy, gentle \(playing\) for \d+s")
+        self.assertIn("-nographics, BelowNormal priority, CPUs 14-19 (mask 0xFC000, 6 of 20 logical processors)", status)
+        self.assertNotIn("HOLD:", status)
+
+    def test_gentle_share_and_machines_without_a_cpu_count(self):
+        self.gentle()
+        env = self.env(UNITY_GATE_CPUS="8", UNITY_GENTLE_SHARE="50", UNITY_GENTLE_PRIORITY="Idle")
+        status = subprocess.run([GATE, "status"], env=env, capture_output=True, text=True, cwd=ROOT).stdout
+        self.assertIn("Idle priority, CPUs 4-7 (mask 0xF0, 4 of 8 logical processors)", status)
+        env = self.env(UNITY_GATE_WSL="0")
+        status = subprocess.run([GATE, "status"], env=env, capture_output=True, text=True, cwd=ROOT).stdout
+        self.assertIn("-nographics, no CPU limit on this machine", status)
+
+    def test_gentle_pc_starts_edit_mode_tests_gently(self):
+        self.gentle()
+        test = self.fake_tool("test.sh")
+        child = self.gate("50", test, "--fast", "SaveStoreTests", UNITY_GATE_CPUS="20")
+        self.assertEqual(child.wait(timeout=30), 0)
+        self.assertEqual(self.started_line("test.sh"), [["start", "test.sh", "gentle=1", "mask=1032192"]])
+        self.assertIn("gentle run", child.stderr.read())
+
+    def test_gentle_pc_starts_fast_verify_but_holds_every_other_verify(self):
+        self.gentle()
+        verify = self.fake_tool("verify.sh")
+        self.assertEqual(self.gate("50", verify, "--fast").wait(timeout=30), 0)
+        self.assertEqual(len(self.started_line("verify.sh")), 1)
+        for args in ([], ["--fast", "--preview"], ["--fast", "--build"], ["--build"]):
+            child = self.gate("50", verify, *args, UNITY_GATE_MAX_WAIT="1")
+            self.assertEqual(child.wait(timeout=30), 75, args)
+            self.assertIn("gentle mode starts only runs that need no GPU", child.stderr.read())
+        self.assertEqual(len(self.started_line("verify.sh")), 1)
+
+    def test_gentle_pc_holds_shots_and_builds_and_says_why(self):
+        self.gentle()
+        for name, args in (("shot.sh", ["113-ruong-mo"]), ("build.sh", ["mac"])):
+            child = self.gate("50", self.fake_tool(name), *args, UNITY_GATE_MAX_WAIT="1")
+            self.assertEqual(child.wait(timeout=30), 75)
+            error = child.stderr.read()
+            self.assertIn("the PC is busy, gentle (playing)", error)
+            self.assertIn("not \"%s %s\"" % (os.path.join(self.state, "fake-tools", name), args[0]), error)
+            self.assertEqual(self.started_line(name), [])
+
+    def test_held_shot_starts_when_the_pc_is_free(self):
+        self.gentle()
+        child = self.gate("50", self.fake_tool("shot.sh"))
+        self.until(lambda: os.path.isdir(os.path.join(self.state, "unity-wait")) and len(self.names("unity-wait")) == 1)
+        time.sleep(1.0)
+        self.assertEqual(self.started_line("shot.sh"), [])
+        self.run_gate("free")
+        self.assertEqual(child.wait(timeout=30), 0)
+        self.assertEqual(self.started_line("shot.sh"), [["start", "shot.sh", "gentle=0", "mask=none"]])
+
+    def test_plain_busy_still_holds_edit_mode_tests(self):
+        self.run_gate("busy", "playing")
+        child = self.gate("50", self.fake_tool("test.sh"), "SaveStoreTests", UNITY_GATE_MAX_WAIT="1")
+        self.assertEqual(child.wait(timeout=30), 75)
+        self.assertEqual(self.started_line("test.sh"), [])
+        self.assertNotIn("gentle", child.stderr.read())
+
+    def test_free_pc_runs_tests_without_gentle(self):
+        self.assertEqual(self.gate("50", self.fake_tool("test.sh"), "x").wait(timeout=30), 0)
+        self.assertEqual(self.started_line("test.sh"), [["start", "test.sh", "gentle=0", "mask=none"]])
+
+    def test_status_marks_a_run_that_started_gently(self):
+        self.gentle()
+        test = os.path.join(self.state, "fake-tools", "test.sh")
+        os.makedirs(os.path.dirname(test))
+        with open(test, "w") as script:
+            script.write('#!/bin/sh\necho "start test.sh" >> "%s"\nsleep 300\n' % self.log)
+        os.chmod(test, 0o755)
+        self.gate("50", test, "x", UNITY_GATE_CPUS="20")
+        self.until(lambda: self.started("test.sh"))
+        status = subprocess.run([GATE, "status"], env=self.env(UNITY_GATE_CPUS="20"), capture_output=True, text=True,
+                                cwd=ROOT).stdout
+        self.assertRegex(status, r"held \d+s  priority 50 .*\[gentle: -nographics, BelowNormal priority, CPUs 14-19")
+
+    def test_mac_gentle_flag_lives_in_the_state_folder(self):
+        env = self.env(UNITY_GATE_WSL="0")
+        del env["UNITY_GATE_BUSY"]
+        result = subprocess.run([GATE, "busy", "--gentle", "mac"], env=env, cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("no CPU limit on this machine", result.stdout)
+        with open(os.path.join(self.state, "unity-gate-busy")) as flag:
+            self.assertEqual(flag.read(), "mac\nlevel=gentle\n")
+
     def test_bad_arguments_are_refused(self):
         for args in ([], ["fast", "true"], ["50"]):
             self.assertEqual(self.gate(*args).wait(timeout=10), 64)
@@ -420,6 +535,174 @@ class CallersTest(unittest.TestCase):
             gated = [i for i, line in enumerate(lines)
                      if line.startswith("tools/unity-gate.sh held || exec tools/unity-gate.sh ") and f"tools/{name}" in line]
             self.assertTrue(gated and gated[0] < launches[0], f"tools/{name} starts Unity without tools/unity-gate.sh")
+
+
+FAKE_UNITY = """#!/bin/bash
+printf '%s\\n' "$@" > "$FAKE_UNITY_ARGS"
+previous=
+for arg in "$@"; do
+  case "$previous" in
+    -testResults) printf '<test-run total="3" passed="3" failed="0">\\n' > "$arg" ;;
+    -logFile) : > "$arg" ;;
+  esac
+  previous=$arg
+done
+sleep "${FAKE_UNITY_SECONDS:-0}"
+"""
+
+FAKE_LOWER = """#!/bin/sh
+echo "$@" > "$FAKE_LOWER_ARGS"
+"""
+
+GRAPHICS_TESTS = """using NUnit.Framework;
+
+namespace VuonTra.Core.Tests
+{
+    public class MapTests
+    {
+        [Test, Category("Graphics")]
+        public void The_Map_Renders() { }
+
+        [Test]
+        public void The_Map_Counts() { }
+    }
+
+    [Category("Graphics")]
+    public class PhotoTests
+    {
+        [Test]
+        public void A_Photo_Is_Taken() { }
+    }
+
+    public class SaveStoreTests
+    {
+        [Test, Category("Slow")]
+        public void Saves_Survive() { }
+    }
+}
+"""
+
+
+@unittest.skipUnless(SEES_PROCESSES, "the gate needs to see other processes; run outside the Claude Code sandbox")
+class GentleUnityTest(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="gentle-test-")
+        tools = os.path.join(self.root, "tools")
+        os.makedirs(os.path.join(tools, "windows"))
+        for name in ("unity-gate.sh", "unity-env.sh", "test.sh", "gpu_tests.py", "test_areas.py"):
+            shutil.copy2(os.path.join(ROOT, "tools", name), os.path.join(tools, name))
+        tests = os.path.join(self.root, "Assets", "Tests", "EditMode")
+        os.makedirs(tests)
+        with open(os.path.join(tests, "MapTests.cs"), "w") as source:
+            source.write(GRAPHICS_TESTS)
+        self.state = os.path.join(self.root, "state")
+        os.makedirs(self.state)
+        with open(os.path.join(self.state, "unity-gate-rules.sh"), "w") as rules:
+            rules.write("lim(){ echo 1; }\nunity_count(){ echo 0; }\n")
+        self.busy = os.path.join(self.state, "pc-busy")
+        self.args = os.path.join(self.state, "unity-args")
+        self.lower_args = os.path.join(self.state, "lower-args")
+        self.unity = self.script("Unity", FAKE_UNITY)
+        self.lower = self.script("lower", FAKE_LOWER)
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def script(self, name, text):
+        path = os.path.join(self.state, name)
+        with open(path, "w") as handle:
+            handle.write(text)
+        os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR)
+        return path
+
+    def env(self, **extra):
+        env = dict(os.environ, UNITY_GATE_STATE=self.state, UNITY_GATE_POLL="0.1", UNITY_GATE_SAVE=os.path.join(self.state, "save.json"),
+                   UNITY_GATE_BUSY=self.busy, UNITY_GATE_MAX_WAIT="20", UNITY=self.unity, HOME=self.state,
+                   FAKE_UNITY_ARGS=self.args, FAKE_LOWER_ARGS=self.lower_args, UNITY_GENTLE_LOWER=self.lower,
+                   UNITY_GATE_CPUS="20")
+        for name in ("UNITY_GENTLE", "UNITY_GENTLE_MASK", "UNITY_PLAIN", "UNITY_EXE"):
+            env.pop(name, None)
+        env.update(extra)
+        return env
+
+    def run_tool(self, *args, **extra):
+        return subprocess.run([os.path.join(self.root, "tools", args[0]), *args[1:]], env=self.env(**extra),
+                              capture_output=True, text=True, cwd=self.root, timeout=60)
+
+    def unity_args(self):
+        with open(self.args) as handle:
+            return handle.read().splitlines()
+
+    def test_gentle_test_run_skips_graphics_tests_and_names_them(self):
+        self.run_tool("unity-gate.sh", "busy", "--gentle", "playing")
+        result = self.run_tool("test.sh", "--fast", "Map|Photo")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        args = self.unity_args()
+        self.assertIn("-nographics", args)
+        self.assertEqual(args[args.index("-testCategory") + 1], "!Slow;!Graphics")
+        self.assertIn("skips 2 tests marked [Category(\"Graphics\")]", result.stdout)
+        self.assertIn("  skipped: VuonTra.Core.Tests.MapTests.The_Map_Renders", result.stdout)
+        self.assertIn("  skipped: VuonTra.Core.Tests.PhotoTests", result.stdout)
+        self.assertIn("test: ok (3/3", result.stdout)
+        self.assertIn(", gentle)", result.stdout)
+
+    def test_gentle_run_names_only_the_graphics_tests_its_filter_covers(self):
+        self.run_tool("unity-gate.sh", "busy", "--gentle")
+        result = self.run_tool("test.sh", "SaveStoreTests")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.unity_args()[self.unity_args().index("-testCategory") + 1], "!Graphics")
+        self.assertIn("no test in this run needs the GPU", result.stdout)
+
+    def test_free_pc_runs_unity_as_before(self):
+        result = self.run_tool("test.sh", "--fast", "SaveStoreTests")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        args = self.unity_args()
+        self.assertNotIn("-nographics", args)
+        self.assertEqual(args[args.index("-testCategory") + 1], "!Slow")
+        self.assertNotIn("gentle", result.stdout)
+        self.assertFalse(os.path.exists(self.lower_args))
+
+    def test_gentle_run_on_windows_lowers_unity_to_the_cpu_mask(self):
+        windows = self.script("Unity.exe", FAKE_UNITY)
+        project = os.path.join(self.root, "project")
+        launch = '. tools/unity-env.sh; "$UNITY" -batchmode -projectPath "$1" -runTests'
+        result = subprocess.run(["bash", "-c", launch, "gentle", project], env=self.env(
+            UNITY=windows, UNITY_GENTLE="1", UNITY_GENTLE_MASK="1032192", FAKE_UNITY_SECONDS="1", PATH="/usr/bin:/bin"),
+            capture_output=True, text=True, cwd=self.root, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.unity_args()[0], "-nographics")
+        with open(self.lower_args) as handle:
+            self.assertEqual(handle.read().split(), [project, "1032192", "BelowNormal"])
+        self.assertTrue(os.path.exists(os.path.join(project, "Logs", "gentle-unity.log")))
+
+    def test_gentle_run_without_a_mask_only_adds_nographics(self):
+        launch = '. tools/unity-env.sh; "$UNITY" -batchmode -projectPath "$1"'
+        result = subprocess.run(["bash", "-c", launch, "gentle", self.root], env=self.env(UNITY_GENTLE="1"),
+                                capture_output=True, text=True, cwd=self.root, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.unity_args(), ["-nographics", "-batchmode", "-projectPath", self.root])
+        self.assertFalse(os.path.exists(self.lower_args))
+
+
+class GpuTestsTest(unittest.TestCase):
+    def load(self):
+        spec = importlib.util.spec_from_file_location("gpu_tests", os.path.join(ROOT, "tools", "gpu_tests.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_names_marked_methods_and_classes(self):
+        folder = tempfile.mkdtemp(prefix="gpu-tests-")
+        self.addCleanup(shutil.rmtree, folder, True)
+        with open(os.path.join(folder, "MapTests.cs"), "w") as source:
+            source.write(GRAPHICS_TESTS)
+        self.assertEqual(self.load().marked(folder), ["VuonTra.Core.Tests.MapTests.The_Map_Renders",
+                                                      "VuonTra.Core.Tests.PhotoTests"])
+
+    def test_the_project_marks_the_map_shots(self):
+        names = self.load().marked()
+        self.assertIn("VuonTra.Core.Tests.Garden25DWorldTests.The_Map_Is_A_Top_Down_Shot_Of_The_Screen_Size_Even_When_Opened_Twice",
+                      names)
 
 
 if __name__ == "__main__":
