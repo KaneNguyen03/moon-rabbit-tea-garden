@@ -16,7 +16,7 @@ Proposed (28/11/2026, kế hoạch UI art #215, PR #223). Chưa ai duyệt. Từ
 
 Kế hoạch UI art (#215) đổi chuẩn phong cách sang thỏ B (thỏ mochi màu nước, chủ dự án chọn 28/11), làm lại khoảng 280 hình và thay hoạt ảnh rig PSB bằng khung sprite cắt từ video. Những việc đó đi ngược bốn chỗ đã chốt: ADR-0005 (thỏ chỉ là PSB + Animator; dùng lại toàn bộ hình màu nước hiện có), ADR-0006 (khoảng cách camera mặc định 35 m), ADR-0007 (mục 2: thỏ khoảng 110 px; mục 9: ánh xạ giống → rig; mục 11: hình đứng Bilinear không mipmap) và luật 2 của `CLAUDE.md` (đổi da bằng `SpriteLibrary` + `SpriteResolver`). ADR này ghi từng chỗ sửa, lý do và phương án thay thế, để không phần code nào (#146, #132, #220) làm theo kế hoạch mà lệch ADR đã duyệt.
 
-ADR-0007 hiện chỉ có trên nhánh `backup/agent-146-wip` (`da226fb`), chưa vào `main`. ADR này dẫn tới số mục của bản đó.
+ADR-0007 lên `main` nguyên văn từ bản `da226fb` của nhánh `backup/agent-146-wip` (#245); code billboard nó mô tả vẫn chỉ ở nhánh đó. ADR này dẫn tới số mục của bản đó.
 
 ## Engine Compatibility
 
