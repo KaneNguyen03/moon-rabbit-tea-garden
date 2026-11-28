@@ -106,7 +106,8 @@ class ShotTest(unittest.TestCase):
 
     def shot(self, *args, **extra):
         env = dict(os.environ, UNITY=self.unity, UNITY_GATE_STATE=self.state, UNITY_GATE_POLL="0.1",
-                   UNITY_GATE_SAVE=os.path.join(self.state, "save.json"))
+                   UNITY_GATE_SAVE=os.path.join(self.state, "save.json"),
+                   UNITY_GATE_BUSY=os.path.join(self.state, "pc-busy"))
         env.update(extra)
         return subprocess.run([os.path.join(self.project, "tools/shot.sh"), *args], env=env, capture_output=True, text=True, timeout=60)
 
@@ -220,7 +221,8 @@ class ThroughTheGateTest(ShotTest):
         self.assertEqual([name for name in self.pictures() if name.endswith(".png")], [])
 
     def test_inside_a_held_slot_it_does_not_queue_again(self):
-        env = dict(os.environ, UNITY=self.unity, UNITY_GATE_STATE=self.state, UNITY_GATE_POLL="0.1", UNITY_GATE_SAVE=os.path.join(self.state, "save.json"))
+        env = dict(os.environ, UNITY=self.unity, UNITY_GATE_STATE=self.state, UNITY_GATE_POLL="0.1", UNITY_GATE_SAVE=os.path.join(self.state, "save.json"),
+                   UNITY_GATE_BUSY=os.path.join(self.state, "pc-busy"))
         result = subprocess.run([os.path.join(self.project, "tools/unity-gate.sh"), "50", os.path.join(self.project, "tools/shot.sh"), "1-title"],
                                 env=env, capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)

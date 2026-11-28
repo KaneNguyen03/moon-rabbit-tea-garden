@@ -11,6 +11,7 @@ The colours come from `docs/art-bible.md` and `Assets/VuonTra/Game/UI/Palette.cs
 
 - Hand-drawn gouache and watercolor storybook illustration: soft edges, chubby rounded shapes, gentle painterly shading, warm moonlit night mood.
 - Outlines: thin organic **purple ink** (`Ink #3A2A4D`) with slight width variation. Never pure black.
+- **Pending owner decision Q1 (28 Nov):** the 2.5D redo proposes rabbit B's thin warm brown-plum line (`#7E3F3C`) for world art (`docs/art-bible.md` items 9, 13; `docs/ke-hoach-ui-art.md` §3). Until the owner answers Q1, purple ink stays the rule for grading. Once Q1 is answered, update this line, step 4 below and `docs/kiem-dinh-do-hoa.md` together.
 - Colours (bible names):
   - Ground / grass: `Grass #3D8369`; positive/progress: `Moss #6FBF8A`. Never cold neon green.
   - Sky and dark overlays: `Night #1B1E45`.
@@ -37,5 +38,5 @@ The colours come from `docs/art-bible.md` and `Assets/VuonTra/Game/UI/Palette.cs
 
 1. Draw with Antigravity as in `docs/anh/VE-BANG-ANTIGRAVITY.md` (sheet on flat `#2E5E49`, cut with `docs/anh/po-do-vat/cat-luoi.py`), with `docs/anh/po-do-vat/_tong-hop.png` as style reference. Add to the prompt: `hand-drawn watercolor and gouache storybook game prop, soft painterly shading, thin purple ink outlines (#3A2A4D), subtle paper grain, no text, no ground shadow`.
 2. Check the cut PNG for coloured fringe from the background along the edges (defringe) before importing.
-3. PNG sides in multiples of 4 px. Import as Sprite, `Filter Mode = Bilinear` (as the art in `Assets/VuonTra/Art/Final` is), compression High Quality (or ASTC 6x6 per platform override).
+3. PNG sides in multiples of 4 px (2.5D sources and import table: `docs/anh/asset-spec/quy-trinh.md`; mipmaps for standing art are pending the phase 0 A/B, ADR-0008 item 5). Import as Sprite, `Filter Mode = Bilinear` (as the art in `Assets/VuonTra/Art/Final` is), compression High Quality (or ASTC 6x6 per platform override).
 4. Pivot: **new** world props that stand on the ground use Bottom Center. Existing sprites use Center; don't re-pivot one without checking every place it is positioned.

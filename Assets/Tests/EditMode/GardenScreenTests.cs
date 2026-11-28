@@ -4232,16 +4232,17 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
-        public void The_Basket_Opens_The_Leaf_Game_From_Garden_Level_Four_And_A_Finished_Game_Is_Paid()
+        public void The_Basket_Opens_The_Leaf_Game_From_Garden_Level_Seven_And_A_Finished_Game_Is_Paid()
         {
             runner.State.Coins = new BigNum(1000);
+            runner.State.IntrosSeen.Remove(Intros.Leaves);
             screen.Shell.StartGame();
-            runner.State.GardenXp = Garden.XpForLevel(3);
+            runner.State.GardenXp = Garden.XpForLevel(Leaves.UnlockLevel - 1);
             screen.Refresh();
             GameObject basket = root.transform.Find("Canvas/Garden/Content/Basket").gameObject;
-            Assert.IsFalse(basket.activeSelf, "no basket at garden level three, where the mortar already stands");
+            Assert.IsFalse(basket.activeSelf, "no basket at garden level six, where the mortar already stands");
             Assert.IsTrue(root.transform.Find("Canvas/Garden/Content/Mortar").gameObject.activeSelf);
-            runner.State.GardenXp = Garden.XpForLevel(4);
+            runner.State.GardenXp = Garden.XpForLevel(Leaves.UnlockLevel);
             screen.Refresh();
             Assert.IsTrue(basket.activeSelf);
             Assert.AreEqual(L10n.T("basket.plays", 3), basket.transform.Find("Plate/Text").GetComponent<Text>().text);
@@ -4287,16 +4288,17 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
-        public void The_Jar_Opens_The_Firefly_Night_From_Garden_Level_Five_And_A_Finished_Night_Is_Paid_Under_The_Days_Caps()
+        public void The_Jar_Opens_The_Firefly_Night_From_Garden_Level_Nine_And_A_Finished_Night_Is_Paid_Under_The_Days_Caps()
         {
             runner.State.Coins = new BigNum(1000);
+            runner.State.IntrosSeen.Remove(Intros.Fireflies);
             screen.Shell.StartGame();
-            runner.State.GardenXp = Garden.XpForLevel(4);
+            runner.State.GardenXp = Garden.XpForLevel(Fireflies.UnlockLevel - 1);
             screen.Refresh();
             GameObject jar = root.transform.Find("Canvas/Garden/Content/Jar").gameObject;
-            Assert.IsFalse(jar.activeSelf, "no jar at garden level four, where the basket is already out");
+            Assert.IsFalse(jar.activeSelf, "no jar at garden level eight, where the basket is already out");
             Assert.IsTrue(root.transform.Find("Canvas/Garden/Content/Basket").gameObject.activeSelf);
-            runner.State.GardenXp = Garden.XpForLevel(5);
+            runner.State.GardenXp = Garden.XpForLevel(Fireflies.UnlockLevel);
             screen.Refresh();
             Assert.IsTrue(jar.activeSelf);
             Assert.AreEqual(L10n.T("jar.plays", 3), jar.transform.Find("Plate/Text").GetComponent<Text>().text);
@@ -4846,6 +4848,44 @@ namespace VuonTra.Core.Tests
             Assert.IsFalse(screen.Detail.IsOpen, "a stroke does not open the sheet");
         }
 
+        List<string> FloatingTexts()
+        {
+            var texts = new List<string>();
+            foreach (Text text in root.transform.Find("Canvas/Feel").GetComponentsInChildren<Text>()) texts.Add(text.text);
+            return texts;
+        }
+
+        [Test]
+        public void The_First_Stroke_Of_The_Day_At_The_Favourite_Station_Shows_A_Cue_And_Nowhere_Else()
+        {
+            screen.Shell.StartGame();
+            runner.State.Levels[2] = 1;
+            Assert.IsTrue(runner.Likes.TryGet("tho-bong", out Liking like));
+            Assert.AreEqual("noi-mut", like.Favourite, "Bông loves the jam pot");
+            string cue = L10n.T(GardenScreen.FavouriteKey);
+            Assert.AreNotEqual(GardenScreen.FavouriteKey, cue);
+
+            Rabbit elsewhere = GiveWorker(1, 0);
+            Find("Canvas/Garden/Content/Station am-tra").onClick.Invoke();
+            Assert.AreEqual(Rabbits.PetPoints, elsewhere.Affection, "the teapot is not its favourite");
+            CollectionAssert.DoesNotContain(FloatingTexts(), cue, "no cue at another station");
+            runner.State.Rabbits.Remove(elsewhere);
+            for (int i = 0; i < 30 * 3; i++) screen.Advance(1f / 30f);
+            Assert.IsFalse(FloatingTexts().Contains("♥"), "the teapot's hearts have floated away");
+
+            Rabbit r = GiveWorker(2, 2);
+            Find("Canvas/Garden/Content/Station noi-mut").onClick.Invoke();
+            Assert.AreEqual(Rabbits.PetPoints + Personalities.FavouritePoints, r.Affection, "PetPoints + 2 at the jam pot");
+            CollectionAssert.Contains(FloatingTexts(), cue, "the +2 shows as its own line over the hearts");
+            Assert.Greater(FloatingTexts().FindAll(t => t == "♥").Count, 3, "and one heart more than a usual first stroke");
+
+            for (int i = 0; i < 30 * 3; i++) screen.Advance(1f / 30f);
+            CollectionAssert.DoesNotContain(FloatingTexts(), cue, "the cue floats away");
+            Find("Canvas/Garden/Content/Station noi-mut").onClick.Invoke();
+            Assert.AreEqual(Rabbits.PetPoints + Personalities.FavouritePoints, r.Affection, "the second stroke of the day adds nothing");
+            CollectionAssert.DoesNotContain(FloatingTexts(), cue, "and shows no cue");
+        }
+
         [Test]
         public void Close_Friends_Say_A_Line_In_The_Garden_And_Give_A_Clover()
         {
@@ -4858,8 +4898,8 @@ namespace VuonTra.Core.Tests
             line = root.transform.Find("Canvas/Garden/Content/BondLine");
             Assert.IsNotNull(line, "the line is spoken over the rabbit");
             Assert.IsTrue(line.gameObject.activeSelf);
-            Assert.AreEqual(L10n.T("bond.line.Brewer"), line.Find("Text").GetComponent<Text>().text, "a brewer's line for a brewer");
-            Assert.AreNotEqual("", L10n.T("bond.line.Brewer"));
+            Assert.AreEqual(L10n.T(Personalities.HeartKey(Personality.Sleepy)), line.Find("Text").GetComponent<Text>().text, "a sleepy rabbit's own three-heart line");
+            Assert.AreNotEqual("chatter.temper.Sleepy.heart", L10n.T("chatter.temper.Sleepy.heart"));
             for (int i = 0; i < 30 * 5; i++) screen.Advance(1f / 30f);
             Assert.IsFalse(line.gameObject.activeSelf, "the line leaves on its own");
 
@@ -5302,6 +5342,41 @@ namespace VuonTra.Core.Tests
             L10n.SetLocale("vi");
         }
 
+        [TestCase("en", false, 0.4f)]
+        [TestCase("en", false, 0.8f)]
+        [TestCase("en", false, 1.198f)]
+        [TestCase("en", false, 1.5f)]
+        [TestCase("vi", false, 1.198f)]
+        [TestCase("en", true, 1.198f)]
+        [TestCase("vi", true, 1.5f)]
+        public void The_Tea_Bar_Name_Shows_Its_Whole_Number_At_Every_Screen_Scale(string locale, bool large, float scale)
+        {
+            L10n.SetLocale(locale);
+            UiKit.SetLargeText(large);
+            screen.RebuildUi();
+            var canvas = root.transform.Find("Canvas").GetComponent<Canvas>();
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+            scaler.scaleFactor = scale;
+            canvas.scaleFactor = scale;
+            screen.Shell.StartGame();
+            runner.State.Energy = 99;
+            screen.Refresh();
+            Text label = root.transform.Find("Canvas/Hud/Energy/Face/Label").GetComponent<Text>();
+            label.font = Resources.Load<Font>(UiKit.BundledFontPath);
+            runner.State.Energy = 100;
+            screen.Refresh();
+            Canvas.ForceUpdateCanvases();
+            Assert.AreEqual(L10n.T("energy.label", 100), label.text);
+            var gen = new TextGenerator();
+            gen.Populate(label.text, label.GetGenerationSettings(label.rectTransform.rect.size));
+            string visible = label.text.Substring(0, Mathf.Min(gen.characterCountVisible, label.text.Length));
+            Assert.AreEqual(label.text.Replace(" ", ""), visible.Replace(" ", ""), "\"" + label.text + "\" shows whole at scale " + scale + " (" + locale + (large ? ", large" : "") + "), not cut to \"" + visible + "\"");
+            Assert.AreEqual(1, gen.lineCount, "on one line at scale " + scale);
+            UiKit.SetLargeText(false);
+            L10n.SetLocale("vi");
+        }
+
         [TestCase("vi", false)]
         [TestCase("en", false)]
         [TestCase("vi", true)]
@@ -5312,11 +5387,11 @@ namespace VuonTra.Core.Tests
             UiKit.SetLargeText(large);
             screen.RebuildUi();
             screen.Shell.StartGame();
-            runner.State.GardenXp = Garden.XpForLevel(5);
+            runner.State.GardenXp = Garden.XpForLevel(Fireflies.UnlockLevel);
             screen.Refresh();
             var street = (RectTransform)root.transform.Find("Canvas/Garden/Content");
             var jar = (RectTransform)street.Find("Jar");
-            Assert.IsTrue(jar.gameObject.activeSelf, "the jar is out from garden level five");
+            Assert.IsTrue(jar.gameObject.activeSelf, "the jar is out from its garden level");
             var plate = (RectTransform)jar.Find("Plate");
             float centre = jar.anchoredPosition.x + plate.anchoredPosition.x;
             float left = centre - plate.rect.width / 2f, right = centre + plate.rect.width / 2f;
@@ -5826,8 +5901,12 @@ namespace VuonTra.Core.Tests
             return shown;
         }
 
-        static List<string> Allowed(RabbitTrade trade, bool resting, double hour, GameRunner runner, bool boosted, bool dressed) =>
-            Chatter.KeysFor(trade, resting, Daylight.PhaseAt(hour), Seasons.SeasonOf(runner.TodayNumber), boosted, dressed);
+        static List<string> Allowed(RabbitTrade trade, bool resting, double hour, GameRunner runner, bool boosted, bool dressed)
+        {
+            Rabbit speaker = runner.State.Rabbits.Count > 0 ? runner.State.Rabbits[0] : null;
+            runner.Likes.TryGet(speaker != null ? Rabbits.KindOf(speaker) : null, out Liking like);
+            return Chatter.KeysFor(trade, resting, Daylight.PhaseAt(hour), Seasons.SeasonOf(runner.TodayNumber), boosted, dressed, like, Rabbits.HeartsOf(speaker));
+        }
 
         [Test]
         public void After_Seventy_Seconds_A_Working_Rabbit_Has_Said_Exactly_One_Line_Of_Its_Trade_Or_The_Hour()

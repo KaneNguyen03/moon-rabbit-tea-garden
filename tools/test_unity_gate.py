@@ -17,6 +17,7 @@ class GateTest(unittest.TestCase):
         self.state = tempfile.mkdtemp(prefix="gate-test-")
         self.log = os.path.join(self.state, "events.log")
         self.save = os.path.join(self.state, "save.json")
+        self.busy = os.path.join(self.state, "pc-busy")
         self.children = []
         self.limit(1)
 
@@ -38,7 +39,8 @@ class GateTest(unittest.TestCase):
             rules.write("lim(){ echo %d; }\nunity_count(){ echo 0; }\n" % slots)
 
     def env(self, **extra):
-        env = dict(os.environ, UNITY_GATE_STATE=self.state, UNITY_GATE_POLL="0.1", UNITY_GATE_SAVE=self.save)
+        env = dict(os.environ, UNITY_GATE_STATE=self.state, UNITY_GATE_POLL="0.1", UNITY_GATE_SAVE=self.save,
+                   UNITY_GATE_BUSY=self.busy)
         env.update(extra)
         return env
 
@@ -276,6 +278,126 @@ class GateTest(unittest.TestCase):
         child = self.gate("50", "true")
         self.assertEqual(child.wait(timeout=30), 0)
         self.assertEqual([self.read("save-guard", name) for name in self.names("save-guard")], ["before"])
+
+    def run_gate(self, *args):
+        return subprocess.run([GATE, *args], env=self.env(), capture_output=True, text=True, cwd=ROOT)
+
+    def test_busy_pc_holds_new_runs_until_it_is_free(self):
+        self.assertIn("the PC is busy (playing)", self.run_gate("busy", "playing").stdout)
+        self.assertEqual(self.read("pc-busy"), "playing\n")
+        waiter = self.gate("5", *self.job("waiter", 0))
+        self.until(lambda: os.path.isdir(os.path.join(self.state, "unity-wait")) and len(self.names("unity-wait")) == 1)
+        time.sleep(1.5)
+        self.assertFalse(self.started("waiter"))
+        self.assertIn("free again", self.run_gate("free").stdout)
+        self.assertFalse(os.path.exists(self.busy))
+        self.assertEqual(waiter.wait(timeout=30), 0)
+        self.assertTrue(self.started("waiter"))
+        self.assertIn("the PC is busy (playing)", waiter.stderr.read())
+
+    def test_busy_pc_lets_the_run_holding_a_slot_finish(self):
+        holder = self.gate("50", *self.job("holder", 1))
+        self.until(lambda: self.started("holder"))
+        self.run_gate("busy")
+        self.assertEqual(holder.wait(timeout=30), 0)
+        self.assertIn(["end", "holder"], self.events())
+
+    def test_busy_pc_still_gives_up_after_the_longest_wait_asked_for(self):
+        with open(self.busy, "w") as flag:
+            flag.write("game\r\n")
+        waiter = self.gate("50", *self.job("waiter", 0), UNITY_GATE_MAX_WAIT="1")
+        self.assertEqual(waiter.wait(timeout=30), 75)
+        self.assertFalse(self.started("waiter"))
+        self.assertEqual(self.names("unity-wait"), [])
+
+    def test_status_shows_the_hold_and_its_reason(self):
+        self.assertIn("hold: none", self.status())
+        with open(self.busy, "w") as flag:
+            flag.write("game\r\n")
+        status = self.status()
+        self.assertRegex(status, r"HOLD: the PC is busy \(game\) for \d+s: %s" % self.busy)
+        self.assertIn("tools/unity-gate.sh free", status)
+
+    def test_free_when_not_busy_says_so(self):
+        result = self.run_gate("free")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("was not marked busy", result.stdout)
+
+    def test_history_records_wait_hold_exit_and_command(self):
+        self.assertIn("no finished runs", self.run_gate("history").stdout)
+        holder = self.gate("50", *self.job("holder", 1))
+        self.until(lambda: self.started("holder"))
+        waiter = self.gate("60", "sh", "-c", "exit 7")
+        self.assertEqual(holder.wait(timeout=30), 0)
+        self.assertEqual(waiter.wait(timeout=30), 7)
+        history = self.run_gate("history", "1").stdout
+        self.assertIn("last 1 finished runs", history)
+        self.assertRegex(history, r"waited [1-9]\d*s  held \d+s  exit 7  ran  priority 60  pid %d" % waiter.pid)
+        self.assertIn("$ sh -c exit 7", history)
+        self.assertIn("total waited", history)
+
+    def test_history_refuses_bad_count(self):
+        self.assertEqual(self.run_gate("history", "zero").returncode, 64)
+
+    def test_history_records_a_give_up(self):
+        holder = self.gate("50", *self.job("holder", 300))
+        self.until(lambda: self.started("holder"))
+        waiter = self.gate("40", *self.job("waiter", 0), UNITY_GATE_MAX_WAIT="1")
+        self.assertEqual(waiter.wait(timeout=30), 75)
+        history = self.run_gate("history", "1").stdout
+        self.assertRegex(history, r"waited [1-9]\d*s  held 0s  exit 75  gave up  priority 40  pid %d" % waiter.pid)
+
+    def test_history_records_runs_interrupted_while_waiting_and_running(self):
+        holder = self.gate("50", *self.job("holder", 300))
+        self.until(lambda: self.started("holder"))
+        waiter = self.gate("60", *self.job("waiter", 0))
+        self.until(lambda: len(self.names("unity-wait")) == 1)
+        waiter.send_signal(signal.SIGINT)
+        self.assertEqual(waiter.wait(timeout=10), 130)
+        os.killpg(holder.pid, signal.SIGINT)
+        self.assertEqual(holder.wait(timeout=10), 130)
+        history = self.run_gate("history", "2").stdout
+        self.assertRegex(history, r"exit 130  interrupted while waiting  priority 60  pid %d" % waiter.pid)
+        self.assertRegex(history, r"exit 130  interrupted while running  priority 50  pid %d" % holder.pid)
+
+    def test_history_that_cannot_be_written_stays_quiet(self):
+        os.mkdir(os.path.join(self.state, "unity-gate-history.tsv"))
+        child = self.gate("50", "true")
+        self.assertEqual(child.wait(timeout=30), 0)
+        self.assertNotIn("Is a directory", child.stderr.read())
+
+    def test_unreadable_flag_folder_holds_new_runs(self):
+        if os.geteuid() == 0:
+            self.skipTest("root reads every folder")
+        locked = os.path.join(self.state, "locked")
+        os.mkdir(locked)
+        self.busy = os.path.join(locked, "pc-busy")
+        os.chmod(locked, 0)
+        self.addCleanup(os.chmod, locked, 0o700)
+        waiter = self.gate("50", *self.job("waiter", 0), UNITY_GATE_MAX_WAIT="1")
+        self.assertEqual(waiter.wait(timeout=30), 75)
+        self.assertFalse(self.started("waiter"))
+        self.assertIn("cannot be checked", waiter.stderr.read())
+        self.assertIn("HOLD: the busy flag", self.status())
+        self.assertEqual(self.run_gate("free").returncode, 1)
+
+    def test_missing_pc_folder_on_wsl_holds_new_runs(self):
+        env = self.env(UNITY_GATE_WSL="1", UNITY_GATE_PC_DIR=os.path.join(self.state, "no-d-drive"), UNITY_GATE_MAX_WAIT="1")
+        del env["UNITY_GATE_BUSY"]
+        child = subprocess.Popen([GATE, "50", *self.job("waiter", 0)], env=env, stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE, text=True, start_new_session=True, cwd=ROOT)
+        self.children.append(child)
+        self.assertEqual(child.wait(timeout=30), 75)
+        self.assertFalse(self.started("waiter"))
+        self.assertIn("no-d-drive/.pc-busy cannot be checked", child.stderr.read())
+
+    def test_mac_default_flag_lives_in_the_state_folder(self):
+        env = self.env(UNITY_GATE_WSL="0")
+        del env["UNITY_GATE_BUSY"]
+        status = subprocess.run([GATE, "status"], env=env, capture_output=True, text=True, cwd=ROOT).stdout
+        self.assertIn("hold: none", status)
+        self.assertEqual(subprocess.run([GATE, "busy", "mac"], env=env, cwd=ROOT, capture_output=True).returncode, 0)
+        self.assertTrue(os.path.exists(os.path.join(self.state, "unity-gate-busy")))
 
     def test_bad_arguments_are_refused(self):
         for args in ([], ["fast", "true"], ["50"]):
