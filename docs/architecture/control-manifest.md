@@ -8,11 +8,11 @@
 
 `Manifest Version` là ngày tạo manifest này. Story ghi nó vào lúc viết; `/story-readiness` so với số ở đây để tìm story viết theo luật cũ.
 
-Đây là bảng tra nhanh cho người viết code, rút từ các ADR Accepted, `CLAUDE.md`, `.claude/docs/technical-preferences.md` và engine reference. Muốn biết lý do của một luật thì đọc ADR của nó.
+Đây là bảng tra nhanh cho người viết code, rút từ các ADR Accepted, `.claude/docs/technical-preferences.md` và engine reference. Mỗi luật dẫn tới đúng một trong ba nguồn đó; điều lấy từ `architecture.md` hay `CLAUDE.md` mà chưa có ADR nằm ở mục **Ghi chú ngoài ADR** cuối tệp, không phải luật của manifest. Muốn biết lý do của một luật thì đọc ADR của nó.
 
 **Luật máy đứng trước.** `tools/conventions.py` kiểm các luật đánh dấu ⚙ dưới đây trên mọi lần sửa, pre-commit và CI, so với `tools/conventions.baseline` (chỉ được giảm). Manifest không thêm luật nào trái checker.
 
-**Không có trong manifest:** ADR-0008 (Proposed, chờ Q1/Q2/Q5 ở `docs/ke-hoach-ui-art.md`); ADR-0007 (không có trên `main`). `/architecture-review` ngày 29/11 cho FAIL vì định dạng save và nguồn thời gian chưa có ADR; hai mục đó dưới đây ghi theo `architecture.md` (cách code đang làm), chưa phải luật ADR, và sẽ thành luật khi hai ADR được duyệt.
+**Không có trong manifest:** ADR-0007 (Proposed, lên `main` ở PR #248), ADR-0008 (Proposed, chờ Q1/Q2/Q5 ở `docs/ke-hoach-ui-art.md`), ADR-0009 định dạng save và ADR-0010 nguồn thời gian (Proposed, PR #251). Khi một ADR được duyệt, chạy `/create-control-manifest update`.
 
 ---
 
@@ -30,16 +30,12 @@
 - **Mỗi dịch vụ ngoài là một seam: interface Core, bản giả Core, adapter Game**; thuộc tính seam trên `GameRunner` không bao giờ trả `null`, setter `null` quay về bản an toàn — source: ADR-0003
 - **SDK bên thứ ba chỉ được tham chiếu trong `Game/Store` hoặc `Game/Platform`, sau `#if` của define gói** — source: ADR-0003
 - **Dịch vụ gửi dữ liệu ra ngoài mặc định tắt trong bản build người chơi** (`AdsInPlayerBuilds`, `AnalyticsInPlayerBuilds`, `Features.Monetization`) — source: ADR-0003
-- **Lưu (tạm, chờ ADR):** đổi định dạng thì tăng `SaveCodec.CurrentVersion`; khoá mới có mặc định khi vắng; ghi qua `save.tmp` rồi đổi tên; chỉ `SaveStore` đọc/ghi `save.json` — source: `architecture.md` (API Boundaries), [luu-vuon.md](../../design/gdd/luu-vuon.md)
-- **Thời gian (tạm, chờ ADR):** Core nhận `now` làm tham số; `GameRunner` cấp giờ thật — source: `architecture.md` (Data Flow)
 
 ### Forbidden Approaches
 - **Never tham chiếu `UnityEngine`, `UnityEditor` hay `VuonTra.Game` từ `Assets/VuonTra/Core`** — Core có `noEngineReferences: true` và chạy không cần Unity — source: ADR-0001
 - **Never đưa `ScriptableObject`, `Sprite` hay `Color` vào Core** — source: ADR-0002
 - **Never sửa tay `.asset` nội dung** thay cho seeder — lần seed sau ghi đè — source: ADR-0002
 - **Never gọi SDK từ Core hoặc UI**; Core chỉ thấy interface — source: ADR-0003
-- **Never đọc `save.json` ngoài `SaveStore`, never đổi nghĩa một khoá save cũ** — source: `architecture.md` (API Boundaries)
-- **Never chạm save của người chơi từ test hay tool** — source: `CLAUDE.md`, `docs/save-va-test.md`
 
 ### Performance Guardrails
 - **`Simulation.Tick`**: một lần mỗi khung, không cấp phát — source: ADR-0001
@@ -76,13 +72,12 @@
 *Applies to: đi vắng, nhiệm vụ, tiệm, trò nhỏ, mùa và lễ hội, chuyện đêm qua*
 
 ### Required Patterns
-- **Luật tính năng ở Core, gọi qua hàm tĩnh với `GameState`, `defs`, `now`; trả struct kết quả** (`AwayReport`, `StoryClaim`…) — source: ADR-0001, `architecture.md` (API Boundaries)
+- **Luật tính năng nằm trong các lớp tĩnh luật của Core (`Quests`, `Rabbits`, `Seasons`, `Offers`…) làm việc trên `GameState` và các `*Def`** — source: ADR-0001
 - **`GameRunner` chỉ chuyển lệnh và thời gian vào Core rồi phát `event`** — source: ADR-0001
 - **Video thưởng đi qua `IRewardedAds` theo chỗ (`Ads.AwayDouble`, `Ads.ExtraRound`); khi cờ tắt truyền provider `null`** — source: ADR-0003, ADR-0004
 
 ### Forbidden Approaches
 - **Never tính luật trong View hay trong `GameRunner`** — source: ADR-0001
-- **Never giữ trạng thái chơi riêng trong UI** — source: `architecture.md` (API Boundaries)
 
 ---
 
@@ -92,7 +87,7 @@
 
 ### Required Patterns
 - **Vườn 2.5D: scene camera phối cảnh; billboard quay quanh trục dọc, không ngả theo góc nghiêng, pivot ở chân** — source: ADR-0005
-- **Chuyển động thỏ đi qua Animator và `.anim` clip; `RabbitActor` chỉ đặt tham số** — source: ADR-0005, `CLAUDE.md` luật 1
+- **Chuyển động thỏ đi qua Animator và `.anim` clip; `RabbitActor` chỉ đặt tham số** — source: ADR-0005
 - **Chạm dùng `PhysicsRaycaster` + `IPointerClickHandler`**; mặt đảo có `MeshCollider`, đổi điểm chạm sang ô bằng `GardenFraming.TileAt`; vật gần camera thắng — source: ADR-0005, ADR-0006
 - **Dữ liệu cảnh lấy từ `GameState` và `Strolls`; Core không đổi vì 2.5D** — source: ADR-0005
 - **Kéo/chụm từ sự kiện con trỏ** (`IDragHandler`, `IBeginDragHandler`, `IEndDragHandler`) hoặc tick input có sẵn; quán tính bằng tween hoặc tick input — source: ADR-0006
@@ -100,7 +95,8 @@
 - **Bản đồ #91:** camera trực giao `enabled = false`, render một lần vào `RenderTexture` khi mở bản đồ hoặc khi số đoạn đổi; đóng thì trả texture — source: ADR-0006
 - **Cảnh 2.5D sau cờ `Features.Garden25D`, mặc định tắt** — source: ADR-0006
 - **Hình mới cho trạm hoặc thỏ gắn qua asset hoặc `GameCatalog`** — source: ADR-0002
-- **Phản hồi chạm bằng DOTween, tiếng đổi cao độ và Shuriken; da thỏ bằng `SpriteLibrary` + `SpriteResolver` + `SortingGroup`** — source: `CLAUDE.md` luật 2–4
+- **Chuyển cảnh UI và phản hồi chạm dùng DOTween** — source: technical-preferences.md (Allowed Libraries)
+- **Da thỏ bằng `SpriteLibrary` + `SpriteResolver`; bụi, hơi nước, lá, lấp lánh bằng Shuriken** — source: technical-preferences.md (Forbidden Patterns)
 
 ### Forbidden Approaches
 - **Never vẽ lại hình trạm, đồ, thỏ thành mesh 3D** — chủ project bác 3D ("xấu xấu. 2.5D thôi") — source: ADR-0005 (Alternative 1)
@@ -110,7 +106,7 @@
 - **Never đổi `UniversalRenderPipelineAsset` lúc chạy cho 2.5D**; dùng renderer thứ hai trong cùng asset — source: ADR-0006 (Alternative 3)
 - **Never bật camera bản đồ thường trực hay render bản đồ mỗi khung** — source: ADR-0006 (Decision 7, Alternative 4)
 - **Never nạp hình bằng đường dẫn trong View** — source: ADR-0002
-- **Never nhân bản prefab cho mỗi da; never vẽ sẵn lấp lánh, bụi, hơi nước, lá vào PNG** — source: `CLAUDE.md` luật 2–3, technical-preferences.md
+- **Never nhân bản prefab cho mỗi da; never vẽ sẵn lấp lánh, bụi, hơi nước, lá vào PNG** — source: technical-preferences.md (Forbidden Patterns)
 
 ### Performance Guardrails
 - **Bản đồ**: một `RenderTexture` cỡ pixel của `RawImage` bản đồ, chỉ khi bản đồ mở — source: ADR-0006
@@ -175,13 +171,24 @@ Bỏ hoặc gỡ ở 6.5/6.6; chỉ ghi mục áp dụng cho game này:
 - Tool batch truyền `-logFile` riêng (6.5 ghi `Logs/Editor.log` trong dự án) — source: current-best-practices.md
 
 ### Cross-Cutting Constraints
-- **Mọi lần chạy Unity qua `tools/unity-gate.sh`**; không mở `Unity.exe` trực tiếp; kiểm `status` trước việc nặng (cờ PC bận) — source: `CLAUDE.md`
-- **Sự kiện thay cho thăm dò:** UI nghe `event` của `GameRunner` và gọi hàm public của nó — source: ADR-0001, `architecture.md`
+- **Sự kiện thay cho thăm dò:** UI nghe `event` của `GameRunner` và gọi hàm public của nó — source: ADR-0001
 - **Bản 2D giữ là bản phát hành tới khi 2.5D thay được** (`Renderer2D` mặc định, cờ `Features.Garden25D` tắt) — source: ADR-0005, ADR-0006
 
 ### Unresolved
-- `naming.signals` trong `project.yaml` là `on_event_name`, còn `technical-preferences.md` và code (`GameRunner.StateChanged`) dùng PascalCase. Manifest theo code; sửa `project.yaml` bằng `/setup-engine` hoặc `/project-settings`.
+- `naming.signals` trong `project.yaml` là `on_event_name`, còn `technical-preferences.md` và code (`GameRunner.StateChanged`) dùng PascalCase. Manifest theo code; PR #249 sửa `project.yaml`.
 - Bỏ khỏi danh sách API cấm vì không áp dụng: UXML Factory/Traits (game dùng uGUI), `ReplayKit`, `LowLevelPhysics2D`, `AndroidAssetPacks`, Progressive CPU Lightmapper (không bake), Shader Graph Reflection Probe Node (chưa có Shader Graph nào dùng).
-- Luật lưu và thời gian ở tầng Foundation là tạm cho tới khi có ADR (`architecture-review-2026-11-29.md`, Required ADR 1–2).
+
+---
+
+## Ghi chú ngoài ADR (không phải luật manifest)
+
+Các điều dưới đây đúng với code và tài liệu hiện tại nhưng **không đến từ ADR Accepted** nên không phải luật của manifest. `/create-stories` và `/story-readiness` không được coi chúng là luật ADR; khi ADR tương ứng được duyệt thì chúng chuyển lên mục tầng.
+
+- **Lưu:** đổi định dạng thì tăng `SaveCodec.CurrentVersion`; khoá mới có mặc định khi vắng; không đổi nghĩa khoá cũ; ghi qua `save.tmp` rồi đổi tên; chỉ `SaveStore` đọc/ghi `save.json`. Nguồn: `architecture.md` (API Boundaries); ADR-0009 (Proposed, PR #251).
+- **Thời gian:** Core nhận `now` làm tham số, không đọc đồng hồ; `GameRunner` cấp giờ qua các trường `Func` thay được trong test; ngày đi qua `Seasons.Clamp`. Nguồn: `architecture.md` (Data Flow); ADR-0010 (Proposed, PR #251).
+- **Save người chơi:** test và tool không bao giờ chạm save thật. Nguồn: `CLAUDE.md`, `docs/save-va-test.md`.
+- **UI không giữ trạng thái chơi riêng.** Nguồn: `architecture.md` (API Boundaries).
+- **Unity chỉ chạy qua `tools/unity-gate.sh`**; không mở `Unity.exe` trực tiếp; kiểm `status` trước việc nặng (cờ PC bận). Nguồn: `CLAUDE.md`.
+- **Tiếng phản hồi đổi cao độ ngẫu nhiên; `SortingGroup` cho rig thỏ.** Nguồn: `CLAUDE.md` luật 2, 4.
 
 TD-MANIFEST skipped — Lean mode.
