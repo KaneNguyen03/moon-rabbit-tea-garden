@@ -345,6 +345,7 @@ namespace VuonTra.Game.UI
             Runner.ProductMade += OnProductMade;
             Runner.AwayClaimed += ShowAway;
             Runner.IntroRewarded += OnIntroRewarded;
+            Runner.WishGranted += OnWishGranted;
             L10n.Changed += RebuildUi;
             UiKit.TextChanged += RebuildUi;
             TrackpadPinch.Start();
@@ -362,6 +363,7 @@ namespace VuonTra.Game.UI
             Runner.ProductMade -= OnProductMade;
             Runner.AwayClaimed -= ShowAway;
             Runner.IntroRewarded -= OnIntroRewarded;
+            Runner.WishGranted -= OnWishGranted;
             if (_onOfferDelivered != null) Runner.OfferDelivered -= _onOfferDelivered;
         }
 
@@ -1095,6 +1097,7 @@ namespace VuonTra.Game.UI
             }
             UpdateOrders(dt);
             UpdatePhotoAsk(dt);
+            UpdateWishes();
         }
 
         /// <summary>
@@ -1261,6 +1264,7 @@ namespace VuonTra.Game.UI
             ProductTray = new TrayView(_canvas, catalog, OnSellProduct, OnSellAllProducts);
             BuildPhotoMode(catalog);
             BuildPhotoAsk(catalog);
+            BuildWishBubbles(catalog);
             ProductTray.Root.anchoredPosition = new Vector2(0f, SafeBottom() + TabBarGap + TabBarHeight + 10f); // just above the tab bar
             BuildEdges(catalog);
             if (island != null) StandOnTheIsland(catalog, island);
@@ -3801,6 +3805,7 @@ namespace VuonTra.Game.UI
             _clovers = AddNote(quests, "");
             _recipeLeaves = AddNote(quests, L10n.T("recipes.leaves", 0));
             _questToday = AddNote(quests, L10n.T("quests.today"), true);
+            BuildWishNote(quests);
             for (int pass = 0; pass < 2; pass++)
             {
                 if (pass == 1)
@@ -5563,6 +5568,7 @@ namespace VuonTra.Game.UI
             order.Add(_clovers.rectTransform);
             order.Add(_recipeLeaves.rectTransform);
             order.Add(_questToday.rectTransform);
+            order.Add(_wishNote.rectTransform);
             foreach (QuestRowView row in _questRows) if (row.Daily && !row.CanClaim) order.Add(row.Root);
             order.Add(_questAchievements.rectTransform);
             order.Add(_achievementTiers.rectTransform);
@@ -5720,7 +5726,7 @@ namespace VuonTra.Game.UI
             if (seat < 0 || seat >= _seatIds.Length || _seatIds[seat] <= 0) return;
             StrokeSeat(seat);
             Sfx.Click();
-            Detail.Open(Runner.Defs, Runner.State, _seatIds[seat]);
+            OpenRabbit(_seatIds[seat]);
         }
 
         /// <summary>A finger was dragged across a resting rabbit: a stroke alone, the sheet stays shut.</summary>
@@ -5773,6 +5779,9 @@ namespace VuonTra.Game.UI
 
         /// <summary>A short line in a paper bubble over a rabbit in the garden; it springs in and leaves by itself.</summary>
         void Say(RectTransform near, Vector2 offset, string text)
+            => SayAt(near.anchoredPosition + new Vector2(0, Mathf.Abs(offset.y) * near.localScale.y + 60f), text);
+
+        void SayAt(Vector2 at, string text)
         {
             if (_bondLine == null)
             {
@@ -5788,8 +5797,7 @@ namespace VuonTra.Game.UI
             }
             int token = ++_bondToken;
             _bondText.text = text;
-            // Both sit on the street, so the bubble's place is the rabbit's own, lifted clear of its ears.
-            _bondLine.anchoredPosition = near.anchoredPosition + new Vector2(0, Mathf.Abs(offset.y) * near.localScale.y + 60f);
+            _bondLine.anchoredPosition = at;
             _bondLine.SetAsLastSibling();
             _bondLine.gameObject.SetActive(true);
             _bondLine.localScale = Vector3.zero;

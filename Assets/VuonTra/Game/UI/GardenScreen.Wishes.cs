@@ -1,0 +1,208 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using VuonTra.Core;
+
+namespace VuonTra.Game.UI
+{
+    public sealed partial class GardenScreen
+    {
+        public const float WishBubbleSize = 96f, WishBubbleStep = 104f;
+        public const string WishStoryKey = "wish.story.new";
+        static readonly Vector2[] WishNudges =
+        {
+            Vector2.zero, new Vector2(WishBubbleStep, 0f), new Vector2(-WishBubbleStep, 0f), new Vector2(0f, WishBubbleStep),
+            new Vector2(WishBubbleStep, WishBubbleStep), new Vector2(-WishBubbleStep, WishBubbleStep), new Vector2(0f, 2f * WishBubbleStep),
+        };
+
+        readonly List<RectTransform> _wishBubbles = new List<RectTransform>();
+        readonly long[] _wishShownIds = new long[Wishes.MaxOpen];
+        readonly List<Rect> _wishBlocked = new List<Rect>();
+        readonly Vector3[] _wishCorners = new Vector3[4];
+
+        public IReadOnlyList<RectTransform> WishBubbles => _wishBubbles;
+
+        Text _wishNote;
+        LayoutElement _wishNoteLayout;
+        int _wishNoteKey;
+        static readonly string[] FrontParts = { "Level", "Pad", "CanUp" };
+
+        public Text WishNote => _wishNote;
+
+        void BuildWishNote(RectTransform quests)
+        {
+            _wishNote = AddNote(quests, "");
+            _wishNote.name = "Wishes";
+            _wishNote.color = Palette.Ink;
+            _wishNote.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _wishNote.resizeTextForBestFit = true;
+            _wishNote.resizeTextMinSize = 16;
+            _wishNote.resizeTextMaxSize = 25;
+            _wishNoteLayout = _wishNote.GetComponent<LayoutElement>();
+            _wishNote.gameObject.SetActive(false);
+            _wishNoteKey = 0;
+        }
+
+        void RefreshWishNote()
+        {
+            if (_wishNote == null) return;
+            GameState s = Runner.State;
+            IReadOnlyList<Wish> open = Wishes.Open(s);
+            int k = 17 + L10n.Code.GetHashCode();
+            foreach (Wish w in open) k = ((k * 31 + w.Rabbit.GetHashCode()) * 31 + (int)w.Kind) * 31 + w.Count;
+            if (k == _wishNoteKey) return;
+            _wishNoteKey = k;
+            var lines = new System.Text.StringBuilder();
+            foreach (Wish w in open)
+            {
+                Rabbit r = Rabbits.Find(s, w.Rabbit);
+                if (r == null) continue;
+                if (lines.Length > 0) lines.Append('\n');
+                lines.Append(L10n.T("quests.wish", r.Name, RabbitDetailView.WishText(Runner.Defs, s, w)));
+            }
+            bool show = lines.Length > 0;
+            _wishNote.text = lines.ToString();
+            _wishNoteLayout.preferredHeight = 44f * Mathf.Max(1, open.Count);
+            if (_wishNote.gameObject.activeSelf != show) _wishNote.gameObject.SetActive(show);
+        }
+
+        public long WishBubbleRabbit(int i) => i >= 0 && i < _wishShownIds.Length ? _wishShownIds[i] : 0;
+
+        void BuildWishBubbles(GameCatalog catalog)
+        {
+            _wishBubbles.Clear();
+            for (int i = 0; i < Wishes.MaxOpen; i++)
+            {
+                int index = i;
+                RectTransform bubble = UiKit.Rect("Wish " + i, _street).Place(0f, 0f, 0, 0, WishBubbleSize, WishBubbleSize);
+                bubble.pivot = new Vector2(0.5f, 0f);
+                var tail = UiKit.Rect("Tail", bubble).Place(0.5f, 0f, 0, 8, 24, 24);
+                tail.localRotation = Quaternion.Euler(0, 0, 45f);
+                tail.AddImage(catalog.Panel, Palette.Paper, true);
+                UiKit.Rect("Shadow", bubble).Place(0.5f, 0.5f, 0, -5, 90, 90).AddImage(catalog.Round, Palette.Alpha(Palette.Night, 0.25f));
+                Image plate = UiKit.Rect("Plate", bubble).Place(0.5f, 0.5f, 0, 5, 90, 90).AddImage(catalog.Round, Palette.Paper);
+                plate.raycastTarget = true;
+                var button = bubble.gameObject.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+                button.targetGraphic = plate;
+                button.onClick.AddListener(() => OnWishTap(index));
+                UiKit.Touchable(bubble, WishBubbleSize, WishBubbleSize);
+                UiKit.Rect("Star", plate.rectTransform).Stretch(0, 0, 1, 1).AddText(RabbitDetailView.Star, 50, Palette.Lantern, TextAnchor.MiddleCenter);
+                bubble.gameObject.SetActive(false);
+                _wishBubbles.Add(bubble);
+                _wishShownIds[i] = 0;
+            }
+        }
+
+        void UpdateWishes()
+        {
+            if (_wishBubbles.Count == 0 || Runner == null || Runner.State == null) return;
+            IReadOnlyList<Wish> open = Wishes.Open(Runner.State);
+            RefreshWishNote();
+            if (open.Count == 0)
+            {
+                for (int i = 0; i < _wishBubbles.Count; i++)
+                {
+                    if (_wishBubbles[i].gameObject.activeSelf) _wishBubbles[i].gameObject.SetActive(false);
+                    _wishShownIds[i] = 0;
+                }
+                return;
+            }
+            _wishBlocked.Clear();
+            BlockedByFronts(_wishBlocked);
+            if (PhotoAskShown) _wishBlocked.Add(StreetRect(_askBubble));
+            for (int i = 0; i < _wishBubbles.Count; i++)
+            {
+                RectTransform bubble = _wishBubbles[i];
+                Wish w = i < open.Count ? open[i] : null;
+                bool show = w != null && !PhotoMode && AskSpot(w.Rabbit, out _, out _);
+                if (bubble.gameObject.activeSelf != show) bubble.gameObject.SetActive(show);
+                if (!show)
+                {
+                    _wishShownIds[i] = 0;
+                    continue;
+                }
+                AskSpot(w.Rabbit, out Vector2 head, out _);
+                bool asking = PhotoAskShown && _askShownId == w.Rabbit;
+                Vector2 at = ClearSpot(head + (asking ? new Vector2(WishBubbleStep, 0f) : Vector2.zero));
+                bubble.anchoredPosition = at;
+                _wishBlocked.Add(BubbleRect(at));
+                if (_wishShownIds[i] == w.Rabbit) continue;
+                _wishShownIds[i] = w.Rabbit;
+                SpringAskBubble(bubble);
+            }
+            int top = _street.childCount - 1 - (PhotoAskShown ? 1 : 0);
+            for (int i = _wishBubbles.Count - 1; i >= 0; i--)
+            {
+                RectTransform bubble = _wishBubbles[i];
+                if (!bubble.gameObject.activeSelf) continue;
+                if (bubble.GetSiblingIndex() != top) bubble.SetSiblingIndex(top);
+                top--;
+            }
+        }
+
+        Vector2 ClearSpot(Vector2 head)
+        {
+            foreach (Vector2 nudge in WishNudges)
+            {
+                Rect r = BubbleRect(head + nudge);
+                bool clear = true;
+                foreach (Rect b in _wishBlocked)
+                    if (b.Overlaps(r)) { clear = false; break; }
+                if (clear) return head + nudge;
+            }
+            return head + WishNudges[WishNudges.Length - 1];
+        }
+
+        static Rect BubbleRect(Vector2 at) => new Rect(at.x - WishBubbleSize / 2f, at.y, WishBubbleSize, WishBubbleSize + 12f);
+
+        public Rect StreetRect(RectTransform rt)
+        {
+            rt.GetWorldCorners(_wishCorners);
+            Vector2 a = _street.InverseTransformPoint(_wishCorners[0]), b = _street.InverseTransformPoint(_wishCorners[2]);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+
+        public void BlockedByFronts(List<Rect> into)
+        {
+            foreach (StationActorView actor in _actors)
+            {
+                if (actor.Front == null || !actor.Front.gameObject.activeInHierarchy) continue;
+                foreach (string part in FrontParts)
+                {
+                    Transform t = actor.Front.Find(part);
+                    if (t is RectTransform rt && rt.gameObject.activeInHierarchy) into.Add(StreetRect(rt));
+                }
+            }
+        }
+
+        void OnWishTap(int index)
+        {
+            long id = WishBubbleRabbit(index);
+            if (id <= 0 || Rabbits.Find(Runner.State, id) == null) return;
+            Sfx.Click();
+            Detail.OpenAtWish(Runner.Defs, Runner.State, id);
+        }
+
+        void OpenRabbit(long id)
+        {
+            if (Wishes.Of(Runner.State, id) != null) Detail.OpenAtWish(Runner.Defs, Runner.State, id);
+            else Detail.Open(Runner.Defs, Runner.State, id);
+        }
+
+        void OnWishGranted(WishGrant grant)
+        {
+            Rabbit r = Rabbits.Find(Runner.State, grant.Wish.Rabbit);
+            if (r == null || !AskSpot(r.Id, out Vector2 head, out _)) return;
+            Personality temper = Runner.TemperOf(r);
+            Vector2 at = Feel.PointOf(_street, head);
+            Feel.FloatText(at + new Vector2(-40, 20), RabbitDetailView.Star, Palette.Lantern, 48);
+            Feel.FloatText(at + new Vector2(40, 40), "♥", Palette.Blush, 44);
+            Feel.FloatText(at + new Vector2(0, 90), "+" + Wishes.BondPoints + " ♥", Palette.Blush, 34);
+            Sfx.Reward();
+            Haptics.Light();
+            SayAt(head + new Vector2(0, WishBubbleSize), L10n.T(Wishes.ThanksKey(temper), r.Name));
+            if (grant.StoryUnlocked) Feel.Moment(L10n.T(WishStoryKey, r.Name), L10n.T("wish.story.where"));
+        }
+    }
+}

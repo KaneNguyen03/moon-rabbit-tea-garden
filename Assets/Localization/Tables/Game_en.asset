@@ -5417,6 +5417,182 @@ MonoBehaviour:
     m_Localized: "\u2665 Favorite spot!"
     m_Metadata:
       m_Items: []
+  - m_Id: 2288796746498138
+    m_Localized: "Wants to work at {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498139
+    m_Localized: "Wants to wear a cute hat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498140
+    m_Localized: "Craves a tasty fish (tier 2 or up)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498141
+    m_Localized: "Wants 3 pets today ({0}/{1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498142
+    m_Localized: "Wants to rest beside {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498143
+    m_Localized: "Wants to watch a mini game"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498144
+    m_Localized: "Wish: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498145
+    m_Localized: "Memories \xB7 {0} wishes granted"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498146
+    m_Localized: "Grant {0} wishes to open this story"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498147
+    m_Localized: "\u2605 {0}: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498148
+    m_Localized: "A new memory with {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498149
+    m_Localized: "See its card, under Memories"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498150
+    m_Localized: "Thank you\u2026 now I'll dream sweetly."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498151
+    m_Localized: "Ooh, what fun! Thanks so much!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498152
+    m_Localized: "Sweet as honey! Thank you!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498153
+    m_Localized: "Th\u2026 thank you. I'm so happy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498154
+    m_Localized: "La la~ This song is for you!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498155
+    m_Localized: "All just right! Thank you kindly."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498156
+    m_Localized: "Like a dream come true\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498157
+    m_Localized: "So yummy! Thank you!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498158
+    m_Localized: "When it first came, it often dozed under the tea bush. One day it woke under a blanket of fallen leaves. Since then it has known this garden cares."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498159
+    m_Localized: "One full-moon night it could not sleep. It counted stars by the pond, and at star one hundred you sat beside it. It slept better than ever that night."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498160
+    m_Localized: "It sewed a little pillow from warm scraps of cloth. It is saving it for a day you are tired. The best sleep, it says, is one a friend watches over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498161
+    m_Localized: "On its first day it sniffed every flower in the garden. One made it sneeze three times in a row. It still calls that one its best-friend flower."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498162
+    m_Localized: "It once followed a firefly to the edge of the forest. The firefly rested on its nose, then flew back home. It learned that every path leads home."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498163
+    m_Localized: "It keeps a little book of wonderful things. The newest page has just one line. It is your name."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498164
+    m_Localized: "The first time it tasted honey tea, it hopped for joy. It spilled the whole cup and still beamed. Now every cup gets a drop of honey for luck."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498165
+    m_Localized: "It hid a piece of mochi under a lotus leaf. The next day the ants had shared it all. It wasn't cross: sweet things are for sharing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498166
+    m_Localized: "It is learning to bake a new treat. The cakes are a bit burnt and lopsided. But the very first one is saved for you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498167
+    m_Localized: "At first it hid behind the teapot. It watched you water the plants each day, bit by bit. Then one day it stepped out without noticing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498168
+    m_Localized: "It practised saying hello for a whole week. When it saw you, it forgot every word. It only blushed, and you understood."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498169
+    m_Localized: "It wrote a letter and hid it in a drawer. Just three shaky words. I like you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498170
+    m_Localized: "It sang its first song to the young tea plants. The next morning they had two new leaves. It believes plants can hear music."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498171
+    m_Localized: "One rainy day the whole garden huddled under the eaves. It sang along with the rain. Everyone forgot how cold it was."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498172
+    m_Localized: "It is writing a song about the garden. It has a singing kettle and falling leaves. The chorus follows your laugh."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498173
+    m_Localized: "On its first day it sorted the teacups by colour. You nudged one out of line. It left it there, because it looked sweet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498174
+    m_Localized: "It sweeps the leaves each morning before the garden wakes. One day the wind scattered the whole pile. It laughed and rolled right in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498175
+    m_Localized: "It keeps a small box of treasures. Inside: a tea seed, a strand of yarn and a petal. Each one was a gift from you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498176
+    m_Localized: "It loves watching clouds and naming each one. One looked just like a teapot. It named it the flying teapot."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498177
+    m_Localized: "It dreamed the whole garden floated up to the moon. There was tea, cake, and you. Awake, it finds here lovelier still."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498178
+    m_Localized: "It set a leaf boat on the pond with a wish. The boat drifted round and came back. The wish came true, it says, because you are here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498179
+    m_Localized: "At its first meal here it ate three carrots in a row. Then it fell asleep in the vegetable bed. You covered it with a big leaf."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498180
+    m_Localized: "It once raced a stray cat for the last fish. Then it saw how thin the cat was and let it go. Now the cat often visits."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498181
+    m_Localized: "It says the best dish isn't fish or cake. It's afternoon tea with the whole garden. And the seat beside it is always yours."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -5375,6 +5375,182 @@ MonoBehaviour:
     m_Key: pet.favourite
     m_Metadata:
       m_Items: []
+  - m_Id: 2288796746498138
+    m_Key: wish.ask.Station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498139
+    m_Key: wish.ask.Hat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498140
+    m_Key: wish.ask.Fish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498141
+    m_Key: wish.ask.Pets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498142
+    m_Key: wish.ask.RestBeside
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498143
+    m_Key: wish.ask.MiniGame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498144
+    m_Key: detail.wish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498145
+    m_Key: detail.memories
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498146
+    m_Key: detail.memory.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498147
+    m_Key: quests.wish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498148
+    m_Key: wish.story.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498149
+    m_Key: wish.story.where
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498150
+    m_Key: wish.thanks.Sleepy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498151
+    m_Key: wish.thanks.Curious
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498152
+    m_Key: wish.thanks.SweetTooth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498153
+    m_Key: wish.thanks.Shy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498154
+    m_Key: wish.thanks.Singer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498155
+    m_Key: wish.thanks.Tidy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498156
+    m_Key: wish.thanks.Dreamy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498157
+    m_Key: wish.thanks.Hungry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498158
+    m_Key: wish.story.Sleepy.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498159
+    m_Key: wish.story.Sleepy.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498160
+    m_Key: wish.story.Sleepy.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498161
+    m_Key: wish.story.Curious.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498162
+    m_Key: wish.story.Curious.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498163
+    m_Key: wish.story.Curious.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498164
+    m_Key: wish.story.SweetTooth.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498165
+    m_Key: wish.story.SweetTooth.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498166
+    m_Key: wish.story.SweetTooth.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498167
+    m_Key: wish.story.Shy.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498168
+    m_Key: wish.story.Shy.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498169
+    m_Key: wish.story.Shy.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498170
+    m_Key: wish.story.Singer.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498171
+    m_Key: wish.story.Singer.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498172
+    m_Key: wish.story.Singer.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498173
+    m_Key: wish.story.Tidy.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498174
+    m_Key: wish.story.Tidy.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498175
+    m_Key: wish.story.Tidy.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498176
+    m_Key: wish.story.Dreamy.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498177
+    m_Key: wish.story.Dreamy.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498178
+    m_Key: wish.story.Dreamy.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498179
+    m_Key: wish.story.Hungry.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498180
+    m_Key: wish.story.Hungry.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498181
+    m_Key: wish.story.Hungry.2
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
