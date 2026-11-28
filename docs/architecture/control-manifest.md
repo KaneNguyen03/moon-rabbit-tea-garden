@@ -121,7 +121,7 @@
 |---------|-----------|---------|--------|
 | Classes | PascalCase | `GardenFraming` | `naming.classes` in project.yaml |
 | Variables | camelCase (trường private camelCase) | `lastSeen` | `naming.variables` in project.yaml; technical-preferences.md |
-| Signals/Events | C# event đặt theo việc đã xảy ra, PascalCase | `StateChanged`, `AwayClaimed` | technical-preferences.md; xem Unresolved |
+| Signals/Events | C# event đặt theo việc đã xảy ra, PascalCase | `StateChanged`, `AwayClaimed` | `naming.signals` in project.yaml (`PascalCase past_tense`) |
 | Files | PascalCase trùng tên lớp | `GardenFraming.cs` | `naming.files` in project.yaml |
 | Constants | PascalCase | `CurrentVersion` | `naming.constants` in project.yaml |
 | Scenes/Prefabs | PascalCase | `Garden.unity` | `naming.scenes` in project.yaml |
@@ -175,7 +175,6 @@ Bỏ hoặc gỡ ở 6.5/6.6; chỉ ghi mục áp dụng cho game này:
 - **Bản 2D giữ là bản phát hành tới khi 2.5D thay được** (`Renderer2D` mặc định, cờ `Features.Garden25D` tắt) — source: ADR-0005, ADR-0006
 
 ### Unresolved
-- `naming.signals` trong `project.yaml` là `on_event_name`, còn `technical-preferences.md` và code (`GameRunner.StateChanged`) dùng PascalCase. Manifest theo code; PR #249 sửa `project.yaml`.
 - Bỏ khỏi danh sách API cấm vì không áp dụng: UXML Factory/Traits (game dùng uGUI), `ReplayKit`, `LowLevelPhysics2D`, `AndroidAssetPacks`, Progressive CPU Lightmapper (không bake), Shader Graph Reflection Probe Node (chưa có Shader Graph nào dùng).
 
 ---
