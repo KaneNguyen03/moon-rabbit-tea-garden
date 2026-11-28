@@ -1,6 +1,6 @@
 # Thỏ: chuẩn phong cách, góc nhìn, giống, hoạt ảnh
 
-Loại D (tĩnh) và E (hoạt ảnh) trong `quy-trinh.md`. Chuẩn: art bible mục 13, 15, 16, 20. Issue: #146 (thỏ dựng đứng), #164 (giống khác), #132 và #139–#141 (vòng làm việc), issue mới "Thỏ B" (xem `docs/ke-hoach-ui-art.md` §7).
+Loại D (tĩnh) và E (hoạt ảnh) trong `quy-trinh.md`. Chuẩn: art bible mục 13, 15, 16, 20. Issue: #146 (thỏ dựng đứng), #164 (giống khác), #132 và #139–#141 (vòng làm việc), #220 (thỏ B và hoạt ảnh Wan).
 
 Thỏ B là **chuẩn phong cách cho mọi hình** (thay thỏ Kem của PR #171 mục 13). Ảnh gốc: `_chuan/tho-b.png` (đã sạch, nền kem), `_chuan/tho-b-cat.png` (đã cắt nền), bảng so sánh chủ dự án chọn: `_chuan/bang-so-sanh-tho.png`.
 

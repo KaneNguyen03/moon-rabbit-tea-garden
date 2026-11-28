@@ -1,6 +1,6 @@
 # Giao diện: phông, cỡ chữ, vùng chạm, tương phản, safe area, tỉ lệ màn
 
-Không phải hình để sinh mà là luật cho mọi spec `ui-*.md` và cho code UI. Nguồn: `game-ui-ux` (skill dự án), `ui-ux-pro-max` (Touch Target Size: 44 pt iOS, 48 dp Android; khoảng cách giữa vùng chạm ≥ 8; tương phản 4,5:1; toast tự tắt), `design/ux/hud.md`, `docs/nghien-cuu-thiet-ke-do-hoa.md` N6–N8. Issue: #142 (PR #160), #143 (PR #154), #170, #196, #200, issue mới "Cỡ chữ và vùng chạm theo pt thật" (`docs/ke-hoach-ui-art.md` §7).
+Không phải hình để sinh mà là luật cho mọi spec `ui-*.md` và cho code UI. Nguồn: `game-ui-ux` (skill dự án), `ui-ux-pro-max` (Touch Target Size: 44 pt iOS, 48 dp Android; khoảng cách giữa vùng chạm ≥ 8; tương phản 4,5:1; toast tự tắt), `design/ux/hud.md`, `docs/nghien-cuu-thiet-ke-do-hoa.md` N6–N8. Issue: #142 (PR #160), #143 (PR #154), #170, #196, #200, #222 (cỡ chữ và vùng chạm theo pt thật).
 
 ## 1. Một đơn vị canvas bằng bao nhiêu trên máy thật
 

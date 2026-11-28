@@ -9,13 +9,13 @@ Thỏ B (thỏ mochi màu nước chủ dự án chọn ngày 28/11) thành chu�
 | Pha | Việc | Hình tĩnh (ước) | Clip | Issue | Chế độ nhẹ |
 |---|---|---|---|---|---|
 | 0 | Chốt chuẩn, công cụ, giấy phép, A/B lọc ảnh | 2 | 0 | #215 | phần lớn được |
-| 1 | Lát mẫu: ấm trà trên đế, cỏ, vách, lối, đèn, cây, bụi, thỏ B đứng và làm việc | 12 | 2 | #146 | không (cần GPU) |
+| 1 | Lát mẫu: ấm trà trên đế, cỏ, vách, lối, đèn, cây, bụi, thỏ B đứng và làm việc | 12 | 2 | #146, #220 | không (cần GPU) |
 | 2 | Thế giới lõi: 3 trạm mẫu còn lại, họ đế, ô chưa xây, ô khoá, chiếu thỏ, đèn đá, cây và bụi biến thể | 25 | 3 | #146, #163, #169, #138, #147 | không |
 | 3 | 12 trạm còn lại và 16 món | 40 | 0 | #131, #141 | không |
 | 4 | Cảnh nền: hàng rào, nấm, đá, đồ nhỏ, ao, viền rừng, trăng, sao | 22 | 0 | #137, #148 | không |
-| 5 | Hoạt ảnh: vòng làm việc 12 trạm còn lại, đi, ngủ, vui | 15 khung đầu | 15 | #132, #139–#141 | không |
-| 6 | UI: khung 9-slice, thanh HUD, tab, chip, toast, thẻ quà, viên tên, khung hướng dẫn, biểu tượng | 44 | 0 | #142, #143, #170, #196, mới | khung vẽ bằng script: được |
-| 7 | Giống thỏ và đồ sưu tầm: 76 chân dung, bùa, mũ, cá, đồ đặt | 112 | 0 | #164, mới | không |
+| 5 | Hoạt ảnh: vòng làm việc 12 trạm còn lại, đi, ngủ, vui | 15 khung đầu | 15 | #132, #139–#141, #220 | không |
+| 6 | UI: khung 9-slice, thanh HUD, tab, chip, toast, thẻ quà, viên tên, khung hướng dẫn, biểu tượng | 44 | 0 | #142, #143, #170, #196, #221, #222 | khung vẽ bằng script: được |
+| 7 | Giống thỏ và đồ sưu tầm: 76 chân dung, bùa, mũ, cá, đồ đặt | 112 | 0 | #164, #220 | không |
 | 8 | Hạt Shuriken: một tấm 12 ô | 1 tấm (2 ô AI) | 0 | #136 | phần script: được |
 | 9 | Toàn cảnh, hiệu năng, bản web | 0 | 0 | #148, #149, #200 | không |
 | | **Tổng** | **khoảng 280** | **khoảng 20 (≈ 200 khung)** | | |
@@ -194,10 +194,10 @@ Issue đã có, mỗi issue có bình luận dẫn tới spec của nó:
 | #196 | `ui-chu-va-bo-cuc.md` §1, §6 | 6 |
 | #200 | `quy-trinh.md` §5 | 9 |
 
-Issue mới (chỉ cho chỗ thật sự chưa có issue): xem bình luận trong #215 để có số.
-- **Thỏ B làm chuẩn và đường hoạt ảnh Wan** (THO-01…14): chưa issue nào sở hữu việc thay thỏ Kem bằng thỏ B và đường image-to-video.
-- **Khung hướng dẫn đèn rọi** (UI-K-18…20): khung vuông của `TutorialView` chưa có issue.
-- **Cỡ chữ và vùng chạm theo pt thật** (`ui-chu-va-bo-cuc.md` §1–3): #142 lo phông và tương phản, #196 lo tablet; chưa issue nào lo việc 26 đơn vị chỉ là 10 pt trên điện thoại.
+Issue mới (chỉ cho chỗ thật sự chưa có issue):
+- **#220 Thỏ B làm chuẩn và đường hoạt ảnh Wan** (THO-01…14): chưa issue nào sở hữu việc thay thỏ Kem bằng thỏ B và đường image-to-video.
+- **#221 Khung hướng dẫn đèn rọi** (UI-K-18…20): khung vuông của `TutorialView` chưa có issue.
+- **#222 Cỡ chữ và vùng chạm theo pt thật** (`ui-chu-va-bo-cuc.md` §1–3): #142 lo phông và tương phản, #196 lo tablet; chưa issue nào lo việc 26 đơn vị chỉ là 10 pt trên điện thoại.
 
 ## 8. Người thiết kế làm việc với chúng ta thế nào
 

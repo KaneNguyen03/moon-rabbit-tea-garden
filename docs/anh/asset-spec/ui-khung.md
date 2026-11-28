@@ -1,6 +1,6 @@
 # Giao diện: khung 9-slice, thanh HUD, chip, nút, thanh tab, toast, viên tên, khung hướng dẫn
 
-Loại G trong `quy-trinh.md`. Luật chữ, vùng chạm, tương phản: `ui-chu-va-bo-cuc.md`. Chuẩn: art bible mục 22, `design/art/art-bible.md` §3 và §7, `design/ux/hud.md`. Issue: #143 (khung, PR #154 đã có sáu chỗ trống `CardFrame`, `ButtonFrame`, `SlotFrame`, `BarFrame`, `HudFrame`, `TabFrame` trong `GameCatalog.FrameArt`), #170 (thẻ quà, "Xếp thỏ +"), #196 (tablet), issue mới "Khung hướng dẫn" (`docs/ke-hoach-ui-art.md` §7).
+Loại G trong `quy-trinh.md`. Luật chữ, vùng chạm, tương phản: `ui-chu-va-bo-cuc.md`. Chuẩn: art bible mục 22, `design/art/art-bible.md` §3 và §7, `design/ux/hud.md`. Issue: #143 (khung, PR #154 đã có sáu chỗ trống `CardFrame`, `ButtonFrame`, `SlotFrame`, `BarFrame`, `HudFrame`, `TabFrame` trong `GameCatalog.FrameArt`), #170 (thẻ quà, "Xếp thỏ +"), #196 (tablet), #221 (khung hướng dẫn).
 
 ## Hướng nhìn chung
 
