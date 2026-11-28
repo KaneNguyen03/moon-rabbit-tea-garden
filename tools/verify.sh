@@ -97,7 +97,10 @@ rm -f "$PLAYER_DIR/TestResults.xml" "$PLAYER_DIR/PerformanceTestResults.json"
 if [ "$SAVE_BEFORE" = "$SAVE_AFTER" ]; then note "save" "ok (player save.json untouched: $SAVE_AFTER)"
 else note "save" "FAIL (player save.json changed during the run: $SAVE_BEFORE -> $SAVE_AFTER; was the game open?)"; fi
 
-if [ $BUILD -eq 1 ]; then
+if [ $BUILD -eq 1 ] && [ -n "${UNITY_EXE:-}" ]; then
+  echo "== 4/4 WebGL build (Windows editor; the Mac build needs a Mac)"
+  run_unity "build" Logs/build.log -executeMethod VuonTra.EditorTools.BuildScript.BuildWebGL -quit && note "build" "ok (WebGL player built, not opened)"
+elif [ $BUILD -eq 1 ]; then
   echo "== 4/4 Mac build"
   pkill -f "VuonTraTho.app/Contents/MacOS" 2>/dev/null; sleep 1
   if run_unity "build" Logs/build.log -executeMethod VuonTra.EditorTools.BuildScript.BuildMac -quit; then
