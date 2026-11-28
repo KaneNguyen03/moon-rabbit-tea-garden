@@ -323,6 +323,22 @@ class GateTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("was not marked busy", result.stdout)
 
+    def test_history_records_wait_hold_exit_and_command(self):
+        self.assertIn("no finished runs", self.run_gate("history").stdout)
+        holder = self.gate("50", *self.job("holder", 1))
+        self.until(lambda: self.started("holder"))
+        waiter = self.gate("60", "sh", "-c", "exit 7")
+        self.assertEqual(holder.wait(timeout=30), 0)
+        self.assertEqual(waiter.wait(timeout=30), 7)
+        history = self.run_gate("history", "1").stdout
+        self.assertIn("last 1 finished runs", history)
+        self.assertRegex(history, r"waited [1-9]\d*s  held \d+s  exit 7  priority 60  pid %d" % waiter.pid)
+        self.assertIn("$ sh -c exit 7", history)
+        self.assertIn("total waited", history)
+
+    def test_history_refuses_bad_count(self):
+        self.assertEqual(self.run_gate("history", "zero").returncode, 64)
+
     def test_bad_arguments_are_refused(self):
         for args in ([], ["fast", "true"], ["50"]):
             self.assertEqual(self.gate(*args).wait(timeout=10), 64)

@@ -8,6 +8,7 @@ INFO="$STATE/unity-gate-info"
 LOCK="$STATE/unity-gate.lock"
 GUARD="$STATE/save-guard"
 OVERRIDE="$STATE/unity-gate-rules.sh"
+HISTORY="$STATE/unity-gate-history.tsv"
 POLL="${UNITY_GATE_POLL:-5}"
 MAX_WAIT="${UNITY_GATE_MAX_WAIT:-0}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -23,6 +24,7 @@ usage: tools/unity-gate.sh <priority> <command...>   waits for a Unity slot, the
        tools/unity-gate.sh held                      exits 0 when a parent process already holds a slot
        tools/unity-gate.sh busy [reason]             the PC is busy (the owner plays): no new run starts, runs holding a slot go on
        tools/unity-gate.sh free                      the PC is free again: waiting runs start
+       tools/unity-gate.sh history [count]           shows recent finished runs, their wait and hold times
 tools/verify.sh, tools/test.sh and tools/build.sh call this themselves (priority from UNITY_GATE_PRIORITY, default 50).
 UNITY_GATE_MAX_WAIT=<seconds> gives up with exit 75 when no slot came in that time.
 The busy flag is a file: UNITY_GATE_BUSY, else /mnt/d/Projects/.pc-busy (D:\Projects\.pc-busy) on the PC, else $STATE/unity-gate-busy.
@@ -162,6 +164,29 @@ free() {
   else echo "unity-gate: the PC was not marked busy ($BUSY)"; fi
 }
 
+clean_field() { printf '%s' "$1" | tr '\t\r\n' '   '; }
+
+record_run() {
+  local priority=$1 queued=$2 started=$3 ended=$4 code=$5 command=$6
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$ended" "$priority" "$((started - queued))" "$((ended - started))" "$code" \
+    "$(clean_field "$PWD")" "$(clean_field "$command")" "$$" >> "$HISTORY" 2>/dev/null || true
+}
+
+history() {
+  local count=${1:-20} rows wait_total=0 hold_total=0 finished priority waited held code checkout command pid
+  case "$count" in ''|*[!0-9]*|0) usage ;; esac
+  if [ ! -s "$HISTORY" ]; then echo "unity-gate: no finished runs recorded in $HISTORY"; return 0; fi
+  rows=$(tail -n "$count" "$HISTORY")
+  echo "unity-gate: last $(printf '%s\n' "$rows" | wc -l | tr -d ' ') finished runs (state in $STATE)"
+  while IFS=$'\t' read -r finished priority waited held code checkout command pid; do
+    [ -n "$finished" ] || continue
+    wait_total=$((wait_total + waited)); hold_total=$((hold_total + held))
+    printf '  %s  waited %s  held %s  exit %s  priority %s  pid %s  %s  $ %s\n' "$(date -d "@$finished" '+%Y-%m-%d %H:%M:%S' 2>/dev/null || date -r "$finished" '+%Y-%m-%d %H:%M:%S')" \
+      "$(span "$waited")" "$(span "$held")" "$code" "$priority" "$pid" "$checkout" "$command"
+  done <<<"$rows"
+  echo "total waited $(span "$wait_total"), total held $(span "$hold_total")"
+}
+
 field() { sed -n "s/^$2=//p" "$INFO/$1" 2>/dev/null | head -1; }
 
 describe() {
@@ -230,7 +255,7 @@ run() {
     echo "unity-gate: cannot see other processes or cannot write the queue in $STATE, so the command did not run. The Claude Code sandbox causes both; run the command outside it." >&2
     exit 73
   fi
-  local started entry name save stamp code waited limit told=0
+  local started entry name save stamp code waited limit told=0 running_since command="$*"
   save="${UNITY_GATE_SAVE:-}"
   [ -n "$save" ] || save=$(player_save) || exit 1
   started=$(date +%s)
@@ -266,11 +291,13 @@ run() {
     fi
     sleep "$POLL"
   done
-  echo "unity-gate: slot after $(span $(($(date +%s) - started)))" >&2
+  running_since=$(date +%s)
+  echo "unity-gate: slot after $(span $((running_since - started)))" >&2
   stamp="$(date +%Y%m%d-%H%M%S)-p$priority-$$"
   [ -f "$save" ] && cp -p "$save" "$GUARD/$stamp.json"
   "$@"
   code=$?
+  record_run "$priority" "$started" "$running_since" "$(date +%s)" "$code" "$command"
   if [ -f "$GUARD/$stamp.json" ] && ! cmp -s "$save" "$GUARD/$stamp.json"; then
     [ -f "$save" ] && cp -p "$save" "$GUARD/$stamp.after.json"
     echo "$(date) PRIO $priority: player save changed during the run (kept both copies, save NOT touched)" >> "$GUARD/changed.log"
@@ -284,6 +311,7 @@ case "${1:-}" in
   held) holder >/dev/null ;;
   busy) shift; busy "$@" ;;
   free) free ;;
+  history) shift; [ $# -le 1 ] || usage; history "${1:-}" ;;
   ''|-h|--help) usage ;;
   *) run "$@" ;;
 esac
