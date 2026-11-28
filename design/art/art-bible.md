@@ -2,7 +2,7 @@
 
 > **Status**: Approved (26/11/2026, chủ project duyệt qua session điều phối: "Approve")
 > **Owned By**: art-director (session design)
-> **Last Updated**: 2026-11-26
+> **Last Updated**: 2026-11-28 (§5, §7, §8 theo thỏ B và kế hoạch UI art, `docs/ke-hoach-ui-art.md`, ADR-0008). **Q1 (màu nét), Q6 (cỡ chữ), Q7 (khung hướng dẫn) chưa trả lời:** §4 và §7 vẫn ghi mực tím Ink cho viền và biểu tượng; đó vẫn là luật gate cho tới khi Q1 có câu trả lời.
 > **Art Director Sign-Off (AD-ART-BIBLE)**: CONCERNS, hai việc tiếp theo ở cuối tệp
 
 Tài liệu này theo mẫu studio (`.claude/docs/templates/art-bible.md`). Nó gác cổng trước `/asset-spec`. Chi tiết đã chốt không chép lại ở đây mà dẫn chiếu:
@@ -53,7 +53,7 @@ Hex và tên màu ở [`docs/art-bible.md`](../../docs/art-bible.md) §2 và `As
 | Night (trời đêm) | bầu trời, bóng đổ, vùng chưa mở | yên, chưa tới |
 | Grass (cỏ) | mặt đất | đất của mình |
 | Paper (giấy kem) | thỏ, thẻ giao diện | thứ quan trọng, dễ thương |
-| Ink (mực tím) | chữ, viền, bóng | cấu trúc, đọc được |
+| Ink (mực tím) | chữ, viền (đang chờ Q1: đề xuất viền hình thế giới là mực ấm `#7E3F3C`), bóng | cấu trúc, đọc được |
 | Lantern (đèn lồng) | quầng đèn, tiêu đề | ấm, nơi mắt dừng |
 | Carrot (cà rốt) | tiền, nút bấm | bấm được |
 | Moss (rêu) | tiến độ, điều tốt | đang tiến lên |
@@ -64,10 +64,10 @@ Hex và tên màu ở [`docs/art-bible.md`](../../docs/art-bible.md) §2 và `As
 
 ## 5. Character Design Direction
 
-- **Thỏ của người chơi:** hình màu nước, viền mực tím mảnh, mắt chấm, má hồng; 76 giống chung dáng, khác màu và phụ kiện. Rig 2D PSB, góc trước và 3/4 (lật gương cho bên phải), pivot ở chân, bóng là lớp riêng (Cream đã có, main `47e6642`).
+- **Thỏ của người chơi:** thỏ B là chuẩn (28/11, `docs/art-bible.md` mục 13): mochi màu nước, nét mảnh nâu mận, mắt đen hai chấm sáng, má hồng; 76 giống chung dáng, khác màu và phụ kiện. Góc trước và 3/4 (lật gương cho bên phải), pivot ở chân, bóng là quad riêng. Không cắt mảnh rig từ thỏ vẽ; hoạt ảnh là khung sprite từ image-to-video (`docs/art-bible.md` mục 20). Rig PSB thỏ Cream (`47e6642`) giữ tới khi thỏ B thay.
 - **Phân biệt nhanh:** thỏ của mình đeo khăn hoặc phụ kiện đã mua và đứng ở trạm; khách ghé quán có bong bóng gọi món; ếch thỏ chỉ khi mưa. Không phân biệt chỉ bằng màu.
 - **Dáng và biểu cảm:** chậm, tròn, có chuẩn bị và đi theo (chuẩn bị 100–200 ms, theo đà 50–150 ms); vòng làm việc bốn nhịp mỗi trạm; không toán hoạt ảnh trong C#.
-- **Chi tiết ở tầm camera:** thỏ ở zoom mặc định cao khoảng 110 px trên màn 1080; chi tiết dưới 2 px (vân lông, ngón) không cần. Thỏ phải đủ to để là điểm sáng nhất (spike 2.5D để thỏ quá nhỏ).
+- **Chi tiết ở tầm camera:** thỏ ở zoom mặc định cao khoảng 110 px trên màn 1080 (ADR-0007 mục 2; đề xuất 150–170 px, Q2, ADR-0008 mục 3); chi tiết dưới 2 px (vân lông, ngón) không cần. Thỏ phải đủ to để là điểm sáng nhất (spike 2.5D để thỏ quá nhỏ).
 
 ## 6. Environment Design Language
 
@@ -79,8 +79,8 @@ Hex và tên màu ở [`docs/art-bible.md`](../../docs/art-bible.md) §2 và `As
 ## 7. UI/HUD Visual Direction
 
 - **Không gian:** HUD trên màn hình (screen-space) cho tiền, trà lực, tab; nhãn trạm là World Space Canvas trên trạm với ba bậc của #135 (việc cần làm ngay; chấm số trò nhỏ; thông tin chỉ khi zoom gần).
-- **Chữ:** chữ thân ≥ 26, chữ phụ ≥ 22 đơn vị trên màn 1080; đậm cho nút và tiêu đề. Phông riêng có dấu tiếng Việt là #142 (hiện dùng phông hệ điều hành).
-- **Biểu tượng:** tròn, viền Ink, chiếm 65–70 % ô; cùng nét với hình thế giới.
+- **Chữ:** hiện chữ thân ≥ 26, chữ phụ ≥ 22 đơn vị, tức khoảng 10 và 9 pt trên điện thoại; đề xuất (chờ Q6) sàn 32, thân 36, số HUD 48, vùng chạm 126 (`docs/anh/asset-spec/ui-chu-va-bo-cuc.md`, quyết định Q6). Phông Baloo 2 + Nunito (#142, PR #160).
+- **Biểu tượng:** tròn, viền Ink (chờ Q1), chiếm 65–70 % ô; cùng nét với hình thế giới.
 - **Chuyển động giao diện:** vào 250–400 ms ease-out, ra 150–200 ms ease-in, nhấn 80–120 ms, nảy 180–250 ms OutBack; giảm chuyển động thì chuyển tức thì.
 - **Xung đột đã quyết:** viên nhãn kem đẹp nhưng lấn thỏ, nên nhãn vườn nền mực tối chữ kem và ẩn bớt theo zoom (#135); sương đẹp ở mẫu nhưng đau mắt, nên bỏ (25/11).
 
@@ -88,7 +88,7 @@ Hex và tên màu ở [`docs/art-bible.md`](../../docs/art-bible.md) §2 và `As
 
 - **Định dạng:** PNG RGBA, cạnh bội số 4, nền trong suốt sạch (không quầng màu nền cũ, không điểm đen thuần), Bilinear; ô nền lặp (Default, Repeat, không nén) ở `Assets/VuonTra/Art/Ground/`.
 - **Tên:** theo quy ước đang dùng: `prop_<id trạm>`, `product_<id trạm>`, `rabbit_<id giống>`, `kind_<id>`, `hat_*`, `bg_*`, `rai_*`, `loi_*` (không đổi sang mẫu `[category]_[name]_[variant]_[size]` để không vỡ `ContentSeeder`).
-- **Độ phân giải:** đồ và trạm cạnh dài 512; ô nền 1024 hiển thị ở 512 đơn vị; thỏ theo rig PSB.
+- **Độ phân giải:** hình đứng 448 px nguồn mỗi chiều cao thỏ, hình nằm đất 300 px/m, UI vẽ 2× (`docs/art-bible.md` mục 16); quy trình nhập theo loại ở `docs/anh/asset-spec/quy-trinh.md` §5.
 - **Billboard 2.5D:** pivot ở chân (Bottom Center), bóng là lớp hoặc quad riêng, không vẽ bóng vào hình; shader Lit alpha clip.
 - **Mặt đất 3D:** mesh đảo dựng bằng script (Blender 5.3 hoặc code), không AI 3D trả phí (đã huỷ).
 - **Giới hạn kỹ thuật:** tối đa 2 lớp phủ toàn màn hình; một đèn có bóng (trăng); ngân sách draw call và fps chốt ở #149.
