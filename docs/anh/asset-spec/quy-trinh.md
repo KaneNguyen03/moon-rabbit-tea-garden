@@ -1,0 +1,134 @@
+# Quy trình sản xuất hình theo loại
+
+Từ ảnh sinh ra tới sprite trong Unity. Mỗi spec trong thư mục này ghi **loại** của nó (A–I); bước của loại đó ở đây. Chuẩn: `docs/art-bible.md` mục 13–22. Prompt chung: `_phong-cach.md`.
+
+Cột "Nhẹ" cho biết bước đó chạy được khi chủ dự án đang chơi game trên PC (chế độ nhẹ: không Unity, không ComfyUI, không GPU). ✅ được, ❌ phải chờ PC rảnh.
+
+## 1. Việc chuẩn bị một lần (pha 0)
+
+| Bước | Ra | Nhẹ |
+|---|---|---|
+| Chép công cụ từ PR #171 (`docs/anh/2-5d-mau/cong-cu/cat-theo-chieu-cao.py`, `lam-lap.py`, `dung-bang.py`) vào `docs/anh/asset-spec/cong-cu/`, thêm phép đo nét theo thỏ B | công cụ cắt, làm lặp, dựng bảng | ✅ |
+| Cài Pillow, numpy cho Python của WSL (hoặc dùng Python của ComfyUI) | chạy được công cụ | ✅ |
+| Dựng `_chuan/style-ref.png`: thỏ B cắt nền ở giữa, sau này thêm 2–3 hình đã duyệt cùng mật độ | ảnh tham chiếu IP-Adapter | ✅ (ghép bằng script) |
+| Kiểm giấy phép từng mô hình (bảng §6; LoRA đã xong 28/11) | ghi vào `design/assets/asset-manifest.md` | ✅ |
+| A/B nét: chỉ SDXL so với SDXL + "Qwen thin trace" (`_phong-cach.md`) trên 3 vật | quyết định bước 3 của loại A | ❌ |
+| A/B cài đặt lọc ảnh trong Unity (§5, mục "Lọc") | quyết định mipmap | ❌ |
+
+## 2. Các loại hình
+
+### A. Hình đứng (trạm, đồ, cây, đèn, thỏ tĩnh)
+
+1. **Sinh** (❌): SDXL theo `_phong-cach.md`, `{STYLE}, <nội dung>, {VIEW34}`, nền `#2E5E49` (đồ thế giới) hoặc `#8C96A8` (thỏ, đồ màu kem). 4 seed.
+2. **Chọn** (✅): người thiết kế chọn trên bảng duyệt (§4).
+3. **Sửa nội dung** nếu cần (❌): Qwen-Image-Edit, chỉ thêm/bớt chi tiết, câu bắt buộc ở `_phong-cach.md`. **Nét:** nếu A/B nét ở pha 0 chọn (b), chạy thêm bước "Qwen thin trace" đúng câu ở `_phong-cach.md` rồi kiểm nét (§3); không bao giờ dùng prompt "làm sạch" của v6.
+4. **Cắt nền** (❌, GPU nhẹ): BiRefNet `General` (workflow `_chuan` của thỏ B: `LoadRembgByBiRefNetModel` → `RembgByBiRefNet`).
+5. **Gỡ màu nền ở mép** (✅): trừ màu nền theo alpha (`decontaminate` trong `D:\AI\poc-2026-11-28\11-wan-video\scripts\post.py`), xoá điểm alpha < 12/255, xoá lỗ kín, tràn màu mép 8 px vào vùng trong suốt (để mipmap không kéo màu đen vào mép).
+6. **Thu về cỡ nguồn** (✅): Lanczos tới cao nguồn = chiều cao theo thỏ × 448 px, làm tròn lên bội số 4 (`cat-theo-chieu-cao.py ảnh.png ra.png <cao>`). Không bao giờ phóng to.
+7. **Kiểm** (✅): §3.
+8. **Nhập** (❌ Unity): §5.
+
+### B. Hình nằm đất (đế trạm, ô chưa xây, chiếu thỏ, lối đi, ao, vũng sáng)
+
+1. **Dựng mặt nạ hình** (✅): script vẽ hình trắng-đen đúng cỡ (đế tròn 552 px; lối đi rộng 0,5 thỏ với mép nối ở đúng vị trí). Mặt nạ giữ cho các mảnh ghép khớp nhau, điều SDXL không tự làm được.
+2. **Sinh** (❌): SDXL img2img trên mặt nạ đã tô màu nền phẳng (denoise 0,55–0,7), `{STYLE}, <nội dung>, {VIEWTOP}`. Hoặc inpaint trong mặt nạ.
+3. **Cắt theo mặt nạ** (✅): alpha = mặt nạ làm mềm 3–6 px (mép đất mềm), không dùng BiRefNet cho hình phẳng.
+4. **Kiểm** (✅): §3 cộng: mọi đế cùng họ lệch đường kính ≤ 10 %, độ sáng trung bình ≤ 8 %; mảnh lối nối không thấy mối khi ghép (dựng tấm ghép thử bằng script).
+5. **Nhập** (❌): §5, pivot Center, 300 px/m.
+
+### C. Ô lặp (mặt đảo, vách đảo, vân giấy)
+
+1. **Sinh** (❌): SDXL 1024×1024 (vách: 1536×640 rồi cắt 2048×256 sau khi nối), `{VIEWTOP}`, thêm `seamless tileable texture`.
+2. **Làm lặp** (✅): `lam-lap.py` (lệch nửa ô, hoà mối nối; vách thêm `ngang`).
+3. **Kiểm** (✅): ghép 3×3 ô; ở cỡ màn hình mặc định không thấy lặp, không thấy chấm sáng nhiễu (#168).
+4. **Nhập** (❌): Wrap Repeat, mipmap bật (mặt đất nhìn xiên cần mipmap), Aniso 4.
+
+### D. Thỏ (chuẩn phong cách và các giống)
+
+1. **Thỏ B gốc** đã có (`_chuan/tho-b.png`, `tho-b-cat.png`). Không sinh lại.
+2. **Góc 3/4 trái** (❌): Qwen-Image-Edit từ thỏ B ("turn the bunny to a three-quarter view facing left…") + câu bắt buộc. Bên phải là lật gương.
+3. **Giống khác** (❌): Qwen đổi màu lông, đốm, tai theo `kind_<id>.png` của giống, giữ dáng. Ảnh chân dung cho sổ thỏ (UI) và ảnh gốc cho hoạt ảnh.
+4. **Không cắt mảnh rig** từ thỏ vẽ (chủ dự án: "Vẽ kiểu đó là chết"). Hoạt ảnh đi đường E.
+
+### E. Hoạt ảnh (thỏ làm việc, đồ có trạng thái động)
+
+Đường đang thử: image-to-video Wan 2.2, cắt thành khung sprite. Pilot ở `D:\AI\poc-2026-11-28\11-wan-video\` (ấm trà, thỏ B).
+
+1. **Khung đầu** (❌): Qwen đặt thỏ B vào tư thế làm việc với dụng cụ (ví dụ `B_teapot_81001`), nền `#8C96A8`, 512×640.
+2. **Sinh video** (❌): Wan 2.2 I2V 14B fp8 + LoRA lightx2v 4 bước, `WanFirstLastFrameToVideo` với khung đầu = khung cuối để vòng lặp khép kín, 33 khung. Prompt mô tả **một động tác nhỏ, chậm** ("the bunny gently tilts the teapot and pours, then returns"). Không lia máy, không đổi ánh sáng.
+3. **Chọn khung** (✅): bỏ khung trùng, giữ 8–12 khung cho 1–1,5 s (8–10 fps đọc như sách tranh, ít nhấp nháy vân màu hơn 24 fps).
+4. **Cắt nền từng khung** (❌): BiRefNet; rồi `decontaminate` (✅).
+5. **Khử nhấp nháy** (✅): neo chân ở cùng toạ độ mọi khung (pivot chân), cùng khung cắt; so độ sáng trung bình từng khung với khung đầu, lệch > 3 % thì chỉnh mức hoặc bỏ khung.
+6. **Thu về cỡ** (✅): cùng mật độ 448 px/thỏ; đóng tấm sprite (atlas) bằng `img2game2d` hoặc script, cạnh ≤ 2048.
+7. **Unity** (❌): mỗi động tác là một `.anim` đổi `SpriteRenderer.sprite` theo khóa; Animator Controller dùng chung `StationWork` + `AnimatorOverrideController` mỗi trạm (#132). Không đổi vị trí tay chân bằng C# (luật 1 của `CLAUDE.md`).
+8. **Giống khác**: chưa chốt (quyết định Q5 trong `docs/ke-hoach-ui-art.md`): đề xuất đổi màu lông bằng shader theo mặt nạ lông trên cùng bộ khung thỏ B, thay vì sinh video riêng cho 76 giống.
+
+### F. Kết cấu hạt (Shuriken)
+
+1. **Vẽ bằng script** (✅): chấm mềm, giọt hơi, lá, cánh hoa, sao 4 cánh, gợn nước. Một tấm 4×4 ô 128 px trắng xám để Shuriken tô màu theo bảng màu.
+2. Lá và cánh hoa có thể sinh bằng SDXL (❌) theo loại A ở cỡ nhỏ rồi ghép vào tấm.
+3. **Nhập** (❌): Default texture, Clamp, mipmap bật, alpha is transparency.
+
+### G. Khung UI 9-slice (thẻ, sheet, nút, ô, thanh, chip, viên, toast)
+
+1. **Sinh** (❌): SDXL trên nền `#8C96A8` (không sinh kem trên kem), hình chữ nhật bo góc vẽ tay, mép mềm nhưng sạch, prompt âm `{NEG_UI}`. Hoặc vẽ bằng script + phủ vân giấy (ổn định hơn, ưu tiên cho khung cần đúng tỉ lệ).
+2. **Cắt theo mặt nạ** (✅): alpha = mặt nạ chữ nhật bo góc vẽ bằng script, không BiRefNet. **Đặt viền 9-slice** (✅): góc giữ nguyên, cạnh giữa phải lặp hoặc kéo giãn được mà không lộ (cạnh trơn, vân giấy chỉ ở phần giữa). Ghi `border` (trái, dưới, phải, trên) vào spec.
+3. **Kiểm** (✅): kéo giãn thử ở 3 cỡ (nhỏ nhất, vừa, lớn nhất trong game) trên một tấm; chữ Ink trên nền khung đạt ≥ 4,5:1.
+4. **Nhập** (❌): Sprite, Mesh Type Full Rect, border theo spec, vẽ ở 2× đơn vị canvas, `Pixels Per Unit` 200 (canvas 100) để viền vẽ đúng nửa cỡ ảnh, mipmap bật, Bilinear/Trilinear, Clamp. Gán vào chỗ trống của `GameCatalog.FrameArt` (PR #154).
+
+### H. Biểu tượng UI (tiền, tab, nút HUD, khoá, quà…)
+
+1. **Sinh** (❌): loại A ở 1024, nền `#8C96A8`, vật đơn giản, đọc được ở 48 px. Thêm vào prompt: `simple readable silhouette, one object, at most 3 colour areas`.
+2. **Cắt** như loại A, thu về 256×256 (vẽ ở 2× cho ô lớn nhất 128 đơn vị).
+3. **Kiểm** (✅): thu nhỏ 48 px và 25 % xám: vẫn nhận ra; hình chiếm 65–70 % ô (art bible §7 của `design/art/art-bible.md`).
+4. **Nhập** (❌): Sprite, mipmap bật, Trilinear, `preserveAspect`.
+
+### I. Phông chữ
+
+Không sinh. Baloo 2 (tiêu đề, số) + Nunito (chữ thân), SIL OFL, có đủ dấu tiếng Việt, đã đóng gói trong PR #160 (`Assets/VuonTra/Fonts/`). Luật cỡ chữ: `ui-chu-va-bo-cuc.md`.
+
+## 3. Kiểm mỗi hình trước khi đưa người thiết kế (✅ chế độ nhẹ)
+
+| Kiểm | Đạt |
+|---|---|
+| Nét | Nét ngoài 2,5–4 px ở nguồn mật độ 448 px/thỏ (thỏ B thu về 448 px có nét khoảng 2,9 px); nét trong mảnh hơn. Màu nét gần `#7E3F3C`, không đen, không tím đậm, không trắng viền sticker |
+| Sáng | Ảnh xám: độ sáng trung bình của vật (trừ thỏ, giấy đèn, UI) thấp hơn lông thỏ B ≥ 15 % |
+| Màu | Không mảng lớn cà rốt hay hồng bão hoà; màu nằm trong bảng `_phong-cach.md` |
+| Mép | 0 điểm màu nền cũ trên mép (ảnh phóng 400 %); không điểm alpha rời |
+| Cỡ | Cao nguồn đúng bảng tỉ lệ (art bible mục 15–16); cạnh bội số 4; ≤ 2048 |
+| Vẽ sẵn cấm | Không bóng dưới chân, không hơi, khói, lấp lánh, chữ |
+| Cạnh thỏ | Đặt cạnh thỏ B ở cỡ thật trên cỏ `#3D8369`: không ai đoán là hai người vẽ |
+
+## 4. Bảng duyệt
+
+Mỗi lượt sinh dựng một tấm bảng duyệt (✅ script), **đính vào issue của pha** (không commit vào repo, để repo không phình; chỉ hình được nhận mới vào `Assets/`): mỗi hình 4 seed ở cỡ lớn trên cỏ `#3D8369`, một ô cỡ thật cạnh thỏ B, một ô phóng 400 % ở mép. Tên ô = mã spec + seed. Người thiết kế duyệt theo `docs/ke-hoach-ui-art.md` §8.
+
+## 5. Cài đặt nhập Unity (❌, khi PC rảnh)
+
+| Loại | Texture Type | PPU | Pivot | Lọc | Mipmap | Nén (mobile) | Wrap |
+|---|---|---|---|---|---|---|---|
+| A hình đứng | Sprite (Single) | 390 (448 px = 1,15 m = 1 thỏ) | Bottom Center | Trilinear | **Bật**, Kaiser, Preserve Coverage nếu alpha clip | ASTC 6×6; thỏ ASTC 4×4 | Clamp |
+| B nằm đất | Sprite | 300 (300 px/m) | Center | Trilinear | Bật | ASTC 6×6 | Clamp |
+| C ô lặp | Default | — | — | Trilinear, Aniso 4 | Bật | ASTC 6×6 | Repeat |
+| E khung hoạt ảnh | Sprite (Multiple, atlas) | 390 | chân, cùng toạ độ mọi khung | Trilinear | Bật | ASTC 4×4 | Clamp |
+| F hạt | Default | — | — | Bilinear | Bật | ASTC 6×6 | Clamp |
+| G khung UI | Sprite, Full Rect, border | 200 | Center | Trilinear | Bật | ASTC 4×4 | Clamp |
+| H biểu tượng | Sprite | 200 | Center | Trilinear | Bật | ASTC 4×4 | Clamp |
+
+**Lọc: khác PR #171.** #171 mục 11 chọn Bilinear không mipmap vì A/B ngày 27/11 cho Trilinear viền răng cưa tối ở mái quầy. Nhưng ở zoom mặc định một hình 448 px hiện còn khoảng 110 px (ADR-0007 mục 2), thu nhỏ khoảng 4 lần: không mipmap thì nét mảnh của thỏ B (dưới 1 px trên màn) sẽ chập chờn khi kéo camera, và bản web còn thu UI thêm 0,4–0,56 lần (#200). Viền tối ở A/B cũ đến từ màu nền chưa tràn ra vùng trong suốt (mip trung bình màu đen vào mép), nên bước 5 của loại A tràn màu mép 8 px. Pha 0 chụp lại A/B ba cách trên cùng khung (lệnh ở `docs/ke-hoach-ui-art.md` §9): (1) #171: Bilinear không mip; (2) Trilinear + mip sau khi tràn màu; (3) nguồn 300 px/thỏ không mip. Chọn bằng ảnh, ghi vào art bible mục 16.
+
+Mọi PNG: cạnh bội số 4, ≤ 2048, sRGB, Alpha Is Transparency bật.
+
+## 6. Giấy phép (kiểm ở pha 0, ghi vào manifest)
+
+| Thành phần | Giấy phép (theo trang phát hành; kiểm lại bản đã tải) | Thương mại |
+|---|---|---|
+| SDXL base 1.0 | CreativeML Open RAIL++-M | Được, theo điều khoản dùng |
+| LoRA `watercolor_v1_sdxl` ([ostris/watercolor_style_lora_sdxl](https://huggingface.co/ostris/watercolor_style_lora_sdxl); trên PC `D:\AI\downloads\models\loras\watercolor_v1_sdxl.safetensors`, 11 860 808 byte) | Apache-2.0 (kiểm 28/11) | Được |
+| IP-Adapter Plus SDXL, CLIP ViT-H | Apache 2.0 / MIT | Được |
+| BiRefNet | MIT | Được |
+| Qwen-Image-Edit-2511, Lightning LoRA | Apache 2.0 | Được |
+| Wan 2.2 (I2V 14B, TI2V 5B), lightx2v LoRA | Apache 2.0 | Được |
+| Baloo 2, Nunito, Noto Sans Symbols | SIL OFL 1.1 | Được, giữ tệp OFL |
+
+Cửa hàng ứng dụng có thể hỏi về nội dung AI (ví dụ Steam). Ghi nguồn mọi hình trong `design/assets/asset-manifest.md`.
