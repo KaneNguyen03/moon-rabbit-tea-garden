@@ -63,6 +63,8 @@ Kiểm trước commit vẫn là `tools/verify.sh --fast` (Unity) hoặc ít nh�
 
 ### Điều phối
 
+Khi giao builder hoặc QA Opus, bắt đầu từ [brief-builder.md](brief-builder.md) và [brief-qa.md](brief-qa.md). Mẫu chỉ là phần giao việc; issue/story vẫn là nguồn tiêu chí, CLAUDE.md vẫn là nguồn luật.
+
 | Khi | Skill | Ra gì |
 |---|---|---|
 | Đầu tuần (sprint 1 tuần) | `/sprint-plan` | `production/sprints/sprint-NN.md`, `production/sprint-status.yaml` từ issue mở |

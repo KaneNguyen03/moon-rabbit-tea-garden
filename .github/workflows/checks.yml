@@ -15,6 +15,8 @@ jobs:
         run: python3 -I tools/test_publish_pages.py
       - name: The editor and dotnet are picked per machine
         run: python3 -I tools/test_unity_env.py
+      - name: The worktree helper keeps live and unmerged checkouts
+        run: python3 -I tools/test_worktree.py
       - name: Rules hold and the baseline did not grow
         run: |
           base=${{ github.event.pull_request.base.sha || github.event.before }}
