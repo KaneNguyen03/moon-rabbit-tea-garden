@@ -90,7 +90,7 @@ namespace VuonTra.Core.Tests
             Image daylight = Canvas.Find("Daylight").GetComponent<Image>();
             Image rain = Canvas.Find("RainTint").GetComponent<Image>();
             Assert.Greater(daylight.color.a, 0.1f);
-            Assert.Greater(screen.RainTintAlpha, 0.1f);
+            Assert.Greater(screen.RainTintAlpha, 0f);
             Assert.Greater(daylight.transform.GetSiblingIndex(), Canvas.Find("Ground").GetSiblingIndex());
             Assert.Less(daylight.transform.GetSiblingIndex(), garden);
             Assert.Less(rain.transform.GetSiblingIndex(), garden);
@@ -156,6 +156,51 @@ namespace VuonTra.Core.Tests
                 (i.transform.parent == world && (i.name == "Path" || i.name == "Stone" || i.name == "Flagstone"))
                 || (i.name == "Dash" && i.transform.parent.name.StartsWith("Ring "))
                 || i.transform.parent.name.StartsWith("Segment Mist ")).ToList();
+        }
+
+        static float Saturation(Color c)
+        {
+            Color.RGBToHSV(c, out _, out float s, out _);
+            return s;
+        }
+
+        [TestCase(7.0)]
+        [TestCase(10.5)]
+        [TestCase(13.0)]
+        [TestCase(16.9)]
+        public void Daytime_Rain_Is_A_Thin_Wash_Of_Night_And_Grass_That_Leaves_The_Grass_As_Green_As_A_Clear_Day(double hour)
+        {
+            OverlaysAt(hour, false);
+            Image daylight = Canvas.Find("Daylight").GetComponent<Image>();
+            Color day = daylight.enabled ? daylight.color : Color.clear;
+            Color grass = Canvas.Find("Ground").GetComponent<Image>().color;
+
+            OverlaysAt(hour, true);
+            Assert.AreEqual(1f, screen.RainLevel, "full rain");
+            Color rain = Canvas.Find("RainTint").GetComponent<Image>().color;
+            Color want = Palette.Mix(Palette.Night, Palette.Grass, 0.5f);
+            Assert.LessOrEqual(screen.RainTintAlpha, 0.10f + 1e-6f, "a thin wash by day");
+            Assert.Greater(screen.RainTintAlpha, 0.05f, "but still a wash");
+            Assert.AreEqual(want.r, rain.r, 1e-4f, "half Night, half Grass");
+            Assert.AreEqual(want.g, rain.g, 1e-4f, "half Night, half Grass");
+            Assert.AreEqual(want.b, rain.b, 1e-4f, "half Night, half Grass");
+
+            Color clear = SceneOverlays.Washed(grass, day);
+            Color wet = SceneOverlays.Washed(clear, rain);
+            float dry = Saturation(clear);
+            Assert.AreEqual(dry, Saturation(wet), 0.15f * dry, "the grass in rain keeps its saturation within 15 % of the clear day's");
+            Assert.LessOrEqual(wet.grayscale, clear.grayscale, "and is no brighter than the clear day");
+        }
+
+        [Test]
+        public void Night_Rain_Keeps_Its_Deep_Blue_Wash()
+        {
+            OverlaysAt(22.0, true);
+            Color rain = Canvas.Find("RainTint").GetComponent<Image>().color;
+            Assert.AreEqual(0.22f, screen.RainTintAlpha, 1e-4f);
+            Assert.AreEqual(0.16f, rain.r, 1e-4f);
+            Assert.AreEqual(0.23f, rain.g, 1e-4f);
+            Assert.AreEqual(0.38f, rain.b, 1e-4f);
         }
 
         [TestCase(13.0, false)]

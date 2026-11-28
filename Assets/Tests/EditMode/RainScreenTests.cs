@@ -70,7 +70,7 @@ namespace VuonTra.Core.Tests
             Step(2f);
             Assert.AreEqual(1f, screen.RainLevel, 1e-4f, "the rain comes on in a second and a half");
             Assert.IsTrue(screen.RainStreaksShown, "streaks fall");
-            Assert.Greater(screen.RainTintAlpha, 0.1f, "a colour over the garden");
+            Assert.Greater(screen.RainTintAlpha, 0f, "a colour over the garden");
             Assert.LessOrEqual(Glow.color.a, 0.6f * GardenScreen.RainLanternBoost + 0.001f, "brighter, a fifth at most");
             Transform streak = root.transform.Find("Canvas/Rain/Streaks/Streak");
             Vector2 before = ((RectTransform)streak).anchoredPosition;
@@ -82,7 +82,7 @@ namespace VuonTra.Core.Tests
             Motion.SetReduced(true);
             screen.Advance(0.1f);
             Assert.IsFalse(screen.RainStreaksShown, "reduced motion takes the streaks away");
-            Assert.Greater(screen.RainTintAlpha, 0.1f, "and keeps the colour");
+            Assert.Greater(screen.RainTintAlpha, 0f, "and keeps the colour");
             Assert.AreEqual(0.6f * GardenScreen.RainLanternBoost, Glow.color.a, 0.001f);
             Assert.AreEqual(0f, root.transform.Find("Canvas/Garden/Content/RainRipple").GetComponent<Image>().color.a, "still water");
 
