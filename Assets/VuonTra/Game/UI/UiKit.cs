@@ -141,6 +141,13 @@ namespace VuonTra.Game.UI
             return text;
         }
 
+        public static Text FitOneLine(this Text text, Vector2 box, int least)
+        {
+            text.FitOneLine(box.x, least);
+            while (text.fontSize > least && text.preferredHeight > box.y) text.fontSize--;
+            return text;
+        }
+
         public static void Strokable(RectTransform rt, ScrollRect scroll, Action onStroke, Action onTap)
         {
             Image hit = rt.GetComponent<Image>();
