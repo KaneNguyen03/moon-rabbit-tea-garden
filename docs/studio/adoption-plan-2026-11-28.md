@@ -108,7 +108,7 @@ Chạy `/create-control-manifest` từ 6 ADR Accepted. Luật đầu tiên phả
 
 - [ ] **5.1** Story chưa có TR-ID; tự có sau 3a, không sinh lại story đang làm.
 - [ ] **5.2** `design/registry/entities.yaml` chưa có mục nào: `/consistency-check` sau 2.1.
-- [ ] **5.3** `.claude/docs/technical-preferences.md` còn `[TO BE CONFIGURED]`; `project.yaml` thắng nên không bắt buộc.
+- [ ] **5.3** `.claude/docs/technical-preferences.md` đã điền (Forbidden Patterns lặp luật `CLAUDE.md`, Allowed Libraries), nhưng "Architecture Decisions Log" dừng ở ADR-0005; thêm ADR-0006 khi sửa file này lần tới.
 - [ ] **5.4** `artifact-check.sh` tìm CI ở `.github/workflows/tests.yml`; dự án dùng `checks.yml`. Ghi "có, khác tên" trong báo cáo gate thay vì đổi tên CI.
 
 ---
