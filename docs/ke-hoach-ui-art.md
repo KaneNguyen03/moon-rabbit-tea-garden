@@ -60,7 +60,7 @@ Hai ảnh: chủ dự án chụp bản web trên điện thoại ngày 28/11 ([c
 | 9 | Nhãn ≤ 4 | "zzz", "Đậu", "Gạo", nốt nhạc, "Still need", "Add a rabbit", "Guest!", "First week": hơn 4 nhãn | mỗi hệ thống tự thêm nhãn | pha 6 (viên UI-K-08 thống nhất) + #135 |
 | 10 | Biểu tượng một kiểu | Tab "Rabbits" là hình thỏ minh hoạ chi tiết cạnh các biểu tượng phẳng | biểu tượng nhiều nguồn | pha 6 (UI-B-07…11) |
 | 11 | Sắc nét | Bản WebGPU nhoè đều: chữ, sprite, HUD | canvas không khớp pixel, DPR khoá 2, UI thu nhỏ không mipmap | #200 / PR #201; mipmap ở `quy-trinh.md` §5 |
-| 12 | Hướng dẫn | Chỗ được chỉ là một ô vuông cứng màu xanh (lỗ của bốn hình chữ nhật tối) | `TutorialView.cs:33` | pha 6 (UI-K-18…20), issue mới |
+| 12 | Hướng dẫn | Chỗ được chỉ là một ô vuông cứng màu xanh (lỗ của bốn hình chữ nhật tối) | `TutorialView.cs:33` | pha 6 (UI-K-18…20), #221 |
 | 13 | Khung web | Hai dải xanh đêm trên dưới khung 9:16 trên điện thoại dài | `style.css` ép 9:16 | ghi vào #200 (ngoài phạm vi hình) |
 | 14 | Điểm nhấn | Màu cam chữ tiêu đề trên kem khó đọc (2,04:1) | `Carrot` trên `Card` | PR #160 |
 
