@@ -85,6 +85,7 @@ namespace VuonTra.Core.Tests
             defs = catalog.BuildDefs();
             ups = catalog.BuildUpgrades();
             quests = catalog.BuildQuests();
+            likes = catalog.Personalities != null ? catalog.Personalities.ToBook() : PersonalityBook.Empty;
         }
 
         const int Seed = 20261122;
@@ -147,6 +148,7 @@ namespace VuonTra.Core.Tests
             for (int i = 0; i < waveLevelAt.Length; i++) waveLevelAt[i] = waveRabbitsAt[i] = waveTakenAt[i] = -1;
             purpleAt = goldAt = -1;
             ResetNights(seed);
+            ResetStrokes();
             snapshots.Clear();
             trace.Clear();
             if (tireless)
@@ -205,7 +207,7 @@ namespace VuonTra.Core.Tests
             foreach (Rabbit r in s.Rabbits)
             {
                 if (petted >= 3) break;
-                if (Rabbits.Pet(s, r, Today).FirstToday) petted++;
+                if (Stroke(r).FirstToday) petted++;
             }
             if (s.LayoutMoves == 0 && s.Grid.TryTileOf(GardenGrid.StationId(defs[1]), out Hex a) && s.Grid.TryTileOf(GardenGrid.StationId(defs[2]), out Hex b)
                 && Layout.Drop(defs, s, a, b) == LayoutDrop.Swapped)
@@ -253,7 +255,7 @@ namespace VuonTra.Core.Tests
             Rabbit r = Rabbits.AtStation(s, BestToTap());
             if (r == null) return;
             int golden = s.GoldenCarrots;
-            Rabbits.Pet(s, r, Today);
+            Stroke(r);
             for (int k = Fishing.Kinds - 1; k >= 0; k--)
                 for (FeedResult fed; s.Fish[k] > 0 && (fed = Fishing.Feed(s, r, k)).Fed;) fishPoints += fed.Points;
             goldenHearts += s.GoldenCarrots - golden;
@@ -2002,7 +2004,8 @@ namespace VuonTra.Core.Tests
 
         const double SittingEnd = 31.5d * 60d;
         const double QuietFrom = 60d, QuietTo = 30d * 60d;
-        const double MostQuietMedian = 180d, MostQuietP90 = 240d;
+        const double MostQuietMedian = 171d, MostQuietP90 = 200d;
+        const int LeastMomentsMinutesTwentyFiveToThirty = 7;
         const double MarkWindow = 90d;
         static readonly double[] Marks = { 5d * 60d, 15d * 60d, 30d * 60d };
         const double CardReadSeconds = 4d;
@@ -2215,7 +2218,8 @@ namespace VuonTra.Core.Tests
             report.AppendLine("Người chơi thong thả của EconomySimulationTests với Tuần đầu (#102) và câu cá, chơi liền " + Mmss(SittingEnd) + ". Mỗi thẻ tự hiện được đọc " + CardReadSeconds
                 + " giây rồi đóng; thẻ sau chờ " + CardPacer.GapSeconds + " giây sau khi thẻ trước đóng; gói người mới chờ xong hướng dẫn và phút " + Offers.StarterQuietSeconds / 60d + ".");
             report.AppendLine("Khoảnh khắc: mở trạm, mở đoạn đất, lên cấp vườn (có băng), thỏ mới tới, việc Tuần đầu xong, thẻ giới thiệu hiện, quà khay vàng, khách đầu tiên, trò nhỏ đầu tiên.");
-            report.AppendLine("Ngưỡng: khoảng trống lớn nhất phút 1–30 ≤ " + MostQuietMedian + " giây (trung vị), ≤ " + MostQuietP90 + " giây (p90); mỗi mốc 5/15/30 phút có khoảnh khắc trong ±" + MarkWindow + " giây ở ≥ " + Enough + "/" + Seeds.Length + " hạt.");
+            report.AppendLine("Ngưỡng: khoảng trống lớn nhất phút 1–30 ≤ " + MostQuietMedian + " giây (trung vị), ≤ " + MostQuietP90 + " giây (p90); mỗi mốc 5/15/30 phút có khoảnh khắc trong ±" + MarkWindow + " giây ở ≥ " + Enough + "/" + Seeds.Length + " hạt; phút 25–30 ≥ "
+                + LeastMomentsMinutesTwentyFiveToThirty + " khoảnh khắc (trung vị, #175); thẻ giới thiệu trừ Tiệm chờ phút " + Intros.EarliestSeconds / 60d + ", thẻ câu cá chờ đoạn đất " + Intros.FishingSegments + ".");
             report.AppendLine();
             report.AppendLine("| Hạt | Trống lớn nhất | Từ | Khoảnh khắc mỗi 5 phút | Xong hướng dẫn | Cấp 5 | Thẻ | Thẻ sát nhau nhất | Phút 5 | Phút 15 | Phút 30 |");
             report.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|");
@@ -2252,6 +2256,15 @@ namespace VuonTra.Core.Tests
             string text = WriteFirstSession(runs);
             Assert.LessOrEqual(Median(runs, r => r.LongestQuiet), MostQuietMedian, "the longest quiet stretch of minutes 1–30, on the median\n" + text);
             Assert.LessOrEqual(P90(runs.Select(r => r.LongestQuiet)), MostQuietP90, "and on the ninetieth percentile\n" + text);
+        }
+
+        [Test]
+        public void Intro_Cards_But_The_Shop_Wait_For_Minute_Seven_And_Minutes_Twenty_Five_To_Thirty_Keep_Seven_Moments()
+        {
+            FirstSitting[] runs = SittingsOverSeeds();
+            string text = WriteFirstSession(runs);
+            Assert.GreaterOrEqual(Median(runs, r => r.PerFive[5]), LeastMomentsMinutesTwentyFiveToThirty, "moments in minutes 25–30, on the median\n" + text);
+            Always(runs, r => r.Cards.All(c => c.What == "thẻ giới thiệu " + Intros.Shop || !c.What.StartsWith("thẻ giới thiệu") || c.Played >= Intros.EarliestSeconds), "no intro card but the shop's before minute seven", text);
         }
 
         [Test]
