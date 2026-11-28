@@ -3,7 +3,7 @@
 > **Layer**: Presentation
 > **GDD**: design/gdd/mo-rong-vuon-va-ban-do.md
 > **Architecture Module**: Game (thế giới vườn, camera, billboard, ánh sáng); Core giữ nguyên
-> **Status**: Ready
+> **Status**: In Progress
 > **Stories**: 5 — xem bảng Stories
 
 ## Overview
@@ -35,8 +35,8 @@ Chuyển cảnh vườn từ uGUI `RectTransform` sang scene 2.5D: đảo cỏ 3
 
 | Story | Issue | Title | Type | Status |
 |-------|-------|-------|------|--------|
-| [story-145](story-145-dat-va-camera.md) | #145 | Đất và camera | Integration | Ready |
-| [story-146](story-146-dung-dung-billboard.md) | #146 | Trạm, đồ, thỏ dựng đứng; bảng tỉ lệ; ba trạm mẫu | Visual/Feel | Ready |
+| [story-145](story-145-dat-va-camera.md) | #145 | Đất và camera | Integration | Complete |
+| [story-146](story-146-dung-dung-billboard.md) | #146 | Trạm, đồ, thỏ dựng đứng; bảng tỉ lệ; ba trạm mẫu | Visual/Feel | Blocked |
 | [story-147](story-147-anh-sang-va-bong.md) | #147 | Ánh sáng và bóng | Visual/Feel | Ready |
 | [story-148](story-148-hau-ky-va-hud.md) | #148 | Hậu kỳ, trời phía trên đảo, HUD trên cảnh | UI | Ready |
 | [story-149](story-149-hieu-nang-mobile.md) | #149 | Hiệu năng mobile 60 fps | Integration | Ready |
