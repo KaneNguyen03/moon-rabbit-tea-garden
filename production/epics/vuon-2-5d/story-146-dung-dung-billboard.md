@@ -2,7 +2,7 @@
 
 > **GitHub**: KaneNguyen03/moon-rabbit-tea-garden#146
 > **Epic**: Vườn 2.5D
-> **Status**: Ready
+> **Status**: Blocked — BLOCKED: cần chủ project (tách story hay không, comment #146 ngày 27/11) và hình 2.5D theo #215
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: L (6–8 ngày)
