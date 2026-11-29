@@ -95,9 +95,9 @@ namespace VuonTra.Game.UI
         readonly Dictionary<string, Image> _photoToggles = new Dictionary<string, Image>();
         readonly Dictionary<string, Text> _photoToggleLabels = new Dictionary<string, Text>();
         /// <summary>What a picture includes: the paper frame, the rabbits' name plates, the fireflies. Remembered on the device.</summary>
-        public static bool PhotoFrameOn { get => PlayerPrefs.GetInt("photo.frame", 1) == 1; set => PlayerPrefs.SetInt("photo.frame", value ? 1 : 0); }
-        public static bool PhotoNamesOn { get => PlayerPrefs.GetInt("photo.names", 1) == 1; set => PlayerPrefs.SetInt("photo.names", value ? 1 : 0); }
-        public static bool PhotoFirefliesOn { get => PlayerPrefs.GetInt("photo.fireflies", 1) == 1; set => PlayerPrefs.SetInt("photo.fireflies", value ? 1 : 0); }
+        public static bool PhotoFrameOn { get => Prefs.GetInt("photo.frame", 1) == 1; set => Prefs.SetInt("photo.frame", value ? 1 : 0); }
+        public static bool PhotoNamesOn { get => Prefs.GetInt("photo.names", 1) == 1; set => Prefs.SetInt("photo.names", value ? 1 : 0); }
+        public static bool PhotoFirefliesOn { get => Prefs.GetInt("photo.fireflies", 1) == 1; set => Prefs.SetInt("photo.fireflies", value ? 1 : 0); }
         RectTransform _upgradeAllRow;
         readonly GameObject[] _lists = new GameObject[TabCount];
         readonly Text[] _openLabels = new Text[TabCount];
@@ -3491,9 +3491,7 @@ namespace VuonTra.Game.UI
             // "Trà lực 28" and "×2 · 30 giây" never run into each other (test).
             _energyLabel = UiKit.Rect("Label", _energyButton.FaceRect).Stretch(0, 0.56f, 0.5f, 1, 22, 0, 4, 8)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _energyLabel.resizeTextForBestFit = true; // "Tea power 100" stays on one line with large text
             _energyLabel.resizeTextMinSize = 16;
-            _energyLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _energyLabel.verticalOverflow = VerticalWrapMode.Truncate;
             _energyAction = UiKit.Rect("Action", _energyButton.FaceRect).Stretch(0.5f, 0.56f, 1, 1, 4, 0, 22, 8)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleRight, FontStyle.Bold);
@@ -4365,7 +4363,13 @@ namespace VuonTra.Game.UI
             RefreshForestRing(Runner.Defs, s); // #53
 
             _energyFill.anchorMax = new Vector2(Mathf.Clamp01((float)(s.Energy / Energy.Max)), 1f);
-            _energyLabelShown.Line(_energyLabel, "energy.label", Mathf.FloorToInt((float)s.Energy));
+            int energyShown = Mathf.FloorToInt((float)s.Energy);
+            if (_energyLabelShown.Changes(_energyLabel, energyShown, 0L, "energy.label"))
+            {
+                _energyLabel.fontSize = UiKit.Scaled(UiKit.TextBody);
+                _energyLabel.text = L10n.T("energy.label", energyShown);
+                _energyLabel.FitOneLine(_energyLabel.rectTransform.rect.size, _energyLabel.resizeTextMinSize);
+            }
             if (boosting) _energyActionShown.Line(_energyAction, "energy.boosting", Mathf.CeilToInt((float)s.BoostSecondsLeft));
             else if (can) _energyActionShown.Line(_energyAction, "energy.ready");
             else _energyActionShown.Line(_energyAction, "energy.need", (int)Energy.BoostCost);
@@ -5758,7 +5762,8 @@ namespace VuonTra.Game.UI
             }
             else Feel.FloatText(at + new Vector2(70, 30), "♥", Palette.Blush, 36); // the rest of the day: a smaller heart
             if (pet.Energy > 0d) Feel.FloatText(at + new Vector2(-110, -60), L10n.T("doze.reward", (int)pet.Energy), Palette.Lantern, 38); // by the shoulder, clear of the hearts and of any line
-            if (pet.LineUnlocked) Say(near, offset, L10n.T("bond.line." + Rabbits.TradeOf(r)));
+            if (pet.FirstToday) FavouriteCue(r, at);
+            if (pet.LineUnlocked) Say(near, offset, BondLine(r));
             if (pet.GiftGiven)
             {
                 Sfx.Sting();
@@ -6629,8 +6634,9 @@ namespace VuonTra.Game.UI
             bool resting = station < 0;
             int booster = resting ? -1 : Chatter.BoosterOf(Runner.Defs, s, station);
             bool dressed = speaker.Dye >= 0 || VuonTra.Core.Items.Worn(s, speaker.Id, ItemSlot.Hat) != null;
+            Runner.Likes.TryGet(Rabbits.KindOf(speaker), out Liking like);
             List<string> keys = Chatter.KeysFor(Rabbits.TradeOf(speaker), resting, Daylight.PhaseAt(ClockHours()),
-                Seasons.SeasonOf(Runner.TodayNumber), booster >= 0, dressed);
+                Seasons.SeasonOf(Runner.TodayNumber), booster >= 0, dressed, like, Rabbits.HeartsOf(speaker));
             string key = Chatter.Pick(keys, Hash(_clock + 7f));
             if (key == null || !AskSpot(speaker.Id, out Vector2 head, out _)) return false;
             if (_chatLine == null) BuildChatLine();
@@ -8143,9 +8149,9 @@ namespace VuonTra.Game.UI
             _layoutRings.gameObject.SetActive(true);
             _layoutRings.SetAsLastSibling(); // over the scenery, so every free tile reads
             RefreshRings();
-            bool first = PlayerPrefs.GetInt(LayoutHintKey, 0) == 0;
+            bool first = Prefs.GetInt(LayoutHintKey, 0) == 0;
             _layoutHint.SetActive(first);
-            if (first) PlayerPrefs.SetInt(LayoutHintKey, 1);
+            if (first) Prefs.SetInt(LayoutHintKey, 1);
             Refresh();
         }
 

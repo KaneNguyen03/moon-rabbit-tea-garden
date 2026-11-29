@@ -1,0 +1,384 @@
+# TR registry: yêu cầu kỹ thuật rút từ GDD, ID cố định qua mọi lần /architecture-review.
+# Append-only: không đánh số lại, không xoá; bỏ thì status: deprecated, thay thì status: "superseded-by: TR-<system>-NNN".
+# LAYOUT: section requirements is a block list; each entry starts "  - id: TR-<system>-NNN", fields two columns deeper; values holding ": " are quoted.
+version: 1
+last_updated: 2026-11-29
+requirements:
+  - id: TR-tram-001
+    system: tram
+    gdd: design/gdd/tram-va-thu-nhap.md
+    layer: Core
+    domain: Economy
+    requirement: "Giá, thu nhập, chu kỳ trạm và tăng cấp tính trong Core, kiểm được không cần Unity"
+    adr: "ADR-0001"
+    status: active
+    created: 2026-11-29
+  - id: TR-tram-002
+    system: tram
+    gdd: design/gdd/tram-va-thu-nhap.md
+    layer: Core
+    domain: Data
+    requirement: "Số liệu 16 trạm và 4 nâng cấp vườn là asset ScriptableObject, Core nhận Def thuần"
+    adr: "ADR-0002"
+    status: active
+    created: 2026-11-29
+  - id: TR-tram-003
+    system: tram
+    gdd: design/gdd/tram-va-thu-nhap.md
+    layer: Core
+    domain: Timing
+    requirement: "Thu nhập chạy trong một nhịp duy nhất (Simulation.Tick gọi từ GameRunner.Update), không thêm Update() mới"
+    adr: "ADR-0001"
+    status: active
+    created: 2026-11-29
+  - id: TR-tram-004
+    system: tram
+    gdd: design/gdd/tram-va-thu-nhap.md
+    layer: Presentation
+    domain: Rendering
+    requirement: "Trạm hiện đứng trên vườn 2.5D và chạm được"
+    adr: "ADR-0005, ADR-0006"
+    status: active
+    created: 2026-11-29
+  - id: TR-tho-001
+    system: tho
+    gdd: design/gdd/tho-va-so-suu-tam.md
+    layer: Core
+    domain: Gameplay
+    requirement: "Luật thỏ (đến, ghép, tim, bộ sưu tập) nằm trong Core"
+    adr: "ADR-0001"
+    status: active
+    created: 2026-11-29
+  - id: TR-tho-002
+    system: tho
+    gdd: design/gdd/tho-va-so-suu-tam.md
+    layer: Core
+    domain: Data
+    requirement: "Bảng loài thỏ là dữ liệu; hiện là hằng C# RabbitKinds.Table (ngoại lệ chưa quyết)"
+    adr: "ADR-0002"
+    status: active
+    created: 2026-11-29
+  - id: TR-tho-003
+    system: tho
+    gdd: design/gdd/tho-va-so-suu-tam.md
+    layer: Presentation
+    domain: Animation
+    requirement: "Thỏ làm việc ở trạm và nghỉ tay bằng Animator/clip, không toán hoạt ảnh C#"
+    adr: "ADR-0005"
+    status: active
+    created: 2026-11-29
+  - id: TR-tho-004
+    system: tho
+    gdd: design/gdd/tho-va-so-suu-tam.md
+    layer: Presentation
+    domain: Animation
+    requirement: "Thỏ là khung sprite cắt từ video; giống thỏ đổi màu lông theo dữ liệu"
+    adr: "ADR-0008"
+    status: active
+    created: 2026-11-29
+  - id: TR-vuon-001
+    system: vuon
+    gdd: design/gdd/mo-rong-vuon-va-ban-do.md
+    layer: Core
+    domain: Gameplay
+    requirement: "Lưới vườn, đoạn đất, cổng mở và chế độ Bố trí tính trong Core (GardenGrid, Layout)"
+    adr: "ADR-0001"
+    status: active
+    created: 2026-11-29
+  - id: TR-vuon-002
+    system: vuon
+    gdd: design/gdd/mo-rong-vuon-va-ban-do.md
+    layer: Presentation
+    domain: Camera
+    requirement: "Camera nghiêng kéo/zoom trong giới hạn đảo, chạm ô qua GardenFraming.TileAt"
+    adr: "ADR-0006"
+    status: active
+    created: 2026-11-29
+  - id: TR-vuon-003
+    system: vuon
+    gdd: design/gdd/mo-rong-vuon-va-ban-do.md
+    layer: Presentation
+    domain: Rendering
+    requirement: "Bản đồ vườn (#91) render theo yêu cầu vào RenderTexture"
+    adr: "ADR-0005, ADR-0006"
+    status: active
+    created: 2026-11-29
+  - id: TR-divang-001
+    system: divang
+    gdd: design/gdd/di-vang.md
+    layer: Feature
+    domain: Economy
+    requirement: "Trả bù đi vắng theo now − LastSeen có trần giờ, cùng đường cho khung dài hơn 2 giây"
+    adr: "ADR-0001"
+    status: active
+    created: 2026-11-29
+  - id: TR-divang-002
+    system: divang
+    gdd: design/gdd/di-vang.md
+    layer: Foundation
+    domain: Timing
+    requirement: "Nguồn thời gian tiêm được và chống lùi đồng hồ cho mọi hệ thống theo ngày/giờ"
+    adr: "—"
+    status: active
+    created: 2026-11-29
+  - id: TR-divang-003
+    system: divang
+    gdd: design/gdd/di-vang.md
+    layer: Feature
+    domain: Platform
+    requirement: "Thông báo đi vắng/quay lại qua Platform/Notifications"
+    adr: "ADR-0003"
+    status: active
+    created: 2026-11-29
+  - id: TR-divang-004
+    system: divang
+    gdd: design/gdd/di-vang.md
+    layer: Feature
+    domain: Monetization
+    requirement: "×2 đi vắng qua video, trần 1/ngày, không có nhà cung cấp khi cờ tắt"
+    adr: "ADR-0003, ADR-0004"
+    status: active
+    created: 2026-11-29
+  - id: TR-kiemtien-001
+    system: kiemtien
+    gdd: design/gdd/co-kiem-tien.md
+    layer: Foundation
+    domain: Monetization
+    requirement: "Một cờ Features.Monetization, mặc định tắt, giữ quyền lợi đã trả"
+    adr: "ADR-0004"
+    status: active
+    created: 2026-11-29
+  - id: TR-kiemtien-002
+    system: kiemtien
+    gdd: design/gdd/co-kiem-tien.md
+    layer: Foundation
+    domain: Integration
+    requirement: "Cửa hàng, quảng cáo, analytics đi qua seam có bản an toàn mặc định"
+    adr: "ADR-0003"
+    status: active
+    created: 2026-11-29
+  - id: TR-kiemtien-003
+    system: kiemtien
+    gdd: design/gdd/co-kiem-tien.md
+    layer: Foundation
+    domain: Persistence
+    requirement: "Mỗi giao dịch trả đúng một lần; save nhớ 64 mã giao dịch"
+    adr: "ADR-0003"
+    status: active
+    created: 2026-11-29
+  - id: TR-kiemtien-004
+    system: kiemtien
+    gdd: design/gdd/co-kiem-tien.md
+    layer: Foundation
+    domain: Integration
+    requirement: "Lưu mây, tài khoản và xin đánh giá qua seam ICloudSave, IAccountService, IReviewPrompt"
+    adr: "ADR-0003"
+    status: active
+    created: 2026-11-29
+  - id: TR-nhiemvu-001
+    system: nhiemvu
+    gdd: design/gdd/nhiem-vu-ngay-tuan-thang.md
+    layer: Feature
+    domain: Gameplay
+    requirement: "Nhiệm vụ ngày/tuần/tháng đổi trong Core theo ngày đã kẹp chống lùi"
+    adr: "ADR-0001"
+    status: active
+    created: 2026-11-29
+  - id: TR-nhiemvu-002
+    system: nhiemvu
+    gdd: design/gdd/nhiem-vu-ngay-tuan-thang.md
+    layer: Feature
+    domain: Data
+    requirement: "47 nhiệm vụ là asset QuestData"
+    adr: "ADR-0002"
+    status: active
+    created: 2026-11-29
+  - id: TR-nhiemvu-003
+    system: nhiemvu
+    gdd: design/gdd/nhiem-vu-ngay-tuan-thang.md
+    layer: Feature
+    domain: Monetization
+    requirement: "Vé tháng chỉ còn hàng miễn phí khi cờ tắt"
+    adr: "ADR-0004"
+    status: active
+    created: 2026-11-29
+  - id: TR-tiem-001
+    system: tiem
+    gdd: design/gdd/tiem-va-ca-rot-vang.md
+    layer: Feature
+    domain: Monetization
+    requirement: "Ba gói cà rốt vàng và khôi phục giao dịch qua IStorefront"
+    adr: "ADR-0003"
+    status: active
+    created: 2026-11-29
+  - id: TR-tiem-002
+    system: tiem
+    gdd: design/gdd/tiem-va-ca-rot-vang.md
+    layer: Feature
+    domain: Monetization
+    requirement: "Không nút mua, không giá khi cờ tắt"
+    adr: "ADR-0004"
+    status: active
+    created: 2026-11-29
+  - id: TR-tiem-003
+    system: tiem
+    gdd: design/gdd/tiem-va-ca-rot-vang.md
+    layer: Feature
+    domain: Data
+    requirement: "Vật phẩm (mũ, bùa, đèn) là asset ItemData"
+    adr: "ADR-0002"
+    status: active
+    created: 2026-11-29
+  - id: TR-tiem-004
+    system: tiem
+    gdd: design/gdd/tiem-va-ca-rot-vang.md
+    layer: Feature
+    domain: Data
+    requirement: "Gói, ưu đãi, lễ hội là mảng tĩnh trong Core thay vì asset"
+    adr: "ADR-0002"
+    status: active
+    created: 2026-11-29
+  - id: TR-tronho-001
+    system: tronho
+    gdd: design/gdd/tro-choi-nho.md
+    layer: Feature
+    domain: Gameplay
+    requirement: "Luật trò nhỏ (lượt ngày, trần thưởng) nằm trong Core"
+    adr: "ADR-0001"
+    status: active
+    created: 2026-11-29
+  - id: TR-tronho-002
+    system: tronho
+    gdd: design/gdd/tro-choi-nho.md
+    layer: Feature
+    domain: Monetization
+    requirement: "Thêm lượt qua video (Ads.ExtraRound)"
+    adr: "ADR-0003"
+    status: active
+    created: 2026-11-29
+  - id: TR-tronho-003
+    system: tronho
+    gdd: design/gdd/tro-choi-nho.md
+    layer: Presentation
+    domain: UI
+    requirement: "Màn trò nhỏ là view uGUI dựng bằng code, mở trên GardenScreen"
+    adr: "—"
+    status: active
+    created: 2026-11-29
+  - id: TR-mua-001
+    system: mua
+    gdd: design/gdd/mua-va-le-hoi.md
+    layer: Feature
+    domain: Gameplay
+    requirement: "Mùa, lễ và hội chợ theo ngày trong Core, không mở lại khi lùi đồng hồ"
+    adr: "ADR-0001"
+    status: active
+    created: 2026-11-29
+  - id: TR-mua-002
+    system: mua
+    gdd: design/gdd/mua-va-le-hoi.md
+    layer: Feature
+    domain: Timing
+    requirement: "Mưa theo giờ địa phương, lịch seed theo số ngày"
+    adr: "ADR-0001"
+    status: active
+    created: 2026-11-29
+  - id: TR-luu-001
+    system: luu
+    gdd: design/gdd/luu-vuon.md
+    layer: Foundation
+    domain: Persistence
+    requirement: "Save JSON có phiên bản (CurrentVersion), nâng cấp tiến, chỉ đọc khi save mới hơn bản game"
+    adr: "—"
+    status: active
+    created: 2026-11-29
+  - id: TR-luu-002
+    system: luu
+    gdd: design/gdd/luu-vuon.md
+    layer: Foundation
+    domain: Persistence
+    requirement: "Ghi an toàn qua save.tmp rồi đổi tên; giữ save.bad.json khi hỏng"
+    adr: "—"
+    status: active
+    created: 2026-11-29
+  - id: TR-luu-003
+    system: luu
+    gdd: design/gdd/luu-vuon.md
+    layer: Foundation
+    domain: Persistence
+    requirement: "Đồng bộ mây chọn bản theo tóm tắt và hỏi người chơi khi mây đi trước"
+    adr: "ADR-0003"
+    status: active
+    created: 2026-11-29
+  - id: TR-amthanh-001
+    system: amthanh
+    gdd: design/gdd/am-thanh-va-rung.md
+    layer: Presentation
+    domain: Audio
+    requirement: "Âm thanh qua Sfx tĩnh và SoundBank ScriptableObject; nhạc theo giờ và mùa"
+    adr: "ADR-0002"
+    status: active
+    created: 2026-11-29
+  - id: TR-amthanh-002
+    system: amthanh
+    gdd: design/gdd/am-thanh-va-rung.md
+    layer: Presentation
+    domain: Platform
+    requirement: "Rung qua seam IHapticMotor, bản giả đếm xung trong Editor"
+    adr: "ADR-0003"
+    status: active
+    created: 2026-11-29
+  - id: TR-amthanh-003
+    system: amthanh
+    gdd: design/gdd/am-thanh-va-rung.md
+    layer: Presentation
+    domain: Persistence
+    requirement: "Cài đặt tiếng và rung nằm trong PlayerPrefs, ngoài save"
+    adr: "—"
+    status: active
+    created: 2026-11-29
+  - id: TR-chuyendem-001
+    system: chuyendem
+    gdd: design/gdd/chuyen-dem-qua.md
+    layer: Feature
+    domain: Gameplay
+    requirement: "Chuyện đêm qua tung khi nhận đi vắng, trong Core, có seed"
+    adr: "ADR-0001"
+    status: active
+    created: 2026-11-29
+  - id: TR-chuyendem-002
+    system: chuyendem
+    gdd: design/gdd/chuyen-dem-qua.md
+    layer: Feature
+    domain: Persistence
+    requirement: "Khối \"overnight\" trong save, nhận một lần vào đúng ví"
+    adr: "—"
+    status: active
+    created: 2026-11-29
+  - id: TR-nentang-001
+    system: nentang
+    gdd: design/gdd/game-concept.md
+    layer: Platform
+    domain: Platform
+    requirement: "Màn dọc, vùng an toàn, chữ vi/en qua Unity Localization và phông có dấu"
+    adr: "—"
+    status: active
+    created: 2026-11-29
+  - id: TR-nentang-002
+    system: nentang
+    gdd: design/gdd/game-concept.md
+    layer: Platform
+    domain: Platform
+    requirement: "Bản web WebGPU với dự phòng WebGL 2, canvas khớp DPR"
+    adr: "—"
+    status: active
+    created: 2026-11-29
+  - id: TR-nentang-003
+    system: nentang
+    gdd: design/gdd/game-concept.md
+    layer: Platform
+    domain: Performance
+    requirement: "Vườn 2.5D đạt nhịp hình trên máy tối thiểu (Snapdragon 665, iPhone 11) trong ngân sách bộ nhớ hình"
+    adr: "ADR-0006, ADR-0008"
+    status: active
+    created: 2026-11-29

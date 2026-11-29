@@ -17,11 +17,11 @@ Studio (Donchitos/Claude-Code-Game-Studios 1.3.0) đã cài ở `.claude/skills`
 | Nhật ký bàn giao cho PO | `docs/bao-cao-po.md` (giữ như cũ) |
 | Cấu hình studio | `project.yaml` (rigor `standard`, automation `guided`, engine Unity 6000.6.10f1) |
 
-Bản đồ đầy đủ: [design/gdd/systems-index.md](../../design/gdd/systems-index.md). Kế hoạch di trú còn mở: [adoption-plan-2026-11-26.md](adoption-plan-2026-11-26.md).
+Bản đồ đầy đủ: [design/gdd/systems-index.md](../../design/gdd/systems-index.md). Kế hoạch di trú còn mở: [adoption-plan-2026-11-28.md](adoption-plan-2026-11-28.md) (bản trước: [26/11](adoption-plan-2026-11-26.md)). Luồng một việc từ issue tới gộp: §7.
 
 ## 2. Mỗi session làm gì
 
-Gọi skill bằng `/tên-skill` (hoặc Skill tool). Mọi skill đọc `project.yaml`; ở `automation: guided` skill chỉ hỏi ở quyết định lớn và trước khi tạo file mới.
+Gọi skill bằng `/tên-skill` (hoặc Skill tool). Riêng `/dev-story` và `/story-done` có `disable-model-invocation: true`: chỉ chạy khi một người gõ lệnh; agent làm tương đương theo §7. Mọi skill đọc `project.yaml`; ở `automation: guided` skill chỉ hỏi ở quyết định lớn và trước khi tạo file mới.
 
 ### B — code (giữ checkout main, gộp nhánh)
 
@@ -29,8 +29,8 @@ Gọi skill bằng `/tên-skill` (hoặc Skill tool). Mọi skill đọc `projec
 |---|---|---|
 | Issue vào sprint mà chưa có story file | `/create-stories <epic>` | `story-<issue>-<slug>.md`, AC lấy từ GDD + thân issue |
 | Trước khi code | `/story-readiness <story>` | READY / BLOCKED |
-| Làm | `/dev-story <story>` | code + test theo ADR; Status → In Progress |
-| Xong | `/story-done <story>` | kiểm từng AC; Status → Complete; B gắn `chờ-PO-duyệt` và comment issue |
+| Làm | `/dev-story <story>` (người gõ; agent làm tương đương, §7) | code + test theo ADR; Status → In Progress |
+| Xong, sau khi gộp | `/story-done <story>` (người gõ; agent làm tương đương, §7) | kiểm từng AC; Status → Complete; session gộp gắn `chờ-PO-duyệt` và comment issue |
 | Trước khi gộp | `/code-review <đường dẫn>` | nhận xét kiến trúc; luật máy vẫn là `tools/conventions.py` |
 | Đổi kỹ thuật lớn | `/architecture-decision` | ADR mới, `Status: Proposed` tới khi chủ dự án duyệt |
 | Đổi một con số trong GDD | `/propagate-design-change` | danh sách ADR/story bị ảnh hưởng |
@@ -63,6 +63,8 @@ Kiểm trước commit vẫn là `tools/verify.sh --fast` (Unity) hoặc ít nh�
 
 ### Điều phối
 
+Khi giao builder hoặc QA Opus, bắt đầu từ [brief-builder.md](brief-builder.md) và [brief-qa.md](brief-qa.md). Mẫu chỉ là phần giao việc; issue/story vẫn là nguồn tiêu chí, CLAUDE.md vẫn là nguồn luật.
+
 | Khi | Skill | Ra gì |
 |---|---|---|
 | Đầu tuần (sprint 1 tuần) | `/sprint-plan` | `production/sprints/sprint-NN.md`, `production/sprint-status.yaml` từ issue mở |
@@ -86,11 +88,12 @@ Kiểm trước commit vẫn là `tools/verify.sh --fast` (Unity) hoặc ít nh�
 | GitHub | Story `Status` | Ai đổi |
 |---|---|---|
 | mở, chưa vào sprint | (chưa có file) | — |
-| mở, trong sprint | `Ready` | `/create-stories` |
+| mở, trong sprint | `Ready` | `/create-stories` (điều phối) |
 | `cần-chủ-project` hoặc `question` | `Blocked — BLOCKED: cần chủ project` | người gắn nhãn |
-| mở, đang làm | `In Progress` | `/dev-story` |
-| `chờ-PO-duyệt` | `Complete` | `/story-done` + B gắn nhãn |
-| `PO-trả-lại` | `In Progress` | B, khi nhận lại |
+| mở, đang làm | `In Progress` | builder lúc bắt đầu: `/dev-story` hoặc tương đương (§7) |
+| PR mở, chờ QA Opus | `In Review` | builder, sau `/smoke-check`, bằng `md-section.sh set-field` (không skill nào ghi trạng thái này) |
+| PR gộp (CI xanh, QA `APPROVED`), nhãn `chờ-PO-duyệt` | `Complete` | session gộp (B hoặc điều phối): `/story-done` hoặc tương đương (§7); session gộp gắn nhãn |
+| `PO-trả-lại` | `In Progress` | builder nhận lại việc: `/dev-story` hoặc tương đương (§7) |
 | đóng (QA D) | `Complete` (giữ) | D đóng issue, không sửa file |
 | `bug`, `QA` | story `Type: Logic` hoặc `Visual/Feel` như việc thường | — |
 
@@ -131,3 +134,39 @@ Chi tiết thiếu gì để qua mốc: [production/gate-checks/2026-11-26-produ
 - 9 GDD và 5 ADR là **reverse-documented**: ghi điều code đang làm. Câu `INTENT UNKNOWN` chờ chủ dự án; sau khi trả lời mới `/design-review` và đổi sang `Approved`.
 - ADR để ở `docs/architecture/` (nơi studio đọc), các tài liệu chuyển đổi khác ở `docs/studio/`.
 - `project.stage: Production` đặt bằng `.claude/scripts/set-stage.sh` theo yêu cầu điều phối (sửa auto-detect, không qua gate); từ giờ chỉ `/gate-check` đổi nó.
+
+## 7. Luồng một việc: issue → story → builder → QA Opus → gộp
+
+Viết 28/11/2026 (#219). Đây là cách quy trình studio khớp với cách dự án thật sự chạy: một issue một PR, builder và QA Opus là hai worker riêng do điều phối giao, gộp khi CI xanh và QA đạt. Brief giao việc lấy từ [brief-builder.md](brief-builder.md) và [brief-qa.md](brief-qa.md) (PR #210, #205); luồng dưới đây không thay mẫu brief, chỉ nói bước nào của studio nằm ở đâu. `CLAUDE.md` mục "Studio Workflow On This Project" là bản tóm tắt.
+
+| # | Cách dự án chạy | Bước studio | Ai chạy | Ra gì | Story `Status` / sprint-status, ai ghi |
+|---|---|---|---|---|---|
+| 1 | Issue tiếng Việt từ mẫu `.github/ISSUE_TEMPLATE/` | — (`/bug-report` cho thân issue lỗi) | ai thấy việc | issue có tiêu chí nghiệm thu | chưa có file |
+| 2 | Issue vào tuần làm | `/sprint-plan new` (đầu tuần) hoặc `/sprint-plan update` (giữa tuần) | điều phối | hàng trong `production/sprint-status.yaml` | `ready-for-dev`, do skill ghi |
+| 3 | Viết spec | `/create-stories <epic>` (epic chưa có thì `/create-epics` trước); việc nhỏ thì `/quick-design` nhúng vào story | điều phối | `production/epics/<epic>/story-<issue>-<slug>.md`, dòng `GitHub` trong story, dòng `Spec:` trong issue | `Ready`, do skill ghi |
+| 4 | Giao builder | `/story-readiness <story>`, rồi brief từ [brief-builder.md](brief-builder.md) ghi đường dẫn story | điều phối | READY, hoặc câu hỏi cho chủ project | — |
+| 5 | Builder làm trên một nhánh, một PR, `Refs #n` | các phase của `/dev-story` (tương đương, xem dưới) | builder | code, test, ảnh `docs/anh/po-<n>/`, tự chấm `visual-critic-gate` (không thay QA) | `In Progress` / `in-progress`, builder ghi lúc bắt đầu |
+| 6 | Builder bàn giao | `/smoke-check` theo [smoke-tests.md](../../production/qa/smoke-tests.md); test hẹp theo bảng `CLAUDE.md` | builder | bảng AC + bảng lệnh thật trong PR, lệnh Unity còn lại | `In Review` / `review`, builder ghi khi smoke không có FAIL |
+| 7 | QA Opus độc lập trên checkout riêng | `/code-review` trên diff; ca test của story trong `production/qa/qa-plan-sprint-<NN>-*.md` (`/qa-plan sprint` đầu tuần); `visual-critic-gate` trên ảnh QA tự chụp ở `docs/anh/qa/<n>/`; `/test-evidence-review <story>` khi cần | QA Opus (mẫu `brief-qa.md`) | comment `## QA review @ <SHA>`, `Verdict: APPROVED / CHANGES REQUESTED / NOT ASSESSED` | giữ `In Review`; QA không ghi trạng thái |
+| 8 | `CHANGES REQUESTED` | các phase của `/dev-story` lần nữa | builder | commit mới; QA kiểm lại trên SHA mới | builder ghi `In Progress`, rồi `In Review` khi bàn giao lại |
+| 9 | Gộp khi CI `checks` xanh và `Verdict: APPROVED` | `gh pr merge`, rồi `/story-done <story>` (hoặc tương đương) | session gộp: B hoặc điều phối | story `Complete`, sprint-status `done`, issue gắn `chờ-PO-duyệt` (session gộp gắn) | `Complete` / `done`, session gộp ghi |
+| 10 | Chủ project duyệt hoặc trả lại | — | chủ project | đóng issue, hoặc `PO-trả-lại` | giữ `Complete`; trả lại thì builder nhận việc ghi `In Progress` |
+| 11 | Cuối tuần | `/sprint-status`, `/smoke-check sprint`, `/retrospective`, `/team-qa sprint` | điều phối, QA | sprint mới từ issue còn mở | — |
+
+### Skill tắt tự gọi: `/dev-story`, `/story-done`
+
+Hai skill này có `disable-model-invocation: true`. Agent không gọi được chúng qua công cụ Skill, và cả hai dừng lại hỏi người dùng trước khi ghi trạng thái (`/dev-story` hỏi trước khi đặt In Progress; `/story-done` chỉ đóng khi người dùng trả lời "yes"). Vì vậy:
+
+- **Người gõ lệnh** (chủ project, hoặc người đang ngồi ở session gộp) thì skill chạy như thiết kế, kể cả câu hỏi "yes".
+- **Worker, hoặc session điều phối là agent**, làm tương đương: đọc `.claude/skills/dev-story/SKILL.md` hay `.claude/skills/story-done/SKILL.md` và làm theo từng phase, không dùng hộp hỏi cục bộ. Câu skill sẽ hỏi người dùng thì gửi điều phối bằng `orca orchestration ask`. Brief của builder là câu "yes" cho bước đặt In Progress; lệnh gộp của điều phối ("gộp và đóng story") là câu "yes" cho bước đóng. `/story-done` tương đương vẫn phải kiểm từng AC và ghi `## Completion Notes`; verdict `BLOCKED` thì không đóng.
+- **Ghi trạng thái** chỉ ở các bước trong bảng trên, và chỉ bằng đúng lệnh hai skill dùng: `bash .claude/scripts/md-section.sh set-field <story> Status "<trạng thái>"`, rồi `set-field <story> "Last Updated" <YYYY-MM-DD> --after Status`; trong `production/sprint-status.yaml` chỉ dòng `status:` của story đó (khi đóng thêm `completed:` và `updated:` ở đầu file), và ô Status trong bảng `EPIC.md` khi đóng. Đó là nghĩa của "DO NOT edit manually" ở đầu `sprint-status.yaml`: mọi thay đổi khác (thêm hàng, đổi ưu tiên, đổi mục tiêu) đi qua `/sprint-plan update`.
+- `In Review` không có skill nào ghi; `set-field` của builder ở bước 6 là người ghi duy nhất.
+
+Luật đi kèm:
+
+- **Builder bắt đầu từ một story trong sprint.** Điều phối tạo story (bước 2–3: `/sprint-plan update`, `/create-stories`) trước khi viết brief, nên brief luôn ghi đường dẫn story; việc gấp giữa tuần cũng qua hai bước này, mất vài phút. Ngoại lệ duy nhất: sửa theo QA trên một PR đang mở thì làm dưới story của PR đó.
+- **Story là nguồn tiêu chí duy nhất.** Mẫu brief dẫn tới AC của story; nếu thân issue và story khác nhau, sửa story và ghi lại trong issue.
+- **QA không sửa nhánh, không gộp, không đóng issue, không ghi trạng thái**; builder không gộp. Chỉ B hoặc điều phối gộp. Verdict là chữ trong comment, không phải trạng thái review của GitHub.
+- **Light mode** (chủ project đang dùng PC): bước 5–7 chỉ làm phần không cần Unity; phần cần Unity ghi `NOT ASSESSED` kèm lệnh đúng. Story Visual/Feel hay UI không gộp khi ảnh của QA còn `NOT ASSESSED`.
+- **Việc không thuộc game** (tool, tài liệu) vẫn là story trong epic `harness`; story Type `Config/Data` hoặc `Logic`, bằng chứng là test Python của tool.
+- **Ai gộp thì đóng story** (`/story-done` hoặc tương đương), kể cả khi gộp nhiều PR một lượt.

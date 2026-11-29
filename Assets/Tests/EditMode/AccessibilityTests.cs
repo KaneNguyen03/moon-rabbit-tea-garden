@@ -45,7 +45,7 @@ namespace VuonTra.Core.Tests
             Object.DestroyImmediate(root);
             GardenScreen.SafeInsets = insetsBefore;
             UiKit.SetLargeText(false);
-            PlayerPrefs.DeleteKey("text.large");
+            Prefs.DeleteKey("text.large");
             Motion.SetReduced(false);
             L10n.SetLocale("vi");
         }
@@ -70,7 +70,7 @@ namespace VuonTra.Core.Tests
 
             pill.GetComponent<Button>().onClick.Invoke();
             Assert.IsTrue(UiKit.LargeText);
-            Assert.AreEqual(1, PlayerPrefs.GetInt("text.large"), "kept for next time");
+            Assert.AreEqual(1, Prefs.GetInt("text.large"), "kept for next time");
             screen.RebuildUi();
             heading = root.transform.Find("Canvas/Pause/Card/Heading").GetComponent<Text>();
             Assert.AreEqual(72, heading.fontSize);
@@ -512,6 +512,8 @@ namespace VuonTra.Core.Tests
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
         }
 
+        const float RoundTripSlack = 0.01f;
+
         [TestCase("Canvas/Fireflies", "Timer")]
         [TestCase("Canvas/Leaves", "Timer")]
         [TestCase("Canvas/Pound", "Beats")]
@@ -527,9 +529,9 @@ namespace VuonTra.Core.Tests
             foreach (string name in new[] { "Score", count })
             {
                 Rect r = RectIn((RectTransform)overlay.Find(name), overlay);
-                Assert.GreaterOrEqual(r.xMin, screenRect.xMin + 24f, game + "/" + name + " keeps off the left edge");
-                Assert.LessOrEqual(r.xMax, screenRect.xMax - 24f, game + "/" + name + " keeps off the right edge");
-                Assert.LessOrEqual(r.yMax, screenRect.yMax - notch, game + "/" + name + " sits below the notch");
+                Assert.GreaterOrEqual(r.xMin + RoundTripSlack, screenRect.xMin + 24f, game + "/" + name + " keeps off the left edge");
+                Assert.LessOrEqual(r.xMax - RoundTripSlack, screenRect.xMax - 24f, game + "/" + name + " keeps off the right edge");
+                Assert.LessOrEqual(r.yMax - RoundTripSlack, screenRect.yMax - notch, game + "/" + name + " sits below the notch");
             }
             Transform quit = overlay.Find("Quit");
             if (quit != null) Assert.IsFalse(RectIn((RectTransform)quit, overlay).Overlaps(RectIn((RectTransform)overlay.Find(count), overlay)), "the count is clear of the quit button");
@@ -905,7 +907,7 @@ namespace VuonTra.Core.Tests
         public void The_Guest_Pill_Covers_No_Garden_Plate_As_The_View_Rests_On_The_Teapot()
         {
             screen.Shell.StartGame();
-            runner.State.GardenXp = Garden.XpForLevel(5);
+            runner.State.GardenXp = Garden.XpForLevel(Fireflies.UnlockLevel);
             runner.PlaceOrder();
             screen.Refresh();
             screen.LookAt(screen.StationSpot(0));
@@ -967,7 +969,7 @@ namespace VuonTra.Core.Tests
             Motion.SetReduced(true);
             L10n.SetLocale(code);
             UiKit.SetLargeText(large);
-            runner.State.GardenXp = Garden.XpForLevel(5);
+            runner.State.GardenXp = Garden.XpForLevel(Fireflies.UnlockLevel);
             runner.State.Order = new Order { Id = 1, Guest = RabbitKinds.All[0].Id, Left = 40, RewardSeconds = Orders.RewardSeconds };
             runner.State.Order.Lines.Add(new OrderLine { Station = 0, Count = 3 });
             runner.State.Order.Lines.Add(new OrderLine { Station = 2, Count = 3 });

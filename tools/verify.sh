@@ -25,7 +25,7 @@ declare -a NAMES RESULTS
 fail=0
 note() { NAMES+=("$1"); RESULTS+=("$2"); case "$2" in FAIL*) fail=1;; esac; }
 
-if [ -f Temp/UnityLockfile ] && unity_editor_open; then
+if unity_editor_open "$PWD"; then
   echo "verify: the Unity Editor holds this project (Temp/UnityLockfile). Close it first." >&2
   exit 2
 fi
@@ -74,17 +74,19 @@ fi
 fi
 
 echo "== 3/4 compile + EditMode tests"
-rm -f TestResults.xml
-CATEGORY=(); [ $FAST -eq 1 ] && CATEGORY=(-testCategory "!Slow")
+rm -f TestResults.xml Logs/test.log
+unity_categories $FAST
+gentle_skips verify
 "$UNITY" -batchmode -projectPath "$PWD" -runTests -testPlatform EditMode ${CATEGORY[@]+"${CATEGORY[@]}"} -testResults "$PWD/TestResults.xml" -logFile "$PWD/Logs/test.log" >/dev/null 2>&1
-cs=$(grep -E "error CS[0-9]+" Logs/test.log | head -5)
-if [ -n "$cs" ]; then printf '%s\n' "$cs" >&2; note "compile" "FAIL"; note "tests" "skipped"
+cs=$(grep -E "error CS[0-9]+" Logs/test.log 2>/dev/null | head -5)
+if [ ! -f TestResults.xml ] && refusal=$(gentle_refusal); then note "compile" "not run"; note "tests" "FAIL ($refusal; see Logs/gentle-unity.log)"
+elif [ -n "$cs" ]; then printf '%s\n' "$cs" >&2; note "compile" "FAIL"; note "tests" "skipped"
 else
   note "compile" "ok"
   if [ -f TestResults.xml ]; then
     sum=$(grep -o 'total="[0-9]*" passed="[0-9]*" failed="[0-9]*"' TestResults.xml | head -1)
     total=$(sed -E 's/.*total="([0-9]+)".*/\1/' <<<"$sum"); passed=$(sed -E 's/.*passed="([0-9]+)".*/\1/' <<<"$sum"); failed=$(sed -E 's/.*failed="([0-9]+)".*/\1/' <<<"$sum")
-    if [ "${failed:-1}" = "0" ] && [ "${total:-0}" -gt 0 ]; then note "tests" "ok ($passed/$total$([ $FAST -eq 1 ] && echo ", Slow skipped"))"
+    if [ "${failed:-1}" = "0" ] && [ "${total:-0}" -gt 0 ]; then note "tests" "ok ($passed/$total$([ $FAST -eq 1 ] && echo ", Slow skipped")$([ "${UNITY_GENTLE:-0}" = 1 ] && echo ", Graphics skipped, gentle"))"
     else
       grep -o 'name="[^"]*" fullname="[^"]*" methodname[^>]*result="Failed"' TestResults.xml | sed -E 's/.*fullname="([^"]*)".*/  failed: \1/' | head -20 >&2
       note "tests" "FAIL ($passed/$total passed, $failed failed)"
@@ -97,7 +99,10 @@ rm -f "$PLAYER_DIR/TestResults.xml" "$PLAYER_DIR/PerformanceTestResults.json"
 if [ "$SAVE_BEFORE" = "$SAVE_AFTER" ]; then note "save" "ok (player save.json untouched: $SAVE_AFTER)"
 else note "save" "FAIL (player save.json changed during the run: $SAVE_BEFORE -> $SAVE_AFTER; was the game open?)"; fi
 
-if [ $BUILD -eq 1 ]; then
+if [ $BUILD -eq 1 ] && [ -n "${UNITY_EXE:-}" ]; then
+  echo "== 4/4 WebGL build (Windows editor; the Mac build needs a Mac)"
+  run_unity "build" Logs/build.log -executeMethod VuonTra.EditorTools.BuildScript.BuildWebGL -quit && note "build" "ok (WebGL player built, not opened)"
+elif [ $BUILD -eq 1 ]; then
   echo "== 4/4 Mac build"
   pkill -f "VuonTraTho.app/Contents/MacOS" 2>/dev/null; sleep 1
   if run_unity "build" Logs/build.log -executeMethod VuonTra.EditorTools.BuildScript.BuildMac -quit; then
