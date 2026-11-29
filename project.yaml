@@ -55,7 +55,7 @@ engine:
   language: "C#"
   rendering: "URP 17.6 Renderer2D; UniversalRenderer Forward+ planned for the 2.5D garden"
   physics: "PhysX"
-  path: "/Applications/Unity/Hub/Editor/6000.6.10f1/Unity.app/Contents/MacOS/Unity"
+  path: "tools/unity.sh"
   code_root: "Assets/VuonTra"
   test_root: "Assets/Tests"
 
@@ -69,7 +69,7 @@ naming:
   classes: PascalCase
   variables: camelCase
   constants: PascalCase
-  signals: on_event_name
+  signals: PascalCase past_tense
   files: PascalCase
   scenes: PascalCase
 
