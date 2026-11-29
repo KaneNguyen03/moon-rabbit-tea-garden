@@ -128,14 +128,31 @@ Mọi PNG: cạnh bội số 4, ≤ 2048, sRGB, Alpha Is Transparency bật.
 
 | Thành phần | Kho phát hành (tệp khớp tên và số byte) | Giấy phép | Thương mại |
 |---|---|---|---|
-| SDXL base 1.0 | `stabilityai/stable-diffusion-xl-base-1.0` | CreativeML Open RAIL++-M | Được, theo các giới hạn sử dụng của giấy phép; ảnh sinh ra thuộc người dùng |
-| LoRA `watercolor_v1_sdxl` | `ostris/watercolor_style_lora_sdxl` | Apache-2.0 | Được |
-| IP-Adapter Plus SDXL ViT-H và bộ mã hoá ảnh CLIP ViT-H | `h94/IP-Adapter` (`sdxl_models/ip-adapter-plus_sdxl_vit-h.safetensors`, `models/image_encoder/model.safetensors`); CLIP gốc `laion/CLIP-ViT-H-14-laion2B-s32B-b79K` là MIT | Apache-2.0 | Được |
+| SDXL base 1.0 | `stabilityai/stable-diffusion-xl-base-1.0` | CreativeML Open RAIL++-M | Được, theo giới hạn sử dụng ở Attachment A. Giấy phép không trao quyền với ảnh sinh ra; xem ghi chú dưới bảng |
+| LoRA `watercolor_v1_sdxl` | `ostris/watercolor_style_lora_sdxl` | Apache-2.0 cho tệp LoRA; là "Derivative of the Model" của SDXL nên vẫn chịu Attachment A | Được, theo Attachment A của SDXL |
+| IP-Adapter Plus SDXL ViT-H và bộ mã hoá ảnh CLIP ViT-H | `h94/IP-Adapter` (`sdxl_models/ip-adapter-plus_sdxl_vit-h.safetensors`, `models/image_encoder/model.safetensors`); CLIP gốc `laion/CLIP-ViT-H-14-laion2B-s32B-b79K` là MIT | Apache-2.0 | Được; dùng cùng SDXL nên lượt sinh chịu Attachment A |
 | BiRefNet `General` | `ZhengPeng7/BiRefNet` (`model.safetensors`) | MIT | Được |
 | Qwen-Image-Edit-2511 fp8mixed | `Comfy-Org/Qwen-Image-Edit` (gốc `Qwen/Qwen-Image-Edit-2511`) | Apache-2.0 | Được |
 | Bộ mã hoá chữ Qwen2.5-VL 7B fp8, VAE Qwen-Image | `Comfy-Org/Qwen-Image` (gốc `Qwen/Qwen2.5-VL-7B-Instruct`) | Apache-2.0 | Được |
 | Qwen-Image-Edit-2511 Lightning 4 bước | `lightx2v/Qwen-Image-Edit-2511-Lightning` | Apache-2.0 | Được |
 | Wan 2.2 I2V 14B, TI2V 5B, VAE, umT5-XXL, LoRA lightx2v 4 bước | `Comfy-Org/Wan-2.2` (gốc `Wan-AI/Wan2.2-I2V-A14B`, `Wan-AI/Wan2.2-TI2V-5B`, `lightx2v/Wan2.2-Lightning`) | Apache-2.0 | Được |
 | Baloo 2, Nunito, Noto Sans Symbols | Google Fonts (PR #160) | SIL OFL 1.1 | Được, giữ tệp OFL |
+
+**Cách chúng tôi đọc giấy phép SDXL** (CreativeML Open RAIL++-M, [`LICENSE.md` của SDXL base 1.0](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md), đọc 29/11/2026). Đây là cách đọc của nhóm, không phải tư vấn pháp lý.
+- **Ảnh sinh ra (đoạn 6, "The Output You Generate"):** "Licensor claims no rights in the Output You generate using the Model. You are accountable for the Output you generate and its subsequent uses. No use of the output can contravene any provision as stated in the License."
+  - Tức là Stability không đòi quyền gì với ảnh. Người dùng chịu trách nhiệm về ảnh và mọi cách dùng sau đó, và không cách dùng nào được trái giấy phép.
+  - Giấy phép **không** trao hay xác nhận quyền tác giả với ảnh. Ảnh do AI sinh có được bảo hộ hay không là chuyện luật từng nước; phần người sửa tay có thể được. Khai báo nội dung AI (ví dụ Steam) chép đúng ý này, không ghi "ảnh thuộc chúng tôi".
+- **Mô hình phái sinh:** giấy phép định nghĩa "Derivatives of the Model" gồm mọi bản sửa, mọi công trình dựa trên SDXL, và mọi mô hình học từ trọng số hay đầu ra của nó.
+  - Lời đầu giấy phép: bản phái sinh "will always have to include - at minimum - the same use-based restrictions".
+  - Đoạn 5 cấm dùng "the Model and the Derivatives of the Model" cho các mục ở Attachment A.
+  - LoRA màu nước (huấn luyện trên SDXL) và IP-Adapter SDXL thuộc loại này. Apache-2.0 của tệp LoRA không gỡ giới hạn của SDXL. Mọi lượt sinh qua SDXL, có LoRA và IP-Adapter hay không, đều chịu Attachment A.
+- **Attachment A** (cuối `LICENSE.md`) liệt kê 11 mục cấm. Mục cần để ý cho game này là **mục 8**: không dùng để "exploit any of the vulnerabilities of a specific group of persons based on their age … in order to materially distort the behavior of a person … in a manner that causes or is likely to cause that person or another person physical or psychological harm".
+  - Mục này đáng soi khi hình AI dùng cho cửa hàng, quà, ưu đãi hay mua trong game nhắm người chơi nhỏ tuổi.
+  - Các mục khác (luật, hại trẻ em, tin giả, dữ liệu cá nhân, phỉ báng, quyết định tự động, phân biệt đối xử, y tế, tư pháp, …) không chạm cách game dùng hình.
+- **Không phân phối trọng số:** game chỉ phát hành ảnh, không phát hành mô hình. Vì vậy hai điều sau hiện không áp dụng:
+  - điều kiện của đoạn 4 (kèm giới hạn và bản giấy phép khi phân phối mô hình);
+  - câu cuối đoạn 5 (buộc người dùng của mình tuân giới hạn).
+
+  Nếu sau này sinh ảnh ngay trong game, chạy dịch vụ cho người khác, hay cho mod dùng mô hình, hai điều đó sẽ áp dụng; khi ấy đọc lại.
 
 Cửa hàng ứng dụng có thể hỏi về nội dung AI (ví dụ Steam). Ghi nguồn mọi hình trong `design/assets/asset-manifest.md`.

@@ -48,6 +48,38 @@ def frame(ring=3, band=0, second=False, half=False, radius=RADIUS, outer=0, ink=
     return rows
 
 
+def sided(ink_share, band_share, ring=3, band=3):
+    c = SIZE // 2
+    perimeter = 4.0
+
+    def position(x, y):
+        dx, dy = x - c, y - c
+        if abs(dx) >= abs(dy):
+            side = 0 if dx < 0 else 2
+            along = (dy + RADIUS) / (2 * RADIUS)
+        else:
+            side = 1 if dy < 0 else 3
+            along = (dx + RADIUS) / (2 * RADIUS)
+        return (side + min(max(along, 0.0), 1.0)) / perimeter
+
+    rows = []
+    for y in range(SIZE):
+        row = []
+        for x in range(SIZE):
+            depth = RADIUS - max(abs(x - c), abs(y - c))
+            t = position(x, y)
+            if depth < 0:
+                row.append(CLEAR)
+            elif depth < ring and t < ink_share:
+                row.append(INK)
+            elif ring <= depth < ring + band and t < band_share:
+                row.append(LIGHT)
+            else:
+                row.append(FILL)
+        rows.append(row)
+    return rows
+
+
 def encode(pixels, kind):
     bpp = 4
     out = bytearray()
@@ -169,6 +201,23 @@ class Measure(unittest.TestCase):
         self.assertFalse(m["passed"])
         self.assertTrue(any("wider than" in r for r in m["reasons"]), m["reasons"])
 
+    def test_band_threshold_is_30_percent(self):
+        below = do_net.measure(sided(1.0, 0.22), RABBITS)
+        above = do_net.measure(sided(1.0, 0.38), RABBITS)
+        self.assertTrue(below["passed"], below["reasons"])
+        self.assertLess(below["halo"], 0.3)
+        self.assertFalse(above["passed"])
+        self.assertGreater(above["halo"], 0.3)
+        self.assertLess(above["halo"], 0.45)
+
+    def test_coverage_threshold_is_60_percent(self):
+        below = do_net.measure(sided(0.61, 0.0), RABBITS)
+        above = do_net.measure(sided(0.64, 0.0), RABBITS)
+        self.assertFalse(below["passed"])
+        self.assertGreater(below["coverage"], 0.55)
+        self.assertLess(below["coverage"], 0.6)
+        self.assertTrue(above["passed"], above["reasons"])
+
     def test_rabbit_b_is_the_reference_and_passes_at_3_px(self):
         m = do_net.measure(do_net.read_png(RABBIT_B), 1.0)
         self.assertTrue(m["passed"], m["reasons"])
@@ -180,9 +229,10 @@ class RealImages(unittest.TestCase):
     def gate(self, rel, rabbits):
         return do_net.measure(do_net.read_png(PHA0 / rel), rabbits)
 
-    def test_traced_lantern_passes(self):
+    def test_traced_lantern_passes_just_under_the_band_limit(self):
         m = self.gate("luot2/chon/den-da_B_143001.png", 0.8)
         self.assertTrue(m["passed"], m["reasons"])
+        self.assertGreater(m["halo"], 0.25)
 
     def test_untraced_sdxl_lantern_fails(self):
         m = self.gate("luot2/chon/den-da_A_143001.png", 0.8)
