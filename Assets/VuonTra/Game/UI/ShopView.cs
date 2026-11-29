@@ -216,7 +216,10 @@ namespace VuonTra.Game.UI
                 var ring = UiKit.Rect("Ring", dot).Stretch(0, 0, 1, 1, -7, -7, -7, -7);
                 ring.AddImage(catalog.Round, Palette.Ink);
                 UiKit.Rect("Rim", dot).Stretch(0, 0, 1, 1, -2, -2, -2, -2).AddImage(catalog.Round, Palette.Mix(Palette.Paper, Palette.Ink, 0.35f));
-                UiKit.Rect("Fill", dot).Stretch(0, 0, 1, 1).AddImage(catalog.Round, Palette.Hex(Decor.LanternColors[i]));
+                var window = UiKit.Rect("Window", dot).Stretch(0, 0, 1, 1);
+                window.AddImage(catalog.Round, Color.white);
+                window.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+                LanternSwatch.Add(UiKit.Rect("Fill", window).Stretch(0, 0, 1, 1, 0, -6, 0, -6), catalog, i);
                 _lanternDots.Add(dotButton);
                 _lanternRings.Add(ring.gameObject);
             }

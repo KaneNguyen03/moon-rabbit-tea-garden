@@ -71,6 +71,7 @@ namespace VuonTra.EditorTools
             new Group("qa-nits-2", RenderQaNits2),
             new Group("reserved-props", RenderReservedProps),
             new Group("guest-by-pond", RenderGuestByPond),
+            new Group("lantern-colours", RenderLanternColours) { Standalone = true },
             new Group("ngang-nits", RenderNgangNits),
             new Group("station-spacing", RenderStationSpacing),
             new Group("empty-spot-hold", () => { foreach (string locale in BothLocales) RenderEmptySpotHold(locale); }),
