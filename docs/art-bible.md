@@ -26,7 +26,7 @@ Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7).
    - Đất khoá ngoài vành: `#23374E`, đúng màu "Night pha 1/4 cỏ" ở mục 5. Màu đo trên màn hình được phép lệch tới khoảng `#2A3C52` do ánh trăng; nếu sáng hơn thì sửa ánh sáng, không đổi màu này.
    - Mép đảo nhuộm về Night như mọi bóng: môi cỏ `#366F62`, vách đất phía sáng `#60424A`, vách đất phía tối `#453448`, khe tối dưới môi cỏ `#2A2449`, mặt dưới đảo `#212047`. Không dùng nâu gạch.
    - Hình đảo: góc bo bán kính ≥ 4 m, mép trước lượn nhẹ ±0,4 m; camera không cuộn quá mép trước.
-9. **Độ dày nét** (thay mục 9 của #171; màu chốt ở Q1 29/11; cách vẽ nét chốt ở A/B nét pha 0, 29/11: nét do bước Qwen thin trace vẽ, đo bằng `docs/anh/asset-spec/cong-cu/do_net.py`): nét theo thỏ B, mảnh. Ở mật độ nguồn 448 px mỗi chiều cao thỏ (mục 16): viền ngoài **2,5–4 px**, nét trong 1,5–2,5 px. Trên màn 1080×1920 ở zoom mặc định nét ngoài khoảng 1–1,5 px; hình đọc được nhờ tương phản mảng màu với nền, không nhờ viền dày. Nét có thay đổi độ dày, hơi đứt quãng; màu là mực ấm `#7E3F3C` (mục 2), không đen, không mực tím đặc, không viền trắng kiểu sticker. Tay, chân, dụng cụ trước thân là nét trong.
+9. **Độ dày nét** (thay mục 9 của #171; màu chốt ở Q1 29/11; cách vẽ nét chốt ở A/B nét pha 0, 29/11: nét do bước Qwen thin trace vẽ, đo bằng `docs/anh/asset-spec/cong-cu/do_net.py`): nét theo thỏ B, mảnh. Ở mật độ nguồn 448 px mỗi chiều cao thỏ (mục 16): viền ngoài **2,5–4,5 px** (tối đa 1,5 lần nét thỏ B, đo được 3,0 px; cổng `docs/anh/asset-spec/cong-cu/do_net.py`, mục 21), nét trong 1,5–2,5 px. Trên màn 1080×1920 ở zoom mặc định nét ngoài khoảng 1–1,5 px; hình đọc được nhờ tương phản mảng màu với nền, không nhờ viền dày. Nét có thay đổi độ dày, hơi đứt quãng; màu là mực ấm `#7E3F3C` (mục 2), không đen, không mực tím đặc, không viền trắng kiểu sticker. Tay, chân, dụng cụ trước thân là nét trong.
 10. **Bóng tiếp xúc:** elip `shadow_elip` (mực, tâm 60%, mép mềm), vẽ bằng alpha blend chứ không alpha clip, tint trắng, rộng 1,3 lần bề ngang thân hoặc đế.
    - Điểm neo là tâm đế đứng của vật: với thỏ là điểm giữa hai chân; với hình vẽ 3/4 là giữa vùng chân hoặc đế vẽ, tức lùi sau pixel đục thấp nhất khoảng nửa bề sâu đế.
    - Từ điểm neo, đẩy tâm elip về phía camera sao cho khoảng 35% bề sâu elip ló ra trước pixel đáy. Vật không bao giờ lơ lửng trên bóng của nó.
@@ -66,7 +66,7 @@ Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7).
    | Đèn đá | 0,8 | |
    | Bụi | 0,7–0,9 | |
    | Nấm, đá nhỏ | 0,25–0,4 | |
-   | Cây | 2,8–3,2 | cây mẫu CN-01 dùng 2,8 (1254 px) vì trace Qwen cả cây ở 1344 px cho nét không ổn định (pha 0 lượt 3, `docs/anh/asset-spec/canh-nen.md`); 1344 px chờ cách trace từng mảnh |
+   | Cây | 2,8–3,2 | cây mẫu CN-01 dùng 2,8 (1256 px nguồn: 2,8 × 448 = 1254, làm tròn lên bội số 4) vì trace Qwen cả cây ở 1344 px cho nét không ổn định (pha 0 lượt 3, `docs/anh/asset-spec/canh-nen.md`); 1344 px chờ cách trace từng mảnh |
    | Đế trạm (nằm đất) | rộng 1,6 | mọi đế cùng cỡ ± 10 % (#169) |
    | Chiếu xếp thỏ (nằm đất) | rộng 0,8 | |
    | Lối đi (nằm đất) | rộng 0,5 | |
@@ -98,7 +98,7 @@ Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7).
 |---|---|---|---|
 | 1 | "viền mực tím đậm" | nét mảnh nâu mận, mochi màu nước | chủ dự án chọn thỏ B ngày 28/11 |
 | 2 | nét là mực tím `#3A2A4D` | thêm mực ấm `#7E3F3C` cho nét hình; mực tím giữ cho chữ, khung UI, bóng | màu nét đo từ thỏ B (Q1, chốt 29/11) |
-| 9 | viền ngoài 2–3 px trên màn, 6–8 px nguồn | 1–1,5 px trên màn, 2,5–4 px nguồn | nét thỏ B mảnh (0,64 % chiều cao); nét dày là kiểu sticker chủ dự án không chọn |
+| 9 | viền ngoài 2–3 px trên màn, 6–8 px nguồn | 1–1,5 px trên màn, 2,5–4,5 px nguồn | nét thỏ B mảnh (0,64 % chiều cao); nét dày là kiểu sticker chủ dự án không chọn |
 | 11 | Bilinear, không mipmap | Trilinear + mipmap sau khi tràn màu mép, chờ A/B | nét 1 px thu 3 lần không mipmap sẽ chập chờn; #200; ADR-0008 mục 5 |
 | 13 | chuẩn là thỏ Kem | chuẩn là thỏ B; thêm luật mắt, má; cấm viền trắng cắt dán | lựa chọn của chủ dự án; bài học Qwen |
 | 14 | 7 vật liệu | thêm rơm, đồng | đế chiếu, tổ ong, khoá |

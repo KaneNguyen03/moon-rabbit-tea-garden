@@ -1,11 +1,11 @@
-# Pha 0 lượt 3: cả ba vật qua cổng nét và visual-critic-gate
+# Pha 0 lượt 3: cổng nét và visual-critic-gate
 
-Lượt 2 (`../luot2/README.md`) chỉ có trạm ấm trà qua. Lượt này sửa đèn đá và cây theo cùng cách B (SDXL rồi Qwen thin trace), chấm bằng `docs/anh/asset-spec/cong-cu/do_net.py`.
+Lượt 2 (`../luot2/README.md`) chỉ có trạm ấm trà qua. Sau QA của PR #267, đèn đá chấm lại là REJECTED vì vân nứt (`docs/anh/qa/pha0-ab/luot3/README.md`). Lượt này sửa đèn đá và cây theo cùng cách B (SDXL rồi Qwen thin trace), chấm bằng `docs/anh/asset-spec/cong-cu/do_net.py`.
 
 | Vật | Bảng | Ảnh chọn | Cổng nét | visual-critic-gate |
 |---|---|---|---|---|
 | TRAM-01 trạm ấm trà | [`bang-pha0-luot3_tram-am-tra.png`](bang-pha0-luot3_tram-am-tra.png) | B 141003 | ĐẠT: 3,0 px, phủ 78 % | APPROVED |
-| DEN-02 đèn đá | [`bang-pha0-luot3_den-da.png`](bang-pha0-luot3_den-da.png) | B 143001, đá đổi màu bằng Qwen (seed 75003) | ĐẠT: 2,98 px, phủ 94 % | APPROVED |
+| DEN-02 đèn đá | [`bang-pha0-luot3_den-da.png`](bang-pha0-luot3_den-da.png) | B 143001, đá đổi màu bằng Qwen (seed 75003) | ĐẠT: 2,98 px, phủ 94 % | **REJECTED** khi chấm lại: vân nứt trên mái và đế (`quy-trinh.md` §3); màu và nét đúng |
 | CN-01 cây (2,8 thỏ) | [`bang-pha0-luot3_cay.png`](bang-pha0-luot3_cay.png) | B 142109, tán đổi màu bằng script | ĐẠT: 4,0 px, phủ 73 % | APPROVED |
 
 Ảnh chọn ở `chon/`:

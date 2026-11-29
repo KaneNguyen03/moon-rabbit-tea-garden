@@ -19,9 +19,12 @@ SIZE = 160
 RADIUS = 70
 RABBITS = (2 * RADIUS + 1) / do_net.DENSITY
 RABBIT_B = HERE.parent / "_chuan" / "tho-b-448.png"
+PHA0 = HERE.parents[1] / "pha0"
+PALE_FILL = (200, 220, 210, 255)
+WARM_LINE = (190, 110, 100, 255)
 
 
-def frame(ring=3, band=0, second=False, half=False, radius=RADIUS):
+def frame(ring=3, band=0, second=False, half=False, radius=RADIUS, outer=0, ink=INK, fill=FILL):
     c = SIZE // 2
     rows = []
     for y in range(SIZE):
@@ -31,14 +34,16 @@ def frame(ring=3, band=0, second=False, half=False, radius=RADIUS):
             depth = radius - d
             if depth < 0:
                 row.append(CLEAR)
-            elif depth < ring and not (half and x < c):
-                row.append(INK)
-            elif ring <= depth < ring + band:
+            elif depth < outer:
                 row.append(LIGHT)
-            elif second and ring + 2 <= depth < ring + 4:
-                row.append(INK)
+            elif depth < outer + ring and not (half and x < c):
+                row.append(ink)
+            elif outer + ring <= depth < outer + ring + band:
+                row.append(LIGHT)
+            elif second and outer + ring + 2 <= depth < outer + ring + 4:
+                row.append(ink)
             else:
-                row.append(FILL)
+                row.append(fill)
         rows.append(row)
     return rows
 
@@ -149,11 +154,49 @@ class Measure(unittest.TestCase):
         m = do_net.measure(frame(ring=3), RABBITS / 2)
         self.assertAlmostEqual(m["line_px_at_448"], 1.5, delta=0.3)
 
+    def test_light_rim_outside_the_line_is_a_sticker_border(self):
+        m = do_net.measure(frame(ring=3, outer=2), RABBITS)
+        self.assertFalse(m["passed"])
+        self.assertTrue(any("sticker" in r for r in m["reasons"]))
+
+    def test_lighter_warm_line_is_found_by_its_hue(self):
+        m = do_net.measure(frame(ring=3, ink=WARM_LINE, fill=PALE_FILL), RABBITS)
+        self.assertTrue(m["passed"], m["reasons"])
+        self.assertAlmostEqual(m["line_px_at_448"], 3, delta=0.5)
+
+    def test_very_thick_outline_says_so(self):
+        m = do_net.measure(frame(ring=20), RABBITS)
+        self.assertFalse(m["passed"])
+        self.assertTrue(any("wider than" in r for r in m["reasons"]), m["reasons"])
+
     def test_rabbit_b_is_the_reference_and_passes_at_3_px(self):
         m = do_net.measure(do_net.read_png(RABBIT_B), 1.0)
         self.assertTrue(m["passed"], m["reasons"])
         self.assertEqual(m["line_px_at_448"], 3.0)
         self.assertGreater(m["coverage"], 0.95)
+
+
+class RealImages(unittest.TestCase):
+    def gate(self, rel, rabbits):
+        return do_net.measure(do_net.read_png(PHA0 / rel), rabbits)
+
+    def test_traced_lantern_passes(self):
+        m = self.gate("luot2/chon/den-da_B_143001.png", 0.8)
+        self.assertTrue(m["passed"], m["reasons"])
+
+    def test_untraced_sdxl_lantern_fails(self):
+        m = self.gate("luot2/chon/den-da_A_143001.png", 0.8)
+        self.assertFalse(m["passed"])
+
+    def test_tree_with_a_pale_band_inside_the_line_fails_as_a_sticker(self):
+        m = self.gate("luot2/chon/cay_B_142004.png", 3.0)
+        self.assertFalse(m["passed"])
+        self.assertTrue(any("sticker" in r for r in m["reasons"]), m["reasons"])
+
+    def test_round_3_picks_pass(self):
+        for rel, rabbits in (("luot3/chon/tram-am-tra_B_141003.png", 1.0), ("luot3/chon/den-da_B_143001_recolour_75003.png", 0.8), ("luot3/chon/cay_B_142109_xanh.png", 2.8)):
+            m = self.gate(rel, rabbits)
+            self.assertTrue(m["passed"], (rel, m["reasons"]))
 
 
 class Cli(unittest.TestCase):

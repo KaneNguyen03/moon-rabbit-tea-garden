@@ -9,14 +9,16 @@ Như lượt 2 (`../luot2/README.md`): **APPROVED**. Cổng chạy lại trên �
 ## DEN-02 `den-da_B_143001_recolour_75003`
 
 ```
-VERDICT: APPROVED
+VERDICT: REJECTED (chấm lại sau QA #267, kiểm vân nứt bằng mắt theo `quy-trinh.md` §3)
 1. pass - mái, cột, đế khớp nhau
 2. pass
-3. pass - đá xám lạnh hơi tím (171,154,174), gần #A79FB0 (167,159,176), bóng ngả #6E6680; nét nâu mận 2,98 px @448, phủ 94 %, dải sáng 21 % (dưới 30 %); vài vân nứt mảnh trên mái và đế, mảnh hơn nét ngoài
+3. fail - đá xám lạnh hơi tím (171,154,174), gần #A79FB0 (167,159,176), bóng ngả #6E6680; nét nâu mận 2,98 px @448, phủ 94 %, dải sáng 21 % (dưới 30 %); nhưng có vân nứt rõ: hai đường gấp khúc chạy ngang mái (bên trái và giữa), một đường chạy dọc mặt đế. Vân nứt không theo mép khối nào, nên theo §3 là lỗi; mục này fail
 4. pass - không quầng, không điểm rời
 5. pass - ô cửa tối, không vẽ sáng sẵn
 6. pass - cao 360 = 0,8 thỏ; vũng sáng DEN-04 trên bảng
 ```
+
+Lần chấm đầu (lượt 3) cho mục 3 pass dù thấy vân nứt; QA của PR #267 chỉ ra điều đó trái với `quy-trinh.md` §3. Cổng `do_net.py` không phân biệt vân nứt với nét trong, nên vân nứt giờ là bước kiểm bằng mắt bắt buộc ghi trong §3. Màu đá và nét của ảnh này vẫn đúng. DEN-02 cần vẽ lại (seed khác hoặc lượt trace khác) trước khi dùng; DEN-02 thuộc pha 2 theo `docs/ke-hoach-ui-art.md`, không chặn pha 1.
 
 ## CN-01 `cay_B_142109_xanh` (2,8 thỏ)
 

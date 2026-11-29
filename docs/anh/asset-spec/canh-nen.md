@@ -19,14 +19,14 @@ Mẫu chung: nền sinh `#2E5E49`, pivot Bottom Center, bóng `shadow_elip` (art
 | CN-11 | Giỏ, khay, đồ dùng quanh trạm | 0,3–0,5 → 136–224 | 4 (giỏ, khay, bao, chổi) | `decor_do-<tên>` | #146 (ô đất "đầy") | `a small <giỏ đan / khay gỗ / bao vải / chổi rơm>` |
 | CN-12 | Lau sậy và lá sen bên ao | 0,6 → 272 | 2 | `decor_lau`, `decor_la-sen` | #137 | `a clump of soft reeds and cattails`, `two round lily pads with one closed blush bud` |
 
-**CN-01, sau pha 0 lượt 3** (`docs/anh/pha0/luot3/`). **Cây mẫu cao 2,8 thỏ = 1254 px**, không phải 3,0. 2,8 vẫn trong khoảng 2,8–3,2 của art bible mục 15.
+**CN-01, sau pha 0 lượt 3** (`docs/anh/pha0/luot3/`). **Cây mẫu cao 2,8 thỏ = 1256 px nguồn** (2,8 × 448 = 1254, làm tròn lên bội số 4), không phải 3,0. 2,8 vẫn trong khoảng 2,8–3,2 của art bible mục 15.
 
 Vì sao không 1344: trace cả cây ở cỡ đủ cho 1344 px (khung Qwen 1088×1856 đến 1216×2112) cho nét không ổn định. Trên khoảng 45 lần trace:
 - nét 1–15 px theo seed SDXL, seed Qwen và cỡ khung;
 - khoảng một nửa có viền sticker;
 - không ảnh nào qua cổng `do_net.py`.
 
-Trace ở chính khung SDXL 896×1536 (gần cỡ Qwen quen, khoảng 1,4 MP) cho cây cao khoảng 1300–1500 px, thu về 1254 không phóng to. 2/20 seed qua cổng với prompt cũ, 5/10 với prompt lá xanh dưới.
+Trace ở chính khung SDXL 896×1536 (gần cỡ Qwen quen, khoảng 1,4 MP) cho cây cao khoảng 1300–1500 px, thu về 1256 không phóng to. 2/20 seed qua cổng với prompt cũ, 5/10 với prompt lá xanh dưới.
 
 **Giữ 1344 px làm hướng sau:** trace từng mảnh (tán, thân) ở khoảng 1 MP rồi ghép, khi cần cây cao hơn.
 

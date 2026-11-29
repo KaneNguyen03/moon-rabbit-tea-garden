@@ -11,7 +11,7 @@ Cột "Nhẹ" cho biết bước đó chạy được khi chủ dự án đang c
 | Chép công cụ từ PR #171 (`docs/anh/2-5d-mau/cong-cu/cat-theo-chieu-cao.py`, `lam-lap.py`, `dung-bang.py`) vào `docs/anh/asset-spec/cong-cu/`, thêm phép đo nét theo thỏ B | công cụ cắt, làm lặp, dựng bảng | ✅ |
 | Cài Pillow, numpy cho Python của WSL (hoặc dùng Python của ComfyUI) | chạy được công cụ | ✅ |
 | Dựng `_chuan/style-ref.png`: thỏ B cắt nền ở giữa, sau này thêm 2–3 hình đã duyệt cùng mật độ | ảnh tham chiếu IP-Adapter | ✅ (ghép bằng script) |
-| Kiểm giấy phép từng mô hình (bảng §6; LoRA đã xong 28/11) | ghi vào `design/assets/asset-manifest.md` | ✅ |
+| Kiểm giấy phép từng mô hình (bảng §6). **Xong 29/11** | ghi vào `design/assets/asset-manifest.md` | ✅ |
 | A/B nét: chỉ SDXL so với SDXL + "Qwen thin trace" (`_phong-cach.md`) trên 3 vật. **Xong 29/11: chủ dự án chọn Qwen thin trace** (`docs/anh/pha0/`) | bước 3 của loại A, cổng `cong-cu/do_net.py` | ❌ |
 | A/B cài đặt lọc ảnh trong Unity (§5, mục "Lọc") | quyết định mipmap | ❌ |
 
@@ -19,7 +19,7 @@ Cột "Nhẹ" cho biết bước đó chạy được khi chủ dự án đang c
 
 ### A. Hình đứng (trạm, đồ, cây, đèn, thỏ tĩnh)
 
-1. **Sinh** (❌): SDXL theo `_phong-cach.md`, `{STYLE}, <nội dung>, {VIEW34}`, nền `#2E5E49` (đồ thế giới) hoặc `#8C96A8` (thỏ, đồ màu kem). 4 seed.
+1. **Sinh** (❌): SDXL theo `_phong-cach.md`, `<NỘI DUNG>, {VIEW34}, {STYLE}` (nội dung trước, xem "Thứ tự prompt" ở `_phong-cach.md`), nền `#2E5E49` (đồ thế giới) hoặc `#8C96A8` (thỏ, đồ màu kem). 6 seed, vì nét Qwen dao động theo seed và chỉ khoảng một nửa qua cổng nét (bước 6).
 2. **Chọn** (✅): người thiết kế chọn trên bảng duyệt (§4).
 3. **Qwen thin trace** (❌, bắt buộc, chủ dự án chọn 29/11): Qwen-Image-Edit vẽ nét nâu mận theo đúng câu ở `_phong-cach.md`, trên ảnh SDXL gốc. Sửa nội dung (thêm bếp, bớt chi tiết) đặt câu sửa trước câu trace trong cùng một lượt. Không bao giờ dùng prompt "làm sạch" của v6.
 4. **Cắt nền** (❌, GPU nhẹ): BiRefNet `General` (workflow `_chuan` của thỏ B: `LoadRembgByBiRefNetModel` → `RembgByBiRefNet`).
@@ -93,6 +93,7 @@ Không sinh. Baloo 2 (tiêu đề, số) + Nunito (chữ thân), SIL OFL, có đ
 
 | Kiểm | Đạt |
 |---|---|
+| Vân nứt | Kiểm bằng mắt, bắt buộc, sau cổng nét (cổng không phân biệt được vân nứt với nét trong). Xem ảnh ở cỡ nguồn phóng 200 %. Vân nứt là nét gấp khúc hay đứt đoạn chạy ngang một mặt phẳng (mái, thân, đế, tán) mà không theo mép một khối. Có một vân nứt nhìn thấy được là bỏ ảnh, lấy seed khác. Nét trong theo mép khối (mép mái, chân cột, nắp ấm) không phải vân nứt. Ghi kết quả vào ghi chú gate |
 | Nét | Cổng `cong-cu/do_net.py` mã ra 0: nét ngoài 2,5–4,5 px ở 448 px/thỏ (thỏ B `_chuan/tho-b-448.png` đo được 3,0 px), phủ ≥ 60 % viền, không viền sticker, đủ cao nguồn. Mắt kiểm thêm: nét trong mảnh hơn nét ngoài, không vân nứt; màu nét gần `#7E3F3C`, không đen, không tím đậm |
 | Sáng | Ảnh xám: độ sáng trung bình của vật (trừ thỏ, giấy đèn, UI) thấp hơn lông thỏ B ≥ 15 % |
 | Màu | Không mảng lớn cà rốt hay hồng bão hoà; màu nằm trong bảng `_phong-cach.md` |
@@ -123,14 +124,18 @@ Mọi PNG: cạnh bội số 4, ≤ 2048, sRGB, Alpha Is Transparency bật.
 
 ## 6. Giấy phép (kiểm ở pha 0, ghi vào manifest)
 
-| Thành phần | Giấy phép (theo trang phát hành; kiểm lại bản đã tải) | Thương mại |
-|---|---|---|
-| SDXL base 1.0 | CreativeML Open RAIL++-M | Được, theo điều khoản dùng |
-| LoRA `watercolor_v1_sdxl` ([ostris/watercolor_style_lora_sdxl](https://huggingface.co/ostris/watercolor_style_lora_sdxl); trên PC `D:\AI\downloads\models\loras\watercolor_v1_sdxl.safetensors`, 11 860 808 byte) | Apache-2.0 (kiểm 28/11) | Được |
-| IP-Adapter Plus SDXL, CLIP ViT-H | Apache 2.0 / MIT | Được |
-| BiRefNet | MIT | Được |
-| Qwen-Image-Edit-2511, Lightning LoRA | Apache 2.0 | Được |
-| Wan 2.2 (I2V 14B, TI2V 5B), lightx2v LoRA | Apache 2.0 | Được |
-| Baloo 2, Nunito, Noto Sans Symbols | SIL OFL 1.1 | Được, giữ tệp OFL |
+**Đã kiểm 29/11.** Mỗi tệp trên PC (`D:\AI\downloads\models\`) đã được so tên và số byte với tệp trong kho phát hành. Giấy phép đọc từ thẻ mô hình của chính kho đó (Hugging Face, trường `license`). Danh sách tệp đầy đủ ở `design/assets/asset-manifest.md`.
+
+| Thành phần | Kho phát hành (tệp khớp tên và số byte) | Giấy phép | Thương mại |
+|---|---|---|---|
+| SDXL base 1.0 | `stabilityai/stable-diffusion-xl-base-1.0` | CreativeML Open RAIL++-M | Được, theo các giới hạn sử dụng của giấy phép; ảnh sinh ra thuộc người dùng |
+| LoRA `watercolor_v1_sdxl` | `ostris/watercolor_style_lora_sdxl` | Apache-2.0 | Được |
+| IP-Adapter Plus SDXL ViT-H và bộ mã hoá ảnh CLIP ViT-H | `h94/IP-Adapter` (`sdxl_models/ip-adapter-plus_sdxl_vit-h.safetensors`, `models/image_encoder/model.safetensors`); CLIP gốc `laion/CLIP-ViT-H-14-laion2B-s32B-b79K` là MIT | Apache-2.0 | Được |
+| BiRefNet `General` | `ZhengPeng7/BiRefNet` (`model.safetensors`) | MIT | Được |
+| Qwen-Image-Edit-2511 fp8mixed | `Comfy-Org/Qwen-Image-Edit` (gốc `Qwen/Qwen-Image-Edit-2511`) | Apache-2.0 | Được |
+| Bộ mã hoá chữ Qwen2.5-VL 7B fp8, VAE Qwen-Image | `Comfy-Org/Qwen-Image` (gốc `Qwen/Qwen2.5-VL-7B-Instruct`) | Apache-2.0 | Được |
+| Qwen-Image-Edit-2511 Lightning 4 bước | `lightx2v/Qwen-Image-Edit-2511-Lightning` | Apache-2.0 | Được |
+| Wan 2.2 I2V 14B, TI2V 5B, VAE, umT5-XXL, LoRA lightx2v 4 bước | `Comfy-Org/Wan-2.2` (gốc `Wan-AI/Wan2.2-I2V-A14B`, `Wan-AI/Wan2.2-TI2V-5B`, `lightx2v/Wan2.2-Lightning`) | Apache-2.0 | Được |
+| Baloo 2, Nunito, Noto Sans Symbols | Google Fonts (PR #160) | SIL OFL 1.1 | Được, giữ tệp OFL |
 
 Cửa hàng ứng dụng có thể hỏi về nội dung AI (ví dụ Steam). Ghi nguồn mọi hình trong `design/assets/asset-manifest.md`.

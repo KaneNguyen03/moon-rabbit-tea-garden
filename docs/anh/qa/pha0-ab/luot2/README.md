@@ -8,7 +8,7 @@ Bằng chứng: `preview_qa_sheet_<vật>_B_<seed>.png` (nền ô cờ, cỏ `#3
 VERDICT: APPROVED
 1. pass - ấm ngồi trong miệng bếp, không hở, không chồng sai
 2. pass - một hình, không khung
-3. pass - nét nâu mận mảnh 4,0 px @448, phủ 77 %, không viền sticker; men celadon mờ, không bóng sứ; bếp đá xám pha mauve (165,150,149), gần #A79FB0; cả vật tối hơn lông thỏ B 34 %
+3. pass - nét nâu mận mảnh 4,0 px @448, phủ 77 % (số đo ở ảnh của lượt trace cũ; ảnh đã commit, lượt trace chung, đo 3,0 px, phủ 78 %: `docs/anh/pha0/luot3/chon/tram-am-tra_B_141003.do_net.json`), không viền sticker; men celadon mờ, không bóng sứ; bếp đá xám pha mauve (165,150,149), ấm hơn #A79FB0 (kênh xanh dương thấp hơn 27); cả vật tối hơn lông thỏ B 34 %
 4. pass - không quầng, không điểm rời trên ô cờ, cỏ và nền tối
 5. pass - chỉ có than hồng trong miệng bếp (art bible mục 17 cho phép than tự sáng); không hơi, không khói
 6. pass - cao 448 = 1,0 thỏ; đứng cạnh thỏ B ở 110 px đọc đúng cỡ
