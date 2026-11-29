@@ -178,12 +178,12 @@ namespace VuonTra.Game.UI
         /// </summary>
         public Vector2 DecorSpotAt(int i) => CellToWorld(Grid != null && Grid.TryTileOf(GardenGrid.DecorId(i), out Hex tile) ? tile : GardenGrid.DefaultDecorTile(i));
 
-        /// <summary>The tint a paper lantern's picture takes for a lantern colour: none for paper, a wash of the colour for the rest.</summary>
-        public static Color LanternTint(int color)
-        {
-            if (color <= 0 || color >= Fairs.LanternIndex(Fairs.All.Count)) return Color.white;
-            return Palette.Mix(Color.white, Palette.Hex(MonthPass.LanternHex(color)), 0.7f);
-        }
+        public static bool LanternColoured(int color) => color > 0 && color < Fairs.LanternIndex(Fairs.All.Count);
+
+        public static Sprite LanternArt(GameCatalog catalog, int color) =>
+            LanternColoured(color) && catalog.LanternPaper != null ? catalog.LanternPaper : catalog.HangingLantern;
+
+        public static Color LanternTint(int color) => LanternColoured(color) ? Palette.Hex(MonthPass.LanternHex(color)) : Color.white;
         RectTransform _pondGlow;
         /// <summary>The wood around the clearing, on its own layer that slides a little slower than the ground.</summary>
         RectTransform _canopy;
@@ -2682,7 +2682,13 @@ namespace VuonTra.Game.UI
                 }
             }
             Color tint = LanternTint(s.LanternColor);
-            foreach (Image lantern in _lanternArt) if (lantern != null && lantern.color != tint) lantern.color = tint;
+            Sprite lanternArt = LanternArt(Runner.Catalog, s.LanternColor);
+            foreach (Image lantern in _lanternArt)
+            {
+                if (lantern == null) continue;
+                if (lantern.sprite != lanternArt) lantern.sprite = lanternArt;
+                if (lantern.color != tint) lantern.color = tint;
+            }
             _lanternGlowColor = s.LanternColor > 0 ? Palette.Mix(Palette.Lantern, Palette.Hex(MonthPass.LanternHex(s.LanternColor)), 0.5f) : Palette.Lantern;
             foreach (Image light in _lanternPools)
             {

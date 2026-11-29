@@ -95,6 +95,8 @@ namespace VuonTra.Game
 
         public Sprite HangingLantern => Decor != null && Decor.Length > DecorLantern ? Decor[DecorLantern] : null;
 
+        public Sprite LanternPaper;
+
         public List<StationDef> BuildDefs()
         {
             var defs = new List<StationDef>(Stations.Length);

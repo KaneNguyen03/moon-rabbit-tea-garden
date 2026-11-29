@@ -260,7 +260,7 @@ namespace VuonTra.Game.UI
                     break;
                 case TrunkKind.Lantern:
                     UiKit.Rect("Halo", rt).Stretch(0, 0, 1, 1, -10, -10, -10, -10).AddImage(_catalog.Glow, Palette.Alpha(Palette.Hex(LanternHex(offer)), 0.6f));
-                    if (LanternSwatch.Art(_catalog) == null) UiKit.Rect("Rim", rt).Place(0.5f, 0.5f, 0, 0, 112, 112).AddImage(_catalog.Round, Palette.Mix(Palette.Paper, Palette.Ink, 0.35f));
+                    if (LanternSwatch.Art(_catalog, LanternColor(offer)) == null) UiKit.Rect("Rim", rt).Place(0.5f, 0.5f, 0, 0, 112, 112).AddImage(_catalog.Round, Palette.Mix(Palette.Paper, Palette.Ink, 0.35f));
                     LanternSwatch.Add(UiKit.Rect("Fill", rt).Place(0.5f, 0.5f, 0, 0, 104, 104), _catalog, LanternColor(offer));
                     break;
                 default:
