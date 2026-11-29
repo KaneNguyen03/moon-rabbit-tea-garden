@@ -25,10 +25,41 @@ UNITY_PROCESS='^(/Applications/Unity/Hub/Editor/[^ ]*/Unity\.app/Contents/MacOS/
 case "$UNITY" in
   *.exe) export UNITY_EXE="$UNITY"; UNITY=unity_wsl ;;
 esac
+if [ "${UNITY_GENTLE:-0}" = 1 ] && [ "$UNITY" != unity_gentle ]; then export UNITY_PLAIN="$UNITY"; UNITY=unity_gentle; fi
+
+unity_gentle() {
+  local arg previous= project= log
+  if [ -z "${UNITY_EXE:-}" ]; then "$UNITY_PLAIN" -nographics "$@"; return; fi
+  for arg in "$@"; do [ "$previous" = -projectPath ] && project=$arg; previous=$arg; done
+  log="${UNITY_GENTLE_LOG:-${project:-$PWD}/Logs/gentle-unity.log}"
+  mkdir -p "$(dirname "$log")"
+  if [ -z "${UNITY_GENTLE_MASK:-}" ]; then
+    echo "gentle: refused: no CPU mask for Unity.exe, so Unity did not start; tools/unity-gate.sh status says why" | tee "$log" >&2
+    return 75
+  fi
+  if [ ! -f "$UNITY_TOOLS/windows/gentle-unity.ps1" ]; then
+    echo "gentle: refused: tools/windows/gentle-unity.ps1 is missing, so Unity did not start" | tee "$log" >&2
+    return 75
+  fi
+  UNITY_WSL_LAUNCH=gentle_launch unity_wsl -nographics "$@" > "$log" 2>&1
+}
+
+gentle_launch() {
+  local script="$UNITY_TOOLS/windows/gentle-unity.ps1" exe=$UNITY_EXE encoded
+  if command -v wslpath >/dev/null 2>&1; then script=$(wslpath -w "$script"); exe=$(wslpath -w "$exe"); fi
+  encoded=$(printf '%s\n' "$@" | base64 | tr -d '\n')
+  "${UNITY_GENTLE_POWERSHELL:-/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe}" -NoProfile -NonInteractive \
+    -ExecutionPolicy Bypass -File "$script" -Exe "$exe" -Mask "$UNITY_GENTLE_MASK" -Priority "${UNITY_GENTLE_PRIORITY:-BelowNormal}" \
+    -Arguments "$encoded"
+}
+
+gentle_refusal() {
+  [ "${UNITY_GENTLE:-0}" = 1 ] && grep -m1 '^gentle: refused' "$PWD/Logs/gentle-unity.log" 2>/dev/null
+}
 
 unity_wsl() {
   local arg args=() shared
-  if ! command -v wslpath >/dev/null 2>&1; then "$UNITY_EXE" "$@"; return; fi
+  if ! command -v wslpath >/dev/null 2>&1; then "${UNITY_WSL_LAUNCH:-$UNITY_EXE}" "$@"; return; fi
   shared=$(IFS=:; printf '%s' "${UNITY_ENV_VARS[*]}")
   for arg in "$@"; do
     case "$arg" in
@@ -36,7 +67,7 @@ unity_wsl() {
       *) args+=("$arg") ;;
     esac
   done
-  WSLENV="${WSLENV:+$WSLENV:}$shared" "$UNITY_EXE" "${args[@]}"
+  WSLENV="${WSLENV:+$WSLENV:}$shared" "${UNITY_WSL_LAUNCH:-$UNITY_EXE}" "${args[@]}"
 }
 
 windows_home() {
@@ -56,6 +87,27 @@ player_dir() {
   if [ -n "${UNITY_EXE:-}" ]; then base="$(windows_home)/AppData/LocalLow" || return 1
   else base="$HOME/Library/Application Support"; fi
   printf '%s\n' "$base/${company:-VuonTraTho}/${product:-Moon Rabbit Tea Garden}"
+}
+
+unity_categories() {
+  local skip=
+  [ "$1" -eq 1 ] && skip="!Slow"
+  [ "${UNITY_GENTLE:-0}" = 1 ] && skip="${skip:+$skip;}!Graphics"
+  CATEGORY=()
+  [ -z "$skip" ] || CATEGORY=(-testCategory "$skip")
+}
+
+gentle_skips() {
+  local label=$1 names
+  shift
+  [ "${UNITY_GENTLE:-0}" = 1 ] || return 0
+  if ! names=$(python3 -I "$UNITY_TOOLS/gpu_tests.py" "$@" 2>&1); then
+    echo "$label: gentle run (-nographics) skips tests marked [Category(\"Graphics\")], but cannot name them: $names"
+    return 0
+  fi
+  if [ -z "$names" ]; then echo "$label: gentle run (-nographics), no test in this run needs the GPU"; return 0; fi
+  echo "$label: gentle run (-nographics) skips $(printf '%s\n' "$names" | wc -l | tr -d ' ') tests marked [Category(\"Graphics\")]; run them when the PC is free:"
+  printf '%s\n' "$names" | sed 's/^/  skipped: /'
 }
 
 file_time() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"; }
