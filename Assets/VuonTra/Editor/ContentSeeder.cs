@@ -18,6 +18,7 @@ namespace VuonTra.EditorTools
         public const string BodyFontPath = FontFolder + "Nunito-Regular.ttf";
         public const string TitleFontPath = FontFolder + "Baloo2-Regular.ttf";
         public static readonly string[] SymbolFontPaths = { FontFolder + "NotoSansSymbols2-Subset.ttf", FontFolder + "NotoSansSymbols-Subset.ttf" };
+        public const string PersonalitiesPath = "Assets/VuonTra/Content/Rabbits/Personalities.asset";
         public const string ScenePath = "Assets/VuonTra/Scenes/Garden.unity";
 
         struct Row
@@ -118,6 +119,7 @@ namespace VuonTra.EditorTools
                 AssetDatabase.CreateAsset(catalog, CatalogPath);
             }
             catalog.Stations = ordered.ToArray();
+            catalog.Personalities = AssetDatabase.LoadAssetAtPath<RabbitPersonalities>(PersonalitiesPath);
             catalog.Rabbit = FinalArt.Load("rabbit");
             catalog.Scarf = FinalArt.Find("rabbit") != null ? FinalArt.Find("scarf") : PlaceholderArt.Load("scarf");
             catalog.Panel = FinalArt.Load("panel");

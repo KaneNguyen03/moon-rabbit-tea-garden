@@ -73,8 +73,12 @@ class TestAreas(unittest.TestCase):
     def test_the_test_script_asks_this_map_and_leaves_slow_tests_out(self):
         with open(os.path.join(ROOT, "tools", "test.sh"), encoding="utf-8") as handle:
             script = handle.read()
+        with open(os.path.join(ROOT, "tools", "unity-env.sh"), encoding="utf-8") as handle:
+            env = handle.read()
         self.assertIn("tools/test_areas.py", script)
-        self.assertRegex(script, r'-testCategory "!Slow"')
+        self.assertIn("unity_categories $FAST", script)
+        self.assertRegex(env, r'\[ "\$1" -eq 1 \] && skip="!Slow"')
+        self.assertIn('CATEGORY=(-testCategory "$skip")', env)
 
 
 if __name__ == "__main__":

@@ -13,6 +13,12 @@ jobs:
         run: python3 -I tools/test_conventions.py
       - name: The Pages publish keeps old/
         run: python3 -I tools/test_publish_pages.py
+      - name: The editor and dotnet are picked per machine
+        run: python3 -I tools/test_unity_env.py
+      - name: The worktree helper keeps live and unmerged checkouts
+        run: python3 -I tools/test_worktree.py
+      - name: The art line gate measures rabbit B at 3 px and catches sticker borders
+        run: python3 -I docs/anh/asset-spec/cong-cu/test_do_net.py
       - name: Rules hold and the baseline did not grow
         run: |
           base=${{ github.event.pull_request.base.sha || github.event.before }}
