@@ -98,7 +98,7 @@ namespace VuonTra.Game.UI
             Text title = UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -86, 760, 64)
                 .AddText(L10n.T("pond.title"), 44, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             title.resizeTextForBestFit = true;
-            title.resizeTextMinSize = 28;
+            title.resizeTextMinSize = UiKit.TextFloor;
             title.resizeTextMaxSize = UiKit.Scaled(44);
 
             var dots = UiKit.Rect("Dots", _card).Place(0f, 1f, 50 + 5 * 34 / 2f, -164, 5 * 34, 34);
@@ -107,12 +107,12 @@ namespace VuonTra.Game.UI
             _baits = UiKit.Rect("Baits", _card).Stretch(0, 1, 0.5f, 1, 240, -188, 0, 140)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _baits.resizeTextForBestFit = true;
-            _baits.resizeTextMinSize = 16;
+            _baits.resizeTextMinSize = UiKit.TextFloor;
             _baits.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _next = UiKit.Rect("Next", _card).Stretch(0.5f, 1, 1, 1, 0, -188, 50, 140)
                 .AddText("", UiKit.TextSmall, RabbitGridView.Quiet, TextAnchor.MiddleRight, FontStyle.Bold);
             _next.resizeTextForBestFit = true;
-            _next.resizeTextMinSize = 14;
+            _next.resizeTextMinSize = UiKit.TextFloor;
             _next.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
 
             _water = UiKit.Rect("Water", _card).Place(0.5f, 1f, 0, -450, 960, 500);
@@ -182,7 +182,7 @@ namespace VuonTra.Game.UI
             _status = UiKit.Rect("Status", _card).Place(0.5f, 1f, 0, -752, 940, 64)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _status.resizeTextForBestFit = true;
-            _status.resizeTextMinSize = 18;
+            _status.resizeTextMinSize = UiKit.TextFloor;
             _status.resizeTextMaxSize = UiKit.Scaled(UiKit.TextTitle);
 
             var cast = UiKit.Rect("Cast", _card).Place(0.5f, 1f, 0, -862, 460, 110);
@@ -190,7 +190,7 @@ namespace VuonTra.Game.UI
             _castLabel = UiKit.Rect("Text", _castButton.FaceRect).Stretch(0, 0, 1, 1, 16, 0, 16, 0)
                 .AddText(L10n.T("pond.cast"), UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _castLabel.resizeTextForBestFit = true;
-            _castLabel.resizeTextMinSize = 18;
+            _castLabel.resizeTextMinSize = UiKit.TextFloor;
             _castLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextTitle);
 
             var basketRow = UiKit.Rect("Basket", _card).Place(0.5f, 1f, 0, -1058, 980, 210);
@@ -218,12 +218,12 @@ namespace VuonTra.Game.UI
             _releaseLabel = UiKit.Rect("Text", _releaseButton.FaceRect).Stretch(0, 0, 1, 1, 16, 0, 16, 0)
                 .AddText(L10n.T("tank.release"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _releaseLabel.resizeTextForBestFit = true;
-            _releaseLabel.resizeTextMinSize = 14;
+            _releaseLabel.resizeTextMinSize = UiKit.TextFloor;
             _releaseLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _tankLine = UiKit.Rect("Tank", _card).Place(0.5f, 1f, 260, -1236, 440, 64)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft, FontStyle.Bold);
             _tankLine.resizeTextForBestFit = true;
-            _tankLine.resizeTextMinSize = 12;
+            _tankLine.resizeTextMinSize = UiKit.TextFloor;
             _tankLine.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _tankLine.verticalOverflow = VerticalWrapMode.Truncate;
 

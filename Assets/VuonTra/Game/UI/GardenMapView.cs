@@ -76,7 +76,7 @@ namespace VuonTra.Game.UI
             label.raycastTarget = false;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 18;
+            label.resizeTextMinSize = UiKit.TextFloor;
             label.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
         }
 

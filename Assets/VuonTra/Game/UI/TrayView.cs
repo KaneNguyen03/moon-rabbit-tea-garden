@@ -62,13 +62,13 @@ namespace VuonTra.Game.UI
                 _icons[i].preserveAspect = true;
                 var count = UiKit.Rect("Count", rt).Place(1f, 0f, -14, 14, 48, 34);
                 count.AddImage(catalog.Panel, Palette.CarrotLip, true);
-                _countTexts[i] = UiKit.Rect("Text", count).Stretch(0, 0, 1, 1).AddText("", 20, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _countTexts[i] = UiKit.Rect("Text", count).Stretch(0, 0, 1, 1).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _counts[i] = count.gameObject;
             }
 
             var full = UiKit.Rect("Full", Root).Place(1f, 0.5f, -70, 4, 112, 44);
             full.AddImage(catalog.Panel, Palette.Tiers[5], true);
-            UiKit.Rect("Text", full).Stretch(0, 0, 1, 1).AddText(L10n.T("tray.full"), 20, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", full).Stretch(0, 0, 1, 1).AddText(L10n.T("tray.full"), UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             _full = full.gameObject;
             _full.SetActive(false);
         }

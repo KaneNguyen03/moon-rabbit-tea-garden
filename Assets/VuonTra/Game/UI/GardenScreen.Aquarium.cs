@@ -39,10 +39,10 @@ namespace VuonTra.Game.UI
             }
             var fresh = UiKit.Rect("Fresh", _tankProp).Place(1f, 1f, -6, -2, 64, 32);
             fresh.AddImage(catalog.Panel, Palette.CarrotLip, true).raycastTarget = false;
-            Text freshText = UiKit.Rect("Text", fresh).Stretch(0, 0, 1, 1, 4, 0, 4, 0).AddText(L10n.T("tank.new"), 18, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Text freshText = UiKit.Rect("Text", fresh).Stretch(0, 0, 1, 1, 4, 0, 4, 0).AddText(L10n.T("tank.new"), UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             freshText.resizeTextForBestFit = true;
-            freshText.resizeTextMinSize = 12;
-            freshText.resizeTextMaxSize = 18;
+            freshText.resizeTextMinSize = UiKit.TextFloor;
+            freshText.resizeTextMaxSize = UiKit.TextSmall;
             _tankFresh = fresh.gameObject;
             _tankFresh.SetActive(false);
             _tankProp.gameObject.SetActive(false);

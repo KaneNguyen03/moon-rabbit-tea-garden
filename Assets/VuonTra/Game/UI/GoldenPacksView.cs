@@ -46,7 +46,7 @@ namespace VuonTra.Game.UI
                 .AddText(L10n.T("packs.sub"), UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
             sub.horizontalOverflow = HorizontalWrapMode.Wrap;
             sub.resizeTextForBestFit = true;
-            sub.resizeTextMinSize = 16;
+            sub.resizeTextMinSize = UiKit.TextFloor;
             sub.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
 
             for (int i = 0; i < _rows.Length; i++)
@@ -63,13 +63,13 @@ namespace VuonTra.Game.UI
                 row.Label = UiKit.Rect("Text", button.FaceRect).Stretch(0, 0, 0.62f, 1, 110, 0, 0, 0)
                     .AddText(L10n.T("packs.pack", pack.Golden), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
                 row.Label.resizeTextForBestFit = true;
-                row.Label.resizeTextMinSize = 16;
+                row.Label.resizeTextMinSize = UiKit.TextFloor;
                 row.Label.resizeTextMaxSize = UiKit.Scaled(UiKit.TextTitle);
                 var priceChip = UiKit.Rect("PriceChip", button.FaceRect).Place(1f, 0.5f, -120, 0, 200, 64);
                 priceChip.AddImage(catalog.Panel, Palette.Paper, true);
                 row.Price = UiKit.Rect("Price", priceChip).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 row.Price.resizeTextForBestFit = true;
-                row.Price.resizeTextMinSize = 14;
+                row.Price.resizeTextMinSize = UiKit.TextFloor;
                 row.Price.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
                 if (pack.Best)
                 {
@@ -77,7 +77,7 @@ namespace VuonTra.Game.UI
                     best.AddImage(catalog.Panel, Palette.Carrot, true);
                     Text bestText = UiKit.Rect("Text", best).Stretch(0, 0, 1, 1, 6, 0, 6, 0).AddText(L10n.T("packs.best"), UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
                     bestText.resizeTextForBestFit = true;
-                    bestText.resizeTextMinSize = 12;
+                    bestText.resizeTextMinSize = UiKit.TextFloor;
                     bestText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
                 }
                 row.Button = button;
@@ -87,7 +87,7 @@ namespace VuonTra.Game.UI
             _status = UiKit.Rect("Status", _card).Place(0.5f, 1f, 0, -900, 800, 70).AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
             _status.horizontalOverflow = HorizontalWrapMode.Wrap;
             _status.resizeTextForBestFit = true;
-            _status.resizeTextMinSize = 14;
+            _status.resizeTextMinSize = UiKit.TextFloor;
             _status.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
 
             var restore = UiKit.Rect("Restore", _card).Place(0.5f, 0f, 0, 180, 700, UiKit.MinTouch);
@@ -202,13 +202,13 @@ namespace VuonTra.Game.UI
             _passLabel = UiKit.Rect("Text", _passButton.FaceRect).Stretch(0, 0, 0.66f, 1, 30, 0, 0, 0)
                 .AddText(L10n.T("noads.title"), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _passLabel.resizeTextForBestFit = true;
-            _passLabel.resizeTextMinSize = 16;
+            _passLabel.resizeTextMinSize = UiKit.TextFloor;
             _passLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextTitle);
             var chip = UiKit.Rect("PriceChip", _passButton.FaceRect).Place(1f, 0.5f, -120, 0, 200, 64);
             chip.AddImage(catalog.Panel, Palette.Paper, true);
             _passPrice = UiKit.Rect("Price", chip).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _passPrice.resizeTextForBestFit = true;
-            _passPrice.resizeTextMinSize = 14;
+            _passPrice.resizeTextMinSize = UiKit.TextFloor;
             _passPrice.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _passRow.gameObject.SetActive(false);
         }
@@ -286,20 +286,20 @@ namespace VuonTra.Game.UI
             _moonLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
             _moonLabel.verticalOverflow = VerticalWrapMode.Truncate;
             _moonLabel.resizeTextForBestFit = true;
-            _moonLabel.resizeTextMinSize = 16;
+            _moonLabel.resizeTextMinSize = UiKit.TextFloor;
             _moonLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextTitle);
             _moonSub = UiKit.Rect("Sub", _moonButton.FaceRect).Stretch(0, 0, 1, 0.5f, 124, 10, 24, 0)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.UpperLeft);
             _moonSub.horizontalOverflow = HorizontalWrapMode.Wrap;
             _moonSub.verticalOverflow = VerticalWrapMode.Truncate;
             _moonSub.resizeTextForBestFit = true;
-            _moonSub.resizeTextMinSize = 12;
+            _moonSub.resizeTextMinSize = UiKit.TextFloor;
             _moonSub.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             var chip = UiKit.Rect("PriceChip", _moonButton.FaceRect).Place(1f, 1f, -120, -46, 200, 60);
             chip.AddImage(catalog.Panel, Palette.Paper, true);
             _moonPrice = UiKit.Rect("Price", chip).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _moonPrice.resizeTextForBestFit = true;
-            _moonPrice.resizeTextMinSize = 14;
+            _moonPrice.resizeTextMinSize = UiKit.TextFloor;
             _moonPrice.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
         }
 

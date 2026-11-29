@@ -28,20 +28,20 @@ namespace VuonTra.Game.UI
             Text sub = UiKit.Rect("Sub", card).Stretch(0, 1, 1, 1, 40, -170, 40, 120).AddText(L10n.T("decor.sub"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
             sub.verticalOverflow = VerticalWrapMode.Truncate;
             sub.resizeTextForBestFit = true;
-            sub.resizeTextMinSize = 12;
+            sub.resizeTextMinSize = UiKit.TextFloor;
             sub.resizeTextMaxSize = UiKit.TextSmall;
 
             var here = UiKit.Rect("Here", card).Stretch(0, 1, 1, 1, 40, -290, 40, 180);
             here.AddImage(catalog.Panel, Palette.Card, true);
             _here = UiKit.Rect("Text", here).Stretch(0, 0, 1, 1, 24, 0, 320, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _here.resizeTextForBestFit = true;
-            _here.resizeTextMinSize = 14;
+            _here.resizeTextMinSize = UiKit.TextFloor;
             _here.resizeTextMaxSize = UiKit.TextBody;
             var storeButton = UiKit.Rect("Store", card).Place(1f, 1f, -40 - 140, -235, 280, 88);
             _store = UiKit.Chunky(storeButton, catalog.Panel, () => { if (Spot >= 0) onStore(Spot); });
             _storeLabel = UiKit.Rect("Text", _store.FaceRect).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText(L10n.T("decor.store"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _storeLabel.resizeTextForBestFit = true;
-            _storeLabel.resizeTextMinSize = 13;
+            _storeLabel.resizeTextMinSize = UiKit.TextFloor;
             _storeLabel.resizeTextMaxSize = UiKit.TextBody;
 
             for (int i = 0; i < Decor.Kinds.Length; i++)
@@ -55,18 +55,18 @@ namespace VuonTra.Game.UI
                 icon.enabled = icon.sprite != null;
                 Text name = UiKit.Rect("Name", row).Stretch(0, 0.5f, 1, 1, 130, 0, 260, 12).AddText(L10n.T("decor." + kind.Id), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
                 name.resizeTextForBestFit = true;
-                name.resizeTextMinSize = 14;
+                name.resizeTextMinSize = UiKit.TextFloor;
                 name.resizeTextMaxSize = UiKit.TextBody;
                 _counts[i] = UiKit.Rect("Count", row).Stretch(0, 0, 1, 0.5f, 130, 12, 260, 0).AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
                 _counts[i].resizeTextForBestFit = true;
-                _counts[i].resizeTextMinSize = 12;
+                _counts[i].resizeTextMinSize = UiKit.TextFloor;
                 _counts[i].resizeTextMaxSize = UiKit.TextSmall;
                 var useButton = UiKit.Rect("Use", row).Place(1f, 0.5f, -118, 0, 212, 88);
                 string kindId = kind.Id;
                 _uses[i] = UiKit.Chunky(useButton, catalog.Panel, () => { if (Spot >= 0) onPlace(Spot, kindId); });
                 _useLabels[i] = UiKit.Rect("Text", _uses[i].FaceRect).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _useLabels[i].resizeTextForBestFit = true;
-                _useLabels[i].resizeTextMinSize = 13;
+                _useLabels[i].resizeTextMinSize = UiKit.TextFloor;
                 _useLabels[i].resizeTextMaxSize = UiKit.TextBody;
             }
         }

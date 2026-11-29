@@ -26,7 +26,7 @@ namespace VuonTra.Game.UI
 
         public static Font TitleFont => _title != null ? _title : Font;
 
-        public static Font FontFor(int size) => size >= TextTitle ? TitleFont : Font;
+        public static Font FontFor(int size) => size >= TextButton ? TitleFont : Font;
 
         static Font Fallback
         {
@@ -109,7 +109,7 @@ namespace VuonTra.Game.UI
 
         public static int Scaled(int size) => Mathf.RoundToInt(size * TextScale);
 
-        public const float MinTouch = 88f;
+        public const float MinTouch = 126f, TouchGap = 21f;
 
         public static void Touchable(RectTransform rt, float width, float height)
         {
@@ -125,7 +125,7 @@ namespace VuonTra.Game.UI
             var t = rt.gameObject.AddComponent<Text>();
             t.font = FontFor(size);
             t.text = text;
-            t.fontSize = Scaled(size);
+            t.fontSize = Scaled(Mathf.Max(size, TextFloor));
             t.color = color;
             t.alignment = anchor;
             t.fontStyle = style;
@@ -139,14 +139,35 @@ namespace VuonTra.Game.UI
         {
             text.resizeTextForBestFit = false;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            least = Mathf.Max(least, TextFloor);
             while (text.fontSize > least && text.preferredWidth > width) text.fontSize--;
             return text;
         }
 
         public static Text FitOneLine(this Text text, Vector2 box, int least)
         {
+            least = Mathf.Max(least, TextFloor);
             text.FitOneLine(box.x, least);
             while (text.fontSize > least && text.preferredHeight > box.y) text.fontSize--;
+            return text;
+        }
+
+        public const string PhraseBreak = " · ";
+        const char KeepTogether = '\u00A0';
+
+        public static string KeepPhrases(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf(PhraseBreak, StringComparison.Ordinal) < 0) return text;
+            string[] phrases = text.Split(new[] { PhraseBreak }, StringSplitOptions.None);
+            for (int i = 0; i < phrases.Length; i++) phrases[i] = phrases[i].Replace(' ', KeepTogether);
+            return string.Join(KeepTogether + "· ", phrases);
+        }
+
+        public static Text FitBetween(this Text text, int least, int most)
+        {
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = Mathf.Max(least, TextFloor);
+            text.resizeTextMaxSize = Mathf.Max(Scaled(most), text.resizeTextMinSize);
             return text;
         }
 
@@ -192,6 +213,7 @@ namespace VuonTra.Game.UI
         public static Text Stars(RectTransform parent, int tier, float anchorX, float anchorY, float x, float y, int size = 18)
         {
             int stars = Rarity.Stars(tier);
+            size = Mathf.Max(size, TextFloor);
             var pill = Rect("Stars", parent).Place(anchorX, anchorY, x, y, stars * size * 0.95f + 16f, size + 10f);
             pill.AddImage(null, Palette.Alpha(Palette.Paper, 0.92f));
             return Rect("Text", pill).Stretch(0, 0, 1, 1).AddText(Rarity.Marks(tier), size, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -234,9 +256,13 @@ namespace VuonTra.Game.UI
             shadow.SetAsFirstSibling();
         }
 
-        public const int TextSmall = 22;
-        public const int TextBody = 26;
-        public const int TextTitle = 36;
+        public const int TextFloor = 32;
+        public const int TextSmall = TextFloor;
+        public const int TextBody = 36;
+        public const int TextButton = 40;
+        public const int TextHud = 48;
+        public const int TextTitle = 48;
+        public const int TextMoment = 56;
         public const float CardGap = 18f, CardPad = 28f;
 
         public static Button Secondary(RectTransform root, Sprite panel, string label, Action onClick, int size = TextBody)

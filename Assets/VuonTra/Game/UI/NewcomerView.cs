@@ -100,7 +100,7 @@ namespace VuonTra.Game.UI
             Text title = UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -74, 700, 70)
                 .AddText(L10n.T("newcomer.title"), 52, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             title.resizeTextForBestFit = true;
-            title.resizeTextMinSize = 28;
+            title.resizeTextMinSize = UiKit.TextFloor;
             title.resizeTextMaxSize = UiKit.Scaled(52);
             _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -138, 860, 46)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
@@ -151,8 +151,7 @@ namespace VuonTra.Game.UI
         static Text Fit(Text text, int size, int least)
         {
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(size);
+            text.FitBetween(least, size);
             return text;
         }
 
@@ -179,7 +178,7 @@ namespace VuonTra.Game.UI
             else IncomeView.JarIcon(rt, _catalog, "Jar", 70f, 0.5f, 0.5f, 0, -18);
             var tick = UiKit.Rect("Tick", rt).Place(1f, 0f, -24, 26, 42, 42);
             tick.AddImage(_catalog.Round, Palette.Moss);
-            UiKit.Rect("Mark", tick).Stretch(0, 0, 1, 1).AddText("✓", 30, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Mark", tick).Stretch(0, 0, 1, 1).AddText("✓", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             cell.Tick = tick.gameObject;
             var dot = UiKit.Rect("Dot", rt).Place(0f, 0f, 24, 26, 42, 42);
             dot.AddImage(_catalog.Round, Palette.CarrotLip);
@@ -284,7 +283,7 @@ namespace VuonTra.Game.UI
             {
                 _pillText.fontSize = UiKit.Scaled(UiKit.TextBody);
                 _pillText.text = pill;
-                _pillText.FitOneLine(PillWidth - 64f - PillTextRight, 14);
+                _pillText.FitOneLine(PillWidth - 64f - PillTextRight, UiKit.TextFloor);
             }
             PillBadge = Newcomer.Claimable(_defs, _state);
             if (_pillBadge.activeSelf != PillBadge > 0) _pillBadge.SetActive(PillBadge > 0);

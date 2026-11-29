@@ -83,11 +83,11 @@ namespace VuonTra.Game.UI
             CoinIcon(_chip, "Icon", 38f, 0f, 0.5f, 28f, 0f);
             _chipText = UiKit.Rect("Text", _chip).Stretch(0, 0, 1, 1, 52, 0, 8, 0).AddText("0", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _chipText.resizeTextForBestFit = true;
-            _chipText.resizeTextMinSize = 14;
+            _chipText.resizeTextMinSize = UiKit.TextFloor;
             _chipText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             var twice = UiKit.Rect("Double", _chip).Place(1f, 1f, -4, 2, 44, 30);
             twice.AddImage(catalog.Panel, Palette.Carrot, true);
-            UiKit.Rect("Text", twice).Stretch(0, 0, 1, 1).AddText("×" + Fairs.WeekendTimes, 18, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", twice).Stretch(0, 0, 1, 1).AddText("×" + Fairs.WeekendTimes, UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _chipDouble = twice.gameObject;
             _chip.gameObject.SetActive(false);
 
@@ -148,8 +148,7 @@ namespace VuonTra.Game.UI
         {
             text.resizeTextForBestFit = true;
             text.verticalOverflow = VerticalWrapMode.Truncate;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(size);
+            text.FitBetween(least, size);
             return text;
         }
 
@@ -195,7 +194,7 @@ namespace VuonTra.Game.UI
             tile.Name = Fit(UiKit.Rect("Name", tile.Root).Place(0.5f, 1f, 0, -178, TileWidth - 20f, 40)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextSmall, 12);
             tile.Left = Fit(UiKit.Rect("Left", tile.Root).Place(0.5f, 1f, 0, -214, TileWidth - 20f, 32)
-                .AddText("", 18, Palette.InkSoft, TextAnchor.MiddleCenter), 18, 11);
+                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), 18, 11);
             var price = UiKit.Rect("Price", tile.Root).Place(0.5f, 0f, 0, 36, TileWidth - 40f, 50);
             tile.PriceChip = price.AddImage(_catalog.Panel, Palette.Lantern, true);
             CoinIcon(price, "Coin", 34f, 0f, 0.5f, 26f, 0f);

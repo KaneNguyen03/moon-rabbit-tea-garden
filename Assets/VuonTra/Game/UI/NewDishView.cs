@@ -36,22 +36,22 @@ namespace VuonTra.Game.UI
 
             UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -70, 780, 70)
                 .AddText(L10n.T("dish.new.title"), 46, Palette.Mix(Palette.Carrot, Palette.Ink, 0.35f), TextAnchor.MiddleCenter, FontStyle.Bold)
-                .FitOneLine(780, 28);
+                .FitOneLine(780, UiKit.TextFloor);
             _icon = DishIcon.Build(_card, catalog, IconSize);
             _icon.Root.anchorMin = _icon.Root.anchorMax = new Vector2(0.5f, 1f);
             _icon.Root.anchoredPosition = new Vector2(0, -125 - IconSize * 0.5f);
             _name = UiKit.Rect("Name", _card).Place(0.5f, 1f, 0, -405, 780, 64)
                 .AddText("", 40, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _name.FitOneLine(780, 22);
+            _name.FitOneLine(780, UiKit.TextFloor);
             _sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -462, 780, 44)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
-            _sub.FitOneLine(780, 16);
+            _sub.FitOneLine(780, UiKit.TextFloor);
             Text bonus = UiKit.Rect("Bonus", _card).Place(0.5f, 1f, 0, -514, 780, 44)
                 .AddText(L10n.T("dish.new.bonus"), UiKit.TextSmall, Palette.MossInk, TextAnchor.MiddleCenter, FontStyle.Bold);
-            bonus.FitOneLine(780, 14);
+            bonus.FitOneLine(780, UiKit.TextFloor);
             _more = UiKit.Rect("More", _card).Place(0.5f, 1f, 0, -560, 780, 40)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
-            _more.FitOneLine(780, 14);
+            _more.FitOneLine(780, UiKit.TextFloor);
 
             Button(_card, "Book", -200, false, L10n.T("dish.new.book"), () =>
             {
@@ -80,7 +80,7 @@ namespace VuonTra.Game.UI
             }
             UiKit.Rect("Text", button.FaceRect).Stretch(0, 0, 1, 1, 12, 0, 12, 0)
                 .AddText(label, UiKit.TextTitle, main ? Palette.OnCarrot : Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold)
-                .FitOneLine(316, 20);
+                .FitOneLine(316, UiKit.TextFloor);
         }
 
         public void Open(StationData data, int dish, int more)

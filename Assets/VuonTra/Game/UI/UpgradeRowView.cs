@@ -53,13 +53,13 @@ namespace VuonTra.Game.UI
                 .AddText(L10n.T("upgrade." + data.Id + ".desc"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
             sub.resizeTextForBestFit = true;
             sub.verticalOverflow = VerticalWrapMode.Truncate;
-            sub.resizeTextMinSize = 14;
+            sub.resizeTextMinSize = UiKit.TextFloor;
             sub.resizeTextMaxSize = UiKit.TextSmall;
             _effect = UiKit.Rect("Effect", root).Stretch(0, 0.08f, 1, 0.36f, 190, 0, 330, 0)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.UpperLeft, FontStyle.Bold);
             _effect.resizeTextForBestFit = true;
             _effect.verticalOverflow = VerticalWrapMode.Truncate;
-            _effect.resizeTextMinSize = 16;
+            _effect.resizeTextMinSize = UiKit.TextFloor;
             _effect.resizeTextMaxSize = UiKit.TextBody;
 
             var buy = UiKit.Rect("Buy", root).Place(1f, 0.5f, -166, 4, 284, 132);

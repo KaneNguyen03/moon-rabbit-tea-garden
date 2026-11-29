@@ -87,13 +87,13 @@ namespace VuonTra.Game.UI
             Text mailLabel = UiKit.Rect("Text", mail).Stretch(0, 0, 1, 1, 10, 0, 10, 0)
                 .AddText(L10n.T("pause.mail"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             mailLabel.resizeTextForBestFit = true;
-            mailLabel.resizeTextMinSize = 14;
+            mailLabel.resizeTextMinSize = UiKit.TextFloor;
             mailLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             var mailBadge = UiKit.Rect("Badge", mail).Place(1f, 1f, -4, -4, 44, 44);
             mailBadge.AddImage(catalog.Round, Palette.Carrot);
             _mailBadgeText = UiKit.Rect("Text", mailBadge).Stretch(0, 0, 1, 1).AddText("", UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _mailBadgeText.resizeTextForBestFit = true;
-            _mailBadgeText.resizeTextMinSize = 12;
+            _mailBadgeText.resizeTextMinSize = UiKit.TextFloor;
             _mailBadgeText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _mailBadge = mailBadge.gameObject;
             RefreshMail();
@@ -154,12 +154,12 @@ namespace VuonTra.Game.UI
             badge.AddImage(catalog.Panel, Palette.Carrot, true);
             Text badgeText = UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1, 6, 0, 6, 0).AddText(L10n.T("pause.newmoon.ready"), UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             badgeText.resizeTextForBestFit = true;
-            badgeText.resizeTextMinSize = 14;
+            badgeText.resizeTextMinSize = UiKit.TextFloor;
             badgeText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _newMoonLocked = UiKit.Rect("NewMoonLocked", _pauseCard).Place(0.5f, 0f, 0, 420, 700, 100)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
             _newMoonLocked.resizeTextForBestFit = true;
-            _newMoonLocked.resizeTextMinSize = 16;
+            _newMoonLocked.resizeTextMinSize = UiKit.TextFloor;
             _newMoonLocked.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             ShowNewMoon();
 

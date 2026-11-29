@@ -176,7 +176,7 @@ namespace VuonTra.Game.UI
 
             var doze = UiKit.Rect("Doze", Root).Place(0.5f, 0.5f, -150, 120, 110, 54);
             doze.AddImage(catalog.Panel, Palette.Paper, true);
-            UiKit.Rect("Text", doze).Stretch(0, 0, 1, 1).AddText("z z z", 26, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", doze).Stretch(0, 0, 1, 1).AddText("z z z", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _dozeBubble = doze.gameObject;
             _dozeBubble.SetActive(false);
 
@@ -190,10 +190,10 @@ namespace VuonTra.Game.UI
             _fill = UiKit.Rect("Fill", barBg).Stretch(0, 0, 0, 1);
             _fill.AddImage(catalog.Panel, Palette.Carrot, true);
             _label = UiKit.Rect("Text", _chipRect).Stretch(0, 0, 1, 1, 0, 19, 0, 0)
-                .AddText("", 27, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _label.resizeTextForBestFit = true;
-            _label.resizeTextMinSize = 16;
-            _label.resizeTextMaxSize = 27;
+            _label.resizeTextMinSize = UiKit.TextFloor;
+            _label.resizeTextMaxSize = UiKit.TextSmall;
             _label.verticalOverflow = VerticalWrapMode.Truncate;
             _wordsGroup = _label.gameObject.AddComponent<CanvasGroup>();
         }

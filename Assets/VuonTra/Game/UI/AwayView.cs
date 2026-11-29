@@ -83,12 +83,12 @@ namespace VuonTra.Game.UI
             _amount = UiKit.Rect("Amount", carrots).Stretch(0, 0.42f, 1, 1, 170, 0, 30, 10)
                 .AddText("+0", 72, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _amount.resizeTextForBestFit = true;
-            _amount.resizeTextMinSize = 30;
+            _amount.resizeTextMinSize = UiKit.TextFloor;
             _amount.resizeTextMaxSize = UiKit.Scaled(72);
             _time = UiKit.Rect("Time", carrots).Stretch(0, 0, 1, 0.44f, 170, 14, 30, 0)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperLeft);
             _time.resizeTextForBestFit = true;
-            _time.resizeTextMinSize = 16;
+            _time.resizeTextMinSize = UiKit.TextFloor;
             _time.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
 
             StationData teapot = catalog.Stations.Length > 0 ? catalog.Stations[0] : null;
@@ -101,7 +101,7 @@ namespace VuonTra.Game.UI
             _rabbit = UiKit.Rect("Text", rabbit).Stretch(0, 0, 1, 1, 170, 0, 30, 0)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _rabbit.resizeTextForBestFit = true;
-            _rabbit.resizeTextMinSize = 16;
+            _rabbit.resizeTextMinSize = UiKit.TextFloor;
             _rabbit.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
 
             _stories = UiKit.Rect("Stories", card).Stretch(0, 1, 1, 1, 40, StoryTop, 40, -StoryTop);
@@ -109,7 +109,7 @@ namespace VuonTra.Game.UI
             Text head = UiKit.Rect("Head", _stories).Stretch(0, 1, 1, 1, 30, -StoryHead, 30, 0)
                 .AddText(L10n.T("overnight.title"), UiKit.TextBody, Palette.Night, TextAnchor.MiddleLeft, FontStyle.BoldAndItalic);
             head.resizeTextForBestFit = true;
-            head.resizeTextMinSize = 16;
+            head.resizeTextMinSize = UiKit.TextFloor;
             head.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _stories.gameObject.SetActive(false);
             _shifted = new[] { (RectTransform)_tray.transform.parent, (RectTransform)_guests.transform.parent, rabbit };
@@ -138,7 +138,7 @@ namespace VuonTra.Game.UI
             _doubleLabel = UiKit.Rect("Text", _double.FaceRect).Stretch(0, 0, 1, 1, 16, 0, 16, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _doubleLabel.resizeTextForBestFit = true;
-            _doubleLabel.resizeTextMinSize = 16;
+            _doubleLabel.resizeTextMinSize = UiKit.TextFloor;
             _doubleLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextTitle);
         }
 
@@ -156,7 +156,7 @@ namespace VuonTra.Game.UI
             Text text = UiKit.Rect("Text", row).Stretch(0, 0, 1, 1, 170, 0, 30, 0)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 16;
+            text.resizeTextMinSize = UiKit.TextFloor;
             text.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             return text;
         }
@@ -273,7 +273,7 @@ namespace VuonTra.Game.UI
             view.Text = UiKit.Rect("Text", row).Stretch(0, 0, 1, 1, 28f + StoryPortrait, 8, StoryButtonWidth + 24f, 8)
                 .AddText(Line(story, _state), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             view.Text.resizeTextForBestFit = true;
-            view.Text.resizeTextMinSize = 16;
+            view.Text.resizeTextMinSize = UiKit.TextFloor;
             view.Text.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             var take = UiKit.Rect("Take", row).Place(1f, 0.5f, -(StoryButtonWidth / 2f + 6f), 0, StoryButtonWidth, UiKit.MinTouch + 12f);
             view.Button = UiKit.Chunky(take, _catalog.Panel, () =>
@@ -285,7 +285,7 @@ namespace VuonTra.Game.UI
             view.Label = UiKit.Rect("Text", view.Button.FaceRect).Stretch(0, 0, 1, 1, StoryButtonPad, 0, StoryButtonPad, 0)
                 .AddText(L10n.T(ButtonKey(story.Kind)), UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             view.Label.resizeTextForBestFit = true;
-            view.Label.resizeTextMinSize = 16;
+            view.Label.resizeTextMinSize = UiKit.TextFloor;
             view.Label.resizeTextMaxSize = UiKit.Scaled(UiKit.TextTitle);
             return view;
         }

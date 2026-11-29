@@ -135,8 +135,7 @@ namespace VuonTra.Game.UI
         {
             text.resizeTextForBestFit = true;
             text.verticalOverflow = VerticalWrapMode.Truncate;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(size);
+            text.FitBetween(least, size);
             return text;
         }
 
@@ -188,7 +187,7 @@ namespace VuonTra.Game.UI
                 .AddText(amount, UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextSmall, 12);
             var tick = UiKit.Rect("Tick", rt).Place(1f, 0.5f, -24, 24, 40, 40);
             tick.AddImage(_catalog.Round, Palette.Moss);
-            UiKit.Rect("Mark", tick).Stretch(0, 0, 1, 1).AddText("✓", 30, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Mark", tick).Stretch(0, 0, 1, 1).AddText("✓", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             cell.Tick = tick.gameObject;
             return cell;
         }
@@ -240,7 +239,7 @@ namespace VuonTra.Game.UI
             {
                 _pillText.fontSize = UiKit.Scaled(UiKit.TextBody);
                 _pillText.text = text;
-                _pillText.FitOneLine(NewcomerView.PillWidth - 64f - PillTextRight, 14);
+                _pillText.FitOneLine(NewcomerView.PillWidth - 64f - PillTextRight, UiKit.TextFloor);
             }
             bool waiting = _runner.WelcomeBackCanCheckIn;
             if (_pillBadge.activeSelf != waiting) _pillBadge.SetActive(waiting);

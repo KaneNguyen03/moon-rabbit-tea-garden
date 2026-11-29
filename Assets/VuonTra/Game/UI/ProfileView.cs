@@ -76,12 +76,12 @@ namespace VuonTra.Game.UI
             Text introsLabel = UiKit.Rect("Text", intros).Stretch(0, 0.45f, 1, 1, 12, 0, 12, 8)
                 .AddText(L10n.T("profile.intros"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             introsLabel.resizeTextForBestFit = true;
-            introsLabel.resizeTextMinSize = 14;
+            introsLabel.resizeTextMinSize = UiKit.TextFloor;
             introsLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _introsCount = UiKit.Rect("Count", intros).Stretch(0, 0, 1, 0.5f, 12, 10, 12, 0)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
             _introsCount.resizeTextForBestFit = true;
-            _introsCount.resizeTextMinSize = 12;
+            _introsCount.resizeTextMinSize = UiKit.TextFloor;
             _introsCount.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
 
             UiKit.Rect("AvatarHint", _card).Place(0.5f, 1f, 0, -416, 700, 40)
@@ -90,7 +90,7 @@ namespace VuonTra.Game.UI
             _name = UiKit.Rect("Name", _card).Place(0.5f, 1f, -40, -490, 600, 70)
                 .AddText("", 44, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _name.resizeTextForBestFit = true;
-            _name.resizeTextMinSize = 24;
+            _name.resizeTextMinSize = UiKit.TextFloor;
             _name.resizeTextMaxSize = 44;
             var rename = UiKit.Rect("Rename", _card).Place(0.5f, 1f, 310, -490, UiKit.MinTouch, UiKit.MinTouch);
             Image renamePlate = rename.AddImage(catalog.Round, Palette.Track);
@@ -133,7 +133,7 @@ namespace VuonTra.Game.UI
             Text giftHint = UiKit.Rect("Hint", _giftField).Stretch(0, 0, 1, 1, 28, 0, 28, 0)
                 .AddText(L10n.T("gift.hint"), UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleLeft);
             giftHint.resizeTextForBestFit = true;
-            giftHint.resizeTextMinSize = 14;
+            giftHint.resizeTextMinSize = UiKit.TextFloor;
             giftHint.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _giftInput = _giftField.gameObject.AddComponent<InputField>();
             _giftInput.targetGraphic = giftPlate;
@@ -152,12 +152,12 @@ namespace VuonTra.Game.UI
             Text redeemLabel = UiKit.Rect("Text", redeemButton.FaceRect).Stretch(0, 0, 1, 1, 8, 0, 8, 0)
                 .AddText(L10n.T("gift.redeem"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             redeemLabel.resizeTextForBestFit = true;
-            redeemLabel.resizeTextMinSize = 14;
+            redeemLabel.resizeTextMinSize = UiKit.TextFloor;
             redeemLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _giftNote = UiKit.Rect("GiftNote", _card).Place(0.5f, 1f, 0, -836, 740, 40)
                 .AddText("", UiKit.TextSmall, Palette.CarrotInk, TextAnchor.MiddleLeft, FontStyle.Bold);
             _giftNote.resizeTextForBestFit = true;
-            _giftNote.resizeTextMinSize = 12;
+            _giftNote.resizeTextMinSize = UiKit.TextFloor;
             _giftNote.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
 
             UiKit.Rect("BackupTitle", _card).Place(0.5f, 1f, 0, -890, 740, 44)
@@ -198,7 +198,7 @@ namespace VuonTra.Game.UI
             rateButton.transition = Selectable.Transition.None;
             rateButton.onClick.AddListener(() => { Sfx.Click(); onRate?.Invoke(); });
             UiKit.Rect("Text", rate).Stretch(0, 0, 1, 1).AddText(L10n.T("review.rate"), UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleRight, FontStyle.Bold)
-                .FitOneLine(260, 14);
+                .FitOneLine(260, UiKit.TextFloor);
             var privacy = UiKit.Rect("Privacy", _card).Place(0.5f, 1f, 0, -1472, 740, UiKit.MinTouch);
             Image privacyHit = privacy.AddImage(null, new Color(0, 0, 0, 0));
             privacyHit.raycastTarget = true;
@@ -209,7 +209,7 @@ namespace VuonTra.Game.UI
             Text support = UiKit.Rect("Support", _card).Place(0.5f, 1f, 0, -1530, 740, 44)
                 .AddText(L10n.T("privacy.support", AppInfo.SupportEmail), UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft);
             support.resizeTextForBestFit = true;
-            support.resizeTextMinSize = 12;
+            support.resizeTextMinSize = UiKit.TextFloor;
             support.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             support.verticalOverflow = VerticalWrapMode.Truncate;
             var delete = UiKit.Rect("DeleteData", _card).Place(0.5f, 1f, 0, -1600, 740, UiKit.MinTouch);
@@ -232,7 +232,7 @@ namespace VuonTra.Game.UI
             });
             _deleteLabel = UiKit.Rect("Text", delete).Stretch(0, 0, 1, 1).AddText(L10n.T("privacy.delete"), UiKit.TextSmall, Palette.Tiers[5], TextAnchor.MiddleLeft, FontStyle.Bold);
             _deleteLabel.resizeTextForBestFit = true;
-            _deleteLabel.resizeTextMinSize = 12;
+            _deleteLabel.resizeTextMinSize = UiKit.TextFloor;
             _deleteLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _deleteLabel.verticalOverflow = VerticalWrapMode.Truncate;
 

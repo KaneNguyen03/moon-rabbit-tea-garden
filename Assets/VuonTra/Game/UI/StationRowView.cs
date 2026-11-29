@@ -82,7 +82,7 @@ namespace VuonTra.Game.UI
             _levelChip = chip.AddImage(catalog.Panel, Palette.Moss, true);
             _level = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _level.resizeTextForBestFit = true;
-            _level.resizeTextMinSize = 14;
+            _level.resizeTextMinSize = UiKit.TextFloor;
             _level.resizeTextMaxSize = _level.fontSize;
             _level.verticalOverflow = VerticalWrapMode.Truncate;
 

@@ -120,7 +120,7 @@ namespace VuonTra.Game.UI
         int _shownClaimable = -1;
         RectTransform _barBadgeRect, _rabbitBadgeRect, _stationBadgeRect;
         Text _rabbitBadgeText, _stationBadgeText;
-        const float TabBarHeight = 170f, TabBarGap = 16f, TabLabelSize = 26f, TabLiftY = 112f, TabLiftSize = 136f;
+        const float TabBarHeight = 170f, TabBarGap = 16f, TabLabelSize = UiKit.TextSmall, TabLiftY = 112f, TabLiftSize = 136f;
         readonly List<Image> _tierChips = new List<Image>();
         readonly List<Text> _tierLabels = new List<Text>();
         readonly List<Image> _tierTradeBadges = new List<Image>();
@@ -1554,7 +1554,7 @@ namespace VuonTra.Game.UI
                 namePlate.AddImage(catalog.Panel, Palette.Paper, true);
                 Text nameText = UiKit.Rect("Text", namePlate).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 nameText.resizeTextForBestFit = true;
-                nameText.resizeTextMinSize = 12;
+                nameText.resizeTextMinSize = UiKit.TextFloor;
                 nameText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
                 nameText.verticalOverflow = VerticalWrapMode.Truncate;
                 _seatNames.Add(nameText);
@@ -1607,10 +1607,10 @@ namespace VuonTra.Game.UI
                 mortarButton.onClick.AddListener(OpenPounding);
                 var plate = UiKit.Rect("Plate", _mortarProp).Place(0.5f, 1f, -80, 26, 250, 44); // a little to the left: the "▲ N" pill at the top edge stays clear of it (#71)
                 plate.AddImage(catalog.Panel, ActivityPlate, true);
-                _mortarPlate = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", 20, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _mortarPlate = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _mortarPlate.resizeTextForBestFit = true;
-                _mortarPlate.resizeTextMinSize = 14;
-                _mortarPlate.resizeTextMaxSize = 20;
+                _mortarPlate.resizeTextMinSize = UiKit.TextFloor;
+                _mortarPlate.resizeTextMaxSize = UiKit.TextSmall;
                 _mortarLabel = AddGameLabel(catalog, plate, new Vector2(0.5f, 1f), new Vector2(-55f, -30f));
                 _mortarProp.gameObject.SetActive(false);
                 standing.Add(new KeyValuePair<float, Transform>(mortarAt.y, _mortarProp));
@@ -1640,10 +1640,10 @@ namespace VuonTra.Game.UI
                 basketButton.onClick.AddListener(OpenLeaves);
                 var basketPlate = UiKit.Rect("Plate", _basketProp).Place(0f, 0.5f, -120, 0, 240, 40); // wide enough for "Hứng lá · còn 3 lượt" on one line
                 basketPlate.AddImage(catalog.Panel, ActivityPlate, true);
-                _basketPlate = UiKit.Rect("Text", basketPlate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", 20, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _basketPlate = UiKit.Rect("Text", basketPlate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _basketPlate.resizeTextForBestFit = true;
-                _basketPlate.resizeTextMinSize = 14;
-                _basketPlate.resizeTextMaxSize = 20;
+                _basketPlate.resizeTextMinSize = UiKit.TextFloor;
+                _basketPlate.resizeTextMaxSize = UiKit.TextSmall;
                 _basketLabel = AddGameLabel(catalog, basketPlate, new Vector2(0f, 0.5f), new Vector2(-34f, 0f));
                 _basketProp.gameObject.SetActive(false);
                 standing.Add(new KeyValuePair<float, Transform>(basketAt.y, _basketProp));
@@ -1672,10 +1672,10 @@ namespace VuonTra.Game.UI
                 jarButton.onClick.AddListener(OpenFireflies);
                 var jarPlate = UiKit.Rect("Plate", _jarProp).Place(0.5f, 0f, 0, -26, 270, 44);
                 jarPlate.AddImage(catalog.Panel, ActivityPlate, true);
-                _jarPlate = UiKit.Rect("Text", jarPlate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", 20, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _jarPlate = UiKit.Rect("Text", jarPlate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _jarPlate.resizeTextForBestFit = true;
-                _jarPlate.resizeTextMinSize = 14;
-                _jarPlate.resizeTextMaxSize = 20;
+                _jarPlate.resizeTextMinSize = UiKit.TextFloor;
+                _jarPlate.resizeTextMaxSize = UiKit.TextSmall;
                 _jarLabel = AddGameLabel(catalog, jarPlate, new Vector2(0.5f, 0f), new Vector2(0f, -26f));
                 _jarProp.gameObject.SetActive(false);
                 standing.Add(new KeyValuePair<float, Transform>(jarAt.y, _jarProp));
@@ -1775,7 +1775,7 @@ namespace VuonTra.Game.UI
             _cardLevel = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             // "Cấp 500 ✦✦✦" is wider than the pill at full size: the words shrink to stay on one line (#73).
             _cardLevel.resizeTextForBestFit = true;
-            _cardLevel.resizeTextMinSize = 14;
+            _cardLevel.resizeTextMinSize = UiKit.TextFloor;
             _cardLevel.resizeTextMaxSize = _cardLevel.fontSize;
             _cardLevel.verticalOverflow = VerticalWrapMode.Truncate;
             _cardInfo = UiKit.Rect("Info", _card).Stretch(0, 1, 1, 1, 32, -138, 32, 74)
@@ -1803,8 +1803,8 @@ namespace VuonTra.Game.UI
             _cardWorkerSub = UiKit.Rect("Sub", _cardWorker).Stretch(0, 0, 1, 0.5f, 104, 10, 12, 4)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.UpperLeft);
             _cardWorkerSub.resizeTextForBestFit = true;
-            _cardWorkerSub.resizeTextMinSize = 13;
-            _cardWorkerSub.resizeTextMaxSize = 20;
+            _cardWorkerSub.resizeTextMinSize = UiKit.TextFloor;
+            _cardWorkerSub.resizeTextMaxSize = UiKit.TextSmall;
 
             var buy = UiKit.Rect("Buy", _card).Place(1f, 0f, -272, 74, 480, 96);
             _cardBuy = UiKit.Chunky(buy, catalog.Panel, () => OnQuick(Selected));
@@ -1837,7 +1837,7 @@ namespace VuonTra.Game.UI
             _cardDishLine = UiKit.Rect("Line", _cardDish).Stretch(0, 0, 1, 1, 0, 0, 500, 0)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _cardDishLine.resizeTextForBestFit = true;
-            _cardDishLine.resizeTextMinSize = 16;
+            _cardDishLine.resizeTextMinSize = UiKit.TextFloor;
             _cardDishLine.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             var raise = UiKit.Rect("Raise", _cardDish).Place(1f, 0.5f, -240, 0, 480, UiKit.MinTouch);
             _cardDishButton = UiKit.Chunky(raise, catalog.Panel, () => OnRaiseDish(Selected));
@@ -1845,7 +1845,7 @@ namespace VuonTra.Game.UI
             _cardDishRaise = UiKit.Rect("Text", _cardDishButton.FaceRect).Stretch(0, 0, 1, 1, 24, 0, 72, 0)
                 .AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleLeft, FontStyle.Bold);
             _cardDishRaise.resizeTextForBestFit = true;
-            _cardDishRaise.resizeTextMinSize = 16;
+            _cardDishRaise.resizeTextMinSize = UiKit.TextFloor;
             _cardDishRaise.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _cardDishLeaf = UiKit.Rect("Leaf", _cardDishButton.FaceRect).Place(1f, 0.5f, -38, 0, 40, 40).AddImage(LeafIcon(catalog), LeafGold);
             _cardDishLeaf.preserveAspect = true;
@@ -2120,13 +2120,13 @@ namespace VuonTra.Game.UI
             _photoNote = UiKit.Rect("Note", card).Stretch(0, 0, 1, 0, 40, 236, 40, -286)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
             _photoNote.resizeTextForBestFit = true;
-            _photoNote.resizeTextMinSize = 12;
+            _photoNote.resizeTextMinSize = UiKit.TextFloor;
             _photoNote.resizeTextMaxSize = UiKit.TextSmall;
             // #56: the thanks of the rabbit that asked for this picture, and what it paid.
             _photoAskLine = UiKit.Rect("Ask", card).Stretch(0, 0, 1, 0, 40, 344, 40, -396)
                 .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold);
             _photoAskLine.resizeTextForBestFit = true;
-            _photoAskLine.resizeTextMinSize = 16;
+            _photoAskLine.resizeTextMinSize = UiKit.TextFloor;
             _photoAskLine.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _photoAskLine.gameObject.SetActive(false);
             var save = UiKit.Rect("Save", card).Place(0f, 0f, 190, 150, 280, UiKit.MinTouch);
@@ -3437,7 +3437,7 @@ namespace VuonTra.Game.UI
             _seasonChip.AddImage(catalog.Panel, Palette.Lantern, true);
             _seasonText = UiKit.Rect("Text", _seasonChip).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _seasonText.resizeTextForBestFit = true;
-            _seasonText.resizeTextMinSize = 14;
+            _seasonText.resizeTextMinSize = UiKit.TextFloor;
             _seasonText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _seasonChip.gameObject.SetActive(false);
 
@@ -3493,12 +3493,12 @@ namespace VuonTra.Game.UI
             // "Trà lực 28" and "×2 · 30 giây" never run into each other (test).
             _energyLabel = UiKit.Rect("Label", _energyButton.FaceRect).Stretch(0, 0.56f, 0.5f, 1, 22, 0, 4, 8)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _energyLabel.resizeTextMinSize = 16;
+            _energyLabel.resizeTextMinSize = UiKit.TextFloor;
             _energyLabel.verticalOverflow = VerticalWrapMode.Truncate;
             _energyAction = UiKit.Rect("Action", _energyButton.FaceRect).Stretch(0.5f, 0.56f, 1, 1, 4, 0, 22, 8)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleRight, FontStyle.Bold);
             _energyAction.resizeTextForBestFit = true;
-            _energyAction.resizeTextMinSize = 14;
+            _energyAction.resizeTextMinSize = UiKit.TextFloor;
             _energyAction.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _energyAction.verticalOverflow = VerticalWrapMode.Truncate;
             var track = UiKit.Rect("Track", _energyButton.FaceRect).Band(22, 22, 16, 18);
@@ -3757,7 +3757,7 @@ namespace VuonTra.Game.UI
             Text upgradeAllNote = UiKit.Rect("Sub", _upgradeAllRow).Stretch(0, 0, 1, 1, 36, 8, 330, 0)
                 .AddText(L10n.T("upgradeall.row"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft);
             upgradeAllNote.resizeTextForBestFit = true;
-            upgradeAllNote.resizeTextMinSize = 16;
+            upgradeAllNote.resizeTextMinSize = UiKit.TextFloor;
             upgradeAllNote.resizeTextMaxSize = UiKit.TextBody;
             var upgradeAllButton = UiKit.Rect("Button", _upgradeAllRow).Place(1f, 0.5f, -166, 4, 284, UiKit.MinTouch);
             ChunkyButton upgradeAllChunky = UiKit.Chunky(upgradeAllButton, catalog.Panel, () => { Sfx.Click(); UpgradeAll.Open(Runner.Defs, Runner.State); });
@@ -4723,7 +4723,7 @@ namespace VuonTra.Game.UI
             homeText.raycastTarget = false;
             homeText.horizontalOverflow = HorizontalWrapMode.Wrap;
             homeText.resizeTextForBestFit = true; // "Back to the tea shop" takes two lines, and at large text a smaller size
-            homeText.resizeTextMinSize = 18;
+            homeText.resizeTextMinSize = UiKit.TextFloor;
             homeText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _home = home.gameObject;
             _home.SetActive(false);
@@ -5811,7 +5811,7 @@ namespace VuonTra.Game.UI
                 _bondText = UiKit.Rect("Text", _bondLine).Stretch(0, 0, 1, 1, 18, 6, 18, 6)
                     .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _bondText.resizeTextForBestFit = true; // the longest line in either language stays on its plate
-                _bondText.resizeTextMinSize = 16;
+                _bondText.resizeTextMinSize = UiKit.TextFloor;
                 _bondText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
                 _bondText.horizontalOverflow = HorizontalWrapMode.Wrap;
             }
@@ -5893,7 +5893,7 @@ namespace VuonTra.Game.UI
                 _bubbleIcons[i].raycastTarget = false;
                 var count = UiKit.Rect("Count", item).Place(1f, 0f, -10, 10, 46, 32);
                 count.AddImage(catalog.Panel, Palette.CarrotLip, true).raycastTarget = false;
-                _bubbleCounts[i] = UiKit.Rect("Text", count).Stretch(0, 0, 1, 1).AddText("", 20, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _bubbleCounts[i] = UiKit.Rect("Text", count).Stretch(0, 0, 1, 1).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             }
             _bubble.gameObject.SetActive(false);
             _guest.SetAsLastSibling();
@@ -6166,7 +6166,7 @@ namespace VuonTra.Game.UI
                 w.Bubble.AddImage(catalog.Panel, Palette.Paper, true);
                 w.BubbleText = UiKit.Rect("Text", w.Bubble).Stretch(0, 0, 1, 1, 4, 2, 4, 2).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 w.BubbleText.resizeTextForBestFit = true;
-                w.BubbleText.resizeTextMinSize = 12;
+                w.BubbleText.resizeTextMinSize = UiKit.TextFloor;
                 w.BubbleText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
                 w.Cup.gameObject.SetActive(false); w.Fly.gameObject.SetActive(false); w.Bubble.gameObject.SetActive(false);
                 _walkers.Add(w);
@@ -6765,7 +6765,7 @@ namespace VuonTra.Game.UI
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _chatText.raycastTarget = false;
             _chatText.resizeTextForBestFit = true; // the longest line in either language stays on its plate
-            _chatText.resizeTextMinSize = 18;
+            _chatText.resizeTextMinSize = UiKit.TextFloor;
             _chatText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _chatText.horizontalOverflow = HorizontalWrapMode.Wrap;
             _chatLine.gameObject.SetActive(false);
@@ -7112,7 +7112,7 @@ namespace VuonTra.Game.UI
             {
                 _moonPillText.fontSize = UiKit.Scaled(UiKit.TextSmall);
                 _moonPillText.text = L10n.T("moonpass.active", days);
-                _moonPillText.FitOneLine(MoonPillWidth - 54f, 12);
+                _moonPillText.FitOneLine(MoonPillWidth - 54f, UiKit.TextFloor);
             }
             RectTransform after = _jarChip.gameObject.activeSelf ? _jarChip : _goldenChip.gameObject.activeSelf ? _goldenChip : null;
             float left = after != null ? after.anchoredPosition.x + after.sizeDelta.x / 2f + MoonPillGap : _goldenChip.anchoredPosition.x - _goldenChip.sizeDelta.x / 2f;
@@ -7391,7 +7391,7 @@ namespace VuonTra.Game.UI
             plate.AddImage(catalog.Panel, Palette.Mix(Palette.Paper, FrogGreen, 0.25f), true);
             _frogName = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText(L10n.T("frog.name"), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _frogName.resizeTextForBestFit = true;
-            _frogName.resizeTextMinSize = 12;
+            _frogName.resizeTextMinSize = UiKit.TextFloor;
             _frogName.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _frog.gameObject.SetActive(false);
         }
@@ -7650,7 +7650,7 @@ namespace VuonTra.Game.UI
             _forestSignText = UiKit.Rect("Text", _forestSignButton.FaceRect).Stretch(0, 0, 1, 1, 14, 6, 14, 6)
                 .AddText(L10n.T("garden.expand"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _forestSignText.resizeTextForBestFit = true;
-            _forestSignText.resizeTextMinSize = 16;
+            _forestSignText.resizeTextMinSize = UiKit.TextFloor;
             _forestSignText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _forestSign.gameObject.SetActive(false);
         }
@@ -8071,8 +8071,7 @@ namespace VuonTra.Game.UI
         static void BestFit(Text text, int least, int most)
         {
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(most);
+            text.FitBetween(least, most);
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
         }
@@ -8585,10 +8584,10 @@ namespace VuonTra.Game.UI
             // screen's left edge when the view stands as far right as the lawn lets it, at the sign of the first segment (#16).
             var plate = UiKit.Rect("Plate", _pondTap).Place(0.5f, 0.5f, PondPlateX, -150f, 180f, 44f);
             plate.AddImage(catalog.Panel, ActivityPlate, true).raycastTarget = true;
-            _pondPlate = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", 20, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _pondPlate = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
             _pondPlate.resizeTextForBestFit = true;
-            _pondPlate.resizeTextMinSize = 14;
-            _pondPlate.resizeTextMaxSize = 20;
+            _pondPlate.resizeTextMinSize = UiKit.TextFloor;
+            _pondPlate.resizeTextMaxSize = UiKit.TextSmall;
             _pondLabel = AddGameLabel(catalog, plate, new Vector2(0.5f, 0.5f), new Vector2(120f, -55f));
             _pondTap.SetSiblingIndex(_pondGlow != null ? _pondGlow.GetSiblingIndex() : 0);
             RefreshPond();

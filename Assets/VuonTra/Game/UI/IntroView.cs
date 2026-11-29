@@ -38,7 +38,7 @@ namespace VuonTra.Game.UI
             Text tagText = UiKit.Rect("Text", tag).Stretch(0, 0, 1, 1, 10, 0, 10, 0)
                 .AddText(L10n.T("intro.tag"), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             tagText.resizeTextForBestFit = true;
-            tagText.resizeTextMinSize = 12;
+            tagText.resizeTextMinSize = UiKit.TextFloor;
             tagText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
 
             var disc = UiKit.Rect("Disc", _card).Place(0f, 1f, 130, -168, 170, 170);
@@ -80,8 +80,7 @@ namespace VuonTra.Game.UI
         static void Fit(Text text, int least, int most)
         {
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(most);
+            text.FitBetween(least, most);
             text.verticalOverflow = VerticalWrapMode.Truncate;
         }
 
@@ -206,8 +205,7 @@ namespace VuonTra.Game.UI
         static void Fit(Text text, int least, int most)
         {
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(most);
+            text.FitBetween(least, most);
             text.verticalOverflow = VerticalWrapMode.Truncate;
         }
 

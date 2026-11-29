@@ -16,7 +16,7 @@ namespace VuonTra.Game.UI
         }
 
         public const float PlaysChipSize = 52f;
-        const int PlaysChipText = 26;
+        const int PlaysChipText = UiKit.TextSmall;
 
         readonly List<WorldLabel> _worldLabels = new List<WorldLabel>();
         WorldLabel _mortarLabel, _basketLabel, _jarLabel, _pondLabel;

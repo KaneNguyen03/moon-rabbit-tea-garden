@@ -118,7 +118,7 @@ namespace VuonTra.Game.UI
             Text label = UiKit.Rect(name, Root).Stretch(0, 1, 0, 1, 28, -(top + RowHeight), -LabelWidth + 8, top)
                 .AddText(text, UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 12;
+            label.resizeTextMinSize = UiKit.TextFloor;
             label.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             return label;
         }
@@ -144,15 +144,15 @@ namespace VuonTra.Game.UI
             QuestChestsView.OneLine(c.Amount, UiKit.TextSmall);
             var bonus = UiKit.Rect("Bonus", c.Root).Place(0f, 1f, 18, -14, 44, 30);
             bonus.AddImage(_catalog.Round, Palette.Lantern);
-            UiKit.Rect("Text", bonus).Stretch(0, 0, 1, 1).AddText("+" + MonthPass.BonusGolden, 18, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", bonus).Stretch(0, 0, 1, 1).AddText("+" + MonthPass.BonusGolden, UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             c.Bonus = bonus.gameObject;
             var badge = UiKit.Rect("Badge", c.Root).Place(1f, 1f, -10, -10, 34, 34);
             badge.AddImage(_catalog.Round, Palette.CarrotLip);
-            UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1).AddText("!", 22, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1).AddText("!", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             c.Badge = badge.gameObject;
             var tick = UiKit.Rect("Tick", c.Root).Place(1f, 1f, -10, -10, 34, 34);
             tick.AddImage(_catalog.Round, Palette.Moss);
-            UiKit.Rect("Text", tick).Stretch(0, 0, 1, 1).AddText("✓", 22, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", tick).Stretch(0, 0, 1, 1).AddText("✓", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             c.Tick = tick.gameObject;
             return c;
         }

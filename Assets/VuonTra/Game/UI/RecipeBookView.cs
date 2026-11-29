@@ -50,7 +50,7 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
             UiKit.Rect("Title", _card).Stretch(0, 1, 1, 1, 40, -110, 130, 20)
-                .AddText(L10n.T("recipes.book.title"), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).FitOneLine(810, 24);
+                .AddText(L10n.T("recipes.book.title"), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).FitOneLine(810, UiKit.TextFloor);
 
             var close = UiKit.Rect("Close", _card).Place(1f, 1f, -70, -66, UiKit.MinTouch, UiKit.MinTouch);
             Image closeImage = close.AddImage(catalog.Round, Palette.Track);
@@ -63,7 +63,7 @@ namespace VuonTra.Game.UI
             _leaves = UiKit.Rect("Leaves", _card).Stretch(0, 1, 1, 1, 40, -176, 40, 116)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleLeft);
             _leaves.resizeTextForBestFit = true;
-            _leaves.resizeTextMinSize = 14;
+            _leaves.resizeTextMinSize = UiKit.TextFloor;
             _leaves.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
 
             var scrollRt = UiKit.Rect("Scroll", _card).Stretch(0, 0, 1, 1, 0, 40, 0, 196);
@@ -99,7 +99,7 @@ namespace VuonTra.Game.UI
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = RowHeight;
             Text name = UiKit.Rect("Name", row).Stretch(0, 1, 1, 1, 28, -62, 28, 8)
                 .AddText(L10n.Station(data.Id), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            name.FitOneLine(860, 16);
+            name.FitOneLine(860, UiKit.TextFloor);
             var cells = new Cell[Recipes.Dishes];
             for (int d = 0; d < Recipes.Dishes; d++)
             {
@@ -113,13 +113,13 @@ namespace VuonTra.Game.UI
                 c.Name = UiKit.Rect("Name", cell).Stretch(0, 1, 1, 1, 4, -IconSize - 62, 4, IconSize + 4)
                     .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 c.Name.resizeTextForBestFit = true;
-                c.Name.resizeTextMinSize = 12;
+                c.Name.resizeTextMinSize = UiKit.TextFloor;
                 c.Name.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
                 c.Name.verticalOverflow = VerticalWrapMode.Truncate;
                 c.Level = UiKit.Rect("Level", cell).Stretch(0, 1, 1, 1, 4, -IconSize - 98, 4, IconSize + 62)
                     .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
                 c.Level.resizeTextForBestFit = true;
-                c.Level.resizeTextMinSize = 12;
+                c.Level.resizeTextMinSize = UiKit.TextFloor;
                 c.Level.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
                 c.Level.verticalOverflow = VerticalWrapMode.Truncate;
                 var raise = UiKit.Rect("Raise", cell).Place(0.5f, 0f, 0, 34, 270, 64);
@@ -128,7 +128,7 @@ namespace VuonTra.Game.UI
                 c.RaiseText = UiKit.Rect("Text", c.Raise.FaceRect).Stretch(0, 0, 1, 1, 10, 0, 10, 0)
                     .AddText("", UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
                 c.RaiseText.resizeTextForBestFit = true;
-                c.RaiseText.resizeTextMinSize = 12;
+                c.RaiseText.resizeTextMinSize = UiKit.TextFloor;
                 c.RaiseText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
                 c.RaiseText.verticalOverflow = VerticalWrapMode.Truncate;
                 cells[d] = c;
