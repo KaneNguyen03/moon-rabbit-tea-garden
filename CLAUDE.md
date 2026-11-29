@@ -47,6 +47,7 @@ Of the four Unity rows only the area tests ran for this table: `tools/test.sh --
 | `Assets/VuonTra/Core` or a pure test | Rules and Core tests |
 | `tools/test.sh` or `tools/test-areas.tsv` | Rules and `python3 -I tools/test_test_areas.py` (1 s) |
 | `tools/worktree.py` | Rules and `python3 -I tools/test_worktree.py` (2 s, no Unity) |
+| `docs/anh/asset-spec/cong-cu/do_net.py` (the art line gate) | Rules and `python3 -I docs/anh/asset-spec/cong-cu/test_do_net.py` (about 2 s, no Unity) |
 | `Game`, `Editor`, a screen test, assets | Rules, Core tests, `tools/test.sh --changed`, then fast verify before merge |
 | A round of merges on `main`, or a release | Full verify |
 
