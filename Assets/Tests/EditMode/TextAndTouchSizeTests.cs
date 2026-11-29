@@ -345,7 +345,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(48, UiKit.TextHud);
             Assert.AreEqual(48, UiKit.TextTitle);
             Assert.AreEqual(56, UiKit.TextMoment);
-            Assert.AreEqual(40, UiKit.TextButton);
+            Assert.AreEqual(40, UiKit.TextPrimary);
             Assert.AreEqual(126f, UiKit.MinTouch);
             Assert.AreEqual(21f, UiKit.TouchGap);
         }

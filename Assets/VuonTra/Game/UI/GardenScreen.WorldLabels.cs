@@ -15,7 +15,13 @@ namespace VuonTra.Game.UI
             public bool Always;
         }
 
-        public const float PlaysChipSize = 52f;
+        public const float PlaysChipSize = 52f, WorldScale = 1f / ZoomDefault, WorldTouch = UiKit.MinTouch / ZoomDefault;
+
+        static RectTransform ReadsAtDefaultZoom(RectTransform rt)
+        {
+            rt.localScale = Vector3.one * WorldScale;
+            return rt;
+        }
         const int PlaysChipText = UiKit.TextSmall;
 
         readonly List<WorldLabel> _worldLabels = new List<WorldLabel>();
@@ -35,6 +41,7 @@ namespace VuonTra.Game.UI
             float size = PlaysChipSize * UiKit.TextScale;
             var chip = UiKit.Rect("Chip", (RectTransform)sentence.parent).Place(chipAnchor.x, chipAnchor.y, chipAt.x, chipAt.y, size, size);
             chip.AddImage(catalog.Round, ActivityPlate).raycastTarget = true;
+            ReadsAtDefaultZoom(chip);
             label.Count = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1).AddText("", PlaysChipText, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
             label.Chip = Hidden(chip);
             return label;

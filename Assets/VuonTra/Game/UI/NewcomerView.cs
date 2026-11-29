@@ -8,8 +8,8 @@ namespace VuonTra.Game.UI
 {
     public sealed class NewcomerView
     {
-        public const float PillWidth = 330f, PillHeight = 64f;
-        public const float PillX = -184f, PillY = -176f, PillYUnderOrder = -244f;
+        public const float PillWidth = 340f, PillHeight = 72f;
+        public const float PillX = GardenScreen.HudCornerX, PillY = GardenScreen.HudUnderRowY, PillYUnderOrder = PillY - UiKit.MinTouch - UiKit.TouchGap;
         const float PillTextRight = 36f;
 
         sealed class DayCell

@@ -136,6 +136,7 @@ namespace VuonTra.Game.UI
             padButton.transition = Selectable.Transition.None;
             padButton.targetGraphic = padImage;
             padButton.onClick.AddListener(() => onPad(_index));
+            UiKit.Touchable(_pad, PadW, 156, PadTouch);
             _padTag = UiKit.Rect("Tag", _pad).Place(0.5f, 0.5f, PadTagX, PadTagY, PadTagMinW, PadTagPad);
             _padTag.AddImage(catalog.Panel, Palette.Mix(Palette.Ink, Palette.Night, 0.35f), true);
             _padText = UiKit.Rect("Text", _padTag).Stretch(0, 0, 1, 1, PadTagPad / 2f, 0, PadTagPad / 2f, 0).AddText(L10n.T("pad.hint") + " +", PadHintSize, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -200,7 +201,7 @@ namespace VuonTra.Game.UI
 
         public const float PlateX = 16f, PlateW = 236f, PlateH = 58f, BarPlateH = 28f;
         public const int PadHintSize = 38;
-        const float PadW = 250f, PadTagMinW = 150f, PadTagPad = 24f, PadTagX = -14f, PadTagY = 6f, PadTagLines = 0.9f, PadTagTrim = 6f;
+        const float PadW = 250f, PadTouch = 260f, PadTagMinW = 150f, PadTagPad = 24f, PadTagX = -14f, PadTagY = 6f, PadTagLines = 0.9f, PadTagTrim = 6f;
 
         public void ShowWords(bool near, Tweens tweens)
         {

@@ -26,7 +26,7 @@ namespace VuonTra.Game.UI
 
         public static Font TitleFont => _title != null ? _title : Font;
 
-        public static Font FontFor(int size) => size >= TextButton ? TitleFont : Font;
+        public static Font FontFor(int size) => size >= TextPrimary ? TitleFont : Font;
 
         static Font Fallback
         {
@@ -111,9 +111,12 @@ namespace VuonTra.Game.UI
 
         public const float MinTouch = 126f, TouchGap = 21f;
 
-        public static void Touchable(RectTransform rt, float width, float height)
+        public static void Touchable(RectTransform rt) => Touchable(rt, rt.rect.width, rt.rect.height);
+
+        public static void Touchable(RectTransform rt, float width, float height, float least = MinTouch)
         {
-            float dx = Mathf.Max(0f, (MinTouch - width) / 2f), dy = Mathf.Max(0f, (MinTouch - height) / 2f);
+            if (rt.Find("Hit") != null) return;
+            float dx = Mathf.Max(0f, (least - width) / 2f), dy = Mathf.Max(0f, (least - height) / 2f);
             if (dx <= 0f && dy <= 0f) return;
             Image hit = Rect("Hit", rt).Stretch(0, 0, 1, 1, -dx, -dy, -dx, -dy).AddImage(null, new Color(0, 0, 0, 0));
             hit.raycastTarget = true;
@@ -259,7 +262,7 @@ namespace VuonTra.Game.UI
         public const int TextFloor = 32;
         public const int TextSmall = TextFloor;
         public const int TextBody = 36;
-        public const int TextButton = 40;
+        public const int TextPrimary = 40;
         public const int TextHud = 48;
         public const int TextTitle = 48;
         public const int TextMoment = 56;
@@ -274,6 +277,7 @@ namespace VuonTra.Game.UI
             button.transition = Selectable.Transition.None;
             button.targetGraphic = edge;
             button.onClick.AddListener(() => onClick());
+            Touchable(root);
             Rect("Face", root).Stretch(0, 0, 1, 1, 3, 3, 3, 3).AddFrame(FrameKind.Slot, panel, Palette.Card);
             Rect("Text", root).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText(label, size, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             return button;
@@ -287,6 +291,7 @@ namespace VuonTra.Game.UI
             button.transition = Selectable.Transition.None;
             button.targetGraphic = hit;
             button.onClick.AddListener(() => onClick());
+            Touchable(root);
             Rect("Text", root).Stretch(0, 0, 1, 1).AddText(label, size, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             Rect("Rule", root).Band(10, 10, 4, 2).AddImage(null, Palette.Alpha(Palette.Ink, 0.55f));
             return button;
@@ -314,6 +319,7 @@ namespace VuonTra.Game.UI
             view.Button = root.gameObject.AddComponent<Button>();
             view.Button.transition = Selectable.Transition.None;
             view.Button.targetGraphic = view.Lip;
+            Touchable(root);
             view.FaceRect = Rect("Face", root).Stretch(0, 0, 1, 1, 0, LipHeight, 0, 0);
             view.Face = view.FaceRect.AddFrame(FrameKind.Button, panel, Palette.Carrot);
             view.Shine = Rect("Shine", view.FaceRect).Stretch(0, 0.5f, 1, 1, 5, 0, 5, 5)
