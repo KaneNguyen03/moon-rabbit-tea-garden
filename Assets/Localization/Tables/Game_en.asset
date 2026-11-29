@@ -4036,7 +4036,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 874172900171784
-    m_Localized: "Welcome home \xB7 day {0}/{1}"
+    m_Localized: "Welcome \u00B7 {0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 874172908560384

@@ -1082,7 +1082,7 @@ namespace VuonTra.EditorTools
             { "welcome.quests", "Trong lúc điểm danh: thưởng nhiệm vụ ngày ×2", "While the check-in lasts: daily quest rewards ×2" },
             { "welcome.claim", "Nhận quà ngày {0}", "Claim day {0}" },
             { "welcome.tomorrow", "Mai ghé lại nhé", "Come back tomorrow" },
-            { "welcome.pill", "Mừng bạn về · ngày {0}/{1}", "Welcome home · day {0}/{1}" },
+            { "welcome.pill", "Mừng về · {0}/{1}", "Welcome · {0}/{1}" },
             { "fair.hoi-hoa-mo", "Hội hoa mơ", "Plum Blossom Fair" },
             { "fair.hoi-dieu", "Hội diều", "Kite Fair" },
             { "fair.hoi-tra-sen", "Hội trà sen", "Lotus Tea Fair" },

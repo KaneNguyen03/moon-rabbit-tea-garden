@@ -144,7 +144,7 @@ namespace VuonTra.Core.Tests
             screen.Refresh();
             Assert.IsTrue(screen.WelcomeCard.PillShown);
             Assert.IsFalse(screen.FirstWeek.PillShown, "never both");
-            Assert.AreEqual("Mừng bạn về · ngày 1/7", screen.WelcomeCard.PillText);
+            Assert.AreEqual("Mừng về · 1/7", screen.WelcomeCard.PillText);
             Assert.IsTrue(screen.WelcomeCard.PillBadge);
             var pill = (RectTransform)root.transform.Find("Canvas/Hud/WelcomeBack");
             var first = (RectTransform)root.transform.Find("Canvas/Hud/Newcomer");
@@ -164,11 +164,11 @@ namespace VuonTra.Core.Tests
             Press("Canvas/WelcomeBackCard/Card/Claim");
             Assert.AreEqual(jars + 1, s.MoonJars, "once a day");
             Assert.IsFalse(screen.WelcomeCard.PillBadge);
-            Assert.AreEqual("Mừng bạn về · ngày 1/7", screen.WelcomeCard.PillText);
+            Assert.AreEqual("Mừng về · 1/7", screen.WelcomeCard.PillText);
 
             today += 2;
             screen.Refresh();
-            Assert.AreEqual("Mừng bạn về · ngày 2/7", screen.WelcomeCard.PillText);
+            Assert.AreEqual("Mừng về · 2/7", screen.WelcomeCard.PillText);
             Assert.IsTrue(screen.WelcomeCard.PillBadge);
         }
 

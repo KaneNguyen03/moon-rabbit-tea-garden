@@ -8,7 +8,7 @@ namespace VuonTra.Game.UI
 {
     public sealed class FairView
     {
-        public const float CardWidth = 1010f, CardHeight = 1450f;
+        public const float CardWidth = 1010f, CardHeight = 1530f;
         public const float ChipX = 671f, ChipY = -154f, ChipWidth = 118f, ChipHeight = 52f;
         public const float TileWidth = 290f, TileHeight = 300f, TileStep = 310f;
         public const float ConfirmSeconds = 2f;
@@ -85,7 +85,7 @@ namespace VuonTra.Game.UI
             _chipText.resizeTextForBestFit = true;
             _chipText.resizeTextMinSize = UiKit.TextFloor;
             _chipText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
-            var twice = UiKit.Rect("Double", _chip).Place(1f, 1f, -4, 2, 44, 30);
+            var twice = UiKit.Rect("Double", _chip).Place(1f, 1f, -4, 2, 56, 40);
             twice.AddImage(catalog.Panel, Palette.Carrot, true);
             UiKit.Rect("Text", twice).Stretch(0, 0, 1, 1).AddText("×" + Fairs.WeekendTimes, UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _chipDouble = twice.gameObject;
@@ -125,10 +125,10 @@ namespace VuonTra.Game.UI
 
             for (int i = 0; i < _tiles.Length; i++) _tiles[i] = BuildTile(i);
 
-            _sources = Fit(UiKit.Rect("Sources", _card).Place(0.5f, 0f, 0, 200, 900, 76)
+            _sources = Fit(UiKit.Rect("Sources", _card).Place(0.5f, 0f, 0, 236, 940, 136)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
             _sources.horizontalOverflow = HorizontalWrapMode.Wrap;
-            _end = Fit(UiKit.Rect("End", _card).Place(0.5f, 0f, 0, 118, 900, 70)
+            _end = Fit(UiKit.Rect("End", _card).Place(0.5f, 0f, 0, 118, 940, 92)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
             _end.horizontalOverflow = HorizontalWrapMode.Wrap;
 

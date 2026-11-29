@@ -3807,7 +3807,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 874172900171784
-    m_Localized: "M\u1EEBng b\u1EA1n v\u1EC1 \xB7 ng\xE0y {0}/{1}"
+    m_Localized: "M\u1EEBng v\u1EC1 \u00B7 {0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 887708875481088

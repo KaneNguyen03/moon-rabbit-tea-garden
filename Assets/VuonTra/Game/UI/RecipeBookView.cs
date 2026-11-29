@@ -10,7 +10,7 @@ namespace VuonTra.Game.UI
     public sealed class RecipeBookView
     {
         const float CardHeight = 1500f;
-        const float RowHeight = 390f;
+        const float RowHeight = 430f;
         const float IconSize = 118f;
 
         sealed class Cell
@@ -60,11 +60,9 @@ namespace VuonTra.Game.UI
             closeButton.onClick.AddListener(() => { Sfx.Click(); Close(); });
             UiKit.Rect("Text", close).Stretch(0, 0, 1, 1).AddText("×", 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
 
-            _leaves = UiKit.Rect("Leaves", _card).Stretch(0, 1, 1, 1, 40, -176, 40, 116)
+            _leaves = UiKit.Rect("Leaves", _card).Stretch(0, 1, 1, 1, 40, -180, 40, 112)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleLeft);
-            _leaves.resizeTextForBestFit = true;
-            _leaves.resizeTextMinSize = UiKit.TextFloor;
-            _leaves.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
+            _leaves.OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
 
             var scrollRt = UiKit.Rect("Scroll", _card).Stretch(0, 0, 1, 1, 0, 40, 0, 196);
             scrollRt.AddTapCatcher();
@@ -110,13 +108,13 @@ namespace VuonTra.Game.UI
                 c.Icon.Show(data, d);
                 c.Icon.Root.anchorMin = c.Icon.Root.anchorMax = new Vector2(0.5f, 1f);
                 c.Icon.Root.anchoredPosition = new Vector2(0, -IconSize * 0.5f);
-                c.Name = UiKit.Rect("Name", cell).Stretch(0, 1, 1, 1, 4, -IconSize - 62, 4, IconSize + 4)
+                c.Name = UiKit.Rect("Name", cell).Stretch(0, 1, 1, 1, 4, -IconSize - 92, 4, IconSize + 4)
                     .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 c.Name.resizeTextForBestFit = true;
                 c.Name.resizeTextMinSize = UiKit.TextFloor;
                 c.Name.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
                 c.Name.verticalOverflow = VerticalWrapMode.Truncate;
-                c.Level = UiKit.Rect("Level", cell).Stretch(0, 1, 1, 1, 4, -IconSize - 98, 4, IconSize + 62)
+                c.Level = UiKit.Rect("Level", cell).Stretch(0, 1, 1, 1, 4, -IconSize - 138, 4, IconSize + 94)
                     .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
                 c.Level.resizeTextForBestFit = true;
                 c.Level.resizeTextMinSize = UiKit.TextFloor;

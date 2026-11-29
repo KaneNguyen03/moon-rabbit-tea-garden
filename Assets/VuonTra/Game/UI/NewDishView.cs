@@ -46,10 +46,10 @@ namespace VuonTra.Game.UI
             _sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -462, 780, 44)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
             _sub.FitOneLine(780, UiKit.TextFloor);
-            Text bonus = UiKit.Rect("Bonus", _card).Place(0.5f, 1f, 0, -514, 780, 44)
-                .AddText(L10n.T("dish.new.bonus"), UiKit.TextSmall, Palette.MossInk, TextAnchor.MiddleCenter, FontStyle.Bold);
-            bonus.FitOneLine(780, UiKit.TextFloor);
-            _more = UiKit.Rect("More", _card).Place(0.5f, 1f, 0, -560, 780, 40)
+            Text bonus = UiKit.Rect("Bonus", _card).Place(0.5f, 1f, 0, -534, 860, 88)
+                .AddText(L10n.T("dish.new.bonus"), UiKit.TextSmall, Palette.MossInk, TextAnchor.MiddleCenter, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextSmall);
+            bonus.lineSpacing = 0.9f;
+            _more = UiKit.Rect("More", _card).Place(0.5f, 1f, 0, -604, 780, 44)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
             _more.FitOneLine(780, UiKit.TextFloor);
 

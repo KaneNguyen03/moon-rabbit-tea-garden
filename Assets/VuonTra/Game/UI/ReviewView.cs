@@ -71,7 +71,7 @@ namespace VuonTra.Game.UI
             _input.placeholder = hint;
             _input.lineType = InputField.LineType.SingleLine;
             _input.characterLimit = FeedbackChars;
-            _note = UiKit.Rect("Note", feedback).Place(0.5f, 1f, 0, -310, 760, 44)
+            _note = UiKit.Rect("Note", feedback).Place(0.5f, 1f, 0, -330, 800, 88)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
             _note.resizeTextForBestFit = true;
             _note.resizeTextMinSize = UiKit.TextFloor;

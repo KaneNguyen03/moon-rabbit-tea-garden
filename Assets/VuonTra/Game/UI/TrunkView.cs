@@ -75,9 +75,9 @@ namespace VuonTra.Game.UI
 
             var purse = UiKit.Rect("Have", _card).Place(0.5f, 1f, 0, -214, 900, 56);
             if (catalog.GoldenCarrot != null) UiKit.Rect("Icon", purse).Place(0f, 0.5f, 24, 0, 44, 44).AddImage(catalog.GoldenCarrot, Color.white).preserveAspect = true;
-            _have = Fit(UiKit.Rect("Text", purse).Stretch(0, 0, 0.5f, 1, 58, 0, 0, 0)
+            _have = Fit(UiKit.Rect("Text", purse).Stretch(0, 0, 0.62f, 1, 58, 0, 0, 0)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold), UiKit.TextBody, 14);
-            _note = Fit(UiKit.Rect("Note", purse).Stretch(0.5f, 0, 1, 1, 10, 0, 0, 0)
+            _note = Fit(UiKit.Rect("Note", purse).Stretch(0.62f, 0, 1, 1, 10, 0, 0, 0)
                 .AddText("", UiKit.TextBody, Palette.MossInk, TextAnchor.MiddleRight, FontStyle.Bold), UiKit.TextBody, 12);
 
             var grid = UiKit.Rect("Goods", _card).Stretch(0, 0, 1, 1, 0, 40, 0, 260);
@@ -89,7 +89,7 @@ namespace VuonTra.Game.UI
             if (catalog.ShopProp != null) TrunkArt(UiKit.Rect("Art", closed).Place(0.5f, 0.5f, 0, 170, 340, 340), catalog);
             Fit(UiKit.Rect("Title", closed).Place(0.5f, 0.5f, 0, -60, 860, 70)
                 .AddText(L10n.T("trunk.closed.title"), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextTitle, 18);
-            _closedSub = Fit(UiKit.Rect("Sub", closed).Place(0.5f, 0.5f, 0, -170, 860, 120)
+            _closedSub = Fit(UiKit.Rect("Sub", closed).Place(0.5f, 0.5f, 0, -186, 900, 150)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextBody, 14);
             _closedSub.horizontalOverflow = HorizontalWrapMode.Wrap;
 
