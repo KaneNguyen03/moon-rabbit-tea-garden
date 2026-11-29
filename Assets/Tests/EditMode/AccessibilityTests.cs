@@ -629,6 +629,7 @@ namespace VuonTra.Core.Tests
         }
 
         [Category("Slow")]
+        [Timeout(600000)]
         [Test]
         public void No_Decoration_On_Any_Tile_By_A_Station_Covers_Its_Level_Plate_Or_Its_Pad()
         {
@@ -692,6 +693,7 @@ namespace VuonTra.Core.Tests
         }
 
         [Category("Slow")]
+        [Timeout(600000)]
         [Test]
         public void After_Any_Station_Move_The_Arranging_Mode_Takes_No_Two_Station_Plates_Overlap()
         {
@@ -815,6 +817,7 @@ namespace VuonTra.Core.Tests
         }
 
         [Category("Slow")]
+        [Timeout(600000)]
         [Test]
         public void No_Decoration_On_Any_Droppable_Tile_Or_Spot_Covers_The_Jar_The_Basket_Or_The_Mortar_s_Plate()
         {

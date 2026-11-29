@@ -22,9 +22,14 @@ RULES = [
      r"|\bcatch\s*(\([^)]*\))?\s*\{\s*\}|#pragma\s+warning\s+disable|\bSuppressMessage\b"),
 ]
 
+SLOW_SCOPE = "Assets/Tests/*.cs"
+SLOW_TIMEOUT_MS = 600000
+MODIFIERS = r"(?:(?:public|internal|private|protected|sealed|static|partial|abstract|unsafe|new)\s+)*"
+
 HINT = ("Fix the cause instead of working around it: remove the comment, drive motion from an Animator or DOTween, "
-        "wire references through [SerializeField] or events, and replace the deferred or swallowed call with the real "
-        "ordering. The baseline only goes down (tools/conventions.py --lower); raising it needs the owner's review.")
+        "wire references through [SerializeField] or events, replace the deferred or swallowed call with the real "
+        f"ordering, and give every [Category(\"Slow\")] test a [Timeout({SLOW_TIMEOUT_MS})] or longer on the test or "
+        "its class in the same file, since NUnit stops it at 180 s otherwise. The baseline only goes down (tools/conventions.py --lower); raising it needs the owner's review.")
 
 
 class Fatal(Exception):
@@ -38,7 +43,15 @@ def git(*args, check=True):
     return result
 
 
-def split_code(text):
+def blank_literal(content):
+    return '""'
+
+
+def keep_words(content):
+    return '"' + re.sub(r"\W", " ", content) + '"'
+
+
+def split_code(text, literal=blank_literal):
     code = []
     comments = 0
     i, n = 0, len(text)
@@ -81,12 +94,82 @@ def split_code(text):
                     break
                 else:
                     j += 1
-            code.append('""')
+            code.append(literal(text[text.index('"', i) + 1:j]))
             i = j + 1
         else:
             code.append(c)
             i += 1
     return "".join(code), comments
+
+
+def matching(code, i, opening, closing):
+    depth = 0
+    for j in range(i, len(code)):
+        if code[j] == opening:
+            depth += 1
+        elif code[j] == closing:
+            depth -= 1
+            if depth == 0:
+                return j
+    return len(code) - 1
+
+
+def attribute_runs(code):
+    runs = []
+    i = code.find("[")
+    while i >= 0:
+        before = i - 1
+        while before >= 0 and code[before].isspace():
+            before -= 1
+        if before >= 0 and code[before] not in "{};":
+            i = code.find("[", i + 1)
+            continue
+        sections = []
+        end = i
+        while end < len(code) and code[end] == "[":
+            close = matching(code, end, "[", "]")
+            sections.append(code[end:close + 1])
+            end = close + 1
+            while end < len(code) and code[end].isspace():
+                end += 1
+        runs.append((" ".join(sections), end))
+        i = code.find("[", end)
+    return runs
+
+
+def timeout_of(attributes):
+    values = [int(v.replace("_", "")) for v in re.findall(r"\bTimeout\s*\(\s*([\d_]+)\s*\)", attributes)]
+    return max(values) if values else None
+
+
+def class_at(code, declaration):
+    return re.compile(MODIFIERS + r"(class)\b").match(code, declaration)
+
+
+def slow_tests_without_timeout(code):
+    classes = []
+    for match in re.finditer(r"\bclass\s+[A-Za-z_]\w*", code):
+        body = code.find("{", match.end())
+        if body >= 0:
+            classes.append((match.start(), body, matching(code, body, "{", "}")))
+    runs = attribute_runs(code)
+    class_timeouts = {}
+    for attributes, declaration in runs:
+        head = class_at(code, declaration)
+        if head:
+            class_timeouts[head.start(1)] = timeout_of(attributes)
+    hits = 0
+    for attributes, declaration in runs:
+        if not re.search(r'\bCategory\s*\(\s*"Slow"\s*\)', attributes):
+            continue
+        timeout = timeout_of(attributes)
+        if timeout is None and not class_at(code, declaration):
+            enclosing = [c for c in classes if c[1] < declaration < c[2]]
+            if enclosing:
+                timeout = class_timeouts.get(max(enclosing)[0])
+        if timeout is None or timeout < SLOW_TIMEOUT_MS:
+            hits += 1
+    return hits
 
 
 def count(path, text):
@@ -99,6 +182,10 @@ def count(path, text):
             hits = len(re.findall(pattern, code))
             if hits:
                 counts[rule] = hits
+    if fnmatch.fnmatchcase(path, SLOW_SCOPE):
+        hits = slow_tests_without_timeout(split_code(text, keep_words)[0])
+        if hits:
+            counts["slow-test-without-timeout"] = hits
     return counts
 
 
