@@ -115,6 +115,7 @@ namespace VuonTra.Core.Tests
         [Test]
         public void Every_Lantern_Pours_A_Warm_Pool_Of_Light_On_The_Grass_Below_What_Stands()
         {
+            OverlaysAt(22.0, false);
             Transform world = Canvas.Find("Garden/Content");
             var pools = world.GetComponentsInChildren<Image>(true).Where(i => i.name == "LanternPool").ToList();
             var standing = world.GetComponentsInChildren<Image>(true)
@@ -135,6 +136,7 @@ namespace VuonTra.Core.Tests
         [Test]
         public void Every_Stone_Lantern_Of_The_Forest_Rim_Stands_In_Its_Own_Pool_Of_Light()
         {
+            OverlaysAt(22.0, false);
             Transform world = Canvas.Find("Garden/Content");
             var rim = world.GetComponentsInChildren<Image>(true).Where(i => i.transform.parent == world && i.name == "Rim Lantern").ToList();
             var pools = world.GetComponentsInChildren<Image>(true).Where(i => i.name == "LanternPool").ToList();
@@ -147,6 +149,79 @@ namespace VuonTra.Core.Tests
                 Assert.AreEqual(300f, pool.rectTransform.sizeDelta.x, 1e-3f, "the size of the other stone lanterns' pools");
                 Assert.AreEqual(SceneOverlays.LanternPoolAlpha * lantern.color.a, pool.color.a, 1e-4f, "it fades with its lantern");
             }
+        }
+
+        List<Image> Named(string name) => Canvas.Find("Garden/Content").GetComponentsInChildren<Image>(true).Where(i => i.name == name).ToList();
+
+        List<float> PoolLevels()
+        {
+            Transform world = Canvas.Find("Garden/Content");
+            var rim = world.GetComponentsInChildren<Image>(true).Where(i => i.transform.parent == world && i.name == "Rim Lantern").ToList();
+            var levels = new List<float>();
+            foreach (Image pool in Named("LanternPool"))
+            {
+                Vector2 at = pool.rectTransform.anchoredPosition;
+                Image lantern = rim.FirstOrDefault(l => Vector2.Distance(l.rectTransform.anchoredPosition, at) < 1f);
+                float shown = lantern != null ? lantern.color.a : 1f;
+                if (shown > 0.01f) levels.Add(pool.color.a / (SceneOverlays.LanternPoolAlpha * shown));
+            }
+            return levels;
+        }
+
+        [TestCase(12.0)]
+        [TestCase(17.0)]
+        [TestCase(19.0)]
+        [TestCase(6.0)]
+        public void Every_Lamp_Glows_And_Pools_As_Brightly_As_The_Hour_Asks(double hour)
+        {
+            OverlaysAt(hour, false);
+            List<float> glows = Named("LanternGlow").Select(g => g.color.a / GardenScreen.LanternGlowAlpha).ToList();
+            List<float> pools = PoolLevels();
+            Assert.Greater(glows.Count, 0);
+            Assert.Greater(pools.Count, glows.Count, "stone lamps pool light too");
+            int lamps = Named("LanternPool").Count;
+            float low = Enumerable.Range(0, lamps).Min(k => (float)Daylight.LampAt(hour, k));
+            float high = Enumerable.Range(0, lamps).Max(k => (float)Daylight.LampAt(hour, k));
+            foreach (float level in glows.Concat(pools))
+            {
+                Assert.GreaterOrEqual(level, low - 1e-3f, "at " + hour);
+                Assert.LessOrEqual(level, high + 1e-3f, "at " + hour);
+            }
+            foreach (float glow in glows)
+                Assert.IsTrue(pools.Any(p => Mathf.Abs(p - glow) < 1e-3f), "a lantern's glow and its pool burn alike: " + glow);
+            if (hour == 12.0) Assert.AreEqual(0.25f, high, 1e-6f, "by day every lamp burns low but stays lit");
+            if (hour == 19.0) Assert.AreEqual(1f, low, 1e-6f, "by night every lamp burns full");
+            if (hour == 17.0 || hour == 6.0) Assert.Greater(glows.Concat(pools).Distinct().Count(), 1, "the lamps light one by one");
+        }
+
+        [Test]
+        public void Under_Reduced_Motion_The_Lamps_Keep_The_Hours_Brightness_And_Only_The_Flicker_Goes()
+        {
+            OverlaysAt(17.0, false);
+            Image glow = Named("LanternGlow")[0];
+            float steady = glow.color.a;
+            List<float> pools = Named("LanternPool").Select(p => p.color.a).ToList();
+            Assert.Less(steady, GardenScreen.LanternGlowAlpha, "at five the lamp is not yet full");
+            Assert.Greater(steady, 0.25f * GardenScreen.LanternGlowAlpha, "but brighter than by day");
+            screen.Advance(0.3f);
+            Assert.AreEqual(steady, glow.color.a, 1e-6f, "still: no flicker");
+
+            Motion.SetReduced(false);
+            float least = 1f, most = 0f;
+            for (int k = 0; k < 60; k++)
+            {
+                screen.Advance(0.1f);
+                least = Mathf.Min(least, glow.color.a);
+                most = Mathf.Max(most, glow.color.a);
+            }
+            Assert.Greater(most - least, 0.01f, "with motion the lamp flickers");
+            Assert.LessOrEqual(most, steady + 1e-4f, "around the hour's brightness");
+            Assert.GreaterOrEqual(least, 0.7f * steady);
+            CollectionAssert.AreEqual(pools, Named("LanternPool").Select(p => p.color.a).ToList(), "the pools on the grass never flicker");
+
+            Motion.SetReduced(true);
+            screen.Advance(0.1f);
+            Assert.AreEqual(steady, glow.color.a, 1e-6f);
         }
 
         List<Image> FlatGround()

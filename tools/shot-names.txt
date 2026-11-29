@@ -138,6 +138,15 @@ guidance	62-hoang-hon-17h
 guidance	62-hoang-hon
 guidance	62-binh-minh
 guidance	62-binh-minh-7h
+guidance	270-den-1200
+guidance	270-den-1500
+guidance	270-den-1700
+guidance	270-den-1730
+guidance	270-den-1800
+guidance	270-den-1900
+guidance	270-den-0530
+guidance	270-den-0600
+guidance	270-den-0700
 guidance	62-mua-ngay
 guidance	62-mua-dem
 guidance	62-mua-giam-chuyen-dong

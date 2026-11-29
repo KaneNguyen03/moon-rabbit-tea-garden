@@ -4598,6 +4598,8 @@ namespace VuonTra.Core.Tests
         [Test]
         public void The_Scenery_Sways_Between_Fixed_Bounds_And_Holds_Still_Under_Reduced_Motion()
         {
+            screen.ClockHours = () => 22.0;
+            screen.Refresh();
             Transform world = root.transform.Find("Canvas/Garden/Content"), canopy = root.transform.Find("Canvas/Garden/Canopy");
             Transform tree = canopy.Find("Tree"), lantern = world.Find("Lantern"), glow = world.Find("LanternGlow"), ripple = world.Find("Ripple");
             Assert.IsNotNull(tree); Assert.IsNotNull(lantern); Assert.IsNotNull(ripple);

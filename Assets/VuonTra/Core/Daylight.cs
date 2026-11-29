@@ -38,6 +38,29 @@ namespace VuonTra.Core
             }
         }
 
+        public const double LampLow = 0.25;
+        public const double LampRiseStart = 16, LampRiseEnd = 18.5, LampFallStart = 5.5, LampFallEnd = 7.5;
+        public const double LampStagger = 20d / 60d;
+        const double GoldenFraction = 0.6180339887498949;
+
+        public static double LampDelay(int lamp)
+        {
+            double spread = lamp * GoldenFraction;
+            return (spread - Math.Floor(spread)) * LampStagger;
+        }
+
+        public static double LampAt(double hour, int lamp)
+        {
+            hour = Wrap(hour - LampDelay(lamp));
+            if (hour >= LampRiseStart && hour < LampRiseEnd)
+                return LampLow + (1d - LampLow) * Smooth((hour - LampRiseStart) / (LampRiseEnd - LampRiseStart));
+            if (hour >= LampFallStart && hour < LampFallEnd)
+                return 1d - (1d - LampLow) * Smooth((hour - LampFallStart) / (LampFallEnd - LampFallStart));
+            return hour >= LampFallEnd && hour < LampRiseStart ? LampLow : 1d;
+        }
+
+        static double Smooth(double t) => t * t * (3d - 2d * t);
+
         public static int FirefliesAt(double hour, int all)
         {
             switch (PhaseAt(hour))
