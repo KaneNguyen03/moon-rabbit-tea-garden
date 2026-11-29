@@ -1,5 +1,7 @@
 # Sprint 001 — 2026-11-26 đến 2026-12-03
 
+> **Đóng sớm** (ghi 2026-11-28, #218; sprint 002 bắt đầu 30/11): 1/5 story xong (story-145). story-146 dừng chờ hình và quyết định tách; 147–149 sang [sprint 002](sprint-002.md) ở phần Carryover. Phần lớn việc trong tuần chạy ngoài sprint; từ sprint 002 mọi issue nhận làm có story.
+
 > Gate PR-SPRINT: bỏ qua (review mode `lean`). QA plan: `/qa-plan sprint` chạy trước khi bắt đầu story 146 (QA D được giao ngay khi plan này được ghi).
 
 ## Sprint Goal

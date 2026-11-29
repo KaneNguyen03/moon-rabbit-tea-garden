@@ -54,7 +54,7 @@ art-director và technical-artist không được gọi (chế độ `solo`): sp
 
 **Art Bible Anchors:** §3 khối tròn; §4 xanh đậm, hoa Blush; §8 pivot chân, không vẽ bóng.
 
-**Generation Prompt:** "a sheet of 4 items, 2x2, storybook watercolor, thin purple ink outlines #3A2A4D, flat #2E5E49 background, same scale: (1) a round three-cluster tree with a short brown trunk; (2) a variant of the same tree; (3) a low round bush with a few small pink flowers; (4) a variant bush without flowers. No ground shadow, no text."
+**Generation Prompt:** "a sheet of 4 items, 2x2, storybook watercolor, thin warm brown-plum ink outlines #7E3F3C, flat #2E5E49 background, same scale: (1) a round three-cluster tree with a short brown trunk; (2) a variant of the same tree; (3) a low round bush with a few small pink flowers; (4) a variant bush without flowers. No ground shadow, no text."
 
 **Status:** Needed
 
