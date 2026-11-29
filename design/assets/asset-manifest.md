@@ -82,3 +82,32 @@ Mọi hình 2.5D mới (`docs/anh/asset-spec/`) sinh bằng các tệp dưới, 
 | TRAM-01 | `tram-am-tra_B_141003.png` | 448 px (1,0 thỏ) | PASS 3,0 px, phủ 78 % | APPROVED | bếp do Qwen thêm |
 | DEN-02 | `den-da_B_143001_recolour_75003.png` | 360 px (0,8 thỏ) | PASS 2,98 px, phủ 94 % | REJECTED (vân nứt, `quy-trinh.md` §3) | đá đổi màu bằng Qwen có mặt nạ; vẽ lại ở pha 2 |
 | CN-01 | `cay_B_142109_xanh.png` | 1256 px (2,8 thỏ) | PASS 4,0 px, phủ 73 % | APPROVED | tán đổi màu bằng script |
+
+## Hình pha 1 (lát mẫu, chưa nhập vào `Assets/`)
+
+Ảnh, `.txt` (chuỗi bước, seed), workflow (`docs/anh/pha1/buoc/`) và kết quả cổng nét nằm cạnh nhau ở `docs/anh/pha1/chon/`. Clip ở `docs/anh/pha1/clip/`. Người duyệt: chủ dự án (pha 1, 29/11). Gate: `docs/anh/qa/pha1/README.md`.
+
+Nguồn: AI sinh, theo các mô hình ở bảng trên:
+- hình đứng: SDXL + LoRA + IP-Adapter, rồi Qwen-Image-Edit thin trace, cắt bằng BiRefNet;
+- hình nằm đất và ô lặp: SDXL img2img trên khối màu dựng bằng script, không Qwen;
+- clip: Wan 2.2 I2V 14B + lightx2v.
+
+Mọi bước sửa bằng script nằm ở `docs/anh/pha1/scripts/`.
+
+| Mã | Tệp | Cỡ | Seed | Cổng nét | visual-critic-gate | Ghi chú |
+|---|---|---|---|---|---|---|
+| TRAM-01 nắp đóng | `prop_am-tra.png` | 340×452 (1,0 thỏ) | SDXL 141003, Qwen 74001 (pha 0) | PASS 2,99 px, phủ 77 % | APPROVED | ảnh pha 0 đặt vào khung chung ba trạng thái |
+| TRAM-01 nắp mở | `prop_am-tra_mo.png` | 340×452 | Qwen 76002 | PASS 2,99 px, phủ 76 % | APPROVED | Qwen sửa từ 141003 |
+| TRAM-01 đang ngâm | `prop_am-tra_ngam.png` | 340×452 | Qwen 76003 | PASS 2,99 px, phủ 76 % | APPROVED | than chưa tách lớp tự sáng (#146) |
+| DE-03 | `pad_vong-da.png` | 576×576 (tròn 552) | SDXL 155003 | không có Qwen | APPROVED | nét mép vẽ bằng script |
+| DAT-01 | `bg_grass.png` | 1024×1024 | SDXL 153003, inpaint 153503 | không có Qwen | APPROVED (lượt 2) | thay `Art/Ground/bg_grass.png` |
+| DAT-02 | `bg_vach-dao.png` | 2048×256 | SDXL 154012, inpaint 154512 | không có Qwen | APPROVED | |
+| DAT-05 | `loi_thang.png` | 300×200 | SDXL 156002, inpaint 156502 | không có Qwen | APPROVED (lượt 2) | |
+| DAT-06 | `loi_cong.png` | 300×300 | từ DAT-05 | không có Qwen | APPROVED (lượt 2) | ánh xạ cực của DAT-05 |
+| DEN-01 lớp tắt | `decor_lantern.png` | 204×672 (1,5 thỏ) | SDXL img2img 151022, Qwen 74001 | PASS 3,0 px, phủ 74 % | APPROVED (lượt 2) | giấy đổi màu bằng script |
+| DEN-01 lớp sáng | `decor_lantern_sang.png` | 204×672 | Qwen 77002 | ảnh Qwen PASS 4,0 px; ảnh ghép PASS 4,01 px | APPROVED | lớp cộng màu, chỉ có giấy |
+| CN-01 | `decor_tree.png` | 836×1256 (2,8 thỏ) | pha 0 142109 | PASS 4,0 px, phủ 73 % | APPROVED (pha 0) | dòng pha 0 ở trên |
+| CN-02 | `decor_bush.png` | 436×360 (0,8 thỏ) | Qwen 78005 (sửa từ cây 142109) | PASS 3,98 px, phủ 89 % | APPROVED | tán đổi màu bằng script; nhiều hoa hơn spec |
+| THO-10 | `clip/THO-10_tho-b_tho/` | 12 khung 164×264, 12 fps | Wan 94003 (đã duyệt 29/11) | | APPROVED | 256 px mỗi thỏ |
+| THO-11 ấm trà | `clip/THO-11_am-tra/` | 16 khung 416×312, 12 fps | Wan 98001 | | APPROVED (lượt 2) | khung có cả trạm và chén; 16 khung vượt 10–12 của `tho.md` |
+| DEN-02 | `decor_den-da.png` | 384×360 | pha 0 143001 + 75003 | PASS 2,98 px | REJECTED (pha 0) | chỉ lấp bảng lát mẫu; #146 không nhập |

@@ -1,0 +1,14 @@
+asset: bui
+spec: CN-02
+step: Qwen-Image-Edit-2511 content edit from the approved, traced pha 0 tree (142109 before its scripted recolour): canopy into a low bush, edit sentence + the mandatory Qwen sentence
+source: 13-pha0-ab/r3/green/B/cay/cay_B_142109.png
+qwen_seed: 78005
+size: (1024, 1024)
+steps: 4
+cfg: 1
+sampler: euler simple
+shift: 3
+prompt: Turn this tree into one small low round flowering garden bush in exactly the same painting style: no trunk and no branches showing, just one chubby rounded mound made of the same soft clusters of leaves, a little wider than tall, sitting directly on the ground, lit from the upper left, with a few tiny blush pink and cream flowers dotted on it. Leave plenty of empty background around it. Keep exactly this painting: same shapes, same soft watercolor texture and paper grain, same colours, same thin warm brown-plum ink line that is slightly broken in places, never a thick sticker outline, no white border. Plain flat muted dark green #2E5E49 background, nothing else, no shadow.
+cut: BiRefNet General
+seconds: 19.8
+time: 2026-11-29 16:43:42
