@@ -1,0 +1,51 @@
+{
+  "clip": "idle_14b_94003_length33",
+  "frames_generated": 33,
+  "frames_kept": 12,
+  "loop_mode": "full",
+  "loop_end_frame": 32,
+  "fps": 12,
+  "loop_seconds": 1.0,
+  "picked_indices": [
+    0,
+    3,
+    5,
+    8,
+    11,
+    13,
+    16,
+    19,
+    21,
+    24,
+    27,
+    29
+  ],
+  "seam_first_vs_last_mean_abs_diff": 2.95,
+  "mean_step_diff": 1.22,
+  "max_step_diff": 3.53,
+  "sprite_size": [
+    253,
+    413
+  ],
+  "rest_rabbit_height_px": 401,
+  "game_scale": 0.292,
+  "rabbit_mean_rgb_first": [
+    231.3,
+    207.1,
+    191.8
+  ],
+  "rabbit_mean_rgb_range": [
+    3.7,
+    4.8,
+    4.3
+  ],
+  "ink_fraction_range": [
+    0.0567,
+    0.0685
+  ],
+  "silhouette_iou_consecutive_min": 0.883,
+  "soft_edge_ratio_range": [
+    0.0376,
+    0.0399
+  ]
+}

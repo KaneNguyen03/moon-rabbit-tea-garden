@@ -1,0 +1,12 @@
+asset: de-da
+spec: DE-03 (docs/anh/asset-spec/de-va-o-dat.md)
+step: SDXL img2img on a scripted blockout (_tmp/blockout_de-da.png, denoise 0.6), base 1.0 + watercolor_v1_sdxl 0.75 + IP-Adapter Plus ViT-H style transfer precise 0.5 from 40% of the steps
+seed: 155003
+size: (1024, 1024)
+steps: 32
+cfg: 6
+sampler: dpmpp_2m karras
+positive: (one round ground pad made of flat rounded cool grey flagstones with a faint violet tint fitted in a circle:1.3), soft moss green in the gaps between the stones, (a perfect circle:1.2), mid value: clearly darker than cream and clearly lighter than night, seen straight from above, top-down orthographic, no perspective, a perfect circle stays a circle, (plain flat muted green #3D8369 background:1.3), nothing else, hand-painted watercolor and gouache storybook illustration on textured paper, soft wet-on-wet washes, visible paper grain inside the shapes, matte unvarnished paint, soft painterly shading for volume, 2-3 gentle value steps, light from the upper left, chubby rounded huggable shapes, no sharp corners, muted warm colours, cozy children's book
+negative: thick outline, uniform outline, black outline, dark purple outline, sticker, sticker border, white border, die-cut, clip art, flat vector, icon style, cel shading, (glossy, shiny, specular highlights, reflections, porcelain shine, glazed shine, varnish:1.3), gradient sticker, 3d render, photo, realistic, pixel art, neon, oversaturated, ground shadow, cast shadow, drop shadow, puddle, steam, smoke, sparkles, glow halo, falling leaves, scenery, landscape, background painting, frame, border, text, letters, watermark, signature, cropped, multiple objects, blurry, muddy, dirty colours, table, shelf, wall, floor, plinth, pedestal, paper edge, hills, sky, animal, rabbit, cream colored object, ellipse, perspective, three-quarter view, objects on top, bright white stones, high contrast, (olive, khaki, green stone, brown stone:1.2)
+seconds: 11.1
+time: 2026-11-29 16:54:04

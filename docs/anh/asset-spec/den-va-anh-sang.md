@@ -20,6 +20,14 @@ Chuẩn: art bible mục 10, 17. Issue: #147 (ánh sáng và bóng 2.5D), #168 (
 
 Lớp sáng: Qwen trên ảnh đã duyệt "make only the paper lantern glow softly warm from inside, cream centre to #FFC866 edge, no light rays, no halo outside the paper" rồi tách phần giấy bằng hiệu ảnh (✅ script).
 
+**Pha 1** (`docs/anh/pha1/`). SDXL txt2img không ra đèn này: 12/12 ảnh ra đèn bão kim loại, hoặc quả cầu treo trên cành. Cách làm được:
+- **Khối màu trước:** script vẽ cột cong và quả giấy (`docs/anh/pha1/scripts/blockout.py`).
+- **SDXL img2img** denoise 0,7, nội dung đi trước, khung 896×1536: `(a tall slender warm plum-brown wooden garden post bent at the top into a small hook like a shepherd's crook:1.35), (one round soft paper lantern, a chubby paper ball lantern, hanging on a short cord from the hook:1.3), pale warm cream paper with soft honey-beige shading and thin bamboo ribs, a tiny crescent moon painted on the paper, (the lantern unlit:1.2), the post stands straight up directly on the ground`.
+- Âm thêm: `(metal lantern, oil lamp, hurricane lamp, glass, iron, brass, cage lantern, pagoda lantern, roof:1.3), tree, branch`.
+- **Qwen trace** trên ảnh img2img: 2/3 seed qua cổng.
+- **Giấy đổi màu bằng script** về `#FFF4E0` → `#F2D8A8`, giữ nét (`recolour_paper.py`): giấy SDXL có mảng hồng.
+- **Lớp sáng:** Qwen (câu `LIT` trong `pha1.py`) rồi ghép khớp khung giấy, vì Qwen dịch giấy vài điểm ảnh (`layers.py`). Ảnh chọn 151022 + 77002.
+
 ## DEN-02 — Đèn đá
 
 | | |

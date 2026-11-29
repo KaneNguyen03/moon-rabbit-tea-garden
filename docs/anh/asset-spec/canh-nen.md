@@ -37,6 +37,17 @@ Trace ở chính khung SDXL 896×1536 (gần cỡ Qwen quen, khoảng 1,4 MP) ch
 - Đã thử đổi màu tán bằng Qwen có mặt nạ: Qwen vẽ thêm viền xám quanh tán, 5/5 ảnh hỏng cổng vì viền sticker. Không dùng.
 - Pha 0 lượt 3: ảnh chọn 142109, sau đổi màu tán (88, 119, 94), thân (108, 91, 79). Nét 4,0 px, phủ 73 %. Gate APPROVED.
 
+**CN-02, sau pha 1** (`docs/anh/pha1/`). SDXL không ra bụi:
+- txt2img ra sen đá, cây, hay khối phẳng;
+- img2img trên khối màu ra khối nhẵn không lá.
+
+Cách làm được: Qwen sửa từ cây CN-01 đã trace (pha 0 142109, trước khi đổi màu tán):
+- câu: `Turn this tree into one small low round flowering garden bush in exactly the same painting style: no trunk and no branches showing, just one chubby rounded mound made of the same soft clusters of leaves, a little wider than tall, sitting directly on the ground, lit from the upper left, with a few tiny blush pink and cream flowers dotted on it. Leave plenty of empty background around it.` cộng câu bắt buộc;
+- 2/6 seed qua cổng;
+- tán đổi màu bằng `recolour_script.py` như cây (giờ không đụng cánh hoa).
+
+Ảnh chọn seed 78005. Biến thể `_b`, `_c` ở pha 2 làm cùng cách với seed khác.
+
 ## CN-20 … CN-22 — Viền rừng ba lớp (phía sau đảo)
 
 | Mã | Lớp | Cỡ | Màu | Ghi chú |

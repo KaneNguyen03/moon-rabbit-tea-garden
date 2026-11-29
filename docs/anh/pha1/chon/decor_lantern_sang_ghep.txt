@@ -1,0 +1,1 @@
+DEN-01 lớp tắt + giấy sáng ghép, chỉ để chấm cổng nét và xem trước; trong game dùng decor_lantern.png + decor_lantern_sang.png
