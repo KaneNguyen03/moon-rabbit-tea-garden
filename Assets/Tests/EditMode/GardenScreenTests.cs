@@ -5096,7 +5096,7 @@ namespace VuonTra.Core.Tests
             Transform world = root.transform.Find("Canvas/Garden/Content");
             int planters = CountNamed(world, "Planter");
             Assert.GreaterOrEqual(planters, 4, "a planter by most stations");
-            Assert.GreaterOrEqual(CountNamed(world, "StoneLantern"), 1, "a stone lantern by the resting corner");
+            Assert.GreaterOrEqual(CountNamed(world.Find("Stone Lanterns/Cluster 0"), "StoneLantern"), 1, "a stone lantern at the lawn's lower edge");
             for (int k = 0; k < world.childCount; k++)
             {
                 Transform child = world.GetChild(k);

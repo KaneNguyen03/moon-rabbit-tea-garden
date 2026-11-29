@@ -859,7 +859,7 @@ namespace VuonTra.Game.UI
         void CenterOn(Vector2 point)
         {
             _glideRun++;
-            _street.anchoredPosition = ClampView(new Vector2(ScreenW / 2f, ScreenH * 0.6f) - point * _zoom, _zoom);
+            _street.anchoredPosition = ClampView(new Vector2(ScreenW / 2f, ScreenH * CentredAt) - point * _zoom, _zoom);
         }
 
         /// <summary>The grass follows the drag, the walkers walk, and ingredients travel to where they are used.</summary>
@@ -1479,6 +1479,7 @@ namespace VuonTra.Game.UI
                 actor.Root.Place(0f, 0f, spot.x, spot.y, 440, 360);
                 actor.BaseScale = StationSize(i);
                 actor.Root.localScale = Vector3.one * StationSize(i);
+                actor.ShareFloor(PadScale / StationSize(i));
                 actor.SyncFront();
                 // Every station's level reads at the same size, clear of the rabbit's feet and the prop, and whole in the opening view.
                 actor.PlacePlate(PlateScale / StationSize(i), new Vector2(PlateNudge(spot, StationSize(i)) / StationSize(i), -26f));
@@ -1701,12 +1702,13 @@ namespace VuonTra.Game.UI
             }
             // What must be read stays over the mist's thick edge (#16): the firefly jar, whose plate reaches to the lawn's left
             // end, and every station's front (its level plate) and the sign.
+            RaiseStoneLanterns();
             if (_jarProp != null) _jarProp.SetAsLastSibling();
             foreach (StationActorView actor in _actors) actor.Front.SetAsLastSibling();
             if (_forestSign != null) _forestSign.SetAsLastSibling();
 
             BuildFireflies(catalog);
-            CenterOn(StationSpot(0));
+            CenterOn(OpeningSpot);
             // Behind the title the garden shows its moon pond; starting the game glides down from there.
             _street.anchoredPosition = ClampView(new Vector2(ScreenW / 2f, ScreenH * 0.5f) - PondSpot * _zoom, _zoom);
 
@@ -2874,11 +2876,11 @@ namespace VuonTra.Game.UI
         /// <summary>How long a piece of the rim takes to step back when new land opens: it fades out, and in again further off.</summary>
         public const float RimStep = 0.6f;
 
-        /// <summary>One piece of the forest rim: a tree, a sapling, a clump of mushrooms, a bush, stones or a stone lantern.</summary>
+        /// <summary>One piece of the forest rim: a tree, a sapling, a clump of mushrooms, a bush or stones.</summary>
         sealed class RimPiece
         {
-            public RectTransform Art, Shade, Pool;
-            public Image Image, ShadeImage, PoolImage;
+            public RectTransform Art, Shade;
+            public Image Image, ShadeImage;
             /// <summary>Where its foot stands up the lawn, its size, which side (-1 left, +1 right), and how far behind the edge line its row stands.</summary>
             public float Y, Width, Height, Depth, ShadeAlpha;
             public int Side;
@@ -2985,11 +2987,6 @@ namespace VuonTra.Game.UI
             {
                 p.Shade.anchoredPosition = new Vector2(x + 6f, p.Y + 4f);
                 p.ShadeImage.color = Palette.Alpha(p.ShadeImage.color, p.ShadeAlpha * alpha);
-            }
-            if (p.Pool != null)
-            {
-                p.Pool.anchoredPosition = new Vector2(x, p.Y);
-                p.PoolImage.color = Palette.Alpha(p.PoolImage.color, SceneOverlays.LanternPoolAlpha * alpha);
             }
         }
 
@@ -3189,13 +3186,12 @@ namespace VuonTra.Game.UI
             // The rim stands on the ground with the lawn whose end it marks (the horizontal garden): it does not drift with the far wood.
             Transform rimParent = _street;
             List<KeyValuePair<float, Transform>> rimInto = standing;
-            const int RimTree = 0, RimSapling = 1, RimMushrooms = 2, RimBush = 3, RimStones = 4, RimLantern = 5;
+            const int RimTree = 0, RimSapling = 1, RimMushrooms = 2, RimBush = 3, RimStones = 4;
             Sprite RimSprite(int template)
             {
-                if (template == RimLantern && catalog.StoneLantern == null) template = RimBush;
-                return template == RimLantern ? catalog.StoneLantern : d[template == RimTree || template == RimSapling ? Tree : template == RimMushrooms ? Mushrooms : template == RimBush ? Bush : Stones];
+                return d[template == RimTree || template == RimSapling ? Tree : template == RimMushrooms ? Mushrooms : template == RimBush ? Bush : Stones];
             }
-            float[] rimLow = { 380f, 230f, 92f, 130f, 74f, 150f / DecorScale }, rimHigh = { 460f, 280f, 110f, 150f, 86f, 150f / DecorScale };
+            float[] rimLow = { 380f, 230f, 92f, 130f, 74f }, rimHigh = { 460f, 280f, 110f, 150f, 86f };
             float RimHeight(int template, float seed) => Mathf.Lerp(rimLow[template], rimHigh[template], Hash(seed)) * DecorScale;
             void AddRim(int template, int side, float y, float depth, float seed)
             {
@@ -3207,17 +3203,11 @@ namespace VuonTra.Game.UI
             RimPiece MakeRim(int template, int side, float y, float depth, float seed, string prefix)
             {
                 Sprite sprite = RimSprite(template);
-                if (template == RimLantern && catalog.StoneLantern == null) template = RimBush;
                 if (sprite == null) return null;
-                string[] names = { "Tree", "Sapling", "Mushrooms", "Bush", "Stones", "Lantern" };
+                string[] names = { "Tree", "Sapling", "Mushrooms", "Bush", "Stones" };
                 float height = RimHeight(template, seed);
                 float width = height * sprite.rect.width / sprite.rect.height;
                 var piece = new RimPiece { Y = y, Width = width, Height = height, Depth = depth, Side = side };
-                if (template == RimLantern)
-                {
-                    piece.PoolImage = LightPool(0f, y, 300f);
-                    piece.Pool = piece.PoolImage.rectTransform;
-                }
                 if (template != RimStones)
                 {
                     float sw = Mathf.Clamp(height * 0.55f, 50f, 260f);
@@ -3228,7 +3218,7 @@ namespace VuonTra.Game.UI
                     rimInto.Add(new KeyValuePair<float, Transform>(y + 0.25f, piece.Shade));
                 }
                 // Mirrored on one side in two, so neighbours of the same kind differ.
-                piece.Image = AddDecor(rimParent, sprite, 0f, y, height, template == RimLantern ? Color.white : soft);
+                piece.Image = AddDecor(rimParent, sprite, 0f, y, height, soft);
                 piece.Image.raycastTarget = false;
                 piece.Art = piece.Image.rectTransform;
                 piece.Art.name = prefix + names[template];
@@ -3242,7 +3232,7 @@ namespace VuonTra.Game.UI
             {
                 Sprite sprite = RimSprite(template);
                 if (sprite == null) return;
-                float height = RimHeight(template == RimLantern && catalog.StoneLantern == null ? RimBush : template, seed), width = height * sprite.rect.width / sprite.rect.height;
+                float height = RimHeight(template, seed), width = height * sprite.rect.width / sprite.rect.height;
                 float edge = LawnEdgeY(shownUntil, side), outward = side == GardenSide.Up ? 1f : -1f;
                 int plots = Expansion.PlotsForSegments(Runner.Defs, shownUntil);
                 float y = side == GardenSide.Up ? edge + gap : edge - gap - height;
@@ -3269,9 +3259,9 @@ namespace VuonTra.Game.UI
                     float seed = y * 0.37f + side * 11f;
                     // Behind: a tree or a sapling.
                     AddRim(Hash(seed + 2f) < 0.6f ? RimTree : RimSapling, side, y + 50f + Hash(seed + 1f) * 30f, 50f + Hash(seed + 3f) * 50f, seed + 4f);
-                    // At the edge: something low, so the grass reads where it ends. A lantern now and then, never two running.
+                    // At the edge: something low, so the grass reads where it ends. Never two of a kind running.
                     float pick = Hash(seed + 5f);
-                    int edge = pick < 0.3f ? RimSapling : pick < 0.56f ? RimMushrooms : pick < 0.8f ? RimBush : pick < 0.93f ? RimStones : RimLantern;
+                    int edge = pick < 0.3f ? RimSapling : pick < 0.56f ? RimMushrooms : pick < 0.8f ? RimBush : RimStones;
                     if (edge == lastEdge) edge = edge == RimMushrooms ? RimBush : RimMushrooms;
                     AddRim(edge, side, y + Hash(seed + 6f) * 30f, Hash(seed + 7f) * 16f, seed + 8f);
                     lastEdge = edge;
@@ -3302,7 +3292,7 @@ namespace VuonTra.Game.UI
                 if (Vector2.Distance(new Vector2(x, y), pondAt) < 250f) return false;
                 if (Vector2.Distance(new Vector2(x, y), TankSpot) < 160f) return false;
                 if (Vector2.Distance(new Vector2(x, y), MortarSpot) < 170f || Vector2.Distance(new Vector2(x, y), ShopSpot) < 220f) return false;
-                if (OnDecorSpot(x, y)) return false; // the player's own spots stay clear for what they buy (#11)
+                if (OnDecorSpot(x, y) || NearStoneLantern(x, y)) return false; // the player's own spots stay clear for what they buy (#11)
                 for (int k = 0; k < RestSpots.Max; k++)
                 {
                     Vector2 seat = RestSpot(k);
@@ -3344,14 +3334,7 @@ namespace VuonTra.Game.UI
                 Dress(i, d[Mushrooms], "Mushrooms", 84f * DecorScale, mushroomsAt, true);
                 Dress(i, d[Stones], "Stones", 62f * DecorScale, stonesAt, false);
             }
-            // Two stone lanterns mark the way into the corner where the rabbits rest.
-            foreach (Vector2 o in new[] { new Vector2(-380f, -1010f), new Vector2(120f, -930f) })
-            {
-                Vector2 at = Heart + o;
-                if (catalog.StoneLantern == null || !Free(at.x, at.y, 150f, 230f, 240f)) continue;
-                LightPool(at.x, at.y, 300f);
-                Stand(catalog.StoneLantern, "StoneLantern", at.x, at.y, 150f, Color.white, false, true);
-            }
+            BuildStoneLanterns(catalog);
 
             // Inside: a few small things wherever there is still room that is not a station, a seat or the pond.
             // All of it low (#50): no tree stands on the lawn, so nothing hides a station or a rabbit.
@@ -3362,7 +3345,7 @@ namespace VuonTra.Game.UI
                 if (!Free(x, y, 230f, 220f, 240f)) continue; // nothing may cover a level plate or a name
                 if (Vector2.Distance(new Vector2(x, y), pondAt) < 240f) continue;
                 if (Vector2.Distance(new Vector2(x, y), TankSpot) < 160f) continue;
-                if (OnDecorSpot(x, y)) continue;
+                if (OnDecorSpot(x, y) || NearStoneLantern(x, y)) continue;
                 // Keep the places to rest in the open: nothing grows on a seat or in front of the tea table.
                 bool onSeat = false;
                 for (int k = 0; k < RestSpots.Max; k++)
@@ -4180,7 +4163,7 @@ namespace VuonTra.Game.UI
             }
             else
             {
-                Vector2 from = _street.anchoredPosition, home = ClampView(new Vector2(ScreenW / 2f, ScreenH * 0.6f) - StationSpot(0) * _zoom, _zoom);
+                Vector2 from = _street.anchoredPosition, home = ClampView(new Vector2(ScreenW / 2f, ScreenH * CentredAt) - OpeningSpot * _zoom, _zoom);
                 Tweens.Add(Motion.Time(Motion.Glide), t => { if (run == _glideRun && _street != null) _street.anchoredPosition = Vector2.LerpUnclamped(from, home, t); }, Ease.InOutCubic);
             }
             Refresh(-1f);
@@ -4511,6 +4494,7 @@ namespace VuonTra.Game.UI
                 }, t => t);
             }
             RefreshWood(Expansion.Segments(s), growing);
+            ShowStoneLanterns(Expansion.Segments(s));
             _landPlots = plots;
         }
 
@@ -4552,7 +4536,6 @@ namespace VuonTra.Game.UI
         {
             p.Art.gameObject.SetActive(on);
             if (p.Shade != null) p.Shade.gameObject.SetActive(on);
-            if (p.Pool != null) p.Pool.gameObject.SetActive(on);
         }
 
         readonly List<Rabbit> _seatedNow = new List<Rabbit>();
@@ -5229,7 +5212,7 @@ namespace VuonTra.Game.UI
             NewMoonMoment.Open(season, () =>
             {
                 SelectStation(-1);
-                LookAt(StationSpot(0));
+                LookAt(OpeningSpot);
                 Refresh(-1f);
                 Sfx.Sting();
                 if (gift != null) Welcome(gift);
@@ -7582,7 +7565,7 @@ namespace VuonTra.Game.UI
             return new Vector2(start, y);
         }
 
-        static float LawnEdgeX(int segments, GardenSide side)
+        public static float LawnEdgeX(int segments, GardenSide side)
         {
             float half = (GardenGrid.Reach(segments, side == GardenSide.Left ? GardenSide.Left : GardenSide.Right) + 1) * (float)GardenGrid.PitchX / 2f;
             return Heart.x + (side == GardenSide.Left ? -half : half);
