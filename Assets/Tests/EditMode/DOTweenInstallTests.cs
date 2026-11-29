@@ -21,14 +21,18 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
-        public void The_Upgrade_Manager_Is_Not_Loaded_And_Its_Window_Is_Closed()
+        public void The_Upgrade_Manager_Assembly_Is_Not_Loaded()
         {
-            var loaded = AppDomain.CurrentDomain.GetAssemblies().Any(assembly => assembly.GetName().Name == UpgradeManager);
+            Assert.IsNull(Type.GetType("DG.DOTweenUpgradeManager.Autorun, " + UpgradeManager), UpgradeManager + ".dll is loaded");
+        }
+
+        [Test]
+        public void The_Setup_Window_Is_Not_Open()
+        {
             var windows = Resources.FindObjectsOfTypeAll<EditorWindow>()
                 .Select(window => window.GetType().FullName)
                 .Where(name => name.StartsWith("DG.DOTweenUpgradeManager.", StringComparison.Ordinal))
                 .ToArray();
-            Assert.IsFalse(loaded, UpgradeManager + ".dll is loaded");
             Assert.IsEmpty(windows, "the setup window is open");
         }
 
