@@ -66,7 +66,7 @@ Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7).
    | Đèn đá | 0,8 | |
    | Bụi | 0,7–0,9 | |
    | Nấm, đá nhỏ | 0,25–0,4 | |
-   | Cây | 2,8–3,2 | |
+   | Cây | 2,8–3,2 | cây mẫu CN-01 dùng 2,8 (1254 px) vì trace Qwen cả cây ở 1344 px cho nét không ổn định (pha 0 lượt 3, `docs/anh/asset-spec/canh-nen.md`); 1344 px chờ cách trace từng mảnh |
    | Đế trạm (nằm đất) | rộng 1,6 | mọi đế cùng cỡ ± 10 % (#169) |
    | Chiếu xếp thỏ (nằm đất) | rộng 0,8 | |
    | Lối đi (nằm đất) | rộng 0,5 | |

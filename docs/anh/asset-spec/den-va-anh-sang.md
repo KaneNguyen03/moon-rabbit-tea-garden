@@ -36,7 +36,13 @@ Lớp sáng: Qwen trên ảnh đã duyệt "make only the paper lantern glow sof
 
 Âm: `{NEG}, lit window, glowing window, light inside, candle, flame, fire, metal lantern, glass, cream stone, beige stone, sandstone, wooden lantern, pagoda roof, tall pagoda, green glow, moss, green stone, jade, cracks`
 
-Qwen trace trên ảnh SDXL gốc, khung 1024×1024 (pha 0 lượt 2: 3/6 seed qua cổng nét). Ảnh chọn 143001 chưa qua gate vì đá ra xám ô liu (124, 119, 108), không phải lilac-grey `#A79FB0`. Chữ "lilac" trong prompt làm đá tím; bỏ đi thì đá xám xanh. Việc tiếp: thử đổi màu đá bằng Qwen ("make the stone a light lilac-grey #A79FB0") rồi qua cổng lại.
+Qwen trace trên ảnh SDXL gốc, khung 1024×1024 (pha 0 lượt 2: 3/6 seed qua cổng nét). SDXL cho đá xám ô liu (124, 119, 108), không phải lilac-grey `#A79FB0`. Có chữ "lilac" thì đá tím; bỏ đi thì đá xám xanh. Không dùng chữ "lilac" trong prompt SDXL.
+
+**Bước đổi màu đá (sau trace, bắt buộc cho DEN-02 đến khi SDXL tự ra đúng màu).** Một lượt Qwen trên ảnh trace với câu dưới, seed 75001–75003. Sau đó ghép có mặt nạ: lấy điểm Qwen chỉ bên trong alpha của ảnh trace co 4 px, nên nét ngoài đã qua cổng giữ nguyên. Rồi qua cổng `do_net.py` lại. Pha 0 lượt 3: ảnh chọn 143001 + seed 75003 ra (171, 154, 174), gần `#A79FB0`; nét 2,98 px, phủ 94 %; gate APPROVED (`docs/anh/pha0/luot3/`).
+
+```text
+Change only the colour of the stone: paint all of the stone a light cool grey with a faint violet tint, like #A79FB0 in the light and #6E6680 in the shadows, with no green and no olive. Keep exactly everything else: the same shapes, the same thin warm brown-plum ink lines, the same soft watercolor washes and paper grain, the dark unlit window, and the same plain flat muted dark green #2E5E49 background.
+```
 
 ## DEN-03 — Đèn lồng dây (treo giữa hai cột, tuỳ chọn)
 
