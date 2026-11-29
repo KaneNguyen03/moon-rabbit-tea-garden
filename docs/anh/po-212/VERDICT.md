@@ -63,4 +63,4 @@ VERDICT: REJECTED
 
 Năm tiêu chí số của design (a, b, c, d, f) đều đạt. Gate trượt ở mục 3(e), "giờ phải đọc được là giờ khác", và lý do nằm ở hình dạng `× lift` mà design giữ trong quyết định: lớp tô đậm nhất ở 17 h và 07 h (lift 1) rồi nhạt dần về 18 h và 6 h. Ở 18 h lớp đêm bắt đầu kéo cỏ về xanh lam và triệt tiêu màu cam còn lại (0,03), nên khung 18 h gần như giống ban ngày. Ở 17 h, cam phủ lên xanh lá làm cỏ xám ô liu chứ không ấm. Bản này không đổi hình dạng lift vì đó là quyết định của design. Design chọn: giữ như vậy và ký, hoặc đổi đường cong (chẳng hạn đỉnh tô ở giữa hoàng hôn/bình minh) trong một vòng sau.
 
-Art director: …
+Art director: đạt cho #212 (29/11). Lớp màu theo giờ đạt mọi tiêu chí số: ngày S 71%, V −1,5%; 17:00 S 55%, hue −11,9°; 06:59 S 64%, hue +15,5°; mưa ngày +2,4%. Mục 3(e) 'giờ đọc ra khác nhau' tồn tại, chuyển issue #270: một lớp phủ toàn màn hình không làm được chiều ấm vì uGUI không có Multiply, nên giờ sẽ đọc ra bằng ánh sáng (đèn bật dần lúc chiều, tắt dần lúc sáng).
