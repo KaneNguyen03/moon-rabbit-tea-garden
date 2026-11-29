@@ -353,7 +353,7 @@ namespace VuonTra.Game.UI
             bool full = Rabbits.FullHearts(r) || r.Affection >= Rabbits.AffectionMax;
             bool leaf = full && best >= 0 && Fishing.MakesLeaf(best);
             bool can = best >= 0 && Fishing.CanFeed(s, r, best);
-            var feed = UiKit.Rect("Feed", _body).Place(1f, 1f, -194, -394, 300, 100);
+            var feed = UiKit.Rect("Feed", _body).Place(1f, 1f, -194, -394, 300, UiKit.MinTouch);
             FeedButton = feed;
             ChunkyButton button = UiKit.Chunky(feed, _catalog.Panel, () => OnFeed?.Invoke(id));
             button.SetEnabled(can);

@@ -621,7 +621,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 36084741300225
-    m_Localized: "No rabbit yet"
+    m_Localized: No rabbit yet
     m_Metadata:
       m_Items: []
   - m_Id: 36084741300226
@@ -1329,7 +1329,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 180083640754184
-    m_Localized: "Photo with all 6 rest spots full"
+    m_Localized: Photo with all 6 rest spots full
     m_Metadata:
       m_Items: []
   - m_Id: 181326123622400
@@ -1521,7 +1521,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 195730810593297
-    m_Localized: "Pound \u00B7 {0} left"
+    m_Localized: "Pound \xB7 {0} left"
     m_Metadata:
       m_Items: []
   - m_Id: 195730810593298
@@ -1645,7 +1645,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 211753022513164
-    m_Localized: "Leaves \u00B7 {0} left"
+    m_Localized: "Leaves \xB7 {0} left"
     m_Metadata:
       m_Items: []
   - m_Id: 211753022513165
@@ -1817,7 +1817,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 216545157439501
-    m_Localized: "Fireflies \u00B7 {0} left"
+    m_Localized: "Fireflies \xB7 {0} left"
     m_Metadata:
       m_Items: []
   - m_Id: 216545157439502
@@ -5415,6 +5415,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2288796746498137
     m_Localized: "\u2665 Favorite spot!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2910684793790464
+    m_Localized: '{0} days'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2910684915425280
+    m_Localized: '{0} day'
     m_Metadata:
       m_Items: []
   references:

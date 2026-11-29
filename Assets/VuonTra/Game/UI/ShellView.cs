@@ -62,7 +62,7 @@ namespace VuonTra.Game.UI
             name.AddShadow(0.85f, 8f);
             UiKit.Rect("Tagline", title).Place(0.5f, 0.895f, 0, -176, 1000, 76)
                 .AddText(L10n.T("title.tagline"), UiKit.TextTitle, Palette.Alpha(Palette.Paper, 0.9f)).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle).AddShadow();
-            _prompt = UiKit.Rect("Prompt", title).Place(0.5f, 0.17f, 0, 0, 900, 80)
+            _prompt = UiKit.Rect("Prompt", title).Place(0.5f, 0.17f, 0, 0, 940, 92)
                 .AddText(L10n.T("title.prompt"), UiKit.TextTitle, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
             _prompt.AddShadow();
 

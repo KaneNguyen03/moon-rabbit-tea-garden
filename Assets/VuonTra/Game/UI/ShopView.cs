@@ -362,7 +362,7 @@ namespace VuonTra.Game.UI
                 var rt = UiKit.Rect("Day " + (i + 1), row).Place(0.5f, 0.5f, -span / 2f + DayTileWidth / 2f + i * (DayTileWidth + DayTileGap), 0, DayTileWidth, DayTileHeight);
                 tile.Ring = UiKit.Rect("Ring", rt).Stretch(0, 0, 1, 1, -5, -5, -5, -5).AddImage(catalog.Panel, Palette.Carrot, true);
                 tile.Plate = UiKit.Rect("Plate", rt).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.Card, true);
-                tile.Day = UiKit.Rect("Day", rt).Place(0.5f, 1f, 0, -22, DayTileWidth - 10f, 38).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                tile.Day = UiKit.Rect("Day", rt).Place(0.5f, 1f, 0, -21, DayTileWidth - 10f, 36).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 tile.Day.resizeTextForBestFit = true;
                 tile.Day.resizeTextMinSize = UiKit.TextFloor;
                 tile.Day.resizeTextMaxSize = UiKit.Scaled(20);
@@ -372,7 +372,7 @@ namespace VuonTra.Game.UI
                 tile.Hat.preserveAspect = true;
                 tile.Clover = UiKit.Rect("Clover", rt).Place(0.5f, 0.5f, 32, -24, 40, 40).AddImage(catalog.Clover, Color.white);
                 tile.Clover.preserveAspect = true;
-                tile.Amount = UiKit.Rect("Amount", rt).Place(0.5f, 0f, 0, 26, DayTileWidth - 10f, 42).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                tile.Amount = UiKit.Rect("Amount", rt).Place(0.5f, 0f, 0, 22, DayTileWidth - 10f, 38).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 tile.Amount.resizeTextForBestFit = true;
                 tile.Amount.resizeTextMinSize = UiKit.TextFloor;
                 tile.Amount.resizeTextMaxSize = UiKit.TextSmall;

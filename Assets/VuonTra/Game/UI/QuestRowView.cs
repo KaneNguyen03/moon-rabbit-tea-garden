@@ -52,7 +52,7 @@ namespace VuonTra.Game.UI
             _faceRect = UiKit.Rect("Card", Root).Stretch(0, 0, 1, 1, 0, 8, 0, 0);
             _face = _faceRect.AddImage(catalog.Panel, Palette.Card, true);
 
-            _title = UiKit.Rect("Title", Root).Stretch(0, 0.58f, 1, 1, 36, 0, 290, 14)
+            _title = UiKit.Rect("Title", Root).Stretch(0, 0.58f, 1, 1, 36, 0, 290, 8)
                 .AddText(L10n.T("quest." + data.Id), UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
             _title.OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
 

@@ -5375,6 +5375,14 @@ MonoBehaviour:
     m_Key: pet.favourite
     m_Metadata:
       m_Items: []
+  - m_Id: 2910684793790464
+    m_Key: moonpass.pill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2910684915425280
+    m_Key: moonpass.pill.one
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

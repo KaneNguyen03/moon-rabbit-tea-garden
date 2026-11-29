@@ -106,7 +106,7 @@ namespace VuonTra.Core.Tests
             screen.Refresh();
 
             Assert.IsTrue(screen.MoonPassPill.gameObject.activeSelf);
-            Assert.AreEqual("Vé trăng · còn 30 ngày", screen.MoonPassPillText);
+            Assert.AreEqual("30 ngày", screen.MoonPassPillText);
 
             Letter day = runner.Letters[0];
             Assert.AreEqual(LetterKind.MoonPassDay, day.Kind);
@@ -142,7 +142,7 @@ namespace VuonTra.Core.Tests
 
             L10n.SetLocale("en");
             screen.Refresh();
-            Assert.AreEqual("Moon pass · 30 days left", screen.MoonPassPillText);
+            Assert.AreEqual("30 days", screen.MoonPassPillText);
         }
 
         [Test]

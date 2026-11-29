@@ -49,7 +49,7 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Prop", icon).Stretch(0, 0, 1, 1, 12, 12, 12, 12).AddImage(data.Prop, Color.white).preserveAspect = true;
 
             const float left = 212f, right = 330f;
-            Text name = UiKit.Rect("Name", Root).Stretch(0, 0.70f, 1, 1, left, 0, 480, 10)
+            Text name = UiKit.Rect("Name", Root).Stretch(0, 0.68f, 1, 1, left, 0, 480, 6)
                 .AddText(L10n.Station(data.Id), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
 
             bool earns = data.Kind == StationKind.Brew;

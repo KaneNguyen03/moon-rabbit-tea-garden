@@ -250,7 +250,7 @@ namespace VuonTra.Game.UI
             bool working = r.Station >= 0 && r.Station < defs.Count;
             bool seated = !working && RestSpots.IsSeated(s, r);
             var status = seated
-                ? UiKit.Rect("Status", cell).Place(1f, 1f, -104, -34, 190, 54)
+                ? UiKit.Rect("Status", cell).Place(1f, 1f, -114, -34, 210, 54)
                 : UiKit.Rect("Status", cell).Place(1f, 1f, -34, -34, 54, 54);
             if (seated) status.AddImage(_catalog.Panel, Palette.Paper, true);
             else status.AddImage(_catalog.Round, Palette.Paper);
@@ -259,7 +259,7 @@ namespace VuonTra.Game.UI
             else if (seated)
             {
                 Text share = UiKit.Rect("Share", status).Stretch(0, 0, 1, 1, 6, 0, 6, 0)
-                    .AddText(L10n.T("rest.share.short", Percent(RestSpots.BonusOf(r))), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                    .AddText(L10n.T("rest.share.short", Percent(RestSpots.BonusOf(r))), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
                 share.resizeTextForBestFit = true;
                 share.resizeTextMinSize = UiKit.TextFloor;
                 share.resizeTextMaxSize = UiKit.TextSmall;

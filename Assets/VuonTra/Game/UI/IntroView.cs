@@ -127,7 +127,7 @@ namespace VuonTra.Game.UI
 
     public sealed class IntroListView
     {
-        public const float RowHeight = 236f, MaxHeight = 1560f;
+        public const float RowHeight = 270f, MaxHeight = 1560f;
 
         readonly GameObject _root;
         readonly RectTransform _card, _rows;

@@ -299,7 +299,7 @@ namespace VuonTra.Game.UI
         /// <summary>How far either side of the teapot the opening view shows, at the usual zoom, less <see cref="ReadMargin"/>.</summary>
         const float OpeningReach = (ScreenW / 2f - ReadMargin) / ZoomDefault;
         /// <summary>A station's level plate is drawn at this size, whatever the station's own.</summary>
-        const float PlateScale = WorldScale, NamePlateWidth = 200f, NamePlateHeight = 50f, ActivityPlateWidth = 300f, ActivityPlateHeight = 50f, JarPlateWidth = 220f, JarPlateHeight = 88f;
+        const float PlateInset = 2f, PlateScale = WorldScale, NamePlateWidth = 200f, NamePlateHeight = 50f, ActivityPlateWidth = 300f, ActivityPlateHeight = 50f, JarPlateWidth = 220f, JarPlateHeight = 88f;
         int _sheetRun, _glideRun;
         float _sheetDragSpeed;
 
@@ -1605,7 +1605,7 @@ namespace VuonTra.Game.UI
                 mortarButton.transition = Selectable.Transition.None;
                 mortarButton.targetGraphic = mortarImage;
                 mortarButton.onClick.AddListener(OpenPounding);
-                var plate = ReadsAtDefaultZoom(UiKit.Rect("Plate", _mortarProp).Place(0.5f, 1f, -110, 30, ActivityPlateWidth, ActivityPlateHeight)); // a little to the left: the "▲ N" pill at the top edge stays clear of it (#71)
+                var plate = ReadsAtDefaultZoom(UiKit.Rect("Plate", _mortarProp).Place(0.5f, 1f, -125, 30, ActivityPlateWidth, ActivityPlateHeight)); // a little to the left: the "▲ N" pill at the top edge stays clear of it (#71)
                 plate.AddImage(catalog.Panel, ActivityPlate, true);
                 _mortarPlate = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _mortarPlate.resizeTextForBestFit = true;
@@ -1733,7 +1733,7 @@ namespace VuonTra.Game.UI
         /// </summary>
         float PlateNudge(Vector2 spot, float size)
         {
-            float teapot = StationSpot(0).x, reach = OpeningReach - StationActorView.PlateW * PlateScale / 2f;
+            float teapot = StationSpot(0).x, reach = OpeningReach - StationActorView.PlateW * PlateScale / 2f - PlateInset;
             if (Mathf.Abs(spot.x - teapot) > OpeningReach) return 0f;
             float middle = spot.x + StationActorView.PlateX * size - teapot;
             return Mathf.Clamp(middle, -reach, reach) - middle;
@@ -7106,7 +7106,7 @@ namespace VuonTra.Game.UI
 
         RectTransform _moonPill;
         Text _moonPillText;
-        public const float MoonPillWidth = 260f, MoonPillGap = 8f;
+        public const float MoonPillWidth = 200f, MoonPillGap = 8f;
         const float MoonPillRowY = HudChipY;
         const float MoonPillRowStep = 58f;
 
@@ -7129,10 +7129,10 @@ namespace VuonTra.Game.UI
             bool show = days > 0;
             if (_moonPill.gameObject.activeSelf != show) _moonPill.gameObject.SetActive(show);
             if (!show) return;
-            if (_moonPillShown.Changes(_moonPillText, days, 0L, "moonpass.active"))
+            if (_moonPillShown.Changes(_moonPillText, days, 0L, "moonpass.pill"))
             {
                 _moonPillText.fontSize = UiKit.Scaled(UiKit.TextSmall);
-                _moonPillText.text = L10n.T("moonpass.active", days);
+                _moonPillText.text = L10n.T("moonpass.pill", days);
                 _moonPillText.FitOneLine(MoonPillWidth - 54f, UiKit.TextFloor);
             }
             RectTransform after = _jarChip.gameObject.activeSelf ? _jarChip : _goldenChip.gameObject.activeSelf ? _goldenChip : null;
