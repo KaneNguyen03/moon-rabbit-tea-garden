@@ -113,13 +113,20 @@ gentle_skips() {
 file_time() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"; }
 
 unity_editor_open() {
+  local project=${1:-$(cd "$UNITY_TOOLS/.." && pwd)} lock script answer code
+  lock="$project/Temp/UnityLockfile"
+  [ -f "$lock" ] || return 1
   if [ -n "${UNITY_EXE:-}" ]; then
-    local project
-    project=$(wslpath -w "$(cd "$UNITY_TOOLS/.." && pwd)" | tr '[:upper:]' '[:lower:]')
-    (cd /mnt/c && /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -NonInteractive -Command \
-      "Get-CimInstance Win32_Process -Filter \"Name='Unity.exe'\" | ForEach-Object { \$_.CommandLine }" 2>/dev/null) |
-      tr -d '\r' | tr '[:upper:]' '[:lower:]' | grep -v -- '-batchmode' | grep -qF -- "$project"
-  else
-    pgrep -f "Unity.app/Contents/MacOS/Unity" >/dev/null
+    script="$UNITY_TOOLS/windows/editor-lock.ps1"
+    if command -v wslpath >/dev/null 2>&1; then script=$(wslpath -w "$script"); lock=$(wslpath -w "$lock"); fi
+    answer=$(cd /mnt/c 2>/dev/null; "${UNITY_LOCK_POWERSHELL:-/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe}" \
+      -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$script" -Path "$lock" 2>&1)
+    code=$?
+    case $code in
+      0) return 0 ;;
+      1) return 1 ;;
+      *) echo "unity-env: could not test the lock on $lock (exit $code${answer:+: $(printf '%s' "$answer" | tr -d '\r')}); counting the Editor as closed, and Unity refuses a project it holds anyway" >&2; return 1 ;;
+    esac
   fi
+  pgrep -if "Unity.app/Contents/MacOS/Unity .*-projectPath $project( |\$)" >/dev/null
 }

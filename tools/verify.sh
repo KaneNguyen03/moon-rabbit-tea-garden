@@ -25,7 +25,7 @@ declare -a NAMES RESULTS
 fail=0
 note() { NAMES+=("$1"); RESULTS+=("$2"); case "$2" in FAIL*) fail=1;; esac; }
 
-if [ -f Temp/UnityLockfile ] && unity_editor_open; then
+if unity_editor_open "$PWD"; then
   echo "verify: the Unity Editor holds this project (Temp/UnityLockfile). Close it first." >&2
   exit 2
 fi

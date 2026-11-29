@@ -69,7 +69,6 @@ public static class GentleJob
 
     const uint LimitAffinity = 0x10;
     const uint LimitPriorityClass = 0x20;
-    const uint LimitBreakawayOk = 0x800;
     const uint LimitKillOnJobClose = 0x2000;
     const int ExtendedLimitInformation = 9;
 
@@ -90,7 +89,7 @@ public static class GentleJob
         IntPtr job = CreateJobObject(IntPtr.Zero, null);
         if (job == IntPtr.Zero) throw new Win32Exception();
         ExtendedLimits information = new ExtendedLimits();
-        information.Basic.LimitFlags = LimitAffinity | LimitPriorityClass | LimitBreakawayOk | LimitKillOnJobClose;
+        information.Basic.LimitFlags = LimitAffinity | LimitPriorityClass | LimitKillOnJobClose;
         information.Basic.Affinity = new UIntPtr((ulong)mask);
         information.Basic.PriorityClass = priorityClass;
         if (!SetInformationJobObject(job, ExtendedLimitInformation, ref information, Marshal.SizeOf(typeof(ExtendedLimits))))
