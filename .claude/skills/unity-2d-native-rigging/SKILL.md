@@ -15,7 +15,7 @@ description: Use when animating, posing, skinning or customizing a 2D character 
 ## Required
 1. **Rig:** Import the character as a layered PSB or a sprite set. Bones via Sprite Editor > Skinning Editor; each part gets a `SpriteSkin`.
 2. **Skins:** One `SpriteLibraryAsset` per character family. Categories = body slots (`Head`, `Ears`, `Hat`, `Body`, `HandL`, `HandR`, `Tool`). Labels = variants. A skin change is `SpriteResolver.SetCategoryAndLabel`, driven by data in a `ScriptableObject`.
-3. **Variants:** Skin variants are `SpriteLibraryAsset` variants (main library override), never prefab copies. Exception for rabbit breeds (`CLAUDE.md` rule 2, ADR-0008 item 4): the breeds share rabbit B's frame clips, and fur colour comes from breed data through a fur-mask shader. Accessories stay in the `SpriteLibrary`.
+3. **Variants:** Skin variants are `SpriteLibraryAsset` variants (main library override), never prefab copies. Exception for rabbit breeds (`CLAUDE.md` rule 2, ADR-0008 item 4): breeds share rabbit B's frame clips, and fur colour comes from breed data through a fur-mask shader; breeds with a clearly different silhouette (e.g. lop ears) get their own clips (#164). Accessories stay in the `SpriteLibrary`.
 4. **Ordering:** `SortingGroup` on the character root. Part order lives in each `SpriteRenderer.sortingOrder` inside the group.
 5. **Attachments:** Hats and tools sit on a bone or an anchor child authored per head kind, so each head keeps its own fit.
 6. **Motion:** Every motion is an `.anim` clip keyed on bones or `SpriteResolver` labels. States and transitions live in an `Animator Controller`; variants share it through `AnimatorOverrideController`.

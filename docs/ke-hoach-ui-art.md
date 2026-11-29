@@ -2,7 +2,7 @@
 
 28/11/2026, issue #215. Chủ dự án hỏi: "lập kế hoạch làm UI art". Tài liệu này là kế hoạch; chưa hình nào được vẽ. Luật hình: `docs/art-bible.md` (mục 13–22 mới, theo thỏ B). Những chỗ kế hoạch lệch ADR-0005, ADR-0006, ADR-0007 và luật 2 của `CLAUDE.md` nằm ở [ADR-0008](architecture/adr-0008-hinh-2-5d-theo-tho-b.md) (Proposed, chờ duyệt).
 
-**Trạng thái quyết định (29/11):** chủ dự án chốt Q1 (nét nâu mận `#7E3F3C` cho hình thế giới và đồ; mực tím cho chữ, khung UI, bóng), Q6 (sàn 32, thân 36, số HUD 48, vùng chạm 126) và Q7 (đèn rọi tròn + vòng sáng + bàn tay thỏ), Q5 (một bộ khung thỏ B cho 76 giống, đổi màu lông theo dữ liệu), và duyệt ADR-0008. Q4 (giấy phép LoRA) đã đóng. Q2, Q3 còn mở. Spec từng hình và prompt: `docs/anh/asset-spec/`. Quy trình theo loại hình: `docs/anh/asset-spec/quy-trinh.md`.
+**Trạng thái quyết định (29/11):** chủ dự án chốt Q1 (nét nâu mận `#7E3F3C` cho hình thế giới và đồ; mực tím cho chữ, khung UI, bóng), Q6 (sàn 32, thân 36, số HUD 48, vùng chạm 126) và Q7 (đèn rọi tròn + vòng sáng + bàn tay thỏ), Q5 (các giống dùng chung hoạt ảnh thỏ B, đổi màu lông theo dữ liệu; giống tai cụp có clip riêng ở #164), và duyệt ADR-0008. Q4 (giấy phép LoRA) đã đóng. Q2, Q3 còn mở. Spec từng hình và prompt: `docs/anh/asset-spec/`. Quy trình theo loại hình: `docs/anh/asset-spec/quy-trinh.md`.
 
 ## 0. Tóm tắt
 
@@ -80,7 +80,7 @@ Kết luận: ba lỗi lớn nhất là **lẫn phong cách** (3), **nhoè** (2,
 | Q2 | Thỏ cao bao nhiêu trên màn ở zoom mặc định? | Đề xuất **150–170 px** (hiện khoảng 110 px theo ADR-0007 mục 2 và test `Garden25DStandTests`, hiện chỉ có trên nhánh `backup/agent-146-wip`; số 142 px của PR #171 là phép tính 124 px/m × 1,15 m, chưa trừ co `cos 40°`, nên bỏ). Đạt bằng giảm khoảng cách camera mặc định, tức sửa ADR-0006 (ADR-0008 mục 3), không đổi `rabbitMetres`. Cần khung Unity (lệnh §9) | chủ dự án, sau khung | pha 1 |
 | Q3 | Khung UI vẽ tay đến đâu? | Thẻ kem có gờ như cũ + vân giấy nhẹ + nét mép nâu mận mảnh; không mép xé răng cưa | chủ dự án + người thiết kế | pha 6 |
 | Q4 | Giấy phép LoRA màu nước `watercolor_v1_sdxl` | **Đã đóng 28/11:** tệp là của [ostris/watercolor_style_lora_sdxl](https://huggingface.co/ostris/watercolor_style_lora_sdxl), giấy phép **Apache-2.0** (cho dùng thương mại). Tệp trên PC: `D:\AI\downloads\models\loras\watercolor_v1_sdxl.safetensors`, 11 860 808 byte | — | không |
-| Q5 | 76 giống thỏ trong vườn động thế nào? | **Đã chốt 29/11 ("Đồng ý (đề xuất)"):** một bộ khung hoạt ảnh trên thỏ B, đổi màu lông theo dữ liệu (shader + mặt nạ lông); phụ kiện vẫn qua `SpriteLibrary`; chân dung UI riêng từng giống bằng Qwen; không sinh video riêng cho từng giống. Luật 2 của `CLAUDE.md` đã sửa cho phần lông; ADR-0008 mục 4 | chủ dự án | pha 5, 7 |
+| Q5 | 76 giống thỏ trong vườn động thế nào? | **Đã chốt 29/11 ("Đồng ý (đề xuất)"):** các giống dùng chung hoạt ảnh của thỏ B, đổi màu lông theo dữ liệu (shader + mặt nạ lông); giống có bóng dáng khác rõ (ví dụ tai cụp) có clip riêng theo #164; phụ kiện vẫn qua `SpriteLibrary`; chân dung UI riêng từng giống bằng Qwen. Luật 2 của `CLAUDE.md` đã sửa cho phần lông; ADR-0008 mục 4 | chủ dự án | pha 5, 7 |
 | Q6 | Cỡ chữ và vùng chạm | **Đã chốt 29/11:** sàn 32, thân 36, số HUD 48, vùng chạm 126 (bảng `ui-chu-va-bo-cuc.md` §2–3; đạt 12 sp và 48 dp cả trên máy 16:9). Code: #222 | chủ dự án | pha 6 |
 | Q7 | Hướng dẫn: đèn rọi tròn + vòng sáng + bàn tay thỏ thay ô vuông | **Đã chốt 29/11: có**, thay ô vuông (`ui-khung.md` UI-K-18 đến UI-K-20). Code: #221 | chủ dự án | pha 6 |
 

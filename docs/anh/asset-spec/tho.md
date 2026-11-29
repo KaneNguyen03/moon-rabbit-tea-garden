@@ -2,7 +2,7 @@
 
 Loại D (tĩnh) và E (hoạt ảnh) trong `quy-trinh.md`. Chuẩn: art bible mục 13, 15, 16, 20. Issue: #146 (thỏ dựng đứng), #164 (giống khác), #132 và #139–#141 (vòng làm việc), #220 (thỏ B và hoạt ảnh Wan).
 
-Đường thỏ ở đây (khung sprite thay rig PSB, giống thỏ đổi màu theo dữ liệu, thỏ to hơn) lệch ADR-0005, ADR-0007 và luật 2 cũ của `CLAUDE.md`; phần sửa nằm ở [ADR-0008](../../architecture/adr-0008-hinh-2-5d-theo-tho-b.md), Accepted 29/11. Giống (Q5, chốt 29/11): một bộ khung thỏ B, lông đổi màu theo dữ liệu, phụ kiện qua `SpriteLibrary`, chân dung UI (THO-03) vẽ riêng từng giống, không video riêng cho từng giống.
+Đường thỏ ở đây (khung sprite thay rig PSB, giống thỏ đổi màu theo dữ liệu, thỏ to hơn) lệch ADR-0005, ADR-0007 và luật 2 cũ của `CLAUDE.md`; phần sửa nằm ở [ADR-0008](../../architecture/adr-0008-hinh-2-5d-theo-tho-b.md), Accepted 29/11. Giống (Q5, chốt 29/11): dùng chung hoạt ảnh thỏ B, lông đổi màu theo dữ liệu; giống có bóng dáng khác rõ (ví dụ tai cụp) có clip riêng theo #164; phụ kiện qua `SpriteLibrary`; chân dung UI (THO-03) vẽ riêng từng giống.
 
 Thỏ B là **chuẩn phong cách cho mọi hình** (thay thỏ Kem của PR #171 mục 13). Ảnh gốc: `_chuan/tho-b.png` (đã sạch, nền kem), `_chuan/tho-b-cat.png` (đã cắt nền), bảng so sánh chủ dự án chọn: `_chuan/bang-so-sanh-tho.png`.
 
