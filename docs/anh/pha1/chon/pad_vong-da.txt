@@ -1,0 +1,4 @@
+DE-03 đế vòng đá (576x576, tròn 552 px, pivot giữa)
+1. Khối màu đá + rêu bằng script: ../buoc/blockout_de-da.png (scripts/ground.py)
+2. SDXL img2img denoise 0,6, seed 155003: ../buoc/de-da_155003.*
+3. Cắt theo mặt nạ tròn mép mềm 4 px, nét mép nâu mận 2-3 px đứt quãng vẽ bằng script (scripts/post_ground.py)

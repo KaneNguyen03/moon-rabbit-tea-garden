@@ -32,6 +32,12 @@ Nội dung đi trước `{STYLE}` (`_phong-cach.md`, "Thứ tự prompt"). Sau S
 
 Trạng thái lấy bằng Qwen từ ảnh trạm đã duyệt (câu bắt buộc ở `_phong-cach.md`), không sinh lại từ đầu, để hình giữ nguyên khung và pivot.
 
+Pha 1, TRAM-01 (`docs/anh/pha1/`): Qwen sửa trên ảnh trace 141003 (khung 1024), câu sửa + câu bắt buộc. 8/8 ảnh qua cổng ở 2,99 px.
+- nắp mở (76002): `Take the lid off the teapot and lay it down flat on the stone stove's top rim, leaning against the teapot on the viewer's right; the open round mouth of the teapot shows a dark empty inside. The teapot, the stove and the embers stay exactly where they are.`
+- đang ngâm (76003): `Set the teapot's lid slightly ajar, tilted a little up on one side, with a few fresh green tea leaves peeking out from the gap under the lid; the embers in the stove's opening glow a little brighter warm orange. No steam, no smoke. The teapot and the stove stay exactly where they are.`
+
+Ba trạng thái đặt vào một khung chung (`states.py`): cùng tỉ lệ theo ảnh nắp đóng, cùng pivot giữa đáy.
+
 ## Bảng trạm
 
 | Mã | Id | Tên | Cao (thỏ) → px | Đế | Trạng thái | Thỏ làm gì (prompt Wan THO-11) | Issue |

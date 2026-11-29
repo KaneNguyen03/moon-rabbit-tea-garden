@@ -1,0 +1,4 @@
+TRAM-01 trạng thái nắp mở
+Qwen-Image-Edit-2511 sửa nội dung trên ảnh trace 141003 (khung 1024), seed 76002, câu sửa + câu bắt buộc của _phong-cach.md
+Prompt và workflow: ../buoc/tram-am-tra_mo_141003_76002.txt, .workflow_api.json
+Cắt BiRefNet, gỡ màu nền, tràn màu mép, đặt vào khung chung (scripts/states.py)

@@ -23,6 +23,11 @@ Dương:
 
 Kiểm: trung bình trên màn trong ± 10 % độ sáng và bão hoà của `#3D8369`; ghép 3×3 không thấy mối, không thấy lặp ở zoom xa.
 
+Pha 1 (`docs/anh/pha1/`):
+- SDXL txt2img 153003;
+- lệch nửa ô, inpaint dải 192 px ngang mối;
+- script làm phẳng mảng lớn (high-pass sigma 90, quấn biên) và đưa trung bình về `#3D8369`, vì ghép 3×3 lộ mảng sáng lặp lại.
+
 ## DAT-02 — Vách đảo (dải lặp ngang)
 
 | | |
@@ -40,6 +45,12 @@ Dương:
 ```
 
 Âm: `{NEG}, brick, red brown, bright highlights, grass on top surface, sky, objects`
+
+Pha 1: txt2img không ra lớp đất (4/4). Cách làm được:
+- khối màu theo đúng các màu trên (`ground.py`, `blockout_cliff`), lặp trái-phải;
+- SDXL img2img 1792×448, denoise 0,55, seed 154012;
+- inpaint mối;
+- thu về 1024×256 rồi lặp hai lần ra 2048.
 
 ## DAT-03 — Mặt dưới đảo
 
@@ -74,6 +85,11 @@ Dương (img2img trên mặt nạ tô `#B98C66`, denoise 0,6):
 Âm: `{NEG}, perspective, road, bricks, stepping stones, straight hard edges, tree trunk, wood planks`
 
 Kiểm: ghép 6 mảnh thành một vòng trên ô cỏ DAT-01 (script): không thấy mối, lối không đọc như thân cây (VERDICT spike), ban ngày và mưa cùng tông với nền (#187, cần Unity).
+
+Pha 1 (`docs/anh/pha1/`):
+- DAT-05: khối màu → SDXL img2img 1216×832, denoise 0,62 → lệch nửa và inpaint mối → lặp trái-phải → alpha theo màu đất (quấn biên) → màu đất về giữa `#B98C66`/`#8A6352`.
+- **DAT-06 là ánh xạ cực của DAT-05** (tâm góc dưới-trái, bán kính đường giữa 150 px), nên mọi đầu có cùng mặt cắt. Vòng 10 mảnh không thấy mối.
+- DAT-07, DAT-08 (pha 2) làm cùng cách từ DAT-05.
 
 ## DAT-09 — Ao có bờ
 
