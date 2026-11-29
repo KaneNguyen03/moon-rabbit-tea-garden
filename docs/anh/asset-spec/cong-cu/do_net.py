@@ -153,7 +153,7 @@ def scan(line):
         light_band = sum(lum(px) > HALO_LIGHTER * ref for px in after) >= 2
         double = any(marks[i + 1:i + 1 + BAND * 2])
         halo = any(lum(px) > HALO_LIGHTER * ref for px in prof[:first]) or light_band or double
-        found.append((run if run <= MAX_RUN else 0, halo))
+        found.append((run, halo))
     return found
 
 
@@ -163,13 +163,16 @@ def measure(pixels, rabbits):
     runs = []
     scans = 0
     halos = 0
+    thick = 0
     for line in rows + cols:
         for r in scan(line):
             if r is None:
                 continue
             scans += 1
             run, halo = r
-            if run:
+            if run > MAX_RUN:
+                thick += 1
+            elif run:
                 runs.append(run)
                 halos += halo
     ys = [y for y, row in enumerate(pixels) if any(px[3] > OPAQUE for px in row)]
@@ -181,14 +184,16 @@ def measure(pixels, rabbits):
     coverage = len(runs) / scans if scans else 0.0
     halo_share = halos / len(runs) if runs else 0.0
     reasons = []
-    if width < MIN_PX:
+    if thick > len(runs):
+        reasons.append(f"outline wider than {MAX_RUN} px on {thick / scans:.1%} of the outline (thick sticker border)")
+    if width < MIN_PX and not thick > len(runs):
         reasons.append(f"line {width:.2f} px < {MIN_PX}")
     if width > MAX_PX:
         reasons.append(f"line {width:.2f} px > {MAX_PX}")
     if coverage < MIN_COVERAGE:
         reasons.append(f"outline coverage {coverage:.0%} < {MIN_COVERAGE:.0%}")
     if halo_share > MAX_HALO:
-        reasons.append(f"light band or second line beside the outline on {halo_share:.0%} of it > {MAX_HALO:.0%} (sticker border)")
+        reasons.append(f"light band or second line beside the outline on {halo_share:.1%} of it > {MAX_HALO:.0%} (sticker border)")
     if height < target - HEIGHT_SLACK:
         reasons.append(f"height {height} px < {target} px ({rabbits} rabbit x {DENSITY})")
     return {
@@ -221,7 +226,7 @@ def main(argv=None):
         failed |= not m["passed"]
         if not args.json:
             verdict = "PASS" if m["passed"] else "FAIL"
-            print(f"{verdict} {path}: line {m['line_px_at_448']} px at 448, coverage {m['coverage']:.0%}, rim {m['halo']:.0%}, height {m['height']}/{m['target_height']}" + ("" if m["passed"] else " - " + "; ".join(m["reasons"])))
+            print(f"{verdict} {path}: line {m['line_px_at_448']} px at 448, coverage {m['coverage']:.0%}, rim {m['halo']:.1%}, height {m['height']}/{m['target_height']}" + ("" if m["passed"] else " - " + "; ".join(m["reasons"])))
     if args.json:
         print(json.dumps(out, indent=2))
     return 1 if failed else 0

@@ -42,7 +42,7 @@ Lớp sáng: Qwen trên ảnh đã duyệt "make only the paper lantern glow sof
 (a small chubby japanese stone garden lantern carved from lilac-grey granite:1.35), cool grey stone with a faint lilac tint, (no green on the stone:1.2), (a little dark square window in the top part, unlit, dark inside:1.25), a rounded stone cap, short and squat, {VIEW34}, {STYLE}
 ```
 
-Âm: `{NEG}, lit window, glowing window, light inside, candle, flame, fire, metal lantern, glass, cream stone, beige stone, sandstone, wooden lantern, pagoda roof, tall pagoda, green glow, moss, green stone, jade, cracks`
+Âm: `{NEG}, lit window, glowing window, light inside, candle, flame, fire, metal lantern, glass, cream stone, beige stone, sandstone, wooden lantern, pagoda roof, tall pagoda, green glow, moss, green stone, jade, cracks, sharp corners`
 
 Qwen trace trên ảnh SDXL gốc, khung 1024×1024 (pha 0 lượt 2: 3/6 seed qua cổng nét). SDXL cho đá xám ô liu (124, 119, 108), không phải lilac-grey `#A79FB0`. Có chữ "lilac" thì đá tím; bỏ đi thì đá xám xanh. Không dùng chữ "lilac" trong prompt SDXL.
 

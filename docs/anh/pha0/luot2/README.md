@@ -35,7 +35,7 @@ Mọi ảnh thô, ảnh đầu vào Qwen, các lượt thử bị bỏ (`r2/_old
 
 2. **Thứ tự prompt:** nội dung đi trước `{STYLE}`. Ý chính có trọng số; màu vật liệu gọi bằng chữ (matte celadon teal glaze, grey stone, plum-brown trunk).
 3. **Hết bóng:** thêm `matte unvarnished paint` vào `{STYLE}` và nhóm `(glossy, shiny, specular…:1.3)` vào `{NEG}`. Men ấm trà giờ mờ.
-4. **TRAM-01 có bếp:** SDXL không đặt được ấm lên bếp. Chữ "stove" ra lò sắt có lửa; chữ "brazier" ra cái bát. Nên SDXL vẽ ấm một mình, rồi Qwen thêm bếp đá trong cùng lượt trace. Chữ "lilac" làm bếp tím đậm; "grey with a barely visible mauve cast" cho trung bình (165, 150, 149), gần `#A79FB0`, tối hơn lông thỏ B 27 %.
+4. **TRAM-01 có bếp:** SDXL không đặt được ấm lên bếp. Chữ "stove" ra lò sắt có lửa; chữ "brazier" ra cái bát. Nên SDXL vẽ ấm một mình, rồi Qwen thêm bếp đá trong cùng lượt trace. Chữ "lilac" làm bếp tím đậm; "grey with a barely visible mauve cast" cho trung bình (165, 150, 149), ấm hơn mục tiêu `#A79FB0` (kênh xanh dương thấp hơn 27), tối hơn lông thỏ B 27 %.
 5. **Cây cao 1344 px:** SDXL 896×1536, Qwen trace ở khung 1152×1984. Cây ra cao 1300–1700 px, thu về 1344 không phóng to. Không còn khối cầu đất. Tán xanh rêu, thân nâu.
 6. **Câu trace:** câu của thỏ B thêm "Do not add any other lines inside the shapes, no cracks." Vân nứt giảm, chưa hết hẳn trên đá.
 
