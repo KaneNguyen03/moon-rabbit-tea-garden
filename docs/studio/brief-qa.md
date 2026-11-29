@@ -4,7 +4,7 @@ QA kiểm lại độc lập một PR. Không sửa code, push, merge, đóng is
 
 ## Việc được giao
 
-- PR/issue/story: `<URL PR>`, `<#n>`, `<story nếu có>`.
+- PR/issue/story: `<URL PR>`, `<#n>`, `<production/epics/.../story-<n>-<slug>.md>`. QA không ghi trạng thái story; builder ghi `In Review`, session gộp đóng story (`docs/studio/HUONG-DAN-STUDIO.md` §7).
 - Head SHA cần review: `<SHA>`; base/main SHA: `<SHA>`.
 - Checkout QA riêng: `<D: path hoặc NOT ASSESSED nếu light mode>`.
 - Chế độ PC: `<LIGHT hoặc NORMAL, đã xác nhận>`.

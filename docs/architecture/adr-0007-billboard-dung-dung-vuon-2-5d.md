@@ -4,6 +4,8 @@
 
 Proposed — design duyệt một phần (2026-11-26), chủ project chưa trả lời
 
+> Mục 2, 9, 11 được thay bởi [ADR-0008](adr-0008-hinh-2-5d-theo-tho-b.md) (Accepted 29/11/2026).
+
 > Session design ("Độ nét đồ họa") trả lời trên #146 ngày 2026-11-26, nguyên văn: "ADR-0007: DUYỆT phía design, đúng art bible §5 §8", kèm hai thay đổi bắt buộc (bóng `shadow_elip`, đế trạm). Design đính chính sau đó: duyệt **chỉ** gồm `SpriteRenderer`, pivot ở chân, hướng cố định theo camera, `SortingGroup` và collider chuyển sự kiện (mục 3, 4, 6, 7 và cách đặt chân của mục 11); **không** duyệt việc thay giống thỏ của người chơi bằng Cream. Design cũng duyệt nền cỏ tối (mục 12) với màu tạm `#31605C`, không sương, giữ camera 35 m / 40° của ADR-0006. Duyệt kiến trúc tách riêng với visual gate: commit chỉ sau khi visual gate APPROVED và full verify GREEN trên cây cuối. Chủ project chưa trả lời.
 
 ## Date

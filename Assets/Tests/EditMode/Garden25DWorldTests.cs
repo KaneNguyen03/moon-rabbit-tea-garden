@@ -420,7 +420,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(_world.Rig.Spec.NearDistance, _world.Rig.Distance, 1e-6);
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void The_Map_Is_A_Top_Down_Shot_Of_The_Screen_Size_Even_When_Opened_Twice()
         {
             RenderTexture first = _world.Map.Shoot(_world.Island, 720, 1280);
