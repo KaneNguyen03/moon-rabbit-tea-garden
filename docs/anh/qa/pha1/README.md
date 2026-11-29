@@ -137,10 +137,14 @@ VERDICT: APPROVED
 3. pass - lông thỏ lệch tối đa 5,6 mức; nét thỏ B giữ
 4. pass - mép mềm 3,9-4,4 % mọi khung, không quầng
 5. pass - không hơi, không giọt rời
-6. pass - thỏ và trạm cùng tỉ lệ 256 px mỗi thỏ
+6. pass - thỏ và trạm cùng tỉ lệ 256 px mỗi thỏ (khác 448 px mỗi thỏ của sprite trạm tĩnh)
 ```
 
 Ghi chú: clip có cả trạm và chén trong khung. Cách ghép với sprite trạm tĩnh là việc của #132 và #146.
+
+## DEN-02 `decor_den-da`
+
+Không chấm ở pha 1. Ảnh pha 0 này **REJECTED** (vân nứt, manifest). Nó chỉ lấp chỗ trên bảng chung; #146 không nhập nó.
 
 ## Bảng chung `bang-pha1_lat-mau.png`
 

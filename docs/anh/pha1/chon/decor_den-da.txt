@@ -1,1 +1,2 @@
-DEN-02 đèn đá, ngoài danh sách pha 1, chỉ để đặt trong cảnh lát mẫu; ảnh pha 0 đã duyệt den-da_B_143001_recolour_75003
+DEN-02 đèn đá: REJECTED ở pha 0 (vân nứt, design/assets/asset-manifest.md). Không phải ảnh chọn của pha 1; chỉ lấp chỗ trong bảng lát mẫu. #146 KHÔNG nhập ảnh này. DEN-02 vẽ lại ở pha 2.
+Nguồn: docs/anh/pha0/luot3/chon/den-da_B_143001_recolour_75003.png

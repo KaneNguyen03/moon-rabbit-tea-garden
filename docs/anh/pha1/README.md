@@ -5,8 +5,6 @@ Kế hoạch: `docs/ke-hoach-ui-art.md` §4 "Pha 1". Chủ dự án duyệt pha 
 - rồi Qwen-Image-Edit-2511 "thin trace" nâu mận;
 - mọi ảnh Qwen qua cổng `docs/anh/asset-spec/cong-cu/do_net.py`, mọi ảnh chọn qua `visual-critic-gate`.
 
-PR này dựa trên nhánh của PR #267 (pha 0, chưa gộp), vì cần `do_net.py` và prompt đã sửa ở đó. Gộp #267 trước.
-
 ## Bảng
 
 | Bảng | Nội dung |
@@ -52,13 +50,13 @@ Bảng chung dựng bằng script, với camera 2.5D xấp xỉ: nghiêng 40°, 
 | 9 | DEN-01 lớp tắt | `decor_lantern.png` | 204×672 | khối màu, SDXL img2img 151022, Qwen trace, giấy đổi màu bằng script | 3,0 px, 74 %, 28 % | APPROVED (lượt 2) |
 | 10 | DEN-01 lớp sáng | `decor_lantern_sang.png` | 204×672 | Qwen 77002 trên ảnh trace, ghép khớp, tách giấy | ảnh Qwen 4,0 px, 70 %, 25 %; ảnh ghép 4,01 px, 71 %, 24 % | APPROVED |
 | 11 | CN-01 | `decor_tree.png` | 836×1256 | ảnh pha 0 142109 | 4,0 px, 73 %, 21 % | APPROVED (pha 0) |
-| 12 | CN-02 | `decor_bush.png` | 444×360 | Qwen sửa từ cây pha 0, seed 78005, tán đổi màu bằng script | 3,98 px, 89 %, 26 % | APPROVED |
+| 12 | CN-02 | `decor_bush.png` | 436×360 | Qwen sửa từ cây pha 0, seed 78005, tán đổi màu bằng script | 3,98 px, 89 %, 26 % | APPROVED |
 | clip | THO-10 thở | `clip/THO-10_tho-b_tho/` | 12 khung 164×264, 12 fps, 1,0 s | clip Wan đã duyệt `idle_14b_94003`, thu về 256 px/thỏ | | APPROVED |
 | clip | THO-11 ấm trà | `clip/THO-11_am-tra/` | 16 khung 416×312, 12 fps, 1,33 s | Wan 2.2 I2V 14B từ ảnh trạm, seed 98001 | | APPROVED (lượt 2) |
 
 Ghi chú bảng:
 - "rim" là phần viền có dải sáng hay nét đôi sát nét ngoài; cổng cho tối đa 30 %.
-- DEN-02 đèn đá (`decor_den-da.png`, ảnh pha 0 143001) không thuộc danh sách pha 1. Nó chỉ được đặt vào cảnh lát mẫu.
+- DEN-02 đèn đá (`decor_den-da.png`, ảnh pha 0 143001) không thuộc danh sách pha 1. **Ảnh này REJECTED ở pha 0** (vân nứt; manifest). Nó chỉ lấp chỗ trong cảnh lát mẫu. **#146 không được nhập nó.** DEN-02 vẽ lại ở pha 2.
 - Lời chấm từng hình: `docs/anh/qa/pha1/README.md`.
 
 Mọi ảnh thô, ứng viên, lượt bỏ, log và GIF, WebP đủ cỡ nằm ở `D:\AI\poc-2026-11-28\14-pha1\` trên PC.
@@ -90,6 +88,7 @@ Hình đứng 448 px mỗi thỏ. Hình nằm đất 300 px mỗi mét. Khung ho
 - **#146:** đặt vào cảnh `Stands25D`, chụp 1080×1920 và bốn cỡ máy. PR này không nhập Unity và không đổi code.
 - **TRAM-01:** than chưa tách thành lớp "tự sáng" riêng (`tram.md`, "Lớp" (2)). Men ấm còn vệt sáng mềm như ảnh pha 0 đã duyệt.
 - **THO-11 có cả trạm và chén trong khung.** Khi thỏ làm việc, trạm tĩnh phải ẩn, hoặc clip thay sprite trạm. Đây là quyết định của #132 và #146. Ấm được vẽ lại nhẹ khi nghiêng (quai, nắp). Mỗi trạm sau cần một clip riêng như thế (pha 2, pha 5).
+- **THO-11 có 16 khung (1,33 s), trong khi `tho.md` ghi 10–12.** Khung 416×312 có cả trạm, to hơn khung chỉ có thỏ mà ADR-0008 tính ngân sách. #146 bỏ bớt còn 12 khung, hoặc ghi ngoại lệ vào `tho.md` và đo ở #149.
 - **THO-10:** spec ghi 8 khung 1,6 s. Clip đã duyệt có 12 khung ở 12 fps (1,0 s). Giữ clip đã duyệt.
 - **CN-02:** nhiều hoa hơn "a few" của spec, và mép lá răng cưa đều, hơi "đồ hoạ" hơn cây. Cần người thiết kế xem ở cỡ thật.
 - **DEN-01:** vài vân nứt mảnh trên cột và giấy (Qwen). Ở cỡ game không thấy, ở ×2 thấy.
