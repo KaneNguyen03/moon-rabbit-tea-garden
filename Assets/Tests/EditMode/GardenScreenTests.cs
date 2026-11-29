@@ -1119,7 +1119,7 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(Notifications.On);
             Assert.AreEqual(1, fake.Asked, "turning it on asks once");
             Assert.AreEqual("Bật", pill.text);
-            Assert.AreEqual(1, PlayerPrefs.GetInt("remind.on", 0), "kept for the next launch");
+            Assert.AreEqual(1, Prefs.GetInt("remind.on", 0), "kept for the next launch");
 
             Find("Canvas/Pause/Card/Remind").onClick.Invoke();
             Assert.IsFalse(Notifications.On);
@@ -2603,7 +2603,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(Vector3.one, root.transform.Find("Canvas/Tray/Slot 0").localScale, "the slot popped and settled");
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void Photo_Mode_Hides_The_Hud_Snaps_A_Picture_To_A_File_And_Gives_Todays_Gift_Once()
         {
             screen.Shell.StartGame();
@@ -2704,7 +2704,7 @@ namespace VuonTra.Core.Tests
             public void Unlink() { State = BackupState.LocalOnly; }
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void Photo_Options_Put_A_Frame_Round_The_Picture_And_Can_Hide_Names_And_Fireflies()
         {
             GardenScreen.PhotoFrameOn = true;
@@ -2745,7 +2745,7 @@ namespace VuonTra.Core.Tests
             GardenScreen.PhotoFirefliesOn = true;
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void The_Album_Keeps_The_Last_Pictures_And_Opens_One()
         {
             screen.Shell.StartGame();
@@ -2833,7 +2833,7 @@ namespace VuonTra.Core.Tests
             Assert.IsFalse(row.Find("Carrots").gameObject.activeSelf, "nothing left to pay");
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void The_Three_Photo_Quests_Are_In_The_List_And_The_First_Finishes_With_A_Snap()
         {
             screen.Shell.StartGame();
@@ -5753,7 +5753,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(0, runner.State.PhotosTaken);
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void Tapping_The_Bubble_Frames_That_Rabbit_Up_Close_And_The_Picture_Pays_Two_Minutes_That_Fly_To_The_Purse()
         {
             Motion.SetReduced(true);

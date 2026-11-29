@@ -22,7 +22,7 @@ Lời nhắc vẽ dùng Antigravity theo [`docs/anh/VE-BANG-ANTIGRAVITY.md`](../
 | Format | PSB + SpriteLibrary + Animator |
 | Naming | `Assets/VuonTra/Art/Rabbit25D/Cream/RabbitCream.prefab`, `Cream_*.anim` |
 
-**Visual Description:** thỏ kem mũm mĩm, viền mực tím mảnh; góc trước và góc 3/4 (lật gương cho bên phải); pivot ở chân; bóng là lớp con `Shadow` riêng. Clip Idle và ba vòng làm việc bốn nhịp, 12 dụng cụ cầm tay đổi bằng SpriteResolver.
+**Visual Description:** thỏ kem mũm mĩm, nét nâu mận mảnh (Q1); góc trước và góc 3/4 (lật gương cho bên phải); pivot ở chân; bóng là lớp con `Shadow` riêng. Clip Idle và ba vòng làm việc bốn nhịp, 12 dụng cụ cầm tay đổi bằng SpriteResolver.
 
 **Art Bible Anchors:**
 - §3: khối tròn, tai dài là nét nhận biết.
@@ -48,7 +48,7 @@ Lời nhắc vẽ dùng Antigravity theo [`docs/anh/VE-BANG-ANTIGRAVITY.md`](../
 - §4: gỗ ấm, vải Paper/Blush; không màu nào sáng hơn thỏ.
 - §8: pivot Bottom Center, cùng tỉ lệ giữa các trạng thái.
 
-**Generation Prompt:** "Use the image-generator subagent to create ONE image … Style reference: /tmp/agy-art/style-ref.png (soft storybook watercolor and gouache, chubby rounded shapes, thin dark purple ink outlines #3A2A4D, no text). Content: a sheet of exactly 4 versions of the SAME small wooden milk-tea stall with a cream and pink striped cloth awning, seen from a gentle front three-quarter view, arranged 2 columns x 2 rows with wide gaps, on a flat uniform dark green background (#2E5E49). Identical stall, size and angle in all four; only these differ: (1) full glass jar of tapioca pearls, tall stack of 5 cups; (2) same as 1; (3) pearl jar one step lower, stack of 4 cups; (4) same as 3. A small empty tray in the middle of the counter. No rabbit, no people, no shadow on the ground, no splashes, no text." Negative: realistic, photo, black outlines, ground shadow, steam, text, logo.
+**Generation Prompt:** "Use the image-generator subagent to create ONE image … Style reference: /tmp/agy-art/style-ref.png (soft storybook watercolor and gouache, chubby rounded shapes, thin warm brown-plum ink outlines #7E3F3C, no text). Content: a sheet of exactly 4 versions of the SAME small wooden milk-tea stall with a cream and pink striped cloth awning, seen from a gentle front three-quarter view, arranged 2 columns x 2 rows with wide gaps, on a flat uniform dark green background (#2E5E49). Identical stall, size and angle in all four; only these differ: (1) full glass jar of tapioca pearls, tall stack of 5 cups; (2) same as 1; (3) pearl jar one step lower, stack of 4 cups; (4) same as 3. A small empty tray in the middle of the counter. No rabbit, no people, no shadow on the ground, no splashes, no text." Negative: realistic, photo, black outlines, ground shadow, steam, text, logo.
 
 **Status:** Needed
 
@@ -63,9 +63,9 @@ Lời nhắc vẽ dùng Antigravity theo [`docs/anh/VE-BANG-ANTIGRAVITY.md`](../
 
 **Visual Description:** ly trà sữa caramel có trân châu ở đáy, nắp vòm và ống hút hồng `#F6A5B8`; đứng thẳng, đọc được ở 40 px.
 
-**Art Bible Anchors:** §3 khối tròn; §4 Paper/Blush, viền Ink; §8 PNG sạch viền.
+**Art Bible Anchors:** §3 khối tròn; §4 Paper/Blush, viền nâu mận `#7E3F3C` (Q1); §8 PNG sạch viền.
 
-**Generation Prompt:** dùng lại tấm `po-37` nếu `product_tra-sua.png` đạt; nếu vẽ lại: "one cute chubby milk tea cup with dark pearls at the bottom, dome lid and a pink (#F6A5B8) straw, storybook watercolor, thin purple ink outline #3A2A4D, front view, on flat #2E5E49, no shadow, no text."
+**Generation Prompt:** dùng lại tấm `po-37` nếu `product_tra-sua.png` đạt; nếu vẽ lại: "one cute chubby milk tea cup with dark pearls at the bottom, dome lid and a pink (#F6A5B8) straw, storybook watercolor, thin warm brown-plum ink outline #7E3F3C, front view, on flat #2E5E49, no shadow, no text."
 
 **Status:** Needed (kiểm trước)
 
@@ -82,7 +82,7 @@ Lời nhắc vẽ dùng Antigravity theo [`docs/anh/VE-BANG-ANTIGRAVITY.md`](../
 
 **Art Bible Anchors:** §3 khối tròn thấp, lùi sau thỏ; §4 xanh lá đậm hơn Grass một bậc để tách khỏi nền cỏ; §6 dụng cụ đúng nghề.
 
-**Generation Prompt:** "a sheet of exactly 5 items, 3 columns x 2 rows (last cell empty), storybook watercolor, thin purple ink outlines #3A2A4D, flat #2E5E49 background, same scale for all: (1) a low round tea bush on a small mound of brown soil with bright young leaf buds on top; (2) the same bush after picking, darker leaves, no buds; (3) a round woven bamboo basket with a handle, nearly empty; (4) same basket half full of tea leaves; (5) same basket full with leaves peeking out. No shadows, no rabbit, no text."
+**Generation Prompt:** "a sheet of exactly 5 items, 3 columns x 2 rows (last cell empty), storybook watercolor, thin warm brown-plum ink outlines #7E3F3C, flat #2E5E49 background, same scale for all: (1) a low round tea bush on a small mound of brown soil with bright young leaf buds on top; (2) the same bush after picking, darker leaves, no buds; (3) a round woven bamboo basket with a handle, nearly empty; (4) same basket half full of tea leaves; (5) same basket full with leaves peeking out. No shadows, no rabbit, no text."
 
 **Status:** Needed
 
@@ -99,7 +99,7 @@ Lời nhắc vẽ dùng Antigravity theo [`docs/anh/VE-BANG-ANTIGRAVITY.md`](../
 
 **Art Bible Anchors:** §4 xanh lá, lạt Lantern nhạt; §8 PNG sạch viền.
 
-**Generation Prompt:** "one small bundle of fresh green tea leaves tied with a pale bamboo strip, lying slightly tilted, storybook watercolor, thin purple ink outline #3A2A4D, flat #2E5E49 background, no shadow, no text."
+**Generation Prompt:** "one small bundle of fresh green tea leaves tied with a pale bamboo strip, lying slightly tilted, storybook watercolor, thin warm brown-plum ink outline #7E3F3C, flat #2E5E49 background, no shadow, no text."
 
 **Status:** Needed (kiểm trước)
 
@@ -133,7 +133,7 @@ Lời nhắc vẽ dùng Antigravity theo [`docs/anh/VE-BANG-ANTIGRAVITY.md`](../
 
 **Art Bible Anchors:** §4 xanh ngọc, trà Lantern; §8 PNG sạch viền.
 
-**Generation Prompt:** "one small teal porcelain tea cup with amber tea on a round saucer matching a teal moon teapot, storybook watercolor, thin purple ink outline #3A2A4D, flat #2E5E49, no steam, no shadow, no text."
+**Generation Prompt:** "one small teal porcelain tea cup with amber tea on a round saucer matching a teal moon teapot, storybook watercolor, thin warm brown-plum ink outline #7E3F3C, flat #2E5E49, no steam, no shadow, no text."
 
 **Status:** Needed (kiểm trước)
 
@@ -150,6 +150,6 @@ Lời nhắc vẽ dùng Antigravity theo [`docs/anh/VE-BANG-ANTIGRAVITY.md`](../
 
 **Art Bible Anchors:** §1 ít mà rõ; quy tắc nhà số 3 (hiệu ứng là Shuriken, không vẽ vào hình); §4 không trắng tinh.
 
-**Generation Prompt:** "a sheet of 5 tiny soft particle sprites on flat #2E5E49, storybook watercolor, no outlines except the leaf: (1) a round cream milk droplet; (2) a round amber tea droplet; (3) a small young tea leaf with a thin purple outline; (4) a soft off-white steam puff with feathered edges; (5) a small four-point golden sparkle (#FFC866). No text."
+**Generation Prompt:** "a sheet of 5 tiny soft particle sprites on flat #2E5E49, storybook watercolor, no outlines except the leaf: (1) a round cream milk droplet; (2) a round amber tea droplet; (3) a small young tea leaf with a thin brown-plum outline; (4) a soft off-white steam puff with feathered edges; (5) a small four-point golden sparkle (#FFC866). No text."
 
 **Status:** Needed

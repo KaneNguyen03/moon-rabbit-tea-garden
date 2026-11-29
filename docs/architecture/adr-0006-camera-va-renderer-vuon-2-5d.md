@@ -4,6 +4,8 @@
 
 Accepted
 
+> Amended by [ADR-0008](adr-0008-hinh-2-5d-theo-tho-b.md) mục 3 (Accepted 29/11/2026, duyệt hướng): khoảng cách mặc định 35 m sẽ giảm để thỏ to hơn; số mới chốt ở Q2 sau khung Unity.
+
 > Chủ project duyệt ngày 2026-11-26, nguyên văn: "Accept ADR-0006 and the Garden25D switch". Cờ `Features.Garden25D` giữ mặc định tắt tới khi vườn 2.5D thay vườn 2D.
 
 ## Date

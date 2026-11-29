@@ -23,9 +23,9 @@ Hệ quả:
 - Vùng chạm `UiKit.MinTouch = 88` là khoảng 35 pt: dưới 44 pt / 48 dp.
 - Bố cục giả định rộng 1080 sẽ tràn hai bên trên điện thoại (rộng 966–978). Bố cục giả định cao 1920 sẽ tràn dưới trên tablet (cao 1663–1821, #196).
 
-## 2. Cỡ chữ (đề xuất, chủ dự án chưa trả lời Q6)
+## 2. Cỡ chữ (chủ dự án chốt 29/11, Q6)
 
-| Vai | Hiện tại | Đề xuất (đơn vị canvas) | Trên iPhone 15 | Phông |
+| Vai | Hiện tại | Chốt (đơn vị canvas) | Trên iPhone 15 | Phông |
 |---|---|---|---|---|
 | Sàn tuyệt đối (mọi chữ, kể cả nhãn trong vườn ở zoom mặc định) | 22 | **32** | 12,9 pt (16:9: 12,2 sp) | Nunito Bold |
 | Chữ thân, dòng trong sheet, toast | 26 | **36** | 14,5 pt | Nunito Regular/Bold |
@@ -39,7 +39,7 @@ Hệ quả:
 - Nhãn World Space trên trạm (#135, ba bậc) cũng theo sàn 32 ở zoom mặc định; biển "Xếp thỏ +" đổi thành biểu tượng UI-B-15 cộng chữ ≥ 32 (#170).
 - Đổi số này chạm `TextFit` và test chữ của PR #160; làm sau khi #160 gộp, một PR riêng.
 
-## 3. Vùng chạm
+## 3. Vùng chạm (chủ dự án chốt 29/11, Q6)
 
 - Vùng chạm ≥ **126** đơn vị (51 pt trên iPhone 15, 48 dp trên máy 16:9; 112 đơn vị chỉ đạt trên máy 19,5:9, còn 16:9 là 42,7 dp). Hình có thể nhỏ hơn: `UiKit` đã mở rộng vùng chạm vô hình quanh hình nhỏ (`UiKit.cs:116`), chỉ cần đổi `MinTouch`.
 - Nút chính ở nửa dưới màn (vùng ngón cái): cao 126.
