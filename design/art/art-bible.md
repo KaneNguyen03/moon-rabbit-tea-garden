@@ -65,7 +65,7 @@ Hex và tên màu ở [`docs/art-bible.md`](../../docs/art-bible.md) §2 và `As
 
 ## 5. Character Design Direction
 
-- **Thỏ của người chơi:** thỏ B là chuẩn (28/11, `docs/art-bible.md` mục 13): mochi màu nước, nét mảnh nâu mận, mắt đen hai chấm sáng, má hồng; 76 giống chung dáng, khác màu và phụ kiện. Góc trước và 3/4 (lật gương cho bên phải), pivot ở chân, bóng là quad riêng. Không cắt mảnh rig từ thỏ vẽ; hoạt ảnh là khung sprite từ image-to-video (`docs/art-bible.md` mục 20). Rig PSB thỏ Cream (`47e6642`) giữ tới khi thỏ B thay.
+- **Thỏ của người chơi:** thỏ B là chuẩn (28/11, `docs/art-bible.md` mục 13): mochi màu nước, nét mảnh nâu mận, mắt đen hai chấm sáng, má hồng; 76 giống chung dáng và chung bộ khung hoạt ảnh, khác màu lông (đổi theo dữ liệu bằng shader + mặt nạ lông) và phụ kiện (`SpriteLibrary`); chân dung UI vẽ riêng từng giống (Q5, 29/11; ADR-0008 mục 4). Góc trước và 3/4 (lật gương cho bên phải), pivot ở chân, bóng là quad riêng. Không cắt mảnh rig từ thỏ vẽ; hoạt ảnh là khung sprite từ image-to-video (`docs/art-bible.md` mục 20). Rig PSB thỏ Cream (`47e6642`) giữ tới khi thỏ B thay.
 - **Phân biệt nhanh:** thỏ của mình đeo khăn hoặc phụ kiện đã mua và đứng ở trạm; khách ghé quán có bong bóng gọi món; ếch thỏ chỉ khi mưa. Không phân biệt chỉ bằng màu.
 - **Dáng và biểu cảm:** chậm, tròn, có chuẩn bị và đi theo (chuẩn bị 100–200 ms, theo đà 50–150 ms); vòng làm việc bốn nhịp mỗi trạm; không toán hoạt ảnh trong C#.
 - **Chi tiết ở tầm camera:** thỏ ở zoom mặc định cao khoảng 110 px trên màn 1080 (ADR-0007 mục 2; đề xuất 150–170 px, Q2, ADR-0008 mục 3); chi tiết dưới 2 px (vân lông, ngón) không cần. Thỏ phải đủ to để là điểm sáng nhất (spike 2.5D để thỏ quá nhỏ).

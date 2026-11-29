@@ -106,7 +106,7 @@ Tầng trong Core là quy ước, không có assembly riêng: tầng trên gọi
 | 0005 Hướng 2.5D | Accepted | có | 0001, 0002 | có | dòng Status có chữ sau "Accepted"; ADR-0008 (Accepted 29/11) sửa phần thỏ và hình |
 | 0006 Camera và renderer 2.5D | Accepted | có | 0001, 0005 | có | khớp `Core/GardenFraming.cs`; ADR-0008 mục 3 sửa khoảng cách camera (số chờ Q2) |
 | 0007 Billboard đứng 2.5D | Proposed | có | 0005, 0006 | có | lên main ở PR #248; design duyệt một phần 26/11, chủ project chưa trả lời; mục 2, 9, 11 thay bởi ADR-0008 |
-| 0008 Hình 2.5D theo thỏ B | Accepted (29/11) | có (thêm ở PR #234) | 0002, 0005, 0006, 0007 (chỉ mục design đã duyệt) | một phần (`docs/anh/asset-spec` THO-11, qua `docs/ke-hoach-ui-art.md`) | mục 1, 2, 5 có hiệu lực; mục 3 duyệt hướng, số chờ Q2; mục 4 chờ Q5 |
+| 0008 Hình 2.5D theo thỏ B | Accepted (29/11) | có (thêm ở PR #234) | 0002, 0005, 0006, 0007 (chỉ mục design đã duyệt) | một phần (`docs/anh/asset-spec` THO-11, qua `docs/ke-hoach-ui-art.md`) | mục 1, 2, 4, 5 có hiệu lực (mục 4 theo Q5); mục 3 duyệt hướng, số chờ Q2; ngoại lệ phụ thuộc ADR-0007 ghi trong Status, #258 |
 
 Các trường cần cho `/story-readiness` và `/architecture-review` có đủ ở 0001–0006. Engine Compatibility của 0001–0006 ghi 6000.6.10f1 nhưng viết trước lần tra nguồn 28/11; không mục nào trong `breaking-changes.md` mâu thuẫn chúng.
 
@@ -135,7 +135,7 @@ Quyết định đang chạy trong code mà chưa có ADR, xếp theo tầng:
 
 1. Forward+ hay Forward cho vườn 2.5D trên mobile: ADR-0006 chọn Forward+; Unity khuyên Forward khi ít đèn. Quyết sau số đo story-149 (Snapdragon 665, iPhone 11). Chặn: Presentation, trước M2.
 2. ADR-0007 vắng trên main (Required ADR #4). Chặn: story-146.
-3. ADR-0008 Accepted 29/11; còn Q2 (số px thỏ, `DefaultDistance`, sau khung Unity) và Q5 (giống thỏ, mục 4) trong `docs/ke-hoach-ui-art.md`. Chặn: số đo thỏ pha 1, hoạt ảnh pha 5.
+3. ADR-0008 Accepted 29/11; còn Q2 (số px thỏ, `DefaultDistance`, sau khung Unity) trong `docs/ke-hoach-ui-art.md`. Chặn: số đo thỏ pha 1.
 4. `GardenScreen.cs` 8 984 dòng: tách theo màn khi chuyển 2.5D (story-148) hay giữ partial? Không chặn Foundation/Core.
 5. SDK quảng cáo và analytics thật (ADR-0003): chủ project chưa chọn. Chặn: M2 phát hành mềm.
 

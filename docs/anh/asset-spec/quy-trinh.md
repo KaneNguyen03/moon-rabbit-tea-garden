@@ -59,9 +59,9 @@ Cột "Nhẹ" cho biết bước đó chạy được khi chủ dự án đang c
 3. **Chọn khung** (✅): bỏ khung trùng, giữ 8–12 khung cho 1–1,5 s (8–10 fps đọc như sách tranh, ít nhấp nháy vân màu hơn 24 fps).
 4. **Cắt nền từng khung** (❌): BiRefNet; rồi `decontaminate` (✅).
 5. **Khử nhấp nháy** (✅): neo chân ở cùng toạ độ mọi khung (pivot chân), cùng khung cắt; so độ sáng trung bình từng khung với khung đầu, lệch > 3 % thì chỉnh mức hoặc bỏ khung.
-6. **Thu về cỡ** (✅): đề xuất **256 px mỗi chiều cao thỏ** cho khung hoạt ảnh (448 cho hình đứng yên và chân dung), vì 200 khung ở 448 px cần 10–13 atlas 2048, 53–69 MiB có mipmap (ADR-0008, Performance); PPU đổi theo (256 px = 1,15 m → 223); đóng tấm sprite (atlas) bằng `img2game2d` hoặc script, cạnh ≤ 2048.
+6. **Thu về cỡ** (✅): **256 px mỗi chiều cao thỏ** cho khung hoạt ảnh (448 cho hình đứng yên và chân dung), vì 200 khung ở 448 px cần 10–13 atlas 2048, 53–69 MiB có mipmap (ADR-0008, Performance); PPU đổi theo (256 px = 1,15 m → 223); đóng tấm sprite (atlas) bằng `img2game2d` hoặc script, cạnh ≤ 2048.
 7. **Unity** (❌): mỗi động tác là một `.anim` đổi `SpriteRenderer.sprite` theo khóa; Animator Controller dùng chung `StationWork` + `AnimatorOverrideController` mỗi trạm (#132). Không đổi vị trí tay chân bằng C# (luật 1 của `CLAUDE.md`).
-8. **Giống khác**: chưa chốt (quyết định Q5 trong `docs/ke-hoach-ui-art.md`): đề xuất đổi màu lông bằng shader theo mặt nạ lông trên cùng bộ khung thỏ B, thay vì sinh video riêng cho 76 giống.
+8. **Giống khác**: chốt 29/11 (Q5 trong `docs/ke-hoach-ui-art.md`, ADR-0008 mục 4): đổi màu lông bằng shader theo mặt nạ lông trên cùng bộ khung thỏ B, không sinh video riêng cho 76 giống. Mỗi khung có thêm một mặt nạ lông cùng cỡ.
 
 ### F. Kết cấu hạt (Shuriken)
 

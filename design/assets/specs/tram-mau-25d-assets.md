@@ -63,7 +63,7 @@ Lời nhắc vẽ dùng Antigravity theo [`docs/anh/VE-BANG-ANTIGRAVITY.md`](../
 
 **Visual Description:** ly trà sữa caramel có trân châu ở đáy, nắp vòm và ống hút hồng `#F6A5B8`; đứng thẳng, đọc được ở 40 px.
 
-**Art Bible Anchors:** §3 khối tròn; §4 Paper/Blush, viền Ink; §8 PNG sạch viền.
+**Art Bible Anchors:** §3 khối tròn; §4 Paper/Blush, viền nâu mận `#7E3F3C` (Q1); §8 PNG sạch viền.
 
 **Generation Prompt:** dùng lại tấm `po-37` nếu `product_tra-sua.png` đạt; nếu vẽ lại: "one cute chubby milk tea cup with dark pearls at the bottom, dome lid and a pink (#F6A5B8) straw, storybook watercolor, thin warm brown-plum ink outline #7E3F3C, front view, on flat #2E5E49, no shadow, no text."
 

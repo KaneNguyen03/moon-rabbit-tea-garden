@@ -77,6 +77,7 @@ Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7).
    - Hình đứng: **448 px nguồn mỗi một thỏ chiều cao** (giữ từ #171). Ở 110 px trên màn, hình thu khoảng 4 lần; ở 170 px khoảng 2,6 lần. Thỏ B 941 px thu về 448. Cao nguồn = chiều cao theo thỏ × 448, làm tròn lên bội số 4.
    - Hình nằm đất: 300 px mỗi mét.
    - UI: vẽ ở 2× đơn vị canvas, `Pixels Per Unit` 200.
+   - Ngoại lệ: khung hoạt ảnh của thỏ (loại E) là **256 px mỗi chiều cao thỏ**, vì 200 khung ở 448 px quá nặng cho máy yếu (ADR-0008, Performance). 256 vẫn trên cỡ hiện 150–170 px nên không phóng to. Hình thỏ đứng yên và chân dung giữ 448.
    - Không bao giờ phóng to một hình nhỏ hơn cỡ trên: sinh lại. Thu nhỏ bằng Lanczos thì được.
    - Nhập: bảng `docs/anh/asset-spec/quy-trinh.md` §5 (PPU 390 cho hình đứng, 300 cho hình nằm đất; pivot chân cho hình đứng; cạnh bội số 4, tối đa 2048; ASTC 4×4 cho thỏ và UI, 6×6 cho phần còn lại).
 17. **Ánh sáng vẽ trong hình và ánh sáng cảnh** (giữ từ #171):

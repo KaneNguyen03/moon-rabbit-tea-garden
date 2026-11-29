@@ -2,12 +2,14 @@
 
 ## Status
 
-Accepted (29/11/2026, chủ dự án duyệt)
+Accepted
 
-> Đề xuất 28/11 (kế hoạch UI art #215, PR #223). Chủ dự án duyệt ADR này nguyên văn ngày 29/11, cùng lúc chốt Q1, Q6, Q7 của `docs/ke-hoach-ui-art.md` §3; Q2 và Q5 không nằm trong lần duyệt đó.
+> Đề xuất 28/11 (kế hoạch UI art #215, PR #223). Chủ dự án duyệt ngày 29/11/2026, mục 9 của danh sách câu hỏi, nguyên văn: "Duyệt ADR-0008 (đổi các quyết định 2.5D cũ cho hợp kế hoạch mới)? → Duyệt". Cùng ngày chủ dự án chốt Q1, Q6, Q7 và Q5 ("Đồng ý (đề xuất)") của `docs/ke-hoach-ui-art.md` §3; Q2 chưa hỏi.
+>
+> **Ngoại lệ với bước 3 của `/architecture-decision accept`** (`.claude/skills/architecture-decision/references/0-accept.md`): bước đó không cho duyệt một ADR khi ADR nó phụ thuộc còn Proposed, và ADR-0007 vẫn Proposed. Duyệt vẫn an toàn vì: (1) ADR này thay chính mục 2, 9, 11 của ADR-0007, nên không dựa vào chúng; (2) nó chỉ dựa vào các mục design đã duyệt 26/11 (mục 3, 4, 6, 7, cách đặt chân của mục 11, mục 12); (3) chủ dự án duyệt trực tiếp, đúng quyền duyệt của `.claude/skills/architecture-decision/CONTRACT.md`. Việc còn lại: chủ dự án duyệt ADR-0007 (#258); khi đó bỏ đoạn ngoại lệ này.
 > - **Có hiệu lực ngay:** mục 1 (khung sprite), mục 2 (vẽ lại), mục 5 (mipmap + Trilinear sau khi tràn màu mép 8 px; A/B pha 0 chỉ quay về ADR-0007 mục 11 nếu ảnh xấu hơn).
 > - **Mục 3:** duyệt hướng (thỏ to hơn bằng giảm `DefaultDistance`, giữ FOV, nghiêng, `rabbitMetres`). Số px và `DefaultDistance` chốt ở Q2 sau khung Unity; tới lúc đó code giữ 35 m.
-> - **Mục 4:** chờ Q5. Luật 2 của `CLAUDE.md` không đổi; tới khi Q5 có câu trả lời, giống thỏ theo luật 2 (phương án (a)).
+> - **Mục 4:** có hiệu lực từ 29/11 (Q5, chủ dự án: "Đồng ý (đề xuất)"): 76 giống dùng chung bộ khung hoạt ảnh của thỏ B, lông đổi màu theo dữ liệu (shader + mặt nạ lông, phương án (b)); phụ kiện qua `SpriteLibrary` (phương án (a)); chân dung UI vẽ riêng từng giống; không sinh video riêng cho từng giống. Luật 2 của `CLAUDE.md` đã sửa cho khớp.
 > - Mục nào chưa có hiệu lực thì ADR-0005, ADR-0006 và phần design đã duyệt của ADR-0007 vẫn áp dụng.
 
 ## Date
@@ -41,18 +43,18 @@ ADR-0007 lên `main` nguyên văn từ bản `da226fb` của nhánh `backup/agen
 |-------|-------|
 | **Depends On** | ADR-0002, ADR-0005, ADR-0006 (Accepted); ADR-0007 (Proposed, trên `main` từ PR #248) chỉ ở các mục design đã duyệt 26/11 (mục 3, 4, 6, 7, cách đặt chân của mục 11, mục 12). ADR này thay mục 2, 9, 11 của ADR-0007, nên không dựa vào phần chưa duyệt của nó |
 | **Amends** | ADR-0005 mục Implementation Guidelines và Validation Criteria; ADR-0006 Decision 1 (`CameraSpec`: khoảng cách mặc định 35 m) và Decision 3 (zoom là khoảng cách, `distance = DefaultDistance × 0,83 / zoom2D`); ADR-0007 mục 2, 9, 11 |
-| **Blocks** | Pha 1 của kế hoạch (code billboard thỏ B ở #146, #220) theo mục 1, 2, 5 từ 29/11; số đo thỏ chờ Q2 (mục 3); pha 5 (hoạt ảnh) chờ Q5 (mục 4) |
+| **Blocks** | Pha 1 của kế hoạch (code billboard thỏ B ở #146, #220) theo mục 1, 2, 5 từ 29/11; số đo thỏ chờ Q2 (mục 3); pha 5 và 7 (hoạt ảnh, giống) theo mục 4 từ 29/11 |
 
 ## Decision
 
 1. **Thỏ là khung sprite, không phải rig PSB** (sửa ADR-0005 "thỏ chỉ là PSB + Animator", ADR-0007 mục 9). Chủ dự án bác việc cắt mảnh rig từ thỏ vẽ ("Vẽ kiểu đó là chết"). Mỗi động tác của thỏ là 8–12 sprite cắt từ video Wan 2.2. Unity: `SpriteRenderer` (vẫn như ADR-0007 mục 3) + Animator + `.anim` đổi `sprite` theo khoá. Luật 1 của `CLAUDE.md` vẫn giữ: không di chuyển tay chân bằng C#. Rig PSB Cream giữ cho tới khi thỏ B qua gate ở pha 1; xoá rig là một PR riêng.
 2. **Vẽ lại thay vì dùng lại** (sửa ADR-0005 "dùng lại toàn bộ hình màu nước"). Hình hiện có lẫn nhiều kiểu nét (bảng kiểm kê của PR #171: nét 1,9–7,3 px, có hình vector). Mọi hình 2.5D vẽ lại theo `docs/art-bible.md` mục 13. Hình 2D cũ giữ cho bản 2D đang phát hành.
 3. **Thỏ to hơn bằng khoảng cách camera** (sửa ADR-0006 Decision 1 và Decision 3, ADR-0007 mục 2, chờ Q2). Con số đổi là `DefaultDistance` trong `CameraSpec` (Decision 1, ScriptableObject cài đặt camera); công thức zoom của Decision 3 giữ, nên ba mức zoom đi theo khoảng cách mới. ADR-0007 mục 2 tính thỏ 1,15 m khoảng 110 px ở 35 m. Đề xuất 150–170 px, đạt bằng cách giảm khoảng cách mặc định (khoảng 23–26 m, tính lại khi có khung chụp), giữ FOV 25°, nghiêng 40°, `rabbitMetres` và bảng tỉ lệ. Hệ quả: khung nhìn hẹp hơn nên thấy ít ô đất hơn; ba mức zoom 2D và ngưỡng nhãn #135 phải tính lại trong `CameraSpec`; test `GardenFramingTests` (Core, trên `main`) và `Garden25DStandTests` (≈ 110 px; hiện chỉ có trên nhánh `backup/agent-146-wip`, cùng ADR-0007) đổi số. Phương án khác: giữ 35 m và chấp nhận 110 px (VERDICT spike chê thỏ quá nhỏ), hoặc tăng `rabbitMetres` (ADR-0007 mục 8 cho phép, nhưng thỏ lấn lưới 1 m).
-4. **Giống thỏ** (lệch luật 2 của `CLAUDE.md`, chờ Q5). Luật 2 đổi da bằng `SpriteLibrary` + `SpriteResolver`. Với khung sprite từ video, mỗi giống cần cả bộ khung của mọi động tác: 76 giống × khoảng 20 clip × 10 khung. Hai phương án:
+4. **Giống thỏ** (lệch luật 2 cũ của `CLAUDE.md`; Q5 chốt 29/11, luật 2 đã sửa). Luật 2 đổi da bằng `SpriteLibrary` + `SpriteResolver`. Với khung sprite từ video, mỗi giống cần cả bộ khung của mọi động tác: 76 giống × khoảng 20 clip × 10 khung. Hai phương án:
    - (a) **Theo luật 2:** mỗi giống một `SpriteLibraryAsset` có cùng nhãn khung, `SpriteResolver` đổi theo giống. Đúng luật nhưng phải sinh khung cho từng giống; chỉ khả thi cho vài giống đầu (#164).
    - (b) **Đổi màu theo dữ liệu:** một bộ khung thỏ B + mặt nạ lông, shader tô màu lông theo bảng màu của giống (ScriptableObject, ADR-0002). Phụ kiện và mũ vẫn qua `SpriteLibrary`. Lệch luật 2 ở phần lông; cần chủ dự án duyệt và sửa luật 2 trong `CLAUDE.md` nếu chọn.
-   - Đề xuất: (b) cho lông, (a) cho phụ kiện, và (a) cho giống có dáng khác hẳn (tai cụp).
-5. **Lọc ảnh hình đứng** (sửa ADR-0007 mục 11, chờ A/B ở pha 0). Bật mipmap + Trilinear sau khi tràn màu mép 8 px vào vùng trong suốt. Lý do: nét thỏ B khoảng 1 px trên màn, hình thu hơn 3 lần, không mipmap sẽ chập chờn khi kéo; viền răng cưa tối của A/B 27/11 đến từ mép chưa tràn màu. Nếu A/B cho kết quả xấu hơn thì giữ ADR-0007 mục 11.
+   - Đề xuất: (b) cho lông, (a) cho phụ kiện, và (a) cho giống có dáng khác hẳn (tai cụp). Chủ dự án đồng ý đề xuất 29/11 (Q5); bộ khung riêng cho giống dáng khác chốt khi làm #164, không sinh video riêng cho từng giống.
+5. **Lọc ảnh hình đứng** (sửa ADR-0007 mục 11; pha 0 chụp A/B để kiểm lại). Bật mipmap + Trilinear sau khi tràn màu mép 8 px vào vùng trong suốt. Lý do: nét thỏ B khoảng 1 px trên màn, hình thu hơn 3 lần, không mipmap sẽ chập chờn khi kéo; viền răng cưa tối của A/B 27/11 đến từ mép chưa tràn màu. Nếu A/B cho kết quả xấu hơn thì giữ ADR-0007 mục 11.
 
 ## Performance Implications
 
@@ -73,7 +75,7 @@ ADR-0007 lên `main` nguyên văn từ bản `da226fb` của nhánh `backup/agen
 ## Consequences
 
 - Code #146 và #220 phải đọc ADR này: mục 1, 3 đổi cách dựng thỏ và test.
-- `GardenStandSettings.rigs` (ADR-0007 mục 9) thành ánh xạ giống → bộ khung + bảng màu (nếu Q5 chọn (b)).
+- `GardenStandSettings.rigs` (ADR-0007 mục 9) thành ánh xạ giống → bộ khung + bảng màu lông (Q5 chọn (b)).
 - Hai đường hình song song (2D cũ, 2.5D mới) cho tới khi 2.5D thay bản 2D.
 
 ## Validation Criteria
