@@ -141,12 +141,11 @@ namespace VuonTra.Core.Tests
             Points(30);
             MonthPass.Buy(s, Tuesday);
             screen.Refresh();
-            At("Next").GetComponent<Button>().onClick.Invoke();
-            At("Next").GetComponent<Button>().onClick.Invoke();
-            Assert.AreEqual(2, screen.MonthPassRows.Page);
-            Assert.IsTrue(At("Premium/Tier 10/Badge").gameObject.activeSelf, "the tenth cell on the last page is tier 30");
+            for (int page = 0; page < MonthPassView.Pages - 1; page++) At("Next").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual(MonthPassView.Pages - 1, screen.MonthPassRows.Page);
+            Assert.IsTrue(At("Premium/Tier " + MonthPassView.PerPage + "/Badge").gameObject.activeSelf, "the last cell on the last page is tier 30");
             int rabbits = s.Rabbits.Count;
-            Tap("Premium/Tier 10");
+            Tap("Premium/Tier " + MonthPassView.PerPage);
             Assert.IsTrue(screen.KindChooser.IsOpen);
             Assert.AreEqual(rabbits, s.Rabbits.Count, "nothing comes before the choice");
             Assert.IsTrue(screen.ReviewBusy, "the review card waits while the choice is open");

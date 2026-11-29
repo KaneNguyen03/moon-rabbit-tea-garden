@@ -34,6 +34,7 @@ namespace VuonTra.Core.Tests
         GardenScreen screen;
         System.Func<Vector2> insetsBefore;
         Vector2 canvasSize = new Vector2(1080f, 1920f);
+        readonly HashSet<string> reported = new HashSet<string>();
 
         [SetUp]
         public void SetUp()
@@ -42,6 +43,7 @@ namespace VuonTra.Core.Tests
             GardenScreen.SafeInsets = () => Vector2.zero;
             Motion.SetReduced(true);
             UiKit.SetLargeText(false);
+            reported.Clear();
         }
 
         [TearDown]
@@ -193,7 +195,7 @@ namespace VuonTra.Core.Tests
                 if (size + Slack >= UiKit.TextFloor) continue;
                 string path = Path(text.transform);
                 if (Allowed(SmallTextAllowed, path)) continue;
-                small.Add(path + " " + size.ToString("0.#") + " \"" + text.text.Replace("\n", "⏎") + "\"" + (text.gameObject.activeInHierarchy ? " (" + where + ")" : " (hidden)"));
+                if (reported.Add(path)) small.Add(path + " " + size.ToString("0.#") + " \"" + text.text.Replace("\n", "⏎") + "\"" + (text.gameObject.activeInHierarchy ? " (" + where + ")" : " (hidden)"));
             }
         }
 
@@ -209,10 +211,10 @@ namespace VuonTra.Core.Tests
                 if (Allowed(CutAllowed, path)) continue;
                 if (text.horizontalOverflow == HorizontalWrapMode.Overflow && !text.resizeTextForBestFit)
                 {
-                    if (text.preferredWidth > r.width + 1f) cut.Add(where + ": " + path + " wide " + Mathf.RoundToInt(text.preferredWidth) + ">" + Mathf.RoundToInt(r.width) + " \"" + text.text.Replace("\n", "⏎") + "\"");
+                    if (text.preferredWidth > r.width + 1f && reported.Add(path)) cut.Add(where + ": " + path + " wide " + Mathf.RoundToInt(text.preferredWidth) + ">" + Mathf.RoundToInt(r.width) + " \"" + text.text.Replace("\n", "⏎") + "\"");
                 }
                 else if (TextFit.Height(text) > r.height + 1f)
-                    cut.Add(where + ": " + path + " tall " + Mathf.RoundToInt(TextFit.Height(text)) + ">" + Mathf.RoundToInt(r.height) + " \"" + text.text.Replace("\n", "⏎") + "\"");
+                    if (reported.Add(path)) cut.Add(where + ": " + path + " tall " + Mathf.RoundToInt(TextFit.Height(text)) + ">" + Mathf.RoundToInt(r.height) + " \"" + text.text.Replace("\n", "⏎") + "\"");
             }
         }
 
@@ -257,7 +259,7 @@ namespace VuonTra.Core.Tests
                 if (Mathf.Min(r.width, r.height) + Slack >= UiKit.MinTouch) continue;
                 string path = Path(tappable.transform);
                 if (Allowed(SmallTouchAllowed, path)) continue;
-                small.Add(path + " " + Mathf.RoundToInt(r.width) + "x" + Mathf.RoundToInt(r.height) + (tappable.gameObject.activeInHierarchy ? " (" + where + ")" : " (hidden)"));
+                if (reported.Add(path)) small.Add(path + " " + Mathf.RoundToInt(r.width) + "x" + Mathf.RoundToInt(r.height) + (tappable.gameObject.activeInHierarchy ? " (" + where + ")" : " (hidden)"));
             }
         }
 

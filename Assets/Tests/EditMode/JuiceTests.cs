@@ -347,7 +347,7 @@ namespace VuonTra.Core.Tests
         void OpenPacks()
         {
             screen.OpenShop();
-            Press("Canvas/Shop/Card/Have/BuyMore");
+            Press("Canvas/Shop/Card/Body/Rows/Have/BuyMore");
             Assert.IsTrue(screen.GoldenPacks.IsOpen);
         }
 

@@ -98,7 +98,7 @@ namespace VuonTra.Game.UI
             _mailBadge = mailBadge.gameObject;
             RefreshMail();
 
-            var profile = UiKit.Rect("Profile", _pauseCard).Place(0.5f, 1f, 0, -210, 700, 110);
+            var profile = UiKit.Rect("Profile", _pauseCard).Place(0.5f, 1f, 0, -218, 700, UiKit.MinTouch);
             Image profilePlate = profile.AddImage(catalog.Panel, Palette.Track, true);
             profilePlate.raycastTarget = true;
             var profileButton = profile.gameObject.AddComponent<Button>();
@@ -123,8 +123,7 @@ namespace VuonTra.Game.UI
                 Sfx.Click();
             });
 
-            UiKit.Rect("Language Label", _pauseCard).Place(0.5f, 1f, -200, -570, 300, 60)
-                .AddText(L10n.T("pause.language"), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            RowLabel(UiKit.Rect("Language Label", _pauseCard).Place(0.5f, 1f, -200, -570, 300, 60), L10n.T("pause.language"));
             UiKit.Rect("Language Track", _pauseCard).Place(0.5f, 1f, 130, -570, 440, 76).AddImage(catalog.Panel, Palette.Track, true);
             AddLanguageButton(catalog, "vi", 22);
             AddLanguageButton(catalog, "en", 238);
@@ -203,8 +202,7 @@ namespace VuonTra.Game.UI
 
         Action AddToggleRow(GameCatalog catalog, string id, string label, float y, Func<bool> get, Action<bool> set)
         {
-            UiKit.Rect(id + " Label", _pauseCard).Place(0.5f, 1f, -120, y, 460, 60)
-                .AddText(label, UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            RowLabel(UiKit.Rect(id + " Label", _pauseCard).Place(0.5f, 1f, -120, y, 460, 60), label);
             var pill = UiKit.Rect(id, _pauseCard).Place(0.5f, 1f, 262, y, 176, UiKit.MinTouch);
             Image plate = pill.AddImage(catalog.Panel, Palette.Track, true);
             plate.raycastTarget = true;
@@ -231,8 +229,7 @@ namespace VuonTra.Game.UI
 
         void AddTuneRow(GameCatalog catalog, float y)
         {
-            UiKit.Rect("Tune Label", _pauseCard).Place(0.5f, 1f, -200, y, 300, 60)
-                .AddText(L10n.T("pause.tune"), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            RowLabel(UiKit.Rect("Tune Label", _pauseCard).Place(0.5f, 1f, -200, y, 300, 60), L10n.T("pause.tune"));
             var pill = UiKit.Rect("Tune", _pauseCard).Place(0.5f, 1f, 130, y, 420, UiKit.MinTouch);
             Image plate = pill.AddImage(catalog.Panel, Palette.Track, true);
             plate.raycastTarget = true;
@@ -289,10 +286,16 @@ namespace VuonTra.Game.UI
 
         void AddVolumeRow(GameCatalog catalog, string id, string label, float y, float value, Action<float> onChange)
         {
-            UiKit.Rect(id + " Label", _pauseCard).Place(0.5f, 1f, -200, y, 300, 60)
-                .AddText(label, UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            RowLabel(UiKit.Rect(id + " Label", _pauseCard).Place(0.5f, 1f, -200, y, 300, 60), label);
             var slider = UiKit.Rect(id, _pauseCard).Place(0.5f, 1f, 130, y, 420, 60);
             UiKit.AddSlider(slider, catalog.Panel, catalog.Round, value, onChange);
+        }
+
+        static Text RowLabel(RectTransform rt, string label)
+        {
+            Text text = rt.AddText(label, UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextBody);
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            return text;
         }
 
         public void StartGame()

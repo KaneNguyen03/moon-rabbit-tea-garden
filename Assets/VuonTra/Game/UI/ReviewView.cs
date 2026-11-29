@@ -55,7 +55,7 @@ namespace VuonTra.Game.UI
             Text question = UiKit.Rect("Title", feedback).Place(0.5f, 1f, 0, -90, 780, 80)
                 .AddText(L10n.T("review.feedback.title"), 40, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             question.FitOneLine(780, UiKit.TextFloor);
-            var field = UiKit.Rect("Input", feedback).Place(0.5f, 1f, 0, -220, 760, 110);
+            var field = UiKit.Rect("Input", feedback).Place(0.5f, 1f, 0, -220, 760, UiKit.MinTouch);
             Image fieldImage = field.AddImage(catalog.Panel, Palette.Card, true);
             fieldImage.raycastTarget = true;
             Text text = UiKit.Rect("Text", field).Stretch(0, 0, 1, 1, 32, 0, 32, 0)

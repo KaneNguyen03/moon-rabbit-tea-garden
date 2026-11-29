@@ -83,7 +83,7 @@ namespace VuonTra.Game.UI
             var button = UiKit.Rect("Button", root).Place(1f, 0.5f, -164, 4, 290, 92);
             Summon = UiKit.Chunky(button, _catalog.Panel, () => _onSummon());
             var odds = UiKit.Rect("Odds", _content);
-            odds.gameObject.AddComponent<LayoutElement>().preferredHeight = 60;
+            odds.gameObject.AddComponent<LayoutElement>().preferredHeight = ShopView.OddsHeight;
             Text oddsText = odds.AddText(L10n.T("shop.odds.clover", ShopView.Odds(Rabbits.Odds)) + "\n" + L10n.T("shop.odds.golden", ShopView.Odds(Shop.GoldenOdds)), UiKit.TextSmall, Quiet, TextAnchor.MiddleLeft);
             oddsText.resizeTextForBestFit = true;
             oddsText.resizeTextMinSize = UiKit.TextFloor;
@@ -446,7 +446,7 @@ namespace VuonTra.Game.UI
             Image art = UiKit.Rect("Art", tile).Stretch(0, 0, 1, 1, 12, 10, 12, 10).AddImage(_catalog.KindSprite(kind.Id), met ? Color.white : Palette.Alpha(Color.black, 0.78f));
             art.preserveAspect = true;
             UiKit.Stars(tile, kind.Tier, 0.5f, 0f, 0, 18, 16);
-            Text name = UiKit.Rect("Name", cell).Place(0.5f, 0f, 0, 30, CellW - 20f, 40)
+            Text name = UiKit.Rect("Name", cell).Place(0.5f, 0f, 0, 50, CellW - 20f, 84)
                 .AddText(met ? L10n.T("kind." + kind.Id) : "???", UiKit.TextBody, met ? Palette.Ink : Quiet, TextAnchor.MiddleCenter, FontStyle.Bold);
             name.resizeTextForBestFit = true;
             name.resizeTextMinSize = UiKit.TextFloor;

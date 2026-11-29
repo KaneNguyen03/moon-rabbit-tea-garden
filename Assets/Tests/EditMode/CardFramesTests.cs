@@ -263,7 +263,7 @@ namespace VuonTra.Core.Tests
             Assert.IsNotNull(catalog.HangingLantern, "the hanging lantern is drawn");
             Build();
             for (int color = 0; color < Decor.LanternColors.Length; color++)
-                AssertLooksAsHung(SwatchUnder(At("Canvas/Shop/Card/Decor/Lanterns/Dot " + color)), color);
+                AssertLooksAsHung(SwatchUnder(At("Canvas/Shop/Card/Body/Rows/Decor/Lanterns/Dot " + color)), color);
         }
 
         [Test]

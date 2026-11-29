@@ -1053,7 +1053,7 @@ namespace VuonTra.EditorTools
             Press(screen, "Canvas/Garden/Content/Shop");
             Step(screen, 0.5f);
             Capture(screen, "9-tiem-mua-them");
-            Press(screen, "Canvas/Shop/Card/Have/BuyMore");
+            Press(screen, "Canvas/Shop/Card/Body/Rows/Have/BuyMore");
             Step(screen, 0.4f);
             Capture(screen, "9-goi-ca-rot-vang");
             Press(screen, "Canvas/GoldenPacks/Card/Pack 1");
@@ -1404,7 +1404,7 @@ namespace VuonTra.EditorTools
             screen.Refresh();
             Step(screen, 0.5f);
             Capture(screen, "66-tiem-xem");
-            Press(screen, "Canvas/Shop/Card/Have/BuyMore");
+            Press(screen, "Canvas/Shop/Card/Body/Rows/Have/BuyMore");
             Step(screen, 0.4f);
             Capture(screen, "66-ve-bo-quang-cao");
             screen.GoldenPacks.Close();
@@ -1452,7 +1452,7 @@ namespace VuonTra.EditorTools
 
             screen.OpenShop();
             Step(screen, 0.4f);
-            Press(screen, "Canvas/Shop/Card/Have/BuyMore");
+            Press(screen, "Canvas/Shop/Card/Body/Rows/Have/BuyMore");
             Step(screen, 0.4f);
             Capture(screen, "106-tiem-ve-trang");
             Press(screen, "Canvas/GoldenPacks/Card/MoonPass");
@@ -1475,7 +1475,7 @@ namespace VuonTra.EditorTools
             Capture(screen, "106-vien-dem-ngay-en");
             screen.OpenShop();
             Step(screen, 0.4f);
-            Press(screen, "Canvas/Shop/Card/Have/BuyMore");
+            Press(screen, "Canvas/Shop/Card/Body/Rows/Have/BuyMore");
             Step(screen, 0.4f);
             Capture(screen, "106-tiem-ve-trang-en");
             screen.GoldenPacks.Close();
@@ -1490,7 +1490,7 @@ namespace VuonTra.EditorTools
             Capture(screen, "106-vien-dem-ngay-chu-to");
             screen.OpenShop();
             Step(screen, 0.4f);
-            Press(screen, "Canvas/Shop/Card/Have/BuyMore");
+            Press(screen, "Canvas/Shop/Card/Body/Rows/Have/BuyMore");
             Step(screen, 0.4f);
             Capture(screen, "106-tiem-ve-trang-chu-to");
             screen.GoldenPacks.Close();

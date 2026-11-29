@@ -139,7 +139,7 @@ namespace VuonTra.Game.UI
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _doubleLabel.resizeTextForBestFit = true;
             _doubleLabel.resizeTextMinSize = UiKit.TextFloor;
-            _doubleLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextTitle);
+            _doubleLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextPrimary);
         }
 
         RectTransform Row(RectTransform card, string id, float y, float height)

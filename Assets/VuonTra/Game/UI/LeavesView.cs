@@ -95,7 +95,7 @@ namespace VuonTra.Game.UI
             _stunPill = stun.gameObject;
             _stunPill.SetActive(false);
 
-            var quit = UiKit.Rect("Quit", _overlay).Place(1f, 1f, -140, -136, 220, 88);
+            var quit = UiKit.Rect("Quit", _overlay).Place(1f, 1f, -140, -136, 220, UiKit.MinTouch);
             Image quitImage = quit.AddImage(catalog.Panel, Palette.Alpha(Palette.Paper, 0.2f), true);
             quitImage.raycastTarget = true;
             var quitButton = quit.gameObject.AddComponent<Button>();

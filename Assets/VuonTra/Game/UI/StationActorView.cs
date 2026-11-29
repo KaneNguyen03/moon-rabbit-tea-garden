@@ -264,6 +264,7 @@ namespace VuonTra.Game.UI
         {
             _chipRect.localScale = Vector3.one * scale;
             _padTag.localScale = Vector3.one * scale;
+            _dozeBubble.transform.localScale = Vector3.one * scale;
             FitPadTag(scale);
             _chipHome += shift;
             _chipRect.anchoredPosition = _chipHome;

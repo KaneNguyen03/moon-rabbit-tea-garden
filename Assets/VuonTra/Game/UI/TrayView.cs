@@ -9,7 +9,7 @@ namespace VuonTra.Game.UI
     public sealed class TrayView
     {
         public RectTransform Root { get; private set; }
-        public const float Height = 112f;
+        public const float Height = UiKit.MinTouch + 8f;
         public const float SweepDistance = 120f;
 
         readonly RectTransform[] _slots = new RectTransform[Tray.MaxSlots];
@@ -45,7 +45,8 @@ namespace VuonTra.Game.UI
             for (int i = 0; i < Tray.MaxSlots; i++)
             {
                 int slot = i;
-                var rt = UiKit.Rect("Slot " + i, Root).Place(0f, 0.5f, 72 + i * 118f, 4, 96, 96);
+                var rt = UiKit.Rect("Slot " + i, Root).Place(0f, 0.5f, 72 + i * UiKit.MinTouch, 4, 96, 96);
+                UiKit.Touchable(rt, 96, 96);
                 _slots[i] = rt;
                 Image back = rt.AddImage(catalog.TrayWood != null ? catalog.TrayWood : catalog.Round, catalog.TrayWood != null ? Color.white : Palette.Track);
                 back.preserveAspect = true;

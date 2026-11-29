@@ -155,6 +155,26 @@ namespace VuonTra.Game.UI
             return text;
         }
 
+        public static Text OneLineBetween(this Text text, int least, int most)
+        {
+            text.FitBetween(least, most);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            return text;
+        }
+
+        public static string Shorten(Text text, string value, float width)
+        {
+            text.text = value;
+            if (string.IsNullOrEmpty(value) || text.preferredWidth <= width) return value;
+            for (int keep = value.Length - 1; keep > 0; keep--)
+            {
+                text.text = value.Substring(0, keep).TrimEnd() + "…";
+                if (text.preferredWidth <= width) return text.text;
+            }
+            return text.text;
+        }
+
         public const string PhraseBreak = " · ";
         const char KeepTogether = '\u00A0';
 
@@ -335,6 +355,7 @@ namespace VuonTra.Game.UI
         public static Slider AddSlider(RectTransform root, Sprite panel, Sprite round, float value, Action<float> onChange)
         {
             var slider = root.gameObject.AddComponent<Slider>();
+            Touchable(root);
             var track = Rect("Track", root).Stretch(0, 0.5f, 1, 0.5f, 0, -9, 0, -9);
             track.AddFrame(FrameKind.Bar, panel, Palette.Track).raycastTarget = true;
 

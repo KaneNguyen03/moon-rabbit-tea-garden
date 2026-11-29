@@ -179,7 +179,7 @@ namespace VuonTra.Game.UI
             }
             _float.gameObject.SetActive(false);
 
-            _status = UiKit.Rect("Status", _card).Place(0.5f, 1f, 0, -752, 940, 64)
+            _status = UiKit.Rect("Status", _card).Place(0.5f, 1f, 0, -752, 940, 96)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _status.resizeTextForBestFit = true;
             _status.resizeTextMinSize = UiKit.TextFloor;
@@ -200,7 +200,7 @@ namespace VuonTra.Game.UI
             else _basket.AddImage(catalog.Panel, Palette.Mix(Palette.Carrot, Palette.Ink, 0.35f), true);
             for (int i = 0; i < Fishing.Kinds; i++)
             {
-                var slot = UiKit.Rect("Fish " + i, basketRow).Place(0f, 0.5f, 200f + 65f + i * 128f, 0, 124, 190);
+                var slot = UiKit.Rect("Fish " + i, basketRow).Place(0f, 0.5f, 200f + 65f + i * 128f, 0, UiKit.MinTouch, 190);
                 _picks[i] = slot.AddImage(catalog.Panel, Palette.Alpha(Palette.Lantern, 0f), true);
                 _picks[i].raycastTarget = true;
                 int fish = i;

@@ -17,9 +17,9 @@ namespace VuonTra.Game.UI
 
         public const float PlaysChipSize = 52f, WorldScale = 1f / ZoomDefault, WorldTouch = UiKit.MinTouch / ZoomDefault;
 
-        static RectTransform ReadsAtDefaultZoom(RectTransform rt)
+        static RectTransform ReadsAtDefaultZoom(RectTransform rt, float parentScale = 1f)
         {
-            rt.localScale = Vector3.one * WorldScale;
+            rt.localScale = Vector3.one * (WorldScale / parentScale);
             return rt;
         }
         const int PlaysChipText = UiKit.TextSmall;

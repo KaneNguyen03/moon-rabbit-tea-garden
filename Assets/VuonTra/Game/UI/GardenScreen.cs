@@ -202,6 +202,7 @@ namespace VuonTra.Game.UI
         static readonly Vector2[] SeatPropLift = { default, default, new Vector2(0, 26), new Vector2(-38, 56), new Vector2(-4, 46), new Vector2(2, 60) };
         /// <summary>The rabbit on the swing is drawn a little smaller so it fits between the posts.</summary>
         static readonly float[] SeatScale = { 1f, 1f, 1f, 1f, 1f, 0.82f };
+        const float SeatSquash = 0.86f;
         readonly List<GameObject> _seatNaps = new List<GameObject>();
         /// <summary>A seated rabbit's hat and its name plate (#3).</summary>
         readonly List<Image> _seatHats = new List<Image>();
@@ -1536,7 +1537,7 @@ namespace VuonTra.Game.UI
                 rt.pivot = new Vector2(0.5f, 0f);
                 Image hit = rt.AddImage(null, new Color(0, 0, 0, 0));
                 hit.raycastTarget = true;
-                UiKit.Touchable(rt, 124, 132, WorldTouch);
+                UiKit.Touchable(rt, 124, 132, WorldTouch / SeatScale[k]);
                 var seatButton = rt.gameObject.AddComponent<Button>();
                 seatButton.transition = Selectable.Transition.None;
                 seatButton.onClick.AddListener(() => OnSeat(seat));
@@ -1544,6 +1545,7 @@ namespace VuonTra.Game.UI
                 Image art = UiKit.Rect("Art", rt).Stretch(0, 0, 1, 1).AddImage(catalog.Rabbit, Color.white);
                 art.preserveAspect = true;
                 UiKit.Strokable(art.rectTransform, _scroll, () => StrokeSeat(seat), () => OnSeat(seat)); // #19: stroked where it sits
+                UiKit.Touchable(art.rectTransform, 124, 132, WorldTouch / SeatScale[k] / SeatSquash);
                 rt.localScale = Vector3.one * SeatScale[k];
                 // The hat hangs from the picture, so it lies down with it in the hammock; the name sits under the seat.
                 var hatOn = UiKit.Rect("HatOn", art.rectTransform);
@@ -1551,7 +1553,7 @@ namespace VuonTra.Game.UI
                 hatImage.preserveAspect = true;
                 hatOn.gameObject.SetActive(false);
                 _seatHats.Add(hatImage);
-                var namePlate = ReadsAtDefaultZoom(UiKit.Rect("Name", rt).Place(0.5f, 0f, 0, -20, NamePlateWidth, NamePlateHeight));
+                var namePlate = ReadsAtDefaultZoom(UiKit.Rect("Name", rt).Place(0.5f, 0f, 0, -20, NamePlateWidth, NamePlateHeight), SeatScale[k]);
                 namePlate.AddImage(catalog.Panel, Palette.Paper, true);
                 Text nameText = UiKit.Rect("Text", namePlate).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 nameText.resizeTextForBestFit = true;
@@ -1560,7 +1562,7 @@ namespace VuonTra.Game.UI
                 nameText.verticalOverflow = VerticalWrapMode.Truncate;
                 _seatNames.Add(nameText);
                 // Resting looks different from working: a slow sway, and now and then a doze.
-                var nap = UiKit.Rect("Nap", rt).Place(1f, 1f, 6, -6, 60, 34);
+                var nap = ReadsAtDefaultZoom(UiKit.Rect("Nap", rt).Place(1f, 1f, 6, -6, 70, 48), SeatScale[k]);
                 nap.AddImage(catalog.Panel, Palette.Paper, true);
                 UiKit.Rect("Text", nap).Stretch(0, 0, 1, 1).AddText("z z", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 nap.gameObject.SetActive(false);
@@ -1789,7 +1791,7 @@ namespace VuonTra.Game.UI
             CardScene = new StationSceneView(_card, catalog, 32f, 140f, StationSceneView.WidthBeside(1040f - 64f));
 
             // Who works here: the rabbit's face, its name, and its kind and trade.
-            _cardWorker = UiKit.Rect("Worker", _card).Place(0f, 0f, 262, 74, 460, 96);
+            _cardWorker = UiKit.Rect("Worker", _card).Place(0f, 0f, 262, 74, 460, UiKit.MinTouch);
             Image workerBack = _cardWorker.AddImage(catalog.Panel, Palette.Track, true);
             workerBack.raycastTarget = true; // the second place to put a rabbit to work
             var workerButton = _cardWorker.gameObject.AddComponent<Button>();
@@ -3392,7 +3394,7 @@ namespace VuonTra.Game.UI
         }
 
         public const float HudRowY = -76f, HudRound = 96f, HudGap = 16f, HudLevelX = 79f;
-        public const float HudPurseLeft = HudLevelX + UiKit.MinTouch / 2f + 8f, HudPurseWidth = 222f, HudPurseHeight = 122f;
+        public const float HudPurseLeft = HudLevelX + UiKit.MinTouch / 2f + 8f, HudPurseWidth = 246f, HudPurseHeight = 122f;
         public const float HudEnergyLeft = HudPurseLeft + HudPurseWidth + HudGap;
         public const float HudCornerRight = 16f, HudCornerWidth = UiKit.MinTouch * 3f + 12f, HudCornerX = -(HudCornerRight + HudCornerWidth / 2f);
         public const float HudChipY = -172f, HudChipHeight = 56f, HudUnderRowY = HudRowY - UiKit.MinTouch - UiKit.TouchGap - 2f;
@@ -3482,12 +3484,14 @@ namespace VuonTra.Game.UI
             AddDrag(purseTrigger, EventTriggerType.PointerDown, _ => PursePointer(true));
             AddDrag(purseTrigger, EventTriggerType.PointerUp, _ => PursePointer(false));
             AddDrag(purseTrigger, EventTriggerType.PointerExit, _ => PursePointer(false));
-            _currency = UiKit.Rect("Currency", _purse).Place(0f, 0.5f, 36, 6, 50, 50);
+            _currency = UiKit.Rect("Currency", _purse).Place(0f, 0.5f, 30, 6, 44, 44);
             _currency.AddImage(catalog.Currency, Color.white).preserveAspect = true;
-            _coins = UiKit.Rect("Coins", _purse).Stretch(0, 0.44f, 1, 1, 64, 0, 10, 2)
+            _coins = UiKit.Rect("Coins", _purse).Stretch(0, 0.44f, 1, 1, 56, 0, 8, 2)
                 .AddText("0", UiKit.TextHud, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _perSecond = UiKit.Rect("PerSecond", _purse).Stretch(0, 0, 1, 0.46f, 64, 8, 10, 0)
+            _perSecond = UiKit.Rect("PerSecond", _purse).Stretch(0, 0, 1, 0.46f, 56, 8, 8, 0)
                 .AddText(L10n.T("persec", "0"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft, FontStyle.Bold);
+            _coins.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _perSecond.horizontalOverflow = HorizontalWrapMode.Overflow;
 
             // "Trà lực": the bar and the boost button are one control.
             // Ends before the corner plate (which starts 354 from the right edge), so "Tăng tốc" is never under it.
@@ -3503,11 +3507,11 @@ namespace VuonTra.Game.UI
             };
             // The name and the action each get their own half of the top row, one line tall, and shrink to fit it:
             // "Trà lực 28" and "×2 · 30 giây" never run into each other (test).
-            _energyLabel = UiKit.Rect("Label", _energyButton.FaceRect).Stretch(0, 1, 1, 1, 20, -(6 + 44), 20, 6)
+            _energyLabel = UiKit.Rect("Label", _energyButton.FaceRect).Stretch(0, 1, 1, 1, 14, -(6 + 44), 14, 6)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _energyLabel.resizeTextMinSize = UiKit.TextFloor;
             _energyLabel.verticalOverflow = VerticalWrapMode.Truncate;
-            _energyAction = UiKit.Rect("Action", _energyButton.FaceRect).Stretch(0, 1, 1, 1, 20, -(6 + 44 + 40), 20, 6 + 44)
+            _energyAction = UiKit.Rect("Action", _energyButton.FaceRect).Stretch(0, 1, 1, 1, 14, -(6 + 44 + 40), 14, 6 + 44)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _energyAction.resizeTextForBestFit = true;
             _energyAction.resizeTextMinSize = UiKit.TextFloor;
@@ -3861,14 +3865,14 @@ namespace VuonTra.Game.UI
             layout.preferredHeight = 176;
             layout.minHeight = 176;
             UiKit.Rect("Card", _plotRow).Stretch(0, 0, 1, 1, 0, 8, 0, 0).AddImage(catalog.Panel, Palette.Mix(Palette.Moss, Palette.Paper, 0.6f), true);
-            _plotTitle = UiKit.Rect("Title", _plotRow).Stretch(0, 0.55f, 1, 1, 36, 4, 330, 20)
-                .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
+            _plotTitle = UiKit.Rect("Title", _plotRow).Stretch(0, 0.55f, 1, 1, 36, 4, 330, 14)
+                .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextBody, UiKit.TextTitle);
             _plotSub = UiKit.Rect("Sub", _plotRow).Stretch(0, 0.14f, 1, 0.55f, 36, 0, 330, 6)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperLeft);
             var buy = UiKit.Rect("Buy", _plotRow).Place(1f, 0.5f, -166, 4, 284, 120);
             _plotBuy = UiKit.Chunky(buy, catalog.Panel, OnBuyPlot);
             _plotBuy.Dip.Denied = () => Deny(_plotBuy, !Expansion.HasCarrots(Runner.Defs, Runner.State));
-            UiKit.Rect("Top", _plotBuy.FaceRect).Stretch(0, 0.62f, 1, 1, 8, 0, 8, 7)
+            UiKit.Rect("Top", _plotBuy.FaceRect).Stretch(0, 0.6f, 1, 1, 8, 0, 8, 3)
                 .AddText(L10n.T("plot.buy"), UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _plotCost = UiKit.Rect("Cost", _plotBuy.FaceRect).Stretch(0, 0, 1, 0.64f, 8, 10, 8, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -3926,7 +3930,7 @@ namespace VuonTra.Game.UI
             const float Pad = 8f, Gap = 6f;
             int[] modes = { Simulation.BuyOne, Simulation.BuyTen, Simulation.BuyToMilestone, Simulation.BuyMax };
             string[] labels = { "×1", "×10", L10n.T("mode.milestone"), L10n.T("mode.max") };
-            float[] widths = { 84f, 92f, 118f, 140f };
+            float[] widths = { 96f, 112f, 150f, 140f };
             for (int i = 0; i < widths.Length; i++) widths[i] *= UiKit.TextScale; // large text: wider pills, never a second line
             float width = Pad * 2f + Gap * (modes.Length - 1);
             foreach (float w in widths) width += w;
@@ -4616,7 +4620,7 @@ namespace VuonTra.Game.UI
             RectTransform art = _seatArt[k].rectTransform;
             bool lies = k < SeatLies.Length && SeatLies[k];
             art.localRotation = Quaternion.Euler(0, 0, lies ? -72f : 0f);
-            art.localScale = lies ? new Vector3(0.92f, 0.92f, 1f) : new Vector3(1.06f, 0.86f, 1f);
+            art.localScale = lies ? new Vector3(0.92f, 0.92f, 1f) : new Vector3(1.06f, SeatSquash, 1f);
             art.anchoredPosition = lies ? new Vector2(12f, 26f) : new Vector2(0f, -6f);
 
             const float Box = 124f;
@@ -4710,11 +4714,11 @@ namespace VuonTra.Game.UI
             // On the strip most of what waits out of view waits to the side (the horizontal garden): a pill at each side's middle.
             _edgeLeft = EdgePill(catalog, "EdgeLeft", SideEdgeY, () => FlyTo(_edgeLeftTarget), out _edgeLeftText);
             _edgeLeft.anchorMin = _edgeLeft.anchorMax = new Vector2(0f, 0f);
-            _edgeLeft.sizeDelta = new Vector2(120f, 56f);
+            _edgeLeft.sizeDelta = new Vector2(UiKit.MinTouch, 56f);
             _edgeLeft.anchoredPosition = new Vector2(70f, SideEdgeY);
             _edgeRight = EdgePill(catalog, "EdgeRight", SideEdgeY, () => FlyTo(_edgeRightTarget), out _edgeRightText);
             _edgeRight.anchorMin = _edgeRight.anchorMax = new Vector2(1f, 0f);
-            _edgeRight.sizeDelta = new Vector2(120f, 56f);
+            _edgeRight.sizeDelta = new Vector2(UiKit.MinTouch, 56f);
             _edgeRight.anchoredPosition = new Vector2(-70f, SideEdgeY);
 
             // The way home: a paper pill at the bottom right, just over the tray, with the teapot and the words for where it goes (#16).
@@ -4792,7 +4796,7 @@ namespace VuonTra.Game.UI
         }
 
         /// <summary>The home button's size: wide enough for its teapot and "Về tiệm trà" or "Back to the tea shop" on two lines.</summary>
-        const float HomeW = 270f, HomeH = 92f;
+        const float HomeW = 270f, HomeH = UiKit.MinTouch;
 
         /// <summary>Where the home button looks: the tea shop above the teapot, the middle of the strip.</summary>
         public Vector2 HomeSpot => Heart + new Vector2(0f, 120f);
@@ -6385,7 +6389,7 @@ namespace VuonTra.Game.UI
                 SortWalker(w, at);
                 float face = facingRight ? 1f : -1f;
                 w.Rect.localScale = new Vector3(face, 1f, 1f);
-                w.Bubble.localScale = new Vector3(face, 1f, 1f); // the words read the right way round whichever way it faces
+                w.Bubble.localScale = new Vector3(face * WorldScale, WorldScale, 1f); // the words read the right way round whichever way it faces
                 if (w.Fly.gameObject.activeSelf) w.Fly.localScale = Vector3.one * (0.8f + 0.3f * (0.5f + 0.5f * Mathf.Sin(since * 5f)));
             }
         }

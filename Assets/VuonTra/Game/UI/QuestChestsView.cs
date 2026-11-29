@@ -57,6 +57,7 @@ namespace VuonTra.Game.UI
             _todaySub.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
 
             _box = UiKit.Rect("Box", TodayRow).Place(1f, 0.5f, -100, 4, 120, 108);
+            UiKit.Touchable(_box, 120, 108);
             _boxLip = _box.AddImage(catalog.Round, Palette.Alpha(Palette.Lantern, 0f));
             _boxLip.raycastTarget = true;
             var boxButton = _box.gameObject.AddComponent<Button>();
@@ -75,7 +76,7 @@ namespace VuonTra.Game.UI
             _weekLabel = UiKit.Rect("Title", WeekRow).Stretch(0, 1, 1, 1, 36, -70, 36, 18)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             OneLine(_weekLabel, UiKit.TextTitle);
-            _weekSub = UiKit.Rect("Sub", WeekRow).Stretch(0, 0, 1, 0, TrackLeft, 16, TrackRight, -52)
+            _weekSub = UiKit.Rect("Sub", WeekRow).Stretch(0, 0, 1, 0, TrackLeft, 12, TrackRight, -56)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft);
             _weekSub.resizeTextForBestFit = true;
             _weekSub.resizeTextMinSize = UiKit.TextFloor;
@@ -91,6 +92,7 @@ namespace VuonTra.Game.UI
                 int index = i;
                 float at = QuestChests.Chests[i].Points / (float)QuestChests.MaxPoints;
                 var chest = UiKit.Rect("Chest " + i, track).Place(at, 0.5f, 0, 8, 92, 92);
+                UiKit.Touchable(chest, 92, 92);
                 Image hit = chest.AddImage(null, new Color(0, 0, 0, 0));
                 hit.raycastTarget = true;
                 var button = chest.gameObject.AddComponent<Button>();

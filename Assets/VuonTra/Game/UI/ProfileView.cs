@@ -66,7 +66,7 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Inner", avatar).Stretch(0, 0, 1, 1, 10, 10, 10, 10).AddImage(catalog.Round, Palette.Card);
             _avatar = UiKit.Rect("Art", avatar).Stretch(0, 0, 1, 1, 24, 18, 24, 30).AddImage(catalog.Rabbit, Color.white);
             _avatar.preserveAspect = true;
-            var intros = UiKit.Rect("Intros", _card).Place(0f, 1f, 160, -250, 230, 110);
+            var intros = UiKit.Rect("Intros", _card).Place(0f, 1f, 160, -250, 230, UiKit.MinTouch);
             Image introsPlate = intros.AddImage(catalog.Panel, Palette.Track, true);
             introsPlate.raycastTarget = true;
             var introsButton = intros.gameObject.AddComponent<Button>();

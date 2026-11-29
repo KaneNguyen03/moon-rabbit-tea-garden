@@ -487,7 +487,7 @@ namespace VuonTra.Core.Tests
             screen.OpenShop();
             screen.Refresh();
             Layout();
-            Transform days = root.transform.Find("Canvas/Shop/Card/Today/Days");
+            Transform days = root.transform.Find("Canvas/Shop/Card/Body/Rows/Today/Days");
             var wrong = new List<string>();
             Rect row = WorldRect((RectTransform)days.parent);
             for (int i = 1; i <= VuonTra.Core.Shop.WeekDays; i++)

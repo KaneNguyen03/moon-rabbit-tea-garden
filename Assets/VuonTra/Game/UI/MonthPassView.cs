@@ -7,12 +7,12 @@ namespace VuonTra.Game.UI
 {
     public sealed class MonthPassView
     {
-        public const float Height = 576f;
+        public const float Height = 592f;
         public const float FreeOnlyHeight = FreeTop + RowHeight + 44f;
-        public const int PerPage = 10;
+        public const int PerPage = 6;
         public const int Pages = MonthPass.Tiers / PerPage;
         const float LabelWidth = 156f, CellsRight = 24f;
-        const float NumbersTop = 128f, TrackTop = 166f, FreeTop = 186f, RowHeight = 118f, RowGap = 14f;
+        const float NumbersTop = 128f, TrackTop = 166f, FreeTop = 186f, RowHeight = UiKit.MinTouch, RowGap = 14f;
 
         sealed class Cell
         {
@@ -142,7 +142,7 @@ namespace VuonTra.Game.UI
             c.Amount = UiKit.Rect("Amount", c.Root).Stretch(0, 0, 1, 0, 2, 6, 2, -36)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             QuestChestsView.OneLine(c.Amount, UiKit.TextSmall);
-            var bonus = UiKit.Rect("Bonus", c.Root).Place(0f, 1f, 18, -14, 44, 30);
+            var bonus = UiKit.Rect("Bonus", c.Root).Place(0f, 1f, 24, -18, 56, 44);
             bonus.AddImage(_catalog.Round, Palette.Lantern);
             UiKit.Rect("Text", bonus).Stretch(0, 0, 1, 1).AddText("+" + MonthPass.BonusGolden, UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             c.Bonus = bonus.gameObject;

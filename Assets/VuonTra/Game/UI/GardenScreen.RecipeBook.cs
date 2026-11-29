@@ -26,11 +26,11 @@ namespace VuonTra.Game.UI
         {
             var row = UiKit.Rect("RecipeBook", list);
             row.AddImage(catalog.Panel, Palette.CardLip, true);
-            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 170;
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 210;
             UiKit.Rect("Card", row).Stretch(0, 0, 1, 1, 0, 8, 0, 0).AddImage(catalog.Panel, Palette.Mix(LeafGold, Palette.Paper, 0.72f), true);
             UiKit.Rect("Title", row).Stretch(0, 0.5f, 1, 1, 36, 8, 330, 10)
                 .AddText(L10n.T("recipes.book.title"), UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).FitOneLine(560, UiKit.TextFloor);
-            Text sub = UiKit.Rect("Sub", row).Stretch(0, 0, 1, 0.5f, 36, 16, 330, 4)
+            Text sub = UiKit.Rect("Sub", row).Stretch(0, 0, 1, 0.55f, 36, 14, 330, 2)
                 .AddText(L10n.T("recipes.book.row", Economy.Ranks[0], Economy.Ranks[1]), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
             sub.resizeTextForBestFit = true;
             sub.resizeTextMinSize = UiKit.TextFloor;

@@ -157,7 +157,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(L10n.T("ad.shop"), screen.Shop.Ad.Label);
             for (int i = 0; i < Ads.ShopGoldenPerDay; i++)
             {
-                Find("Canvas/Shop/Card/Have/Ad").onClick.Invoke();
+                Find("Canvas/Shop/Card/Body/Rows/Have/Ad").onClick.Invoke();
                 fake.Finish();
             }
             Assert.AreEqual(Ads.ShopGoldenPerDay, runner.State.GoldenCarrots);
@@ -239,7 +239,7 @@ namespace VuonTra.Core.Tests
         public void The_No_Ads_Pass_Is_Bought_At_The_Stores_Price_And_Turns_Every_Button_Into_Get_Now()
         {
             screen.OpenShop();
-            Find("Canvas/Shop/Card/Have/BuyMore").onClick.Invoke();
+            Find("Canvas/Shop/Card/Body/Rows/Have/BuyMore").onClick.Invoke();
             Assert.IsTrue(screen.GoldenPacks.PassShown);
             Transform card = root.transform.Find("Canvas/GoldenPacks/Card");
             Assert.AreEqual(runner.Store.PriceOf(Storefront.NoAdsPass), card.Find("NoAds/Face/PriceChip/Price").GetComponent<Text>().text, "the store's own price");
@@ -254,10 +254,10 @@ namespace VuonTra.Core.Tests
 
             screen.Refresh();
             Assert.AreEqual(L10n.T("ad.shop.now"), screen.Shop.Ad.Label);
-            Find("Canvas/Shop/Card/Have/Ad").onClick.Invoke();
+            Find("Canvas/Shop/Card/Body/Rows/Have/Ad").onClick.Invoke();
             Assert.AreEqual(1, runner.State.GoldenCarrots, "at once, no video");
             Assert.IsEmpty(fake.Shown);
-            Find("Canvas/Shop/Card/Have/Ad").onClick.Invoke();
+            Find("Canvas/Shop/Card/Body/Rows/Have/Ad").onClick.Invoke();
             Assert.AreEqual(2, runner.State.GoldenCarrots);
             Assert.IsFalse(screen.Shop.Ad.Shown, "the same two a day");
 

@@ -619,7 +619,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 36084741300225
-    m_Localized: "Ch\u01B0a c\xF3 th\u1ECF l\xE0m \u1EDF \u0111\xE2y"
+    m_Localized: "Ch\u01B0a c\u00F3 th\u1ECF \u1EDF \u0111\u00E2y"
     m_Metadata:
       m_Items: []
   - m_Id: 36084741300226
@@ -1239,7 +1239,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 91019424030722
-    m_Localized: "+{0} gi\u1EDD v\u1EAFng m\u1EB7t"
+    m_Localized: "+{0} gi\u1EDD v\u1EAFng"
     m_Metadata:
       m_Items: []
   - m_Id: 91019424030723
