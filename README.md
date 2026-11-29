@@ -130,4 +130,6 @@ Then open the project in Unity and play `Assets/VuonTra/Scenes/Garden.unity`. Gi
 
 ## Licence
 
-No licence file yet, so all rights are reserved: the source is public to read, not to reuse. Bundled fonts keep their own licences, listed in [giay-phep-phong-chu.md](docs/giay-phep-phong-chu.md).
+Source code is under the [MIT licence](LICENSE). Art and audio are © Kane Nguyen, all rights reserved.
+
+Fonts, DOTween and the CC0 sound effects keep their own licences: see [ASSETS-LICENSE.md](ASSETS-LICENSE.md).
