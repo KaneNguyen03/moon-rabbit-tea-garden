@@ -19,6 +19,9 @@ namespace VuonTra.EditorTools
             OutlineKinds();
             ImportFolder(Folder);
             ImportFolder(Generated);
+            BillboardArt.Import();
+            StandLoopBuilder.Build();
+            StationPrefabBuilder.Build();
         }
 
         static void OutlineKinds()
