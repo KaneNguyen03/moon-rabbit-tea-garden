@@ -66,7 +66,7 @@ stories:
     name: "Trạm, đồ và thỏ dựng đứng có bóng, bảng tỉ lệ, vòng làm việc ba trạm mẫu"
     file: "production/epics/vuon-2-5d/story-146-dung-dung-billboard.md"
     priority: must-have
-    status: blocked
+    status: review
     owner: "B/agent-146"
     estimate_days: 2
     blocker: "chờ hình 2.5D theo docs/ke-hoach-ui-art.md và quyết định tách story của chủ project (comment #146 ngày 27/11)"

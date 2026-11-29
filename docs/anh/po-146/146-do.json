@@ -1,0 +1,14 @@
+{
+  "rabbit_px": {
+    "am-tra": 112.3,
+    "gio-la": 112.6,
+    "tra-sua": 110.7
+  },
+  "brightest_7x7_at_25pc": {
+    "mean": 246.5,
+    "x": 316,
+    "y": 1292
+  },
+  "rabbit_outline_px_on_screen_median": 2.0,
+  "outline_samples": 100
+}

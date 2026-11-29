@@ -1,0 +1,25 @@
+146-dem 1080x1920 distance 35.00 m
+formula rabbit px 109.0
+am-tra rabbit 112.3 px tall at screen (402,1066) in THO-11
+gio-la rabbit 112.6 px tall at screen (739,1100)
+tra-sua rabbit 110.7 px tall at screen (1008,899)
+146-dem-4x3 1440x1920 distance 35.00 m
+formula rabbit px 109.0
+am-tra rabbit 112.3 px tall at screen (582,1066) in THO-11
+gio-la rabbit 112.6 px tall at screen (919,1100)
+tra-sua rabbit 110.7 px tall at screen (1188,899)
+146-ngay 1080x1920 distance 35.00 m
+formula rabbit px 109.0
+am-tra rabbit 112.3 px tall at screen (402,1066) in THO-11
+gio-la rabbit 112.6 px tall at screen (739,1100)
+tra-sua rabbit 110.7 px tall at screen (1008,899)
+146-ngay-4x3 1440x1920 distance 35.00 m
+formula rabbit px 109.0
+am-tra rabbit 112.3 px tall at screen (582,1066) in THO-11
+gio-la rabbit 112.6 px tall at screen (919,1100)
+tra-sua rabbit 110.7 px tall at screen (1188,899)
+146-dem-day-du 1080x1920 distance 35.00 m
+formula rabbit px 109.0
+am-tra rabbit 112.3 px tall at screen (402,1066) in THO-11
+gio-la rabbit 112.6 px tall at screen (739,1100)
+tra-sua rabbit 110.7 px tall at screen (1008,899)

@@ -497,6 +497,17 @@ garden-25d	145-truoc
 garden-25d	145-sau
 garden-25d	145-sau-en-chu-to
 garden-25d	145-sau-ban-do
+stands-25d	146-truoc
+stands-25d	146-dem
+stands-25d	146-dem-4x3
+stands-25d	146-dem-gan
+stands-25d	146-ngay
+stands-25d	146-ngay-4x3
+stands-25d	146-ngay-gan
+stands-25d	146-dem-day-du
+stands-25d	146-vong-0
+stands-25d	146-vong-1
+stands-25d	146-vong-6
 feel-lane	168-vi-vuon
 feel-lane	168-vi-dang-bay
 feel-lane	168-vi-qua-va-so-noi

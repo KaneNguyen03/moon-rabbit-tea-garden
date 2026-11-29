@@ -21,6 +21,16 @@ namespace VuonTra.Game.UI
             return Palette.Alpha(tone, under.a);
         }
 
+        public static Color Combined(Color first, Color second)
+        {
+            float a = 1f - (1f - first.a) * (1f - second.a);
+            if (a <= 0f) return Color.clear;
+            Color low = first.linear, high = second.linear;
+            float keep = first.a * (1f - second.a);
+            var tone = new Color((low.r * keep + high.r * second.a) / a, (low.g * keep + high.g * second.a) / a, (low.b * keep + high.b * second.a) / a, 1f);
+            return Palette.Alpha(tone.gamma, a);
+        }
+
         public static List<Graphic> Over(RectTransform canvas, Transform world, Transform hud)
         {
             var found = new List<Graphic>();
@@ -30,7 +40,7 @@ namespace VuonTra.Game.UI
             for (int i = world.GetSiblingIndex() + 1; i < hud.GetSiblingIndex(); i++)
                 foreach (Graphic g in canvas.GetChild(i).GetComponentsInChildren<Graphic>(true))
                 {
-                    if (!g.enabled || !g.gameObject.activeInHierarchy || g.color.a <= 0f || Hidden(g.transform)) continue;
+                    if (!g.enabled || !g.gameObject.activeInHierarchy || g.color.a <= 0f || g.canvasRenderer.GetAlpha() <= 0f || Hidden(g.transform)) continue;
                     g.rectTransform.GetWorldCorners(corners);
                     if (Covers(corners, canvasCorners)) found.Add(g);
                 }
