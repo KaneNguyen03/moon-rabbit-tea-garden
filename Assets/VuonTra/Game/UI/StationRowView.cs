@@ -60,8 +60,8 @@ namespace VuonTra.Game.UI
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _main.horizontalOverflow = HorizontalWrapMode.Overflow;
 
-            _sub = UiKit.Rect("Sub", Root).Stretch(0, 0.26f, 1, 0.46f, left, 0, right, 0)
-                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft);
+            _sub = UiKit.Rect("Sub", Root).Stretch(0, 0.25f, 1, 0.47f, left, 0, right, 0)
+                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             if (data.Kind == StationKind.Ingredient)
             {
                 var feeds = UiKit.Rect("Feeds", Root).Stretch(0, 0.26f, 1, 0.46f, left + 150f, 0, right, 0);
@@ -85,17 +85,17 @@ namespace VuonTra.Game.UI
             _level.resizeTextMaxSize = _level.fontSize;
             _level.verticalOverflow = VerticalWrapMode.Truncate;
 
-            var track = UiKit.Rect("Milestone", Root).Band(left, right, 21, 36);
+            var track = UiKit.Rect("Milestone", Root).Band(left, right, 17, 44);
             track.AddImage(catalog.Panel, Palette.Track, true);
             _milestone = track.gameObject;
             _milestoneFill = UiKit.Rect("Fill", track).Stretch(0, 0, 0, 1);
             _milestoneFill.AddImage(catalog.Panel, Palette.Mix(Palette.Moss, Palette.Paper, 0.35f), true);
             _milestoneText = UiKit.Rect("Text", track).Stretch(0, 0, 1, 1, 14, 0, 14, 0)
-                .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+                .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
 
             var buy = UiKit.Rect("Buy", Root).Place(1f, 0.5f, -166, 4, 284, 132);
             Buy = UiKit.Chunky(buy, catalog.Panel, () => onBuy(_index));
-            _buyTop = UiKit.Rect("Top", Buy.FaceRect).Stretch(0, 0.58f, 1, 1, 8, 0, 8, 3)
+            _buyTop = UiKit.Rect("Top", Buy.FaceRect).Stretch(0, 0.58f, 1, 1, 16, 0, 16, 3)
                 .AddText("", UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _buyCost = UiKit.Rect("Cost", Buy.FaceRect).Stretch(0, 0, 1, 0.64f, 8, 12, 8, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);

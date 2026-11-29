@@ -362,7 +362,7 @@ namespace VuonTra.Game.UI
                 var rt = UiKit.Rect("Day " + (i + 1), row).Place(0.5f, 0.5f, -span / 2f + DayTileWidth / 2f + i * (DayTileWidth + DayTileGap), 0, DayTileWidth, DayTileHeight);
                 tile.Ring = UiKit.Rect("Ring", rt).Stretch(0, 0, 1, 1, -5, -5, -5, -5).AddImage(catalog.Panel, Palette.Carrot, true);
                 tile.Plate = UiKit.Rect("Plate", rt).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.Card, true);
-                tile.Day = UiKit.Rect("Day", rt).Place(0.5f, 1f, 0, -26, DayTileWidth - 10f, 42).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                tile.Day = UiKit.Rect("Day", rt).Place(0.5f, 1f, 0, -22, DayTileWidth - 10f, 38).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 tile.Day.resizeTextForBestFit = true;
                 tile.Day.resizeTextMinSize = UiKit.TextFloor;
                 tile.Day.resizeTextMaxSize = UiKit.Scaled(20);
@@ -376,7 +376,7 @@ namespace VuonTra.Game.UI
                 tile.Amount.resizeTextForBestFit = true;
                 tile.Amount.resizeTextMinSize = UiKit.TextFloor;
                 tile.Amount.resizeTextMaxSize = UiKit.TextSmall;
-                var tick = UiKit.Rect("Tick", rt).Place(0.5f, 0.5f, 38, 26, 36, 36);
+                var tick = UiKit.Rect("Tick", rt).Place(0.5f, 0.5f, 38, 18, 36, 36);
                 tick.AddImage(catalog.Round, Palette.Moss);
                 UiKit.Rect("Text", tick).Stretch(0, 0, 1, 1).AddText("✓", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
                 tile.Tick = tick.gameObject;

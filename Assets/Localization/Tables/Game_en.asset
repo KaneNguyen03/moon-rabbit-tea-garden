@@ -1521,7 +1521,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 195730810593297
-    m_Localized: "Pound \xB7 {0} left"
+    m_Localized: "Pound \u00B7 {0} left"
     m_Metadata:
       m_Items: []
   - m_Id: 195730810593298
@@ -1645,7 +1645,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 211753022513164
-    m_Localized: "Catch leaves \xB7 {0} left"
+    m_Localized: "Leaves \u00B7 {0} left"
     m_Metadata:
       m_Items: []
   - m_Id: 211753022513165
@@ -1817,7 +1817,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 216545157439501
-    m_Localized: "Fireflies \xB7 {0} left"
+    m_Localized: "Fireflies \u00B7 {0} left"
     m_Metadata:
       m_Items: []
   - m_Id: 216545157439502

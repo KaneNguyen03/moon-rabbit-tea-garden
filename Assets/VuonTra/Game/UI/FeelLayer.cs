@@ -7,7 +7,7 @@ namespace VuonTra.Game.UI
     public sealed class FeelLayer
     {
         const int MaxParticles = 90;
-        public const float GainHeight = 64f, GainRise = 150f, GainSink = 60f, BannerGap = 24f, BannerWidth = 960f, BannerHeight = 250f, BannerTitleHeight = 80f, BannerLeastFit = (float)UiKit.TextFloor / UiKit.TextBody, GainRim = 2f, GainRimAlpha = 0.85f, GainLife = 0.75f;
+        public const float GainHeight = 64f, GainRise = 150f, GainSink = 60f, BannerGap = 24f, BannerWidth = 960f, BannerHeight = 230f, BannerTitleHeight = 80f, BannerCompactHeight = 180f, BannerCompactTitle = 58f, BannerTop = 16f, BannerFoot = 20f, BannerCompactEdge = 10f, BannerLeastFit = (float)UiKit.TextFloor / UiKit.TextBody, GainRim = 2f, GainRimAlpha = 0.85f, GainLife = 0.75f;
 
         struct Particle
         {
@@ -26,6 +26,8 @@ namespace VuonTra.Game.UI
         readonly Text _bannerTitle, _bannerSub;
         int _bannerToken;
         float _bannerGrow, _bannerFit = 1f;
+        bool _bannerCompact;
+        public bool BannerCompact => _bannerCompact;
 
         public int ParticleCount => _particles.Count;
         public int Flying { get; private set; }
@@ -48,11 +50,9 @@ namespace VuonTra.Game.UI
             _banner.AddShadow();
             UiKit.Rect("Lip", _banner).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Card", _banner).Stretch(0, 0, 1, 1, 0, 10, 0, 0).AddImage(catalog.Panel, Palette.Paper, true);
-            _bannerTitle = UiKit.Rect("Title", _banner).Stretch(0, 1, 1, 1, 30, -(16f + BannerTitleHeight), 30, 16)
-                .AddText("", UiKit.TextMoment, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _bannerTitle.FitOneLine(new Vector2(BannerWidth - 60f, BannerTitleHeight), UiKit.TextTitle);
-            _bannerSub = UiKit.Rect("Sub", _banner).Stretch(0, 0, 1, 1, 30, 24, 30, 16f + BannerTitleHeight)
-                .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter);
+            _bannerTitle = UiKit.Rect("Title", _banner).AddText("", UiKit.TextMoment, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _bannerSub = UiKit.Rect("Sub", _banner).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter);
+            LayBanner(false);
             _banner.gameObject.SetActive(false);
         }
 
@@ -101,9 +101,25 @@ namespace VuonTra.Game.UI
         void RestBanner()
         {
             Vector2 band = BannerBand != null ? BannerBand() : new Vector2(BannerGap, BannerGap + BannerHeight);
-            _bannerFit = Mathf.Clamp((band.y - band.x) / BannerHeight, BannerLeastFit, 1f);
+            float tall = band.y - band.x;
+            bool compact = tall < BannerHeight * BannerLeastFit;
+            if (compact != _bannerCompact) LayBanner(compact);
+            _bannerFit = compact ? Mathf.Clamp01(tall / BannerCompactHeight) : Mathf.Clamp(tall / BannerHeight, BannerLeastFit, 1f);
             _banner.anchoredPosition = new Vector2(0f, Mathf.Max(0f, band.x));
             _banner.localScale = Vector3.one * (_bannerGrow * _bannerFit);
+        }
+
+        void LayBanner(bool compact)
+        {
+            _bannerCompact = compact;
+            float height = compact ? BannerCompactHeight : BannerHeight, title = compact ? BannerCompactTitle : BannerTitleHeight;
+            _banner.sizeDelta = new Vector2(BannerWidth, height);
+            float top = compact ? BannerCompactEdge : BannerTop, foot = compact ? BannerCompactEdge + 4f : BannerFoot;
+            _bannerTitle.rectTransform.Stretch(0, 1, 1, 1, 30, -(top + title), 30, top);
+            _bannerTitle.fontSize = UiKit.Scaled(compact ? UiKit.TextTitle : UiKit.TextMoment);
+            _bannerTitle.FitOneLine(new Vector2(BannerWidth - 60f, title), UiKit.TextTitle);
+            _bannerSub.rectTransform.Stretch(0, 0, 1, 1, 30, foot, 30, top + title);
+            _bannerSub.fontSize = UiKit.Scaled(compact ? UiKit.TextFloor : UiKit.TextBody);
         }
 
         void GrowBanner(float grow)
@@ -173,9 +189,8 @@ namespace VuonTra.Game.UI
                 done: () => _flash.gameObject.SetActive(false));
 
             _bannerTitle.text = title;
-            _bannerTitle.fontSize = UiKit.Scaled(UiKit.TextMoment);
-            _bannerTitle.FitOneLine(new Vector2(BannerWidth - 60f, BannerTitleHeight), UiKit.TextTitle);
             _bannerSub.text = UiKit.KeepPhrases(sub);
+            LayBanner(_bannerCompact);
             _bannerGrow = 0f;
             RestBanner();
             _banner.SetAsLastSibling();

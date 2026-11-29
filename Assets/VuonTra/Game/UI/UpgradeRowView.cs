@@ -38,8 +38,7 @@ namespace VuonTra.Game.UI
             }
 
             Text name = UiKit.Rect("Name", root).Stretch(0, 0.62f, 1, 1, 190, 4, 480, 18)
-                .AddText(L10n.T("upgrade." + data.Id + ".name"), UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-            name.horizontalOverflow = HorizontalWrapMode.Overflow;
+                .AddText(L10n.T("upgrade." + data.Id + ".name"), UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextBody, UiKit.TextTitle);
 
             var dots = UiKit.Rect("Dots", root).Place(1f, 1f, -392, -52, 190, 24);
             float pitch = Mathf.Min(22f, 190f / Mathf.Max(1, data.MaxLevel));
@@ -64,7 +63,7 @@ namespace VuonTra.Game.UI
 
             var buy = UiKit.Rect("Buy", root).Place(1f, 0.5f, -166, 4, 284, 132);
             Buy = UiKit.Chunky(buy, catalog.Panel, () => onBuy(_index));
-            _buyTop = UiKit.Rect("Top", Buy.FaceRect).Stretch(0, 0.58f, 1, 1, 8, 0, 8, 3)
+            _buyTop = UiKit.Rect("Top", Buy.FaceRect).Stretch(0, 0.58f, 1, 1, 16, 0, 16, 3)
                 .AddText("", UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _buyCost = UiKit.Rect("Cost", Buy.FaceRect).Stretch(0, 0, 1, 0.64f, 8, 12, 8, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);

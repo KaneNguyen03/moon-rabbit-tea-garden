@@ -271,8 +271,8 @@ namespace VuonTra.Game.UI
                 .AddText(r.Name, UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             name.horizontalOverflow = HorizontalWrapMode.Overflow;
             UiKit.Shorten(name, r.Name, CellW - 24f);
-            UiKit.Rect("Level", cell).Place(0.5f, 0f, 0, 27, CellW - 24f, 36)
-                .AddText(L10n.T("station.level", r.Level) + L10n.LevelStars(r) + L10n.Hearts(r), UiKit.TextSmall, Quiet, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Level", cell).Place(0.5f, 0f, 0, 24, CellW - 24f, 42)
+                .AddText(L10n.T("station.level", r.Level) + L10n.LevelStars(r) + L10n.Hearts(r), UiKit.TextSmall, Quiet, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
         }
 
         public static RectTransform TenHeartBadge(RectTransform tile, GameCatalog catalog)
@@ -407,8 +407,7 @@ namespace VuonTra.Game.UI
             string percent = RabbitGridView.Percent(AlbumSets.BonusPerSet);
             Text line = UiKit.Rect("Line", group).Stretch(0, 1, 0, 1, 14, -SetLineH, -width + 14, 0)
                 .AddText(done ? L10n.T("album.set.done", L10n.Trade(set.Trade), percent) : L10n.T("album.set", L10n.Trade(set.Trade), met, set.Kinds.Count, percent),
-                    UiKit.TextBody, done ? Palette.Ink : InkFor(met), TextAnchor.MiddleLeft, FontStyle.Bold);
-            line.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    UiKit.TextBody, done ? Palette.Ink : InkFor(met), TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             for (int i = 0; i < set.Kinds.Count; i++)
                 AddKind(group, i % Columns, set.Kinds[i], s.SeenKinds.Contains(set.Kinds[i].Id), 1f, -(SetLineH + (i / Columns) * AlbumH + AlbumH / 2f));
         }

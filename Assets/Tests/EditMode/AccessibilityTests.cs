@@ -79,7 +79,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(L10n.T("toggle.on"), root.transform.Find("Canvas/Pause/Card/Text/Text").GetComponent<Text>().text);
 
             UiKit.SetLargeText(false);
-            Assert.AreEqual(26, UiKit.Scaled(UiKit.TextBody));
+            Assert.AreEqual(UiKit.TextBody, UiKit.Scaled(UiKit.TextBody));
         }
 
         [Test]

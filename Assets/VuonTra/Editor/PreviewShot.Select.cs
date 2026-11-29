@@ -83,6 +83,7 @@ namespace VuonTra.EditorTools
             new Group("stands-25d", RenderStandsShots) { OnlyByName = true },
             new Group("feel-lane", RenderFeelLane) { Standalone = true },
             new Group("overnight", RenderOvernight) { Standalone = true },
+            new Group("sizes-222", RenderSizes) { Standalone = true },
         };
 
         static string _shotFolder;

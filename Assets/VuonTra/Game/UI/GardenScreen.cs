@@ -299,7 +299,7 @@ namespace VuonTra.Game.UI
         /// <summary>How far either side of the teapot the opening view shows, at the usual zoom, less <see cref="ReadMargin"/>.</summary>
         const float OpeningReach = (ScreenW / 2f - ReadMargin) / ZoomDefault;
         /// <summary>A station's level plate is drawn at this size, whatever the station's own.</summary>
-        const float PlateScale = WorldScale, NamePlateWidth = 200f, NamePlateHeight = 50f, ActivityPlateWidth = 330f, ActivityPlateHeight = 50f;
+        const float PlateScale = WorldScale, NamePlateWidth = 200f, NamePlateHeight = 50f, ActivityPlateWidth = 300f, ActivityPlateHeight = 50f, JarPlateWidth = 220f, JarPlateHeight = 88f;
         int _sheetRun, _glideRun;
         float _sheetDragSpeed;
 
@@ -477,7 +477,7 @@ namespace VuonTra.Game.UI
         /// <summary>The strip at the top of the sheet: the page name, the buy modes, the close button.</summary>
         const float HeaderHeight = 148f;
         /// <summary>The station card stands right on the tab bar: the bar's gap and height, plus a thin seam.</summary>
-        const float HudCover = 160f, TabCover = TabBarGap + TabBarHeight + 10f, CardHeight = 440f;
+        const float HudCover = 160f, TabCover = TabBarGap + TabBarHeight + 10f, CardHeight = 480f;
 
         public enum ZoomLevel { Far, Default, Near }
 
@@ -1605,7 +1605,7 @@ namespace VuonTra.Game.UI
                 mortarButton.transition = Selectable.Transition.None;
                 mortarButton.targetGraphic = mortarImage;
                 mortarButton.onClick.AddListener(OpenPounding);
-                var plate = ReadsAtDefaultZoom(UiKit.Rect("Plate", _mortarProp).Place(0.5f, 1f, -80, 30, ActivityPlateWidth, ActivityPlateHeight)); // a little to the left: the "▲ N" pill at the top edge stays clear of it (#71)
+                var plate = ReadsAtDefaultZoom(UiKit.Rect("Plate", _mortarProp).Place(0.5f, 1f, -110, 30, ActivityPlateWidth, ActivityPlateHeight)); // a little to the left: the "▲ N" pill at the top edge stays clear of it (#71)
                 plate.AddImage(catalog.Panel, ActivityPlate, true);
                 _mortarPlate = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _mortarPlate.resizeTextForBestFit = true;
@@ -1672,12 +1672,13 @@ namespace VuonTra.Game.UI
                 jarButton.transition = Selectable.Transition.None;
                 jarButton.targetGraphic = jarImage;
                 jarButton.onClick.AddListener(OpenFireflies);
-                var jarPlate = ReadsAtDefaultZoom(UiKit.Rect("Plate", _jarProp).Place(0.5f, 0f, 0, -30, ActivityPlateWidth, ActivityPlateHeight));
+                var jarPlate = ReadsAtDefaultZoom(UiKit.Rect("Plate", _jarProp).Place(0.5f, 0f, 0, -40, JarPlateWidth, JarPlateHeight));
                 jarPlate.AddImage(catalog.Panel, ActivityPlate, true);
                 _jarPlate = UiKit.Rect("Text", jarPlate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _jarPlate.resizeTextForBestFit = true;
                 _jarPlate.resizeTextMinSize = UiKit.TextFloor;
                 _jarPlate.resizeTextMaxSize = UiKit.TextSmall;
+                _jarPlate.lineSpacing = 0.85f;
                 _jarLabel = AddGameLabel(catalog, jarPlate, new Vector2(0.5f, 0f), new Vector2(0f, -26f));
                 _jarProp.gameObject.SetActive(false);
                 standing.Add(new KeyValuePair<float, Transform>(jarAt.y, _jarProp));
@@ -1835,7 +1836,7 @@ namespace VuonTra.Game.UI
 
         void BuildCardDish(GameCatalog catalog)
         {
-            _cardDish = UiKit.Rect("Dish", _card).Stretch(0, 0, 1, 0, 32, 136, 32, -224);
+            _cardDish = UiKit.Rect("Dish", _card).Stretch(0, 0, 1, 0, 32, 141, 32, -(141f + UiKit.MinTouch));
             _cardDishLine = UiKit.Rect("Line", _cardDish).Stretch(0, 0, 1, 1, 0, 0, 500, 0)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _cardDishLine.resizeTextForBestFit = true;
@@ -3433,7 +3434,7 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Rim", badge).Stretch(0, 0, 1, 1, 1, 1, 1, 1).AddImage(catalog.Round, Palette.Mix(Palette.Night, Palette.Ink, 0.5f));
                 UiKit.Rect("Art", badge).Stretch(0, 0, 1, 1, -4, -4, -4, -4).AddImage(catalog.LevelBadge, Color.white).preserveAspect = true;
                 // The number sits in the lower half, which the picture leaves clear for it.
-                _levelText = UiKit.Rect("Text", badge).Place(0.5f, 0.5f, 0, -15, 70, 44).AddText("1", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _levelText = UiKit.Rect("Text", badge).Place(0.5f, 0.5f, 0, -15, 70, 48).AddText("1", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
             }
             else
             {
@@ -3624,7 +3625,7 @@ namespace VuonTra.Game.UI
                 _tabIcons[i].preserveAspect = true;
                 _tabIcons[i].enabled = icons[i] != null;
                 _openLabels[i] = UiKit.Rect("Label", rt).Stretch(0, 0, 1, 0, 4, 18, 4, -62)
-                    .AddText(L10n.T("tab." + i), (int)TabLabelSize, Palette.InkSoft, TextAnchor.MiddleCenter);
+                    .AddText(L10n.T("tab." + i), (int)TabLabelSize, Palette.InkSoft, TextAnchor.MiddleCenter).OneLineBetween(UiKit.TextFloor, (int)TabLabelSize);
                 _tabShown[i] = 0f;
                 _tabPop[i] = 0f;
             }
@@ -3636,9 +3637,9 @@ namespace VuonTra.Game.UI
             _barBadgeText = UiKit.Rect("Text", _barBadgeRect).Stretch(0, 0, 1, 1).AddText("", UiKit.TextBody, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             _barBadge = _barBadgeRect.gameObject;
             // How many open stations still have nobody working, on the corner of the rabbits tab.
-            _rabbitBadgeRect = UiKit.Rect("RabbitsBadge", _tabBar).Place(TabX(3.5f), 0f, 46, 140, 48, 48);
+            _rabbitBadgeRect = UiKit.Rect("RabbitsBadge", _tabBar).Place(TabX(3.5f), 0f, 46, 140, 56, 56);
             _rabbitBadgeRect.AddImage(catalog.Round, Palette.CarrotLip);
-            _rabbitBadgeText = UiKit.Rect("Text", _rabbitBadgeRect).Stretch(0, 0, 1, 1).AddText("", UiKit.TextBody, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _rabbitBadgeText = UiKit.Rect("Text", _rabbitBadgeRect).Stretch(0, 0, 1, 1, 4, 0, 4, 0).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             _rabbitBadgeRect.gameObject.SetActive(false);
             // How many stations could be opened right now, on the corner of the stations tab.
             _stationBadgeRect = UiKit.Rect("StationsBadge", _tabBar).Place(TabX(0.5f), 0f, 46, 140, 48, 48);
@@ -3913,9 +3914,10 @@ namespace VuonTra.Game.UI
         {
             var rt = UiKit.Rect(heading ? "Heading" : "Note", list);
             var layout = rt.gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight = heading ? 52 : 44;
-            return rt.AddText(text, heading ? 30 : 25, heading ? Palette.Ink : Palette.InkSoft,
-                TextAnchor.MiddleLeft, heading ? FontStyle.Bold : FontStyle.Normal);
+            layout.preferredHeight = heading ? 56 : 48;
+            int size = heading ? UiKit.TextBody : UiKit.TextSmall;
+            return rt.AddText(text, size, heading ? Palette.Ink : Palette.InkSoft,
+                TextAnchor.MiddleLeft, heading ? FontStyle.Bold : FontStyle.Normal).OneLineBetween(UiKit.TextFloor, size);
         }
 
         /// <summary>
@@ -4719,7 +4721,7 @@ namespace VuonTra.Game.UI
             _edgeRight.anchoredPosition = new Vector2(-70f, SideEdgeY);
 
             // The way home: a paper pill at the bottom right, just over the tray, with the teapot and the words for where it goes (#16).
-            var home = UiKit.Rect("Home", _canvas).Place(1f, 0f, -(ReadMargin + HomeW / 2f), bottom + 32f, HomeW, HomeH);
+            var home = UiKit.Rect("Home", _canvas).Place(1f, 0f, -(ReadMargin + HomeW / 2f), bottom - 20f + HomeH / 2f, HomeW, HomeH);
             home.AddShadow(14f, 10f, 0.3f);
             Image homeBack = home.AddImage(catalog.Panel, Palette.Paper, true);
             homeBack.raycastTarget = true;
@@ -7994,7 +7996,7 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Tile", icon).Place(0.5f, 0.5f, at.x, at.y, 22, 22).AddImage(catalog.Round, k == 0 ? Palette.Lantern : tile);
             }
             UiKit.Rect("Label", rt).Stretch(0, 0, 1, 0, 4, 18, 4, -62)
-                .AddText(L10n.T("layout.button"), (int)TabLabelSize, Palette.Mix(Palette.Ink, Palette.Paper, 0.22f), TextAnchor.MiddleCenter);
+                .AddText(L10n.T("layout.button"), (int)TabLabelSize, Palette.Mix(Palette.Ink, Palette.Paper, 0.22f), TextAnchor.MiddleCenter).OneLineBetween(UiKit.TextFloor, (int)TabLabelSize);
             UiKit.Rect("Rule", rt).Stretch(1, 0.2f, 1, 0.8f, -2, 0, 0, 0).AddImage(null, Palette.Alpha(Palette.Ink, 0.12f));
         }
 
@@ -8602,7 +8604,7 @@ namespace VuonTra.Game.UI
             // garden): clear of the jar's plate below, the mortar's plate and the teapot's pad, and of the order bubble of a guest at
             // the counter, which grows to the right from over the guest's head (#84). Far enough right that it keeps 24 from the
             // screen's left edge when the view stands as far right as the lawn lets it, at the sign of the first segment (#16).
-            var plate = ReadsAtDefaultZoom(UiKit.Rect("Plate", _pondTap).Place(0.5f, 0.5f, PondPlateX, -150f, 230f, ActivityPlateHeight));
+            var plate = ReadsAtDefaultZoom(UiKit.Rect("Plate", _pondTap).Place(0.5f, 0.5f, PondPlateX, -150f, 210f, ActivityPlateHeight));
             plate.AddImage(catalog.Panel, ActivityPlate, true).raycastTarget = true;
             _pondPlate = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
             _pondPlate.resizeTextForBestFit = true;
@@ -8614,7 +8616,7 @@ namespace VuonTra.Game.UI
         }
 
         /// <summary>How far right of the pond's middle its plate stands; the tiles it reaches are kept clear (GardenGrid's reserved tiles).</summary>
-        const float PondPlateX = 240f;
+        const float PondPlateX = 264f;
 
         /// <summary>The pond shows while it can be fished, its plate counting the baits on hand.</summary>
         void RefreshPond()

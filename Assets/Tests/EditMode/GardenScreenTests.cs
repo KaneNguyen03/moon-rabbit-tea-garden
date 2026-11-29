@@ -3043,8 +3043,8 @@ namespace VuonTra.Core.Tests
             Find("Canvas/Garden/Content/Shop").onClick.Invoke();
             Assert.IsTrue(screen.Shop.IsOpen);
             Transform card = root.transform.Find("Canvas/Shop/Card");
-            StringAssert.Contains("60%", card.Find("Golden/Odds").GetComponent<Text>().text, "the clover odds");
-            StringAssert.Contains("35%", card.Find("Golden/Odds").GetComponent<Text>().text, "and the golden odds, side by side");
+            StringAssert.Contains("60%", card.Find("Body/Rows/Golden/Odds").GetComponent<Text>().text, "the clover odds");
+            StringAssert.Contains("35%", card.Find("Body/Rows/Golden/Odds").GetComponent<Text>().text, "and the golden odds, side by side");
             Assert.IsTrue(Find("Canvas/Shop/Card/Body/Rows/Today/Gift").interactable);
             Assert.IsFalse(Find("Canvas/Shop/Card/Body/Rows/Golden/Call").interactable, "ten golden carrots are needed");
             Find("Canvas/Shop/Card/Body/Rows/Today/Gift").onClick.Invoke();
@@ -3353,7 +3353,7 @@ namespace VuonTra.Core.Tests
             screen.Refresh();
             Find("Canvas/Shop/Card/Body/Rows/Today/Gift").onClick.Invoke();
             Assert.IsTrue(screen.Feel.BannerVisible, "the big gift is a moment");
-            StringAssert.Contains(L10n.T("item." + Shop.BigGiftHat), root.transform.Find("Canvas/Feel/Banner/Sub").GetComponent<Text>().text);
+            StringAssert.Contains(L10n.T("item." + Shop.BigGiftHat), root.transform.Find("Canvas/Feel/Banner/Sub").GetComponent<Text>().text.Replace('\u00A0', ' '));
         }
 
         [Test]
@@ -5309,7 +5309,7 @@ namespace VuonTra.Core.Tests
         [TestCase("en", false)]
         [TestCase("vi", true)]
         [TestCase("en", true)]
-        public void While_A_Boost_Runs_The_Tea_Bar_Name_And_Its_Countdown_Keep_To_Their_Own_Halves(string locale, bool large)
+        public void While_A_Boost_Runs_The_Tea_Bar_Name_And_Its_Countdown_Keep_To_Their_Own_Rows(string locale, bool large)
         {
             L10n.SetLocale(locale);
             UiKit.SetLargeText(large);
@@ -5323,13 +5323,13 @@ namespace VuonTra.Core.Tests
             Text label = root.transform.Find("Canvas/Hud/Energy/Face/Label").GetComponent<Text>();
             Text action = root.transform.Find("Canvas/Hud/Energy/Face/Action").GetComponent<Text>();
             Assert.AreEqual(L10n.T("energy.boosting", 30), action.text);
-            Assert.LessOrEqual(label.rectTransform.anchorMax.x, action.rectTransform.anchorMin.x, "the name's box ends where the countdown's begins");
+            Assert.GreaterOrEqual(label.rectTransform.offsetMin.y, action.rectTransform.offsetMax.y, "the name's row ends where the countdown's begins");
             foreach (Text text in new[] { label, action })
             {
                 int size = text.fontSize; bool fit = text.resizeTextForBestFit;
                 text.resizeTextForBestFit = false;
                 text.fontSize = text.resizeTextMinSize;
-                Assert.LessOrEqual(text.preferredWidth, text.rectTransform.rect.width + 1f, text.name + " \"" + text.text + "\" fits its half at " + text.resizeTextMinSize + "px (" + locale + (large ? ", large" : "") + ")");
+                Assert.LessOrEqual(text.preferredWidth, text.rectTransform.rect.width + 1f, text.name + " \"" + text.text + "\" fits its row at " + text.resizeTextMinSize + "px (" + locale + (large ? ", large" : "") + ")");
                 text.fontSize = size; text.resizeTextForBestFit = fit;
             }
             UiKit.SetLargeText(false);
@@ -5388,7 +5388,7 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(jar.gameObject.activeSelf, "the jar is out from its garden level");
             var plate = (RectTransform)jar.Find("Plate");
             float centre = jar.anchoredPosition.x + plate.anchoredPosition.x;
-            float left = centre - plate.rect.width / 2f, right = centre + plate.rect.width / 2f;
+            float half = plate.rect.width * plate.localScale.x / 2f, left = centre - half, right = centre + half;
             Assert.GreaterOrEqual(left, 24f, "inside the left edge");
             Assert.LessOrEqual(right, street.sizeDelta.x - 24f, "inside the right edge");
             Assert.LessOrEqual(right, GardenScreen.ReadableRight, "and short of the trees at the edge, which are drawn over it");
@@ -5397,7 +5397,7 @@ namespace VuonTra.Core.Tests
             int size = text.fontSize; bool fit = text.resizeTextForBestFit;
             text.resizeTextForBestFit = false;
             text.fontSize = text.resizeTextMinSize;
-            Assert.LessOrEqual(text.preferredWidth, text.rectTransform.rect.width + 1f, "\"" + text.text + "\" fits the plate on one line at " + text.resizeTextMinSize + "px (" + locale + (large ? ", large" : "") + ")");
+            Assert.LessOrEqual(TextFit.Height(text), text.rectTransform.rect.height + 1f, "\"" + text.text + "\" fits the plate in its two lines at " + text.resizeTextMinSize + "px (" + locale + (large ? ", large" : "") + ")");
             text.fontSize = size; text.resizeTextForBestFit = fit;
             UiKit.SetLargeText(false);
             L10n.SetLocale("vi");

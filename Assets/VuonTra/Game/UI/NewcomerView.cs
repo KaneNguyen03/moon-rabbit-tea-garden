@@ -8,7 +8,7 @@ namespace VuonTra.Game.UI
 {
     public sealed class NewcomerView
     {
-        public const float PillWidth = 340f, PillHeight = 72f;
+        public const float PillWidth = 370f, PillHeight = 72f;
         public const float PillX = GardenScreen.HudCornerX, PillY = GardenScreen.HudUnderRowY, PillYUnderOrder = PillY - UiKit.MinTouch - UiKit.TouchGap;
         const float PillTextRight = 36f;
 
@@ -102,12 +102,12 @@ namespace VuonTra.Game.UI
             title.resizeTextForBestFit = true;
             title.resizeTextMinSize = UiKit.TextFloor;
             title.resizeTextMaxSize = UiKit.Scaled(52);
-            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -138, 860, 46)
+            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -148, 900, 84)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
 
             for (int d = 0; d < Newcomer.Days; d++) _days[d] = BuildDay(d + 1);
 
-            _head = Fit(UiKit.Rect("Head", _card).Place(0.5f, 1f, 0, -400, 900, 56)
+            _head = Fit(UiKit.Rect("Head", _card).Place(0.5f, 1f, 0, -405, 900, 66)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold), UiKit.TextTitle, 16);
 
             for (int i = 0; i < Newcomer.TasksPerDay; i++) _rows[i] = BuildRow(i);
@@ -128,9 +128,9 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Halo", big).Place(0f, 0.5f, 120, 0, 210, 210).AddImage(catalog.Glow, Palette.Alpha(Palette.Tiers[Newcomer.PurpleTier], 0.6f));
             _bigPortrait = UiKit.Rect("Portrait", big).Place(0f, 0.5f, 120, 0, 180, 180).AddImage(catalog.RabbitFor(Newcomer.PurpleTier), Color.white);
             _bigPortrait.preserveAspect = true;
-            UiKit.Rect("Head", big).Stretch(0, 0.62f, 1, 1, 240, 0, 30, 18)
+            UiKit.Rect("Head", big).Stretch(0, 0.66f, 1, 1, 220, 0, 24, 12)
                 .AddText(L10n.T("newcomer.big"), UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-            _bigText = Fit(UiKit.Rect("Text", big).Stretch(0, 0, 1, 0.62f, 240, 18, 30, 4)
+            _bigText = Fit(UiKit.Rect("Text", big).Stretch(0, 0, 1, 0.66f, 220, 12, 24, 2)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.UpperLeft), UiKit.TextBody, 14);
 
             _note = Fit(UiKit.Rect("Note", _card).Place(0.5f, 0f, 0, 62, 900, 50)
@@ -158,7 +158,7 @@ namespace VuonTra.Game.UI
         DayCell BuildDay(int day)
         {
             const float width = 128f, step = 134f;
-            var rt = UiKit.Rect("Day " + day, _card).Place(0.5f, 1f, (day - 4) * step, -260, width, 170);
+            var rt = UiKit.Rect("Day " + day, _card).Place(0.5f, 1f, (day - 4) * step, -278, width, 170);
             var cell = new DayCell { Rect = rt };
             UiKit.Rect("Lip", rt).Stretch(0, 0, 1, 1).AddImage(_catalog.Panel, Palette.CardLip, true);
             cell.Face = UiKit.Rect("Face", rt).Stretch(0, 0, 1, 1, 0, 6, 0, 0).AddImage(_catalog.Panel, Palette.Card, true);
@@ -193,9 +193,9 @@ namespace VuonTra.Game.UI
             var row = new TaskRow { Go = plate.gameObject, Slot = slot };
             plate.AddImage(_catalog.Panel, Palette.CardLip, true);
             row.Face = UiKit.Rect("Face", plate).Stretch(0, 0, 1, 1, 0, 6, 0, 0).AddImage(_catalog.Panel, Palette.Card, true);
-            row.Title = Fit(UiKit.Rect("Title", plate).Stretch(0, 0.6f, 1, 1, 30, 0, 280, 10)
+            row.Title = Fit(UiKit.Rect("Title", plate).Stretch(0, 0.58f, 1, 1, 30, 0, 280, 4)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold), UiKit.TextBody, 14);
-            row.Sub = Fit(UiKit.Rect("Sub", plate).Stretch(0, 0.36f, 1, 0.6f, 30, 0, 280, 0)
+            row.Sub = Fit(UiKit.Rect("Sub", plate).Stretch(0, 0.32f, 1, 0.58f, 30, 0, 280, 0)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft), UiKit.TextSmall, 12);
             var track = UiKit.Rect("Track", plate).Band(30, 420, 26, 16);
             track.AddImage(_catalog.Panel, Palette.Track, true);

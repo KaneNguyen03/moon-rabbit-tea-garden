@@ -89,9 +89,11 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(At("Buy").gameObject.activeSelf);
             StringAssert.Contains("Mở Vé tháng", At("Buy/Face/Text").GetComponent<Text>().text);
             StringAssert.Contains("129.000 ₫", At("Buy/Face/Text").GetComponent<Text>().text);
-            Assert.IsNotNull(At("Free/Tier 10/Bonus"));
-            Assert.IsTrue(At("Free/Tier 10/Bonus").gameObject.activeSelf, "tier 10 shows its five golden carrots");
-            Assert.IsFalse(At("Free/Tier 9/Bonus").gameObject.activeSelf);
+            for (int page = 0; page < (10 - 1) / MonthPassView.PerPage; page++) At("Next").GetComponent<Button>().onClick.Invoke();
+            string tenth = "Free/Tier " + ((10 - 1) % MonthPassView.PerPage + 1), ninth = "Free/Tier " + ((9 - 1) % MonthPassView.PerPage + 1);
+            Assert.IsNotNull(At(tenth + "/Bonus"));
+            Assert.IsTrue(At(tenth + "/Bonus").gameObject.activeSelf, "tier 10 shows its five golden carrots");
+            Assert.IsFalse(At(ninth + "/Bonus").gameObject.activeSelf);
         }
 
         [Test]

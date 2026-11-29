@@ -60,9 +60,9 @@ namespace VuonTra.Game.UI
                 .AddText(L10n.T("title.name"), 100, Palette.Lantern, TextAnchor.MiddleCenter, FontStyle.Bold);
             name.lineSpacing = 0.9f;
             name.AddShadow(0.85f, 8f);
-            UiKit.Rect("Tagline", title).Place(0.5f, 0.895f, 0, -168, 1000, 60)
-                .AddText(L10n.T("title.tagline"), UiKit.TextTitle, Palette.Alpha(Palette.Paper, 0.9f)).AddShadow();
-            _prompt = UiKit.Rect("Prompt", title).Place(0.5f, 0.17f, 0, 0, 900, 68)
+            UiKit.Rect("Tagline", title).Place(0.5f, 0.895f, 0, -176, 1000, 76)
+                .AddText(L10n.T("title.tagline"), UiKit.TextTitle, Palette.Alpha(Palette.Paper, 0.9f)).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle).AddShadow();
+            _prompt = UiKit.Rect("Prompt", title).Place(0.5f, 0.17f, 0, 0, 900, 80)
                 .AddText(L10n.T("title.prompt"), UiKit.TextTitle, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
             _prompt.AddShadow();
 
@@ -110,8 +110,7 @@ namespace VuonTra.Game.UI
             _profileArt = UiKit.Rect("Art", avatar).Stretch(0, 0, 1, 1, 8, 8, 8, 8).AddImage(catalog.Rabbit, Color.white);
             _profileArt.preserveAspect = true;
             _profileName = UiKit.Rect("Name", profile).Stretch(0, 0.5f, 1, 1, 124, 0, 70, 10)
-                .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-            _profileName.horizontalOverflow = HorizontalWrapMode.Overflow;
+                .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextBody, UiKit.TextTitle);
             _profileCode = UiKit.Rect("Code", profile).Stretch(0, 0, 1, 0.5f, 124, 8, 70, 0)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperLeft);
             UiKit.Rect("Chevron", profile).Place(1f, 0.5f, -40, 0, 40, 60).AddText("›", 44, Palette.InkSoft, TextAnchor.MiddleCenter, FontStyle.Bold);

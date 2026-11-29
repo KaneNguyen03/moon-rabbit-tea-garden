@@ -169,11 +169,11 @@ namespace VuonTra.Game.UI
             tip.localRotation = Quaternion.Euler(0, 0, 45);
             tip.AddImage(null, Palette.CarrotLip);
 
-            var plate = UiKit.Rect("Kind", _body).Place(0f, 1f, 420 + 210, -150, 420, 46);
+            var plate = UiKit.Rect("Kind", _body).Stretch(0f, 1f, 1f, 1f, 420, -176, 30, 124);
             plate.AddImage(_catalog.Panel, tier, true);
             UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 12, 0, 12, 0)
                 .AddText(L10n.T("detail.kind", L10n.Kind(r), L10n.Rarity(r.Tier)), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold)
-                .FitOneLine(420 - 24, UiKit.TextFloor);
+                .FitOneLine(_body.rect.width - 450 - 24, UiKit.TextFloor);
 
             Line("Worth", 186, 54, L10n.T("detail.worth", UiKit.Times(Rabbits.WorkMultiplier(defs, s, r))), 40, Palette.Ink, FontStyle.Bold);
 
@@ -413,11 +413,11 @@ namespace VuonTra.Game.UI
             name.resizeTextForBestFit = true;
             name.resizeTextMinSize = UiKit.TextFloor;
             name.resizeTextMaxSize = 48;
-            var plate = UiKit.Rect("Tier", _body).Place(0.5f, 1f, 0, -700, 360, 50);
+            var plate = UiKit.Rect("Tier", _body).Place(0.5f, 1f, 0, -700, TierPillWidth, 54);
             plate.AddImage(_catalog.Panel, Palette.Tiers[kind.Tier], true);
             UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 12, 0, 12, 0)
                 .AddText(L10n.T("album.kind.tier", L10n.Rarity(kind.Tier), UiKit.Times(Rabbits.Multipliers[kind.Tier])), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold)
-                .FitOneLine(360 - 24, UiKit.TextFloor);
+                .FitOneLine(TierPillWidth - 24, UiKit.TextFloor);
 
             var tradeChip = UiKit.Rect("Trade", _body).Place(0.5f, 1f, 0, -776, 360, 50);
             tradeChip.AddImage(_catalog.Panel, Palette.Lantern, true);
@@ -452,5 +452,6 @@ namespace VuonTra.Game.UI
         }
 
         public const int TemperSize = UiKit.TextSmall, TemperLeast = UiKit.TextFloor;
+        const float TierPillWidth = 520f;
     }
 }

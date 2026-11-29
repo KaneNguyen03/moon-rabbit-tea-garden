@@ -191,6 +191,7 @@ namespace VuonTra.Game.UI
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = Mathf.Max(least, TextFloor);
             text.resizeTextMaxSize = Mathf.Max(Scaled(most), text.resizeTextMinSize);
+            text.verticalOverflow = VerticalWrapMode.Truncate;
             return text;
         }
 

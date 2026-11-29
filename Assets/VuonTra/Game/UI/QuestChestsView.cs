@@ -101,7 +101,7 @@ namespace VuonTra.Game.UI
                 button.onClick.AddListener(() => onChest?.Invoke(index));
                 _chestArt[i] = UiKit.Rect("Art", chest).Place(0.5f, 0.5f, 0, 0, 76, 76);
                 _chestArt[i].AddImage(gift, ChestTints[i]).preserveAspect = true;
-                UiKit.Rect("Points", chest).Place(0.5f, 0f, 0, -4, 120, 30)
+                UiKit.Rect("Points", chest).Place(0.5f, 0f, 0, -8, 120, 40)
                     .AddText(QuestChests.Chests[i].Points.ToString(), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).AddShadow(0.35f, 2f);
                 var tick = UiKit.Rect("Tick", chest).Place(1f, 1f, -14, -14, 40, 40);
                 tick.AddImage(catalog.Round, Palette.Moss);
@@ -241,7 +241,7 @@ namespace VuonTra.Game.UI
             _title = UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -84, 740, 70)
                 .AddText("", 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             QuestChestsView.OneLine(_title, 48);
-            _sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -150, 740, 48)
+            _sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -152, 740, 58)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
             _sub.resizeTextForBestFit = true;
             _sub.resizeTextMinSize = UiKit.TextFloor;
@@ -262,14 +262,12 @@ namespace VuonTra.Game.UI
                 _icons[i] = UiKit.Rect("Icon", front).Place(0.5f, 1f, 0, -94, 128, 128).AddImage(null, Color.white);
                 _icons[i].preserveAspect = true;
                 _jars[i] = IncomeView.JarIcon(front, catalog, "Jar", 116f, 0.5f, 1f, 0, -94);
-                _amounts[i] = UiKit.Rect("Amount", front).Place(0.5f, 0f, 0, 92, TileWidth - 16, 56)
+                _amounts[i] = UiKit.Rect("Amount", front).Place(0.5f, 0f, 0, 110, TileWidth - 16, 56)
                     .AddText("", 40, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 QuestChestsView.OneLine(_amounts[i], 40);
-                _names[i] = UiKit.Rect("Name", front).Place(0.5f, 0f, 0, 40, TileWidth - 20, 66)
-                    .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
-                _names[i].resizeTextForBestFit = true;
-                _names[i].resizeTextMinSize = UiKit.TextFloor;
-                _names[i].resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
+                _names[i] = UiKit.Rect("Name", front).Place(0.5f, 0f, 0, 42, TileWidth - 12, 88)
+                    .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter).FitBetween(UiKit.TextFloor, UiKit.TextSmall);
+                _names[i].lineSpacing = 0.9f;
                 _fronts[i] = front;
             }
 
