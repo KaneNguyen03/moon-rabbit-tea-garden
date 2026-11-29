@@ -24,8 +24,8 @@ namespace VuonTra.Game.UI
             var root = UiKit.Rect("Upgrade " + data.Id, parent);
             root.AddImage(catalog.Panel, Palette.CardLip, true);
             var layout = root.gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight = 200;
-            layout.minHeight = 200;
+            layout.preferredHeight = 300;
+            layout.minHeight = 300;
             UiKit.Rect("Card", root).Stretch(0, 0, 1, 1, 0, 8, 0, 0).AddImage(catalog.Panel, Palette.Card, true);
 
             var icon = UiKit.Rect("Icon", root).Place(0f, 0.5f, 100, 4, 148, 148);
@@ -49,13 +49,13 @@ namespace VuonTra.Game.UI
                 _dots.Add(dot.AddImage(catalog.Round, Palette.Track));
             }
 
-            Text sub = UiKit.Rect("Sub", root).Stretch(0, 0.36f, 1, 0.62f, 190, 0, 330, 6)
+            Text sub = UiKit.Rect("Sub", root).Stretch(0, 0.43f, 1, 0.74f, 190, 0, 330, 2)
                 .AddText(L10n.T("upgrade." + data.Id + ".desc"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
             sub.resizeTextForBestFit = true;
             sub.verticalOverflow = VerticalWrapMode.Truncate;
             sub.resizeTextMinSize = UiKit.TextFloor;
             sub.resizeTextMaxSize = UiKit.TextSmall;
-            _effect = UiKit.Rect("Effect", root).Stretch(0, 0.08f, 1, 0.36f, 190, 0, 330, 0)
+            _effect = UiKit.Rect("Effect", root).Stretch(0, 0.04f, 1, 0.43f, 190, 0, 330, 0)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.UpperLeft, FontStyle.Bold);
             _effect.resizeTextForBestFit = true;
             _effect.verticalOverflow = VerticalWrapMode.Truncate;
@@ -64,7 +64,7 @@ namespace VuonTra.Game.UI
 
             var buy = UiKit.Rect("Buy", root).Place(1f, 0.5f, -166, 4, 284, 132);
             Buy = UiKit.Chunky(buy, catalog.Panel, () => onBuy(_index));
-            _buyTop = UiKit.Rect("Top", Buy.FaceRect).Stretch(0, 0.62f, 1, 1, 8, 0, 8, 9)
+            _buyTop = UiKit.Rect("Top", Buy.FaceRect).Stretch(0, 0.58f, 1, 1, 8, 0, 8, 3)
                 .AddText("", UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _buyCost = UiKit.Rect("Cost", Buy.FaceRect).Stretch(0, 0, 1, 0.64f, 8, 12, 8, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);

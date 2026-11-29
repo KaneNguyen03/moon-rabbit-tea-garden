@@ -179,11 +179,11 @@ namespace VuonTra.Game.UI
             }
             _float.gameObject.SetActive(false);
 
-            _status = UiKit.Rect("Status", _card).Place(0.5f, 1f, 0, -752, 940, 96)
-                .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _status = UiKit.Rect("Status", _card).Place(0.5f, 1f, 0, -752, 940, 120)
+                .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _status.resizeTextForBestFit = true;
             _status.resizeTextMinSize = UiKit.TextFloor;
-            _status.resizeTextMaxSize = UiKit.Scaled(UiKit.TextTitle);
+            _status.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
 
             var cast = UiKit.Rect("Cast", _card).Place(0.5f, 1f, 0, -862, 460, 110);
             _castButton = UiKit.Chunky(cast, catalog.Panel, Cast);

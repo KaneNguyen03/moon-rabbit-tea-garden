@@ -49,7 +49,7 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Prop", icon).Stretch(0, 0, 1, 1, 12, 12, 12, 12).AddImage(data.Prop, Color.white).preserveAspect = true;
 
             const float left = 212f, right = 330f;
-            Text name = UiKit.Rect("Name", Root).Stretch(0, 0.70f, 1, 1, left, 0, 480, 16)
+            Text name = UiKit.Rect("Name", Root).Stretch(0, 0.70f, 1, 1, left, 0, 480, 10)
                 .AddText(L10n.Station(data.Id), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
 
             bool earns = data.Kind == StationKind.Brew;
@@ -95,7 +95,7 @@ namespace VuonTra.Game.UI
 
             var buy = UiKit.Rect("Buy", Root).Place(1f, 0.5f, -166, 4, 284, 132);
             Buy = UiKit.Chunky(buy, catalog.Panel, () => onBuy(_index));
-            _buyTop = UiKit.Rect("Top", Buy.FaceRect).Stretch(0, 0.62f, 1, 1, 8, 0, 8, 9)
+            _buyTop = UiKit.Rect("Top", Buy.FaceRect).Stretch(0, 0.58f, 1, 1, 8, 0, 8, 3)
                 .AddText("", UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _buyCost = UiKit.Rect("Cost", Buy.FaceRect).Stretch(0, 0, 1, 0.64f, 8, 12, 8, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);

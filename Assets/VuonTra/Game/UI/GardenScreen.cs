@@ -1556,10 +1556,7 @@ namespace VuonTra.Game.UI
                 var namePlate = ReadsAtDefaultZoom(UiKit.Rect("Name", rt).Place(0.5f, 0f, 0, -20, NamePlateWidth, NamePlateHeight), SeatScale[k]);
                 namePlate.AddImage(catalog.Panel, Palette.Paper, true);
                 Text nameText = UiKit.Rect("Text", namePlate).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-                nameText.resizeTextForBestFit = true;
-                nameText.resizeTextMinSize = UiKit.TextFloor;
-                nameText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
-                nameText.verticalOverflow = VerticalWrapMode.Truncate;
+                nameText.horizontalOverflow = HorizontalWrapMode.Overflow;
                 _seatNames.Add(nameText);
                 // Resting looks different from working: a slow sway, and now and then a doze.
                 var nap = ReadsAtDefaultZoom(UiKit.Rect("Nap", rt).Place(1f, 1f, 6, -6, 70, 48), SeatScale[k]);
@@ -3393,10 +3390,10 @@ namespace VuonTra.Game.UI
             foreach (KeyValuePair<float, Transform> item in canopyStanding) item.Value.SetAsLastSibling();
         }
 
-        public const float HudRowY = -76f, HudRound = 96f, HudGap = 16f, HudLevelX = 79f;
+        public const float HudRowY = -76f, HudRound = 96f, HudGap = 12f, HudLevelX = 79f;
         public const float HudPurseLeft = HudLevelX + UiKit.MinTouch / 2f + 8f, HudPurseWidth = 246f, HudPurseHeight = 122f;
         public const float HudEnergyLeft = HudPurseLeft + HudPurseWidth + HudGap;
-        public const float HudCornerRight = 16f, HudCornerWidth = UiKit.MinTouch * 3f + 12f, HudCornerX = -(HudCornerRight + HudCornerWidth / 2f);
+        public const float HudCornerRight = 16f, HudCornerWidth = UiKit.MinTouch * 3f, HudCornerX = -(HudCornerRight + HudCornerWidth / 2f);
         public const float HudChipY = -172f, HudChipHeight = 56f, HudUnderRowY = HudRowY - UiKit.MinTouch - UiKit.TouchGap - 2f;
 
         void BuildHud(GameCatalog catalog)
@@ -3872,7 +3869,7 @@ namespace VuonTra.Game.UI
             var buy = UiKit.Rect("Buy", _plotRow).Place(1f, 0.5f, -166, 4, 284, 120);
             _plotBuy = UiKit.Chunky(buy, catalog.Panel, OnBuyPlot);
             _plotBuy.Dip.Denied = () => Deny(_plotBuy, !Expansion.HasCarrots(Runner.Defs, Runner.State));
-            UiKit.Rect("Top", _plotBuy.FaceRect).Stretch(0, 0.6f, 1, 1, 8, 0, 8, 3)
+            UiKit.Rect("Top", _plotBuy.FaceRect).Stretch(0, 0.58f, 1, 1, 8, 0, 8, 0)
                 .AddText(L10n.T("plot.buy"), UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _plotCost = UiKit.Rect("Cost", _plotBuy.FaceRect).Stretch(0, 0, 1, 0.64f, 8, 10, 8, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -4635,7 +4632,7 @@ namespace VuonTra.Game.UI
                 hatImage.sprite = icon;
             }
             if (hatImage.gameObject.activeSelf != (icon != null)) hatImage.gameObject.SetActive(icon != null);
-            _seatNames[k].text = r.Name;
+            UiKit.Shorten(_seatNames[k], r.Name, NamePlateWidth - 16f);
         }
 
         /// <summary>True when the one thing the station's card offers (land, opening, or levels) can be paid for.</summary>

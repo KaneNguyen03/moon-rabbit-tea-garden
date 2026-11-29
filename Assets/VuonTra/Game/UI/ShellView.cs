@@ -112,7 +112,7 @@ namespace VuonTra.Game.UI
             _profileName = UiKit.Rect("Name", profile).Stretch(0, 0.5f, 1, 1, 124, 0, 70, 10)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
             _profileName.horizontalOverflow = HorizontalWrapMode.Overflow;
-            _profileCode = UiKit.Rect("Code", profile).Stretch(0, 0, 1, 0.5f, 124, 12, 70, 0)
+            _profileCode = UiKit.Rect("Code", profile).Stretch(0, 0, 1, 0.5f, 124, 8, 70, 0)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperLeft);
             UiKit.Rect("Chevron", profile).Place(1f, 0.5f, -40, 0, 40, 60).AddText("›", 44, Palette.InkSoft, TextAnchor.MiddleCenter, FontStyle.Bold);
 

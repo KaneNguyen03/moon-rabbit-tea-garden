@@ -250,7 +250,7 @@ namespace VuonTra.Game.UI
             bool working = r.Station >= 0 && r.Station < defs.Count;
             bool seated = !working && RestSpots.IsSeated(s, r);
             var status = seated
-                ? UiKit.Rect("Status", cell).Place(1f, 1f, -84, -34, 150, 54)
+                ? UiKit.Rect("Status", cell).Place(1f, 1f, -104, -34, 190, 54)
                 : UiKit.Rect("Status", cell).Place(1f, 1f, -34, -34, 54, 54);
             if (seated) status.AddImage(_catalog.Panel, Palette.Paper, true);
             else status.AddImage(_catalog.Round, Palette.Paper);
@@ -258,7 +258,7 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Icon", status).Stretch(0, 0, 1, 1, 7, 7, 7, 7).AddImage(_catalog.Stations[r.Station].Prop, Color.white).preserveAspect = true;
             else if (seated)
             {
-                Text share = UiKit.Rect("Share", status).Stretch(0, 0, 1, 1, 10, 0, 10, 0)
+                Text share = UiKit.Rect("Share", status).Stretch(0, 0, 1, 1, 6, 0, 6, 0)
                     .AddText(L10n.T("rest.share.short", Percent(RestSpots.BonusOf(r))), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 share.resizeTextForBestFit = true;
                 share.resizeTextMinSize = UiKit.TextFloor;
@@ -267,11 +267,10 @@ namespace VuonTra.Game.UI
             else
                 UiKit.Rect("Nap", status).Stretch(0, 0, 1, 1).AddText("zz", UiKit.TextSmall, Quiet, TextAnchor.MiddleCenter, FontStyle.Bold);
 
-            Text name = UiKit.Rect("Name", cell).Place(0.5f, 0f, 0, 62, CellW - 24f, 38)
-                .AddText(r.Name, UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            name.resizeTextForBestFit = true;
-            name.resizeTextMinSize = UiKit.TextFloor;
-            name.resizeTextMaxSize = UiKit.TextSmall;
+            Text name = UiKit.Rect("Name", cell).Place(0.5f, 0f, 0, 64, CellW - 24f, 44)
+                .AddText(r.Name, UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            name.horizontalOverflow = HorizontalWrapMode.Overflow;
+            UiKit.Shorten(name, r.Name, CellW - 24f);
             UiKit.Rect("Level", cell).Place(0.5f, 0f, 0, 27, CellW - 24f, 36)
                 .AddText(L10n.T("station.level", r.Level) + L10n.LevelStars(r) + L10n.Hearts(r), UiKit.TextSmall, Quiet, TextAnchor.MiddleCenter, FontStyle.Bold);
         }

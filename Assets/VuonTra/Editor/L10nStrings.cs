@@ -400,7 +400,7 @@ namespace VuonTra.EditorTools
             { "album.fresh", "Mới", "New" },
             { "rabbits.suits", "Hợp với: {0}", "Best at: {0}" },
             { "card.worker", "{0} · {1}", "{0} · {1}" },
-            { "card.noworker", "Chưa có thỏ ở đây", "No rabbit here yet" },
+            { "card.noworker", "Chưa có thỏ", "No rabbit yet" },
             { "card.noworker.sub", "Hợp nghề: {0}", "Suits: {0}" },
             { "rabbits.rest", "Cho nghỉ", "Rest" },
             { "rabbit.default", "Thỏ", "Bunny" },

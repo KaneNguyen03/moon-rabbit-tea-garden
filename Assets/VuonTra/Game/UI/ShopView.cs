@@ -108,7 +108,7 @@ namespace VuonTra.Game.UI
             var visitor = UiKit.Rect("Visitor", rows).Stretch(0, 1, 1, 1, 40, -876, 40, 596);
             visitor.AddImage(catalog.Panel, Palette.Card, true);
             _visitorPortrait = UiKit.Rect("PortraitHolder", visitor).Place(0f, 0.5f, 110, 0, 200, 200);
-            UiKit.Rect("Heading", visitor).Stretch(0, 0.66f, 1, 1, 230, 0, 340, 20).AddText(L10n.T("shop.visitor.title"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.LowerLeft, FontStyle.Bold);
+            UiKit.Rect("Heading", visitor).Stretch(0, 0.66f, 1, 1, 230, 0, 40, 20).AddText(L10n.T("shop.visitor.title"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.LowerLeft, FontStyle.Bold);
             _visitorName = UiKit.Rect("Name", visitor).Stretch(0, 0.36f, 1, 0.68f, 230, 0, 340, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _visitorName.resizeTextForBestFit = true;
             _visitorName.resizeTextMinSize = UiKit.TextFloor;
