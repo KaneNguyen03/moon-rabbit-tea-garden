@@ -42,18 +42,16 @@ namespace VuonTra.Game.UI
             if (catalog.GoldenCarrot != null) UiKit.Rect("Icon", _card).Place(0.5f, 1f, 0, -80, 110, 110).AddImage(catalog.GoldenCarrot, Color.white).preserveAspect = true;
             UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -180, 800, 70)
                 .AddText(L10n.T("packs.title"), 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Text sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -294, 820, 140)
-                .AddText(L10n.T("packs.sub"), UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
+            Text sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -290, 840, 132)
+                .AddText(L10n.T("packs.sub"), UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter).FitBetween(UiKit.TextFloor, UiKit.TextBody);
             sub.horizontalOverflow = HorizontalWrapMode.Wrap;
-            sub.resizeTextForBestFit = true;
-            sub.resizeTextMinSize = UiKit.TextFloor;
-            sub.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
+            sub.lineSpacing = 0.9f;
 
             for (int i = 0; i < _rows.Length; i++)
             {
                 GoldenPack pack = Storefront.Packs[i];
                 var row = new PackRow { Pack = pack };
-                var rt = UiKit.Rect("Pack " + i, _card).Place(0.5f, 1f, 0, -436 - i * 146, 760, 124);
+                var rt = UiKit.Rect("Pack " + i, _card).Place(0.5f, 1f, 0, -420 - i * 150, 760, 124);
                 ChunkyButton button = null;
                 int index = i;
                 button = UiKit.Chunky(rt, catalog.Panel, () => { button.Press(_tweens); OnPack(index); });

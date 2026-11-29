@@ -10,7 +10,7 @@ namespace VuonTra.Game.UI
     public sealed class RecipeBookView
     {
         const float CardHeight = 1500f;
-        const float RowHeight = 430f;
+        const float RowHeight = 470f;
         const float IconSize = 118f;
 
         sealed class Cell
@@ -114,12 +114,13 @@ namespace VuonTra.Game.UI
                 c.Name.resizeTextMinSize = UiKit.TextFloor;
                 c.Name.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
                 c.Name.verticalOverflow = VerticalWrapMode.Truncate;
-                c.Level = UiKit.Rect("Level", cell).Stretch(0, 1, 1, 1, 4, -IconSize - 138, 4, IconSize + 94)
+                c.Level = UiKit.Rect("Level", cell).Stretch(0, 1, 1, 1, 4, -IconSize - 186, 4, IconSize + 94)
                     .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
                 c.Level.resizeTextForBestFit = true;
                 c.Level.resizeTextMinSize = UiKit.TextFloor;
                 c.Level.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
                 c.Level.verticalOverflow = VerticalWrapMode.Truncate;
+                c.Level.lineSpacing = 0.9f;
                 var raise = UiKit.Rect("Raise", cell).Place(0.5f, 0f, 0, 34, 270, 64);
                 UiKit.Touchable(raise, 270, 64);
                 c.Raise = UiKit.Chunky(raise, catalog.Panel, () => _onRaise(station, dish));

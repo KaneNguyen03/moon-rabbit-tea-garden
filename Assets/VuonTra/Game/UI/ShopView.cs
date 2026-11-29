@@ -151,7 +151,7 @@ namespace VuonTra.Game.UI
 
             var hats = UiKit.Rect("Hats", rows).Stretch(0, 1, 1, 1, 40, -1712, 40, 1336);
             hats.AddImage(catalog.Panel, Palette.Card, true);
-            UiKit.Rect("Heading", hats).Stretch(0, 1, 1, 1, 24, -56, 24, 8).AddText(L10n.T("shop.hats.title"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            UiKit.Rect("Heading", hats).Stretch(0, 1, 1, 1, 24, -58, 24, 4).AddText(L10n.T("shop.hats.title"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             Text hatsSub = UiKit.Rect("Sub", hats).Stretch(0, 1, 1, 1, 24, -148, 24, 56).AddText(L10n.T("shop.hats.sub"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
             hatsSub.verticalOverflow = VerticalWrapMode.Truncate;
             hatsSub.resizeTextForBestFit = true;

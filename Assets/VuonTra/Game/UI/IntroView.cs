@@ -191,10 +191,10 @@ namespace VuonTra.Game.UI
             disc.AddImage(catalog.Round, Palette.Card);
             Image icon = UiKit.Rect("Icon", disc).Stretch(0, 0, 1, 1, 14, 14, 14, 14).AddImage(iconSprite, tint);
             icon.preserveAspect = true;
-            Text title = UiKit.Rect("Title", row).Stretch(0, 1, 1, 1, 134, -60, 20, 8)
+            Text title = UiKit.Rect("Title", row).Stretch(0, 1, 1, 1, 134, -70, 20, 6)
                 .AddText(L10n.T("intro." + id + ".title"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             Fit(title, 14, UiKit.TextBody);
-            Text body = UiKit.Rect("Body", row).Stretch(0, 0, 1, 1, 134, 8, 20, 62)
+            Text body = UiKit.Rect("Body", row).Stretch(0, 0, 1, 1, 134, 8, 20, 72)
                 .AddText(L10n.T("intro." + id + ".body").Replace('\n', ' '), UiKit.TextSmall, Palette.Ink, TextAnchor.UpperLeft);
             Fit(body, 11, UiKit.TextSmall);
             body.alignByGeometry = true;

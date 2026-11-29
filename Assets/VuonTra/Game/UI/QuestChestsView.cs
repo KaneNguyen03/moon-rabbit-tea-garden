@@ -76,8 +76,8 @@ namespace VuonTra.Game.UI
             _weekLabel = UiKit.Rect("Title", WeekRow).Stretch(0, 1, 1, 1, 36, -70, 36, 18)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             OneLine(_weekLabel, UiKit.TextTitle);
-            _weekSub = UiKit.Rect("Sub", WeekRow).Stretch(0, 0, 1, 0, TrackLeft, 12, TrackRight, -56)
-                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft);
+            _weekSub = UiKit.Rect("Sub", WeekRow).Stretch(0, 0, 1, 0, TrackLeft, 10, TrackRight, -58)
+                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             _weekSub.resizeTextForBestFit = true;
             _weekSub.resizeTextMinSize = UiKit.TextFloor;
             _weekSub.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);

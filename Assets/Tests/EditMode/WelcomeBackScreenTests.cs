@@ -192,7 +192,7 @@ namespace VuonTra.Core.Tests
             screen.Refresh();
             Assert.IsTrue(screen.WelcomeCard.IsOpen);
             StringAssert.Contains("+10 golden carrots", screen.WelcomeCard.GiftText, "fourteen days or more doubles the gifts");
-            Assert.AreEqual("Welcome home · day 1/7", screen.WelcomeCard.PillText);
+            Assert.AreEqual("Welcome · 1/7", screen.WelcomeCard.PillText);
             Text line = root.transform.Find("Canvas/WelcomeBackCard/Card/Rabbit/Line").GetComponent<Text>();
             Assert.IsTrue(line.resizeTextForBestFit);
         }
