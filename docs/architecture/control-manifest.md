@@ -12,7 +12,7 @@
 
 **Luật máy đứng trước.** `tools/conventions.py` kiểm các luật đánh dấu ⚙ dưới đây trên mọi lần sửa, pre-commit và CI, so với `tools/conventions.baseline` (chỉ được giảm). Manifest không thêm luật nào trái checker.
 
-**Không có trong manifest:** ADR-0007 (Proposed, lên `main` ở PR #248), ADR-0008 (Proposed, chờ Q1/Q2/Q5 ở `docs/ke-hoach-ui-art.md`), ADR-0009 định dạng save và ADR-0010 nguồn thời gian (Proposed, PR #251). Khi một ADR được duyệt, chạy `/create-control-manifest update`.
+**Không có trong manifest:** ADR-0007 (Proposed, lên `main` ở PR #248), ADR-0008 (Accepted 29/11, chưa rút vào manifest; mục 3 chờ Q2, mục 4 chờ Q5 ở `docs/ke-hoach-ui-art.md`), ADR-0009 định dạng save và ADR-0010 nguồn thời gian (Proposed, PR #251). Khi một ADR được duyệt, chạy `/create-control-manifest update`.
 
 ---
 

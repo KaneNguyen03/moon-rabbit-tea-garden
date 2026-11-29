@@ -1,16 +1,16 @@
 # Art bible — Vườn Trà Thỏ Trăng
 
-Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7). Mục 8–12 đến từ PR #171 (backup `MoonRabbitTeaGarden-sua146`, quyết định design 27/11). Mục 13–22 là chuẩn 2.5D theo **thỏ B**, viết lại từ mục 13–19 của PR #171; chỗ khác nhau ghi ở cuối tệp. Kế hoạch dùng các mục này: `docs/ke-hoach-ui-art.md`; spec từng hình: `docs/anh/asset-spec/`. Chỗ lệch ADR-0005/0006/0007 và luật 2 của `CLAUDE.md`: [ADR-0008](architecture/adr-0008-hinh-2-5d-theo-tho-b.md) (Proposed).
+Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7). Mục 8–12 đến từ PR #171 (backup `MoonRabbitTeaGarden-sua146`, quyết định design 27/11). Mục 13–22 là chuẩn 2.5D theo **thỏ B**, viết lại từ mục 13–19 của PR #171; chỗ khác nhau ghi ở cuối tệp. Kế hoạch dùng các mục này: `docs/ke-hoach-ui-art.md`; spec từng hình: `docs/anh/asset-spec/`. Chỗ lệch ADR-0005/0006/0007 và luật 2 của `CLAUDE.md`: [ADR-0008](architecture/adr-0008-hinh-2-5d-theo-tho-b.md) (Accepted 29/11).
 
-> **Đang chờ Q1 (28/11):** nét nâu mận (mục 1, 2, 9, 13, 22) là **đề xuất**; chủ dự án chưa trả lời. Tới khi trả lời, hình đang có trong game và mọi gate (`visual-critic-gate`, skill `cozy-watercolor-art`, `docs/kiem-dinh-do-hoa.md`) vẫn chấm theo nét mực tím `#3A2A4D`. Mục 11 (mipmap) chờ A/B ở pha 0; tới lúc đó hình đứng giữ Bilinear không mipmap như ADR-0007 mục 11.
+> **Q1 đã chốt (29/11):** nét của hình thế giới và đồ là nâu mận `#7E3F3C` (mục 1, 2, 9, 13, 22); mực tím `#3A2A4D` giữ cho chữ, khung UI, bóng. Mọi gate (`visual-critic-gate`, skill `cozy-watercolor-art`, `docs/kiem-dinh-do-hoa.md`) chấm hình 2.5D mới theo nâu mận; hình 2D cũ đang phát hành giữ nét mực tím của nó. Mục 11: hình 2.5D mới nhập có mipmap + Trilinear (ADR-0008 mục 5, Accepted 29/11); A/B ở pha 0 chỉ quay về Bilinear không mipmap nếu ảnh xấu hơn.
 
-1. **Phong cách** (nét: đề xuất chờ Q1)**:** Sách tranh màu nước đêm trăng: hình tròn mũm mĩm như bánh mochi, nét mảnh nâu mận ấm hơi đứt quãng, mảng màu loang mềm trên giấy có vân. Giao diện là những tấm thẻ giấy kem có "gờ" dày như nút kẹo, chữ mực tím.
+1. **Phong cách** (nét: Q1, chốt 29/11)**:** Sách tranh màu nước đêm trăng: hình tròn mũm mĩm như bánh mochi, nét mảnh nâu mận ấm hơi đứt quãng, mảng màu loang mềm trên giấy có vân. Giao diện là những tấm thẻ giấy kem có "gờ" dày như nút kẹo, chữ mực tím.
 2. **Bảng màu** (mọi màu trong game lấy từ `Palette.cs`):
    - `#1B1E45` trời đêm — nền trời, lớp phủ tối
    - `#3D8369` cỏ — mặt đất khu vườn
    - `#FFF4E0` giấy kem — thẻ giao diện, lông thỏ
    - `#3A2A4D` mực tím — chữ, khung UI, bóng đổ
-   - `#7E3F3C` mực ấm (nâu mận, đo từ thỏ B) — nét vẽ của mọi hình thế giới và đồ sưu tầm. Đề xuất 28/11, chốt ở quyết định Q1 của `docs/ke-hoach-ui-art.md`
+   - `#7E3F3C` mực ấm (nâu mận, đo từ thỏ B) — nét vẽ của mọi hình thế giới và đồ sưu tầm. Chủ dự án chốt 29/11 (Q1 của `docs/ke-hoach-ui-art.md`)
    - `#F6A5B8` má hồng — điểm nhấn phụ, tai thỏ
    - `#6FBF8A` rêu — tiến độ, điều tích cực
    - `#FFC866` ánh đèn lồng — quầng sáng, tiêu đề
@@ -26,12 +26,12 @@ Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7).
    - Đất khoá ngoài vành: `#23374E`, đúng màu "Night pha 1/4 cỏ" ở mục 5. Màu đo trên màn hình được phép lệch tới khoảng `#2A3C52` do ánh trăng; nếu sáng hơn thì sửa ánh sáng, không đổi màu này.
    - Mép đảo nhuộm về Night như mọi bóng: môi cỏ `#366F62`, vách đất phía sáng `#60424A`, vách đất phía tối `#453448`, khe tối dưới môi cỏ `#2A2449`, mặt dưới đảo `#212047`. Không dùng nâu gạch.
    - Hình đảo: góc bo bán kính ≥ 4 m, mép trước lượn nhẹ ±0,4 m; camera không cuộn quá mép trước.
-9. **Độ dày nét** (đề xuất thay mục 9 của #171, chờ Q1 và A/B nét ở pha 0): nét theo thỏ B, mảnh. Ở mật độ nguồn 448 px mỗi chiều cao thỏ (mục 16): viền ngoài **2,5–4 px**, nét trong 1,5–2,5 px. Trên màn 1080×1920 ở zoom mặc định nét ngoài khoảng 1–1,5 px; hình đọc được nhờ tương phản mảng màu với nền, không nhờ viền dày. Nét có thay đổi độ dày, hơi đứt quãng; màu là mực ấm `#7E3F3C` (mục 2), không đen, không mực tím đặc, không viền trắng kiểu sticker. Tay, chân, dụng cụ trước thân là nét trong.
+9. **Độ dày nét** (thay mục 9 của #171; màu chốt ở Q1 29/11, độ dày chờ A/B nét ở pha 0): nét theo thỏ B, mảnh. Ở mật độ nguồn 448 px mỗi chiều cao thỏ (mục 16): viền ngoài **2,5–4 px**, nét trong 1,5–2,5 px. Trên màn 1080×1920 ở zoom mặc định nét ngoài khoảng 1–1,5 px; hình đọc được nhờ tương phản mảng màu với nền, không nhờ viền dày. Nét có thay đổi độ dày, hơi đứt quãng; màu là mực ấm `#7E3F3C` (mục 2), không đen, không mực tím đặc, không viền trắng kiểu sticker. Tay, chân, dụng cụ trước thân là nét trong.
 10. **Bóng tiếp xúc:** elip `shadow_elip` (mực, tâm 60%, mép mềm), vẽ bằng alpha blend chứ không alpha clip, tint trắng, rộng 1,3 lần bề ngang thân hoặc đế.
    - Điểm neo là tâm đế đứng của vật: với thỏ là điểm giữa hai chân; với hình vẽ 3/4 là giữa vùng chân hoặc đế vẽ, tức lùi sau pixel đục thấp nhất khoảng nửa bề sâu đế.
    - Từ điểm neo, đẩy tâm elip về phía camera sao cho khoảng 35% bề sâu elip ló ra trước pixel đáy. Vật không bao giờ lơ lửng trên bóng của nó.
    - Mọi vật đứng trên cỏ hoặc trên đế đều có bóng. Trên đế tối, bóng không tối hơn đế pha 50% mực.
-11. **Lọc ảnh** (đề xuất thay mục 11 của #171 và ADR-0007 mục 11, xem ADR-0008 mục 5; chờ A/B ở pha 0): hình đứng và UI **bật mipmap, Trilinear**, sau khi tràn màu mép 8 px vào vùng trong suốt. Lý do: ở zoom mặc định hình 448 px hiện khoảng 110 px (thu khoảng 4 lần, ADR-0007 mục 2) và nét thỏ B dưới 1 px trên màn, nên không mipmap sẽ chập chờn khi kéo camera; bản web thu UI thêm 0,4–0,56 lần (#200). Viền răng cưa tối mà A/B 27/11 thấy ở Trilinear đến từ màu nền chưa tràn ra mép. Pha 0 chụp lại ba cách (`docs/anh/asset-spec/quy-trinh.md` §5) và sửa mục này theo ảnh.
+11. **Lọc ảnh** (thay mục 11 của #171 và ADR-0007 mục 11 theo ADR-0008 mục 5, Accepted 29/11; A/B ở pha 0 kiểm lại): hình đứng và UI **bật mipmap, Trilinear**, sau khi tràn màu mép 8 px vào vùng trong suốt. Lý do: ở zoom mặc định hình 448 px hiện khoảng 110 px (thu khoảng 4 lần, ADR-0007 mục 2) và nét thỏ B dưới 1 px trên màn, nên không mipmap sẽ chập chờn khi kéo camera; bản web thu UI thêm 0,4–0,56 lần (#200). Viền răng cưa tối mà A/B 27/11 thấy ở Trilinear đến từ màu nền chưa tràn ra mép. Pha 0 chụp lại ba cách (`docs/anh/asset-spec/quy-trinh.md` §5) và sửa mục này theo ảnh.
 12. **Hình cũ chờ thay (#131):** giữ như #171 cho tới khi hình mới vào game: nồi hồng đặt scale theo chiều cao, cao khoảng 1,0 thỏ; tấm lưng xám sáng của tiệm và cục trắng trên cối tint dữ liệu 0,8.
 13. **Một phong cách cho mọi hình 2.5D: thỏ B là chuẩn** (28/11; thay thỏ Kem của #171). Ảnh chuẩn: `docs/anh/asset-spec/_chuan/tho-b.png`; chủ dự án chọn nó trên bảng `_chuan/bang-so-sanh-tho.png` (cột "Mới B: mochi màu nước").
    - Màu nước ướt-trên-ướt pha gouache kiểu sách thiếu nhi: khối tròn mũm mĩm như mochi, 2–3 bậc sáng tối mềm, mép màu loang nhẹ, vân giấy thấy rõ trong hình.
@@ -96,9 +96,9 @@ Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7).
 | Mục | PR #171 | Bản này | Vì sao |
 |---|---|---|---|
 | 1 | "viền mực tím đậm" | nét mảnh nâu mận, mochi màu nước | chủ dự án chọn thỏ B ngày 28/11 |
-| 2 | nét là mực tím `#3A2A4D` | thêm mực ấm `#7E3F3C` cho nét hình; mực tím giữ cho chữ, khung UI, bóng | màu nét đo từ thỏ B (chờ Q1) |
+| 2 | nét là mực tím `#3A2A4D` | thêm mực ấm `#7E3F3C` cho nét hình; mực tím giữ cho chữ, khung UI, bóng | màu nét đo từ thỏ B (Q1, chốt 29/11) |
 | 9 | viền ngoài 2–3 px trên màn, 6–8 px nguồn | 1–1,5 px trên màn, 2,5–4 px nguồn | nét thỏ B mảnh (0,64 % chiều cao); nét dày là kiểu sticker chủ dự án không chọn |
-| 11 | Bilinear, không mipmap | Trilinear + mipmap sau khi tràn màu mép, chờ A/B | nét 1 px thu 3 lần không mipmap sẽ chập chờn; #200 |
+| 11 | Bilinear, không mipmap | Trilinear + mipmap sau khi tràn màu mép, chờ A/B | nét 1 px thu 3 lần không mipmap sẽ chập chờn; #200; ADR-0008 mục 5 |
 | 13 | chuẩn là thỏ Kem | chuẩn là thỏ B; thêm luật mắt, má; cấm viền trắng cắt dán | lựa chọn của chủ dự án; bài học Qwen |
 | 14 | 7 vật liệu | thêm rơm, đồng | đế chiếu, tổ ong, khoá |
 | 15 | thỏ 142 px (124 px/m × 1,15 m, chưa trừ co `cos 40°`) | khoảng 110 px theo ADR-0007 mục 2; đề xuất 150–170 px bằng khoảng cách camera (sửa ADR-0006); thêm chiếu xếp thỏ | VERDICT spike: thỏ quá nhỏ |

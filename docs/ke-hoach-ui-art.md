@@ -2,7 +2,7 @@
 
 28/11/2026, issue #215. Chủ dự án hỏi: "lập kế hoạch làm UI art". Tài liệu này là kế hoạch; chưa hình nào được vẽ. Luật hình: `docs/art-bible.md` (mục 13–22 mới, theo thỏ B). Những chỗ kế hoạch lệch ADR-0005, ADR-0006, ADR-0007 và luật 2 của `CLAUDE.md` nằm ở [ADR-0008](architecture/adr-0008-hinh-2-5d-theo-tho-b.md) (Proposed, chờ duyệt).
 
-**Trạng thái quyết định (28/11):** Q1 (màu nét), Q6 (cỡ chữ, vùng chạm), Q7 (khung hướng dẫn) là **đề xuất**, chủ dự án chưa trả lời. Mọi chỗ trong art bible và spec nói nét nâu mận, cỡ chữ mới hay đèn rọi đều là đề xuất cho tới khi có câu trả lời. Q4 (giấy phép LoRA) đã đóng. Spec từng hình và prompt: `docs/anh/asset-spec/`. Quy trình theo loại hình: `docs/anh/asset-spec/quy-trinh.md`.
+**Trạng thái quyết định (29/11):** chủ dự án chốt Q1 (nét nâu mận `#7E3F3C` cho hình thế giới và đồ; mực tím cho chữ, khung UI, bóng), Q6 (sàn 32, thân 36, số HUD 48, vùng chạm 126) và Q7 (đèn rọi tròn + vòng sáng + bàn tay thỏ), và duyệt ADR-0008. Q4 (giấy phép LoRA) đã đóng. Q2, Q3, Q5 còn mở. Spec từng hình và prompt: `docs/anh/asset-spec/`. Quy trình theo loại hình: `docs/anh/asset-spec/quy-trinh.md`.
 
 ## 0. Tóm tắt
 
@@ -76,13 +76,13 @@ Kết luận: ba lỗi lớn nhất là **lẫn phong cách** (3), **nhoè** (2,
 
 | # | Câu hỏi | Đề xuất | Ai | Chặn |
 |---|---|---|---|---|
-| Q1 | Màu nét của mọi hình: giữ nâu mận của thỏ B (`#7E3F3C`) hay ép về mực tím `#3A2A4D` của art bible cũ? | Đề xuất **nâu mận** cho hình thế giới và đồ; mực tím giữ cho chữ, khung UI, bóng. Lưu ý: nét của thỏ B do Qwen vẽ thêm (bước "thin trace", xem pha 0 A/B nét), không phải SDXL tự ra. **Chưa trả lời**; tới khi trả lời, gate vẫn chấm theo mực tím (`cozy-watercolor-art`, `docs/kiem-dinh-do-hoa.md`) | chủ dự án | mọi pha |
+| Q1 | Màu nét của mọi hình: giữ nâu mận của thỏ B (`#7E3F3C`) hay ép về mực tím `#3A2A4D` của art bible cũ? | **Đã chốt 29/11: nâu mận `#7E3F3C`** cho hình thế giới và đồ; mực tím `#3A2A4D` giữ cho chữ, khung UI, bóng. Gate (`cozy-watercolor-art`, `docs/kiem-dinh-do-hoa.md`, `visual-critic-gate`) chấm hình thế giới theo nâu mận. Lưu ý: nét của thỏ B do Qwen vẽ thêm (bước "thin trace", xem pha 0 A/B nét), không phải SDXL tự ra | chủ dự án | mọi pha |
 | Q2 | Thỏ cao bao nhiêu trên màn ở zoom mặc định? | Đề xuất **150–170 px** (hiện khoảng 110 px theo ADR-0007 mục 2 và test `Garden25DStandTests`, hiện chỉ có trên nhánh `backup/agent-146-wip`; số 142 px của PR #171 là phép tính 124 px/m × 1,15 m, chưa trừ co `cos 40°`, nên bỏ). Đạt bằng giảm khoảng cách camera mặc định, tức sửa ADR-0006 (ADR-0008 mục 3), không đổi `rabbitMetres`. Cần khung Unity (lệnh §9) | chủ dự án, sau khung | pha 1 |
 | Q3 | Khung UI vẽ tay đến đâu? | Thẻ kem có gờ như cũ + vân giấy nhẹ + nét mép nâu mận mảnh; không mép xé răng cưa | chủ dự án + người thiết kế | pha 6 |
 | Q4 | Giấy phép LoRA màu nước `watercolor_v1_sdxl` | **Đã đóng 28/11:** tệp là của [ostris/watercolor_style_lora_sdxl](https://huggingface.co/ostris/watercolor_style_lora_sdxl), giấy phép **Apache-2.0** (cho dùng thương mại). Tệp trên PC: `D:\AI\downloads\models\loras\watercolor_v1_sdxl.safetensors`, 11 860 808 byte | — | không |
 | Q5 | 76 giống thỏ trong vườn động thế nào? | Một bộ khung hoạt ảnh trên thỏ B, đổi màu lông theo dữ liệu (shader + mặt nạ lông); phụ kiện vẫn qua `SpriteLibrary`; chân dung UI riêng từng giống bằng Qwen. Phần đổi màu lông **lệch luật 2 của `CLAUDE.md`** (đổi da bằng `SpriteLibrary` + `SpriteResolver`); phương án đúng luật và chi phí ở ADR-0008 mục 4 | chủ dự án | pha 5, 7 |
-| Q6 | Cỡ chữ và vùng chạm | Đề xuất sàn 32, thân 36, số HUD 48, vùng chạm 126 (bảng `ui-chu-va-bo-cuc.md` §2–3; đạt 12 sp và 48 dp cả trên máy 16:9). **Chưa trả lời** | chủ dự án | pha 6 |
-| Q7 | Hướng dẫn: đèn rọi tròn + vòng sáng + bàn tay thỏ thay ô vuông | Đề xuất có. **Chưa trả lời** | chủ dự án | pha 6 |
+| Q6 | Cỡ chữ và vùng chạm | **Đã chốt 29/11:** sàn 32, thân 36, số HUD 48, vùng chạm 126 (bảng `ui-chu-va-bo-cuc.md` §2–3; đạt 12 sp và 48 dp cả trên máy 16:9). Code: #222 | chủ dự án | pha 6 |
+| Q7 | Hướng dẫn: đèn rọi tròn + vòng sáng + bàn tay thỏ thay ô vuông | **Đã chốt 29/11: có**, thay ô vuông (`ui-khung.md` UI-K-18 đến UI-K-20). Code: #221 | chủ dự án | pha 6 |
 
 ## 4. Các pha
 
@@ -90,10 +90,10 @@ Mỗi pha xong khi: hình qua kiểm `quy-trinh.md` §3, người thiết kế d
 
 ### Pha 0 — Chốt chuẩn và công cụ
 
-- Chủ dự án trả lời Q1, Q6, Q7 (Q2 sau khung Unity; Q4 đã đóng).
+- Chủ dự án trả lời Q1, Q6, Q7: **xong 29/11** (Q2 sau khung Unity; Q4 đã đóng).
 - **Duyệt ADR-0008** (hoặc từng mục): mục 1–3 trước pha 1, mục 4 trước pha 5. Viết lại #164 theo hướng mới (đã làm 28/11).
 - **A/B nét** (GPU, ❌ chế độ nhẹ): thỏ B có nét là nhờ Qwen vẽ thêm (`_chuan/tho-b-sach.workflow_api.json`, nút 7: "trace the bunny with a very thin, delicate warm brown-plum ink line…"). Ảnh SDXL gốc gần như không nét (cột "v6 gốc" của `_chuan/bang-so-sanh-tho.png`). Trên 3 vật (ấm trà, cây, đế) thử: (a) **chỉ SDXL** theo `_phong-cach.md`; (b) **SDXL rồi Qwen "thin trace"** đúng prompt của thỏ B. Đo bằng phép thử nét (`quy-trinh.md` §3): nét ngoài không dày hơn 1,5 lần nét thỏ B, không viền sticker. Người thiết kế chọn trên một bảng. Nếu (b) thắng, nó thành bước có tên "Qwen thin trace" trong quy trình loại A; chỉ cấm kiểu prompt "làm sạch" của v6.
-- Đổi tài liệu gate theo Q1 khi có câu trả lời: skill `cozy-watercolor-art` (§1, §4), `docs/kiem-dinh-do-hoa.md` (dòng `cozy-watercolor-art`), `design/art/art-bible.md` §4, §7. Tới lúc đó các tệp này vẫn chấm theo mực tím và Bilinear, và mỗi tệp có một dòng ghi Q1 đang chờ.
+- Đổi tài liệu gate theo Q1: **xong 29/11** ở skill `cozy-watercolor-art` (§1, §4), `docs/kiem-dinh-do-hoa.md` (dòng `cozy-watercolor-art`), `design/art/art-bible.md` §4, §7, §8. Hình 2.5D mới chấm theo nét nâu mận và nhập có mipmap + Trilinear (ADR-0008 mục 5); hình 2D cũ giữ mực tím và Bilinear.
 - Chép công cụ từ PR #171 (`cong-cu/*.py`, `vung-sang-den.png`) vào `docs/anh/asset-spec/cong-cu/` và `Art/Garden25D/Light/`; thêm phép đo nét theo thỏ B.
 - Dựng `_chuan/style-ref.png` cho IP-Adapter.
 - THO-01 thu về 448, THO-02 (3/4).

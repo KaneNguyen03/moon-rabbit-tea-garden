@@ -93,13 +93,13 @@ Bảy story này đã gộp trên `main` trước 30/11. File story vẫn ghi `I
 | Test chập chờn theo giờ thật (#166, #179) làm QA đỏ giả | Trung bình | Trung bình | QA ghi đúng tên test và tái hiện trên base trước khi loại trừ |
 | PR #180 đổi nhịp kinh tế | Trung bình | Cao | Mô phỏng Slow theo tiêu chí; bảng trước/sau trong PR |
 | 212 và 198 cùng sửa một hàm | Cao | Thấp | Làm nối tiếp hoặc chung một nhánh, hai PR theo issue |
-| Story-200 mục chữ nhỏ cần quyết định cỡ chữ (Q6 của `docs/ke-hoach-ui-art.md`, chưa trả lời) | Trung bình | Trung bình | Làm mipmap và phông đậm trước; cỡ chữ chờ chủ project |
+| Story-200 mục chữ nhỏ cần quyết định cỡ chữ (Q6 của `docs/ke-hoach-ui-art.md`, chốt 29/11: sàn 32, thân 36, số HUD 48, chạm 126) | Trung bình | Thấp | Làm mipmap và phông đậm trước; cỡ chữ theo Q6 ở #222 |
 | Hình 2.5D trễ, 146–149 đứng | Cao | Trung bình | Không chặn sprint này; carryover |
 
 ## Dependencies on External Factors
 
 - Chủ project: khung giờ PC rảnh cho Unity; quyết định tách #146; duyệt ở các issue `cần-chủ-project`.
-- Hình 2.5D theo [ke-hoach-ui-art.md](../../docs/ke-hoach-ui-art.md) và ADR-0008 (Proposed).
+- Hình 2.5D theo [ke-hoach-ui-art.md](../../docs/ke-hoach-ui-art.md) và ADR-0008 (Accepted 29/11).
 - CI GitHub (`checks`): conventions + Core tests cho mọi PR.
 
 ## Definition of Done for this Sprint

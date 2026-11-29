@@ -10,7 +10,7 @@
 
 Làm cho vườn 2D hiện tại sắc, đọc rõ và đúng art bible trong khi cảnh 2.5D đang dựng, và chuẩn bị giao diện cho bản 2.5D. Gồm: lớp phủ theo giờ và thời tiết (#168, #187, #198, #212), chồng lấn HUD và sheet (#170, #184, #193, #196), bố cục vườn đầu game (#169), khung thẻ 9-slice và phông chữ (#142, #143), vẽ lại trạm và cảnh nền (#131–#141), hình 2.5D còn thiếu (#163, #164).
 
-Kế hoạch UI art cho bản 2.5D (art bible theo thỏ B, spec từng hình, quy trình với người thiết kế) là [docs/ke-hoach-ui-art.md](../../../docs/ke-hoach-ui-art.md) (#215, gộp ở PR #223, cùng [ADR-0008](../../../docs/architecture/adr-0008-hinh-2-5d-theo-tho-b.md) đang Proposed); epic này **dẫn tới** kế hoạch đó, không chép. Cảnh 2.5D (đất, camera, billboard, ánh sáng, hậu kỳ, hiệu năng) ở epic riêng [Vườn 2.5D](../vuon-2-5d/EPIC.md).
+Kế hoạch UI art cho bản 2.5D (art bible theo thỏ B, spec từng hình, quy trình với người thiết kế) là [docs/ke-hoach-ui-art.md](../../../docs/ke-hoach-ui-art.md) (#215, gộp ở PR #223, cùng [ADR-0008](../../../docs/architecture/adr-0008-hinh-2-5d-theo-tho-b.md), Accepted 29/11); epic này **dẫn tới** kế hoạch đó, không chép. Cảnh 2.5D (đất, camera, billboard, ánh sáng, hậu kỳ, hiệu năng) ở epic riêng [Vườn 2.5D](../vuon-2-5d/EPIC.md).
 
 ## Governing ADRs
 

@@ -2,7 +2,13 @@
 
 ## Status
 
-Proposed (28/11/2026, kế hoạch UI art #215, PR #223). Chưa ai duyệt. Từng mục dưới đây chờ một quyết định của chủ dự án (Q1, Q2, Q5 trong `docs/ke-hoach-ui-art.md` §3) hoặc một phép thử ở pha 0. Mục nào chưa duyệt thì ADR-0005, ADR-0006, ADR-0007 vẫn có hiệu lực.
+Accepted (29/11/2026, chủ dự án duyệt)
+
+> Đề xuất 28/11 (kế hoạch UI art #215, PR #223). Chủ dự án duyệt ADR này nguyên văn ngày 29/11, cùng lúc chốt Q1, Q6, Q7 của `docs/ke-hoach-ui-art.md` §3; Q2 và Q5 không nằm trong lần duyệt đó.
+> - **Có hiệu lực ngay:** mục 1 (khung sprite), mục 2 (vẽ lại), mục 5 (mipmap + Trilinear sau khi tràn màu mép 8 px; A/B pha 0 chỉ quay về ADR-0007 mục 11 nếu ảnh xấu hơn).
+> - **Mục 3:** duyệt hướng (thỏ to hơn bằng giảm `DefaultDistance`, giữ FOV, nghiêng, `rabbitMetres`). Số px và `DefaultDistance` chốt ở Q2 sau khung Unity; tới lúc đó code giữ 35 m.
+> - **Mục 4:** chờ Q5. Luật 2 của `CLAUDE.md` không đổi; tới khi Q5 có câu trả lời, giống thỏ theo luật 2 (phương án (a)).
+> - Mục nào chưa có hiệu lực thì ADR-0005, ADR-0006 và phần design đã duyệt của ADR-0007 vẫn áp dụng.
 
 ## Date
 
@@ -16,7 +22,7 @@ Proposed (28/11/2026, kế hoạch UI art #215, PR #223). Chưa ai duyệt. Từ
 
 Kế hoạch UI art (#215) đổi chuẩn phong cách sang thỏ B (thỏ mochi màu nước, chủ dự án chọn 28/11), làm lại khoảng 280 hình và thay hoạt ảnh rig PSB bằng khung sprite cắt từ video. Những việc đó đi ngược bốn chỗ đã chốt: ADR-0005 (thỏ chỉ là PSB + Animator; dùng lại toàn bộ hình màu nước hiện có), ADR-0006 (khoảng cách camera mặc định 35 m), ADR-0007 (mục 2: thỏ khoảng 110 px; mục 9: ánh xạ giống → rig; mục 11: hình đứng Bilinear không mipmap) và luật 2 của `CLAUDE.md` (đổi da bằng `SpriteLibrary` + `SpriteResolver`). ADR này ghi từng chỗ sửa, lý do và phương án thay thế, để không phần code nào (#146, #132, #220) làm theo kế hoạch mà lệch ADR đã duyệt.
 
-ADR-0007 lên `main` nguyên văn từ bản `da226fb` của nhánh `backup/agent-146-wip` (#245); code billboard nó mô tả vẫn chỉ ở nhánh đó. ADR này dẫn tới số mục của bản đó.
+ADR-0007 lên `main` nguyên văn từ bản `da226fb` của nhánh `backup/agent-146-wip` (#245, PR #248); code billboard nó mô tả vẫn chỉ ở nhánh đó. ADR này dẫn tới số mục của bản đó.
 
 ## Engine Compatibility
 
@@ -33,11 +39,11 @@ ADR-0007 lên `main` nguyên văn từ bản `da226fb` của nhánh `backup/agen
 
 | Field | Value |
 |-------|-------|
-| **Depends On** | ADR-0002 (dữ liệu ScriptableObject), ADR-0005, ADR-0006, ADR-0007 (bản `da226fb`) |
+| **Depends On** | ADR-0002, ADR-0005, ADR-0006 (Accepted); ADR-0007 (Proposed, trên `main` từ PR #248) chỉ ở các mục design đã duyệt 26/11 (mục 3, 4, 6, 7, cách đặt chân của mục 11, mục 12). ADR này thay mục 2, 9, 11 của ADR-0007, nên không dựa vào phần chưa duyệt của nó |
 | **Amends** | ADR-0005 mục Implementation Guidelines và Validation Criteria; ADR-0006 Decision 1 (`CameraSpec`: khoảng cách mặc định 35 m) và Decision 3 (zoom là khoảng cách, `distance = DefaultDistance × 0,83 / zoom2D`); ADR-0007 mục 2, 9, 11 |
-| **Blocks** | Pha 1 của kế hoạch (code billboard thỏ B ở #146, #220) chờ mục 1–3; pha 5 (hoạt ảnh) chờ mục 1 và 4 |
+| **Blocks** | Pha 1 của kế hoạch (code billboard thỏ B ở #146, #220) theo mục 1, 2, 5 từ 29/11; số đo thỏ chờ Q2 (mục 3); pha 5 (hoạt ảnh) chờ Q5 (mục 4) |
 
-## Decision (đề xuất)
+## Decision
 
 1. **Thỏ là khung sprite, không phải rig PSB** (sửa ADR-0005 "thỏ chỉ là PSB + Animator", ADR-0007 mục 9). Chủ dự án bác việc cắt mảnh rig từ thỏ vẽ ("Vẽ kiểu đó là chết"). Mỗi động tác của thỏ là 8–12 sprite cắt từ video Wan 2.2. Unity: `SpriteRenderer` (vẫn như ADR-0007 mục 3) + Animator + `.anim` đổi `sprite` theo khoá. Luật 1 của `CLAUDE.md` vẫn giữ: không di chuyển tay chân bằng C#. Rig PSB Cream giữ cho tới khi thỏ B qua gate ở pha 1; xoá rig là một PR riêng.
 2. **Vẽ lại thay vì dùng lại** (sửa ADR-0005 "dùng lại toàn bộ hình màu nước"). Hình hiện có lẫn nhiều kiểu nét (bảng kiểm kê của PR #171: nét 1,9–7,3 px, có hình vector). Mọi hình 2.5D vẽ lại theo `docs/art-bible.md` mục 13. Hình 2D cũ giữ cho bản 2D đang phát hành.
@@ -62,7 +68,7 @@ ADR-0007 lên `main` nguyên văn từ bản `da226fb` của nhánh `backup/agen
 ## Alternatives Considered
 
 - **Giữ mọi ADR, chỉ làm hình mới theo kiểu cũ (rig PSB, thỏ Kem):** không theo lựa chọn thỏ B của chủ dự án, và đường cắt mảnh rig đã bị bác.
-- **Sửa ADR-0005/0007 trực tiếp:** ADR-0007 chưa vào `main`, và các mục ở đây còn chờ quyết định; một ADR riêng ở trạng thái Proposed để duyệt từng mục rõ hơn.
+- **Sửa ADR-0005/0007 trực tiếp:** lúc viết (28/11) ADR-0007 chưa vào `main` và các mục ở đây còn chờ quyết định; một ADR riêng cho phép duyệt từng mục và giữ ADR-0005/0006 nguyên văn đã duyệt.
 
 ## Consequences
 
@@ -78,4 +84,4 @@ ADR-0007 lên `main` nguyên văn từ bản `da226fb` của nhánh `backup/agen
 
 ## Related
 
-ADR-0005, ADR-0006, ADR-0007 (`backup/agent-146-wip`), `CLAUDE.md` luật 1–2, `docs/ke-hoach-ui-art.md`, `docs/art-bible.md` mục 11, 15, 20, #146, #164, #220.
+ADR-0005, ADR-0006, ADR-0007, `CLAUDE.md` luật 1–2, `docs/ke-hoach-ui-art.md`, `docs/art-bible.md` mục 11, 15, 20, #146, #164, #220.

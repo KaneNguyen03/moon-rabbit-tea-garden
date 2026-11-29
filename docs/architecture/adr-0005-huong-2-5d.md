@@ -6,6 +6,8 @@
 
 Accepted (hướng đã chọn, đang làm: bước 1–5 là issue #145–#149, đều còn mở)
 
+> Amended by [ADR-0008](adr-0008-hinh-2-5d-theo-tho-b.md) (Accepted 29/11/2026): thỏ là khung sprite từ video thay rig PSB; hình 2.5D vẽ lại theo thỏ B thay vì dùng lại.
+
 ## Date
 
 2026-11-25: chủ project chốt "bỏ 3D mà quay lại 2.5D thôi nha" sau spike (`docs/de-xuat-2-5d.md`). 2026-11-26: chủ project "Approve" tấm so sánh; tài liệu vào git ở `0b96f27`.

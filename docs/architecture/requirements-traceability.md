@@ -8,8 +8,8 @@ ID cố định ở [tr-registry.yaml](tr-registry.yaml). Báo cáo đầy đủ
 ## Coverage Summary
 - Total requirements: 42
 - Covered: 23 (55 %) bởi ADR Accepted
-- Covered (Proposed): 1 (ADR-0008)
-- Partial: 10
+- Covered (Proposed): 0
+- Partial: 11 (TR-tho-004: ADR-0008 Accepted 29/11, phần đổi màu lông chờ Q5)
 - Gaps: 8
 
 ## Full Matrix
@@ -23,7 +23,7 @@ ID cố định ở [tr-registry.yaml](tr-registry.yaml). Báo cáo đầy đủ
 | TR-tho-001 | [tho-va-so-suu-tam.md](../../design/gdd/tho-va-so-suu-tam.md) | Thỏ và sổ sưu tầm | Core | Luật thỏ (đến, ghép, tim, bộ sưu tập) nằm trong Core | ADR-0001 | ✅ |
 | TR-tho-002 | [tho-va-so-suu-tam.md](../../design/gdd/tho-va-so-suu-tam.md) | Thỏ và sổ sưu tầm | Core | Bảng loài thỏ là dữ liệu; hiện là hằng C# RabbitKinds.Table (ngoại lệ chưa quyết) | ADR-0002 | ⚠️ Partial |
 | TR-tho-003 | [tho-va-so-suu-tam.md](../../design/gdd/tho-va-so-suu-tam.md) | Thỏ và sổ sưu tầm | Presentation | Thỏ làm việc ở trạm và nghỉ tay bằng Animator/clip, không toán hoạt ảnh C# | ADR-0005 | ✅ |
-| TR-tho-004 | [tho-va-so-suu-tam.md](../../design/gdd/tho-va-so-suu-tam.md) | Thỏ và sổ sưu tầm | Presentation | Thỏ là khung sprite cắt từ video; giống thỏ đổi màu lông theo dữ liệu | ADR-0008 | 🟡 Proposed |
+| TR-tho-004 | [tho-va-so-suu-tam.md](../../design/gdd/tho-va-so-suu-tam.md) | Thỏ và sổ sưu tầm | Presentation | Thỏ là khung sprite cắt từ video; giống thỏ đổi màu lông theo dữ liệu | ADR-0008 | ⚠️ Partial |
 | TR-vuon-001 | [mo-rong-vuon-va-ban-do.md](../../design/gdd/mo-rong-vuon-va-ban-do.md) | Mở rộng vườn và bản đồ | Core | Lưới vườn, đoạn đất, cổng mở và chế độ Bố trí tính trong Core (GardenGrid, Layout) | ADR-0001 | ✅ |
 | TR-vuon-002 | [mo-rong-vuon-va-ban-do.md](../../design/gdd/mo-rong-vuon-va-ban-do.md) | Mở rộng vườn và bản đồ | Presentation | Camera nghiêng kéo/zoom trong giới hạn đảo, chạm ô qua GardenFraming.TileAt | ADR-0006 | ✅ |
 | TR-vuon-003 | [mo-rong-vuon-va-ban-do.md](../../design/gdd/mo-rong-vuon-va-ban-do.md) | Mở rộng vườn và bản đồ | Presentation | Bản đồ vườn (#91) render theo yêu cầu vào RenderTexture | ADR-0005, ADR-0006 | ✅ |
