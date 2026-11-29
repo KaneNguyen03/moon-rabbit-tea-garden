@@ -1,11 +1,46 @@
+using System;
+using System.IO;
+using System.Linq;
 using DG.Tweening;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace VuonTra.Core.Tests
 {
     public class DOTweenInstallTests
     {
+        const string EditorFolder = "Assets/Plugins/Demigiant/DOTween/Editor";
+        const string UpgradeManager = "DOTweenUpgradeManager";
+
+        [Test]
+        public void Setup_Has_Removed_The_Upgrade_Manager_Files()
+        {
+            var left = Directory.GetFiles(EditorFolder, UpgradeManager + ".*").Select(Path.GetFileName).ToArray();
+            Assert.IsEmpty(left, "DOTween's Setup deletes these; while they exist every editor load opens the setup window");
+        }
+
+        [Test]
+        public void The_Upgrade_Manager_Is_Not_Loaded_And_Its_Window_Is_Closed()
+        {
+            var loaded = AppDomain.CurrentDomain.GetAssemblies().Any(assembly => assembly.GetName().Name == UpgradeManager);
+            var windows = Resources.FindObjectsOfTypeAll<EditorWindow>()
+                .Select(window => window.GetType().FullName)
+                .Where(name => name.StartsWith("DG.DOTweenUpgradeManager.", StringComparison.Ordinal))
+                .ToArray();
+            Assert.IsFalse(loaded, UpgradeManager + ".dll is loaded");
+            Assert.IsEmpty(windows, "the setup window is open");
+        }
+
+        [Test]
+        public void DOTweens_Own_Check_Says_No_Setup_Is_Required()
+        {
+            var utils = Type.GetType("DG.DOTweenEditor.EditorUtils, DOTweenEditor", true);
+            var required = utils.GetMethod("DOTweenSetupRequired", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.IsNotNull(required, "DOTweenEditor 1.3.045 has EditorUtils.DOTweenSetupRequired");
+            Assert.IsFalse((bool)required.Invoke(null, null));
+        }
+
         [Test]
         public void A_Manual_Fade_From_The_UI_Module_Reaches_Half_Then_Its_End()
         {
