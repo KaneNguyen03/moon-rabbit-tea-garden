@@ -30,6 +30,8 @@
 
 DOTween không có trong bảng trên. Nó thường được cài như plugin dưới `Assets/` chứ không qua manifest, nên muốn biết nhánh đang đứng đã có nó chưa thì chạy `git grep -l -i dotween -- Assets Packages/manifest.json`: không ra dòng nào là chưa cài.
 
+DOTween 1.3.045 nằm ở `Assets/Plugins/Demigiant/DOTween`, là tệp `DOTween_1_3_045.zip` chính thức sau khi đã chạy "Setup DOTween..." của chính DOTween. Setup xoá ba tệp `Editor/DOTweenUpgradeManager.dll`, `.dll.mdb`, `.XML` (cùng `.meta`), ghi `Assets/Resources/DOTweenSettings.asset`, thêm define `DOTWEEN` cho mọi nhóm nền tảng và giữ `Modules/DOTween.Modules.asmdef` (`createASMDEF: 1`). Vì vậy thư mục này cố ý thiếu ba tệp đó so với tệp zip: còn chúng thì mỗi lần mở Editor, kể cả chạy test batch, đều bật cửa sổ "New Version of DOTween Imported". `DOTweenInstallTests` kiểm tra điều này. Khi nâng cấp DOTween, chép tệp zip mới đè lên, mở Editor một lần, chạy Setup, rồi commit cả việc xoá ba tệp.
+
 ## Dòng thời gian sau mốc dữ liệu
 
 | Phiên bản | Ngày | Nguồn | Rủi ro với game này |
