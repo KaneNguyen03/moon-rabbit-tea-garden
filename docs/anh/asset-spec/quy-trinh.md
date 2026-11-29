@@ -12,7 +12,7 @@ Cột "Nhẹ" cho biết bước đó chạy được khi chủ dự án đang c
 | Cài Pillow, numpy cho Python của WSL (hoặc dùng Python của ComfyUI) | chạy được công cụ | ✅ |
 | Dựng `_chuan/style-ref.png`: thỏ B cắt nền ở giữa, sau này thêm 2–3 hình đã duyệt cùng mật độ | ảnh tham chiếu IP-Adapter | ✅ (ghép bằng script) |
 | Kiểm giấy phép từng mô hình (bảng §6; LoRA đã xong 28/11) | ghi vào `design/assets/asset-manifest.md` | ✅ |
-| A/B nét: chỉ SDXL so với SDXL + "Qwen thin trace" (`_phong-cach.md`) trên 3 vật | quyết định bước 3 của loại A | ❌ |
+| A/B nét: chỉ SDXL so với SDXL + "Qwen thin trace" (`_phong-cach.md`) trên 3 vật. **Xong 29/11: chủ dự án chọn Qwen thin trace** (`docs/anh/pha0/`) | bước 3 của loại A, cổng `cong-cu/do_net.py` | ❌ |
 | A/B cài đặt lọc ảnh trong Unity (§5, mục "Lọc") | quyết định mipmap | ❌ |
 
 ## 2. Các loại hình
@@ -21,10 +21,11 @@ Cột "Nhẹ" cho biết bước đó chạy được khi chủ dự án đang c
 
 1. **Sinh** (❌): SDXL theo `_phong-cach.md`, `{STYLE}, <nội dung>, {VIEW34}`, nền `#2E5E49` (đồ thế giới) hoặc `#8C96A8` (thỏ, đồ màu kem). 4 seed.
 2. **Chọn** (✅): người thiết kế chọn trên bảng duyệt (§4).
-3. **Sửa nội dung** nếu cần (❌): Qwen-Image-Edit, chỉ thêm/bớt chi tiết, câu bắt buộc ở `_phong-cach.md`. **Nét:** nếu A/B nét ở pha 0 chọn (b), chạy thêm bước "Qwen thin trace" đúng câu ở `_phong-cach.md` rồi kiểm nét (§3); không bao giờ dùng prompt "làm sạch" của v6.
+3. **Qwen thin trace** (❌, bắt buộc, chủ dự án chọn 29/11): Qwen-Image-Edit vẽ nét nâu mận theo đúng câu ở `_phong-cach.md`, trên ảnh SDXL gốc. Sửa nội dung (thêm bếp, bớt chi tiết) đặt câu sửa trước câu trace trong cùng một lượt. Không bao giờ dùng prompt "làm sạch" của v6.
 4. **Cắt nền** (❌, GPU nhẹ): BiRefNet `General` (workflow `_chuan` của thỏ B: `LoadRembgByBiRefNetModel` → `RembgByBiRefNet`).
 5. **Gỡ màu nền ở mép** (✅): trừ màu nền theo alpha (`decontaminate` trong `D:\AI\poc-2026-11-28\11-wan-video\scripts\post.py`), xoá điểm alpha < 12/255, xoá lỗ kín, tràn màu mép 8 px vào vùng trong suốt (để mipmap không kéo màu đen vào mép).
 6. **Thu về cỡ nguồn** (✅): Lanczos tới cao nguồn = chiều cao theo thỏ × 448 px, làm tròn lên bội số 4 (`cat-theo-chieu-cao.py ảnh.png ra.png <cao>`). Không bao giờ phóng to.
+   - **Cổng nét** (✅, bắt buộc): `python3 -I docs/anh/asset-spec/cong-cu/do_net.py ảnh.png --rabbits <cao theo thỏ>`. Mã ra 1 là bỏ ảnh đó, lấy seed khác; không sửa nét bằng tay. Nét Qwen dao động 1–15 px theo seed, nên sinh 6 seed để có seed qua cổng.
 7. **Kiểm** (✅): §3.
 8. **Nhập** (❌ Unity): §5.
 
@@ -92,7 +93,7 @@ Không sinh. Baloo 2 (tiêu đề, số) + Nunito (chữ thân), SIL OFL, có đ
 
 | Kiểm | Đạt |
 |---|---|
-| Nét | Nét ngoài 2,5–4 px ở nguồn mật độ 448 px/thỏ (thỏ B thu về 448 px có nét khoảng 2,9 px); nét trong mảnh hơn. Màu nét gần `#7E3F3C`, không đen, không tím đậm, không trắng viền sticker |
+| Nét | Cổng `cong-cu/do_net.py` mã ra 0: nét ngoài 2,5–4,5 px ở 448 px/thỏ (thỏ B `_chuan/tho-b-448.png` đo được 3,0 px), phủ ≥ 60 % viền, không viền sticker, đủ cao nguồn. Mắt kiểm thêm: nét trong mảnh hơn nét ngoài, không vân nứt; màu nét gần `#7E3F3C`, không đen, không tím đậm |
 | Sáng | Ảnh xám: độ sáng trung bình của vật (trừ thỏ, giấy đèn, UI) thấp hơn lông thỏ B ≥ 15 % |
 | Màu | Không mảng lớn cà rốt hay hồng bão hoà; màu nằm trong bảng `_phong-cach.md` |
 | Mép | 0 điểm màu nền cũ trên mép (ảnh phóng 400 %); không điểm alpha rời |

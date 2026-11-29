@@ -31,10 +31,12 @@ Lớp sáng: Qwen trên ảnh đã duyệt "make only the paper lantern glow sof
 | Dùng thêm | ô màu đèn trong cửa hàng (PR #154 tô màu theo đèn đá này), nên lớp thân phải đọc được ở 64 px |
 
 ```text
-{STYLE}, a small chubby stone garden lantern of rounded lilac-grey stone #A79FB0 #6E6680, a little square window in the top part, a rounded cap, a bit of moss, unlit, {VIEW34}
+(a small chubby japanese stone garden lantern carved from lilac-grey granite:1.35), cool grey stone with a faint lilac tint, (no green on the stone:1.2), (a little dark square window in the top part, unlit, dark inside:1.25), a rounded stone cap, short and squat, {VIEW34}, {STYLE}
 ```
 
-Âm: `{NEG}, green glow, neon, sharp corners, tall pagoda`
+Âm: `{NEG}, lit window, glowing window, light inside, candle, flame, fire, metal lantern, glass, cream stone, beige stone, sandstone, wooden lantern, pagoda roof, tall pagoda, green glow, moss, green stone, jade, cracks`
+
+Qwen trace trên ảnh SDXL gốc, khung 1024×1024 (pha 0 lượt 2: 3/6 seed qua cổng nét). Ảnh chọn 143001 chưa qua gate vì đá ra xám ô liu (124, 119, 108), không phải lilac-grey `#A79FB0`. Chữ "lilac" trong prompt làm đá tím; bỏ đi thì đá xám xanh. Việc tiếp: thử đổi màu đá bằng Qwen ("make the stone a light lilac-grey #A79FB0") rồi qua cổng lại.
 
 ## DEN-03 — Đèn lồng dây (treo giữa hai cột, tuỳ chọn)
 

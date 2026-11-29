@@ -2,11 +2,11 @@
 
 Loại A trong `quy-trinh.md` (trừ trời là script). Chuẩn: art bible mục 13–17. Issue: #137 (cảnh nền), #163 (cụm cây viền đảo, ASSET-016), #148 (trời và viền xa), #169 (bố cục nửa dưới trống).
 
-Mẫu chung: nền sinh `#2E5E49`, pivot Bottom Center, bóng `shadow_elip` (art bible mục 10), mỗi loại 2–3 biến thể để lặp không lộ. Dương `{STYLE}, <NỘI DUNG>, {VIEW34}`; âm `{NEG}, ground patch, grass under it, rabbit`. Không vẽ lá rơi, đom đóm, lấp lánh (hạt).
+Mẫu chung: nền sinh `#2E5E49`, pivot Bottom Center, bóng `shadow_elip` (art bible mục 10), mỗi loại 2–3 biến thể để lặp không lộ. Dương `<NỘI DUNG>, {VIEW34}, {STYLE}` (nội dung trước, `_phong-cach.md`); âm `{NEG}, ground patch, grass under it, rabbit`. Sau SDXL là Qwen thin trace và cổng `cong-cu/do_net.py`. Không vẽ lá rơi, đom đóm, lấp lánh (hạt).
 
 | Mã | Vật | Cao (thỏ) → px | Biến thể | Tên tệp | Issue | `<NỘI DUNG>` |
 |---|---|---|---|---|---|---|
-| CN-01 | Cây tán tròn | 3,0 → 1344 | 3 dáng (tròn, hai tán, nghiêng) | `decor_tree`, `_b`, `_c` | #137, #163 | `a chubby round storybook tree with a soft cloud-like canopy #6FBF8A lit upper-left fading to #2E5E49, a short sturdy trunk #6E4A44, a few blush blossoms` |
+| CN-01 | Cây tán tròn | 3,0 → 1344 | 3 dáng (tròn, hai tán, nghiêng) | `decor_tree`, `_b`, `_c` | #137, #163 | xem dưới bảng |
 | CN-02 | Bụi hoa | 0,8 → 360 | 3 | `decor_bush`, `_b`, `_c` | #137, #163 | `a round soft shrub #6FBF8A #2E5E49 with a few tiny blush #F6A5B8 and cream flowers` |
 | CN-03 | Hàng rào thẳng | 0,6 → 272 | 1 | `decor_fence` | #137 | `a short low wooden picket fence section #A8714F, three rounded posts joined by two rails, slightly crooked` |
 | CN-04 | Hàng rào góc | 0,6 → 272 | 1 | `decor_fence_goc` | #137 | `a low wooden fence corner, two short sections meeting at a rounded post` |
@@ -18,6 +18,11 @@ Mẫu chung: nền sinh `#2E5E49`, pivot Bottom Center, bóng `shadow_elip` (art
 | CN-10 | Bồn hoa | 0,5 → 224 | 2 | `decor_bon-hoa`, `_b` | #137 | `a low wooden planter box #A8714F full of small lavender and blush flowers` |
 | CN-11 | Giỏ, khay, đồ dùng quanh trạm | 0,3–0,5 → 136–224 | 4 (giỏ, khay, bao, chổi) | `decor_do-<tên>` | #146 (ô đất "đầy") | `a small <giỏ đan / khay gỗ / bao vải / chổi rơm>` |
 | CN-12 | Lau sậy và lá sen bên ao | 0,6 → 272 | 2 | `decor_lau`, `decor_la-sen` | #137 | `a clump of soft reeds and cattails`, `two round lily pads with one closed blush bud` |
+
+**CN-01, sau pha 0 lượt 2** (`docs/anh/pha0/`). Cây chưa qua cổng nét: 0 trên khoảng 45 lần trace. Prompt dưới cho đúng dáng, màu và cao 1344 px; nét Qwen thì chưa ổn định.
+- SDXL 896×1536, `<NỘI DUNG>`: `(one single chubby round storybook tree:1.3), (a big soft round cloud-like canopy of moss green and deep leaf green:1.3) lit upper-left, (a short sturdy warm plum-brown wooden trunk standing directly on the ground:1.2), a few tiny blush pink blossoms, the whole tree from the canopy top to the trunk base filling the picture height`
+- Âm thêm: `ground ball, earth ball, floating, roots, root ball, pot, mound, island, several trees, forest, bonsai, cream canopy, beige canopy, pink canopy`
+- Qwen trace trên ảnh SDXL gốc (không cắt), đặt vừa khung 1152×1984. Cây cao 1300–1700 px trong khung, nên thu về 1344 không phải phóng to. Khung 832×1216 cũ chỉ cho cây cao 1044–1152 px.
 
 ## CN-20 … CN-22 — Viền rừng ba lớp (phía sau đảo)
 

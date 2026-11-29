@@ -1,5 +1,7 @@
 # Pha 0: A/B nét
 
+> **Quyết định 29/11:** chủ dự án chọn **B**, kèm phép thử nét bắt buộc. Phép thử đó giờ là cổng `docs/anh/asset-spec/cong-cu/do_net.py`. Lượt 2 (sửa prompt, sinh lại theo B, kết quả gate) ở [`luot2/README.md`](luot2/README.md). Phần dưới là lượt 1, giữ để so.
+
 Kế hoạch: `docs/ke-hoach-ui-art.md` §4 "Pha 0", ý kiến QA C2. Câu hỏi: nét của thỏ B do Qwen vẽ thêm. Vậy hình thế giới có cần bước đó không?
 
 - **(A)** SDXL base 1.0 + LoRA màu nước `watercolor_v1_sdxl` 0,75 + IP-Adapter Plus (thỏ B làm ảnh phong cách), không Qwen.
