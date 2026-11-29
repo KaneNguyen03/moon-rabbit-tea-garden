@@ -57,9 +57,9 @@ Nhiều khung đơn giản (thanh, chip, viên) làm bằng script nhanh và ch�
 | UI-K-19 | Khung hướng dẫn: vòng sáng | — | 256×256 | không cắt | script | vòng `#FFC866` mép mềm, dày 8 đơn vị, nhịp thở bằng Animator |
 | UI-K-20 | Bàn tay chỉ | — | 256×256 | — | SDXL loại H | `a chubby cream bunny paw pointing with one soft finger, watercolor` (thay `icon_hand` placeholder) |
 
-## UI-K-18 — Đèn rọi hướng dẫn (thay khung vuông hiện tại; đề xuất, chủ dự án chưa trả lời Q7)
+## UI-K-18 — Đèn rọi hướng dẫn (thay khung vuông hiện tại; chủ dự án chốt 29/11, Q7)
 
-Hiện tại (`TutorialView.cs:33`) lớp tối là **bốn hình chữ nhật** quanh một lỗ vuông, nên chỗ được chỉ là một ô vuông cứng (ảnh `docs/anh/ke-hoach-ui-art/ban-web-webgpu.png`, quanh thỏ ở ấm trà). Đề xuất:
+Hiện tại (`TutorialView.cs:33`) lớp tối là **bốn hình chữ nhật** quanh một lỗ vuông, nên chỗ được chỉ là một ô vuông cứng (ảnh `docs/anh/ke-hoach-ui-art/ban-web-webgpu.png`, quanh thỏ ở ấm trà). Đã chốt (Q7, code ở #221):
 
 - Một sprite mặt nạ tròn mềm: tâm trong suốt, mép mềm 40 % bán kính, ngoài là `Scrim` 45 %. Kéo giãn theo bề ngang thứ cần chạm + 40 đơn vị, giữ tròn (elip tối đa 1,4:1).
 - Vòng sáng UI-K-19 trên mép lỗ, nhịp thở 1,2 s (clip, tắt khi Giảm chuyển động).

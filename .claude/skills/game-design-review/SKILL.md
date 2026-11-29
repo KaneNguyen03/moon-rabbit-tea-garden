@@ -34,7 +34,7 @@ The design standard for this game is `docs/nghien-cuu-thiet-ke-do-hoa.md` (princ
 
 ## 3. Taste
 
-A moonlit watercolour storybook page: a deep, quiet night ground; warm lantern light where the eye rests; everything worth touching chubby, crisp and a little bouncy when touched. Five words: warm, calm, chubby, clear, softly alive. Texture lives inside shapes; silhouettes stay sharp with `Ink` outlines; every grounded object has an `Ink` 25-30% contact shadow.
+A moonlit watercolour storybook page: a deep, quiet night ground; warm lantern light where the eye rests; everything worth touching chubby, crisp and a little bouncy when touched. Five words: warm, calm, chubby, clear, softly alive. Texture lives inside shapes; silhouettes stay sharp with thin warm brown-plum `#7E3F3C` outlines on world art, props and icons (owner decision Q1, 29 Nov; `Ink` stays for text and UI frames); every grounded object has an `Ink` 25-30% contact shadow.
 
 ## 4. Working in this repo
 

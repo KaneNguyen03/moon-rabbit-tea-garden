@@ -5,7 +5,7 @@
 - Last Updated: 2026-11-29 (`/create-architecture`, issue #230; `workflow: standard`, `docs.density: balanced`)
 - Engine: Unity 6000.6.10f1, URP 17.6, C# ([docs/engine-reference/unity/VERSION.md](../engine-reference/unity/VERSION.md))
 - GDDs Covered: 9 GDD trên main (`tram-va-thu-nhap`, `tho-va-so-suu-tam`, `mo-rong-vuon-va-ban-do`, `di-vang`, `co-kiem-tien`, `nhiem-vu-ngay-tuan-thang`, `tiem-va-ca-rot-vang`, `tro-choi-nho`, `mua-va-le-hoi`) + 3 viết ngược ở PR #225 (`chuyen-dem-qua`, `am-thanh-va-rung`, `luu-vuon`); `game-concept.md` làm nền
-- ADRs Referenced: ADR-0001 … ADR-0006 (Accepted), ADR-0008 (Proposed); ADR-0007 được nhắc nhưng chưa có trên main
+- ADRs Referenced: ADR-0001 … ADR-0006, ADR-0008 (Accepted); ADR-0007 (Proposed, trên main từ PR #248)
 - Kiểu tài liệu: **viết từ code đang chạy** (dự án brownfield, 200 file C# trong `Assets/VuonTra` ngày 29/11). Tài liệu ghi kiến trúc đang có, không đặt luật mới; luật máy vẫn là `tools/conventions.py`
 - TD-ARCHITECTURE: 2026-11-28 — skipped — lean mode
 - LP-FEASIBILITY: 2026-11-28 — skipped — lean mode
@@ -65,7 +65,7 @@ Tầng trong Core là quy ước, không có assembly riêng: tầng trên gọi
 | Vỏ Unity | `GameRunner` (một MonoBehaviour gốc: nạp, tick, lưu, phát sự kiện) | `Game/GameRunner*.cs` (partial theo hệ thống) | scene `Garden.unity` |
 | Màn hình | `GardenScreen` (partial theo màn), `UiKit`, view riêng | `Game/UI` (68 tệp) | nghe sự kiện `GameRunner` |
 | Vườn 2.5D | camera, mặt đất, chạm, bản đồ; khung hình thuần ở Core | `Game/Garden25D`, `Core/GardenFraming.cs` (ADR-0006) | `GardenScreen` khi cờ 2.5D bật |
-| Thỏ 2.5D | `RabbitActor` | `Game/Rabbit25D`, `Editor/Rabbit25D` | Garden25D (ADR-0005; ADR-0008 đề xuất đổi) |
+| Thỏ 2.5D | `RabbitActor` | `Game/Rabbit25D`, `Editor/Rabbit25D` | Garden25D (ADR-0005, sửa bởi ADR-0008) |
 | Âm thanh, rung | `Sfx` (tĩnh), `SoundBank` (SO), `StationLoopPlayer`, `Haptics` | `Game/Audio` | UI ([am-thanh-va-rung.md](../../design/gdd/am-thanh-va-rung.md)) |
 | Chữ | `L10n` → bảng "Game" của Unity Localization | `Game/Text/L10n.cs`, `Assets/Localization` | UI |
 
@@ -103,10 +103,10 @@ Tầng trong Core là quy ước, không có assembly riêng: tầng trên gọi
 | 0002 ScriptableObject data | Accepted | có | 0001 | có | khớp (`GameCatalog`, seeder) |
 | 0003 Seam storefront/ads/analytics | Accepted | có | 0001 | có | khớp; SDK quảng cáo/analytics chủ project chưa chọn |
 | 0004 Cờ monetization | Accepted | có | 0003, 0001 | có | khớp |
-| 0005 Hướng 2.5D | Accepted | có | 0001, 0002 | có | dòng Status có chữ sau "Accepted"; ADR-0008 đề xuất sửa phần thỏ và hình |
-| 0006 Camera và renderer 2.5D | Accepted | có | 0001, 0005 | có | khớp `Core/GardenFraming.cs`; ADR-0008 đề xuất sửa khoảng cách camera |
-| 0007 | — | — | — | — | **thiếu trên main**: ADR-0008, `docs/ke-hoach-ui-art.md` nhắc "ADR-0007 mục 2/9"; tệp nằm ở nhánh `backup/agent-146-wip` |
-| 0008 Hình 2.5D theo thỏ B | Proposed | có (thêm ở PR #234) | 0002, 0005, 0006, 0007 | một phần (`docs/anh/asset-spec` THO-11, qua `docs/ke-hoach-ui-art.md`) | chờ chủ project (Q1, Q2, Q5 trong `docs/ke-hoach-ui-art.md`) |
+| 0005 Hướng 2.5D | Accepted | có | 0001, 0002 | có | dòng Status có chữ sau "Accepted"; ADR-0008 (Accepted 29/11) sửa phần thỏ và hình |
+| 0006 Camera và renderer 2.5D | Accepted | có | 0001, 0005 | có | khớp `Core/GardenFraming.cs`; ADR-0008 mục 3 sửa khoảng cách camera (số chờ Q2) |
+| 0007 Billboard đứng 2.5D | Proposed | có | 0005, 0006 | có | lên main ở PR #248; design duyệt một phần 26/11, chủ project chưa trả lời; mục 2, 9, 11 thay bởi ADR-0008 |
+| 0008 Hình 2.5D theo thỏ B | Accepted (29/11) | có (thêm ở PR #234) | 0002, 0005, 0006, 0007 (chỉ mục design đã duyệt) | một phần (`docs/anh/asset-spec` THO-11, qua `docs/ke-hoach-ui-art.md`) | mục 1, 2, 4, 5 có hiệu lực (mục 4 theo Q5); mục 3 duyệt hướng, số chờ Q2; ngoại lệ phụ thuộc ADR-0007 ghi trong Status, #258 |
 
 Các trường cần cho `/story-readiness` và `/architecture-review` có đủ ở 0001–0006. Engine Compatibility của 0001–0006 ghi 6000.6.10f1 nhưng viết trước lần tra nguồn 28/11; không mục nào trong `breaking-changes.md` mâu thuẫn chúng.
 
@@ -135,7 +135,7 @@ Quyết định đang chạy trong code mà chưa có ADR, xếp theo tầng:
 
 1. Forward+ hay Forward cho vườn 2.5D trên mobile: ADR-0006 chọn Forward+; Unity khuyên Forward khi ít đèn. Quyết sau số đo story-149 (Snapdragon 665, iPhone 11). Chặn: Presentation, trước M2.
 2. ADR-0007 vắng trên main (Required ADR #4). Chặn: story-146.
-3. ADR-0008 (Proposed) chờ chủ project Q1, Q2, Q5. Chặn: hình 2.5D.
+3. ADR-0008 Accepted 29/11; còn Q2 (số px thỏ, `DefaultDistance`, sau khung Unity) trong `docs/ke-hoach-ui-art.md`. Chặn: số đo thỏ pha 1.
 4. `GardenScreen.cs` 8 984 dòng: tách theo màn khi chuyển 2.5D (story-148) hay giữ partial? Không chặn Foundation/Core.
 5. SDK quảng cáo và analytics thật (ADR-0003): chủ project chưa chọn. Chặn: M2 phát hành mềm.
 

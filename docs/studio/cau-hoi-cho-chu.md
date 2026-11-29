@@ -8,7 +8,7 @@ Sau khi có câu trả lời, session điều phối sửa GDD/ADR, chạy `/des
 
 **Đã quyết, không cần trả lời:**
 - Hướng đồ hoạ **2.5D** (chủ project duyệt 26/11; [ADR-0005](../architecture/adr-0005-huong-2-5d.md)). Bản 2D vẫn là bản phát hành tới khi 2.5D thay được.
-- **Thỏ B** là chuẩn phong cách cho mọi hình (chủ project chọn 28/11; [ke-hoach-ui-art.md](../ke-hoach-ui-art.md), [art-bible.md](../art-bible.md) mục 13). Cách làm chi tiết trong ADR-0008 vẫn chờ Q1, Q2, Q5.
+- **Thỏ B** là chuẩn phong cách cho mọi hình (chủ project chọn 28/11; [ke-hoach-ui-art.md](../ke-hoach-ui-art.md), [art-bible.md](../art-bible.md) mục 13). Cách làm chi tiết là ADR-0008 (Accepted 29/11); Q1 (nét nâu mận) và Q5 (giống đổi màu lông) đã chốt, còn Q2.
 - Giấy phép LoRA màu nước (Q4): đã đóng 28/11, Apache-2.0, cho dùng thương mại.
 
 ---
@@ -208,7 +208,7 @@ Sau khi có câu trả lời, session điều phối sửa GDD/ADR, chạy `/des
 
 ## 9. Việc đang làm
 
-**30. Tách #146 (trạm, đồ, thỏ đứng 2.5D) thành hai story?** Phần code đã chạy một phần; phần hình bị gate thị giác chê và phải vẽ lại theo thỏ B (đã chọn 28/11; cách làm ở ADR-0008 chờ Q1/Q2/Q5 ở [ke-hoach-ui-art.md](../ke-hoach-ui-art.md)).
+**30. Tách #146 (trạm, đồ, thỏ đứng 2.5D) thành hai story?** Phần code đã chạy một phần; phần hình bị gate thị giác chê và phải vẽ lại theo thỏ B (đã chọn 28/11; cách làm ở ADR-0008, Accepted 29/11, còn Q2 ở [ke-hoach-ui-art.md](../ke-hoach-ui-art.md)).
 - A. Tách: **146A code** (billboard cho mọi thứ còn thiếu: cây, bể cá, cối, tiệm; nhãn World Space ba bậc; đổi trạng thái đồ bằng SpriteResolver; test) và **146B hình** (hình theo thỏ B, qua `visual-critic-gate`), 146B chờ ADR-0008.
 - B. Giữ một story, đợi hình xong mới đóng.
 - C. Tách nhưng cho 146A đóng ngay với phần đã làm, phần còn thiếu thành story mới.
@@ -217,4 +217,4 @@ Sau khi có câu trả lời, session điều phối sửa GDD/ADR, chạy `/des
 
 ---
 
-Câu hỏi khác đang chờ chủ project nhưng không ghi `INTENT UNKNOWN` (để biết, không cần trả lời ở đây): Q1, Q2, Q3, Q5, Q6, Q7 ở [ke-hoach-ui-art.md](../ke-hoach-ui-art.md) (Q4 đã đóng); các mục "cần PO quyết" trong [bao-cao-po.md](../bao-cao-po.md); mục Open Questions cuối mỗi GDD.
+Câu hỏi khác đang chờ chủ project nhưng không ghi `INTENT UNKNOWN` (để biết, không cần trả lời ở đây): Q2, Q3 ở [ke-hoach-ui-art.md](../ke-hoach-ui-art.md) (Q4 đã đóng; Q1, Q5, Q6, Q7 chốt 29/11); các mục "cần PO quyết" trong [bao-cao-po.md](../bao-cao-po.md); mục Open Questions cuối mỗi GDD.
