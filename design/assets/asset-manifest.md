@@ -111,3 +111,6 @@ Mọi bước sửa bằng script nằm ở `docs/anh/pha1/scripts/`.
 | THO-10 | `clip/THO-10_tho-b_tho/` | 12 khung 164×264, 12 fps | Wan 94003 (đã duyệt 29/11) | | APPROVED | 256 px mỗi thỏ |
 | THO-11 ấm trà | `clip/THO-11_am-tra/` | 16 khung 416×312, 12 fps | Wan 98001 | | APPROVED (lượt 2) | khung có cả trạm và chén; 16 khung vượt 10–12 của `tho.md` |
 | DEN-02 | `decor_den-da.png` | 384×360 | pha 0 143001 + 75003 | PASS 2,98 px | REJECTED (pha 0) | chỉ lấp bảng lát mẫu; #146 không nhập |
+| THO-12 rót trà | `D:\AI\poc-2026-11-28\12-wan-fix\clips\pour3_14b_96002_length33\sprites` | 16 khung, thu về 192×272, 12 fps | Wan 96002 + chén Qwen 95002 | | APPROVED (12-wan-fix, 29/11) | #146 dùng ở trạm trà sữa |
+
+**Nhập vào Unity (#146).** `docs/anh/po-146/scripts/import_pha1.py` chép các hình trên vào `Assets/VuonTra/Art/Garden25D/` (`Stand`, `Flat`, `Tile`, `Frames/THO-10`, `THO-11`, `THO-12`) và ghi chốt chân mỗi clip vào `Frames/frames.json`. `prop_am-tra_mo.png` thành `prop_am-tra_nap-mo.png`. Than của TRAM-01 tách thành lớp tự sáng `prop_am-tra_than.png` (cùng khung và chốt). Hình đứng cũ chưa vẽ lại được tràn màu mép 8 px để bật mipmap (ADR-0008 mục 5). DEN-02 không nhập.
