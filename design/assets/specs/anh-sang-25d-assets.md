@@ -20,7 +20,7 @@ art-director và technical-artist không được gọi (chế độ `solo`): sp
 
 **Art Bible Anchors:** §2 đèn lồng là yếu tố mang không khí; §4 Lantern là điểm ấm duy nhất cạnh thỏ; §8 pivot chân, bóng không vẽ vào.
 
-**Generation Prompt:** "a sheet of 2 items on flat #2E5E49, storybook watercolor, thin purple ink outlines #3A2A4D: (1) a slender gently curved wooden lantern post with a hook arm and a round cream paper lantern with horizontal ribs hanging from it; (2) the same paper lantern alone, same size, glowing soft warm amber (#FFC866) from inside, ribs still visible, not white. No ground shadow, no glow halo outside the lantern, no text."
+**Generation Prompt:** "a sheet of 2 items on flat #2E5E49, storybook watercolor, thin warm brown-plum ink outlines #7E3F3C: (1) a slender gently curved wooden lantern post with a hook arm and a round cream paper lantern with horizontal ribs hanging from it; (2) the same paper lantern alone, same size, glowing soft warm amber (#FFC866) from inside, ribs still visible, not white. No ground shadow, no glow halo outside the lantern, no text."
 
 **Status:** Needed
 

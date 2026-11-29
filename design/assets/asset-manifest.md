@@ -1,6 +1,8 @@
 # Asset Manifest
 
-> Last updated: 2026-11-26
+> Last updated: 2026-11-28
+
+> **28/11:** kế hoạch làm lại toàn bộ hình theo thỏ B (`docs/ke-hoach-ui-art.md`, #215). Spec mới ở `docs/anh/asset-spec/` với mã THO-, DAT-, DE-, TRAM-, CN-, DEN-, HAT-, UI-K-, UI-B- (khoảng 280 hình tĩnh, 20 clip). Mỗi hình nhận ghi vào bảng dưới cùng mã mới, seed, workflow, giấy phép, người duyệt. ASSET-001…018 bên dưới là lịch sử; hình nào bị thay ghi mã mới bên cạnh.
 
 ## Progress Summary
 
