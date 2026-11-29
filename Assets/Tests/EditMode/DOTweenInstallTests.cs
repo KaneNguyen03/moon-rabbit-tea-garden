@@ -60,7 +60,7 @@ namespace VuonTra.Core.Tests
             finally
             {
                 DOTween.Kill(faded);
-                Object.DestroyImmediate(faded.gameObject);
+                UnityEngine.Object.DestroyImmediate(faded.gameObject);
             }
         }
     }
