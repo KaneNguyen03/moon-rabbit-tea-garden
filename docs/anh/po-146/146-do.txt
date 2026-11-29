@@ -1,25 +1,172 @@
 146-dem 1080x1920 distance 35.00 m
+render counters (camera pass, Editor batch mode): draw calls 0, batches 0, set pass 0; world renderers enabled 158, in view 135, textures 32, materials 9, estimated batches by texture and material changes along the draw order 41; rain level 0.00
 formula rabbit px 109.0
+stand am-tra at (0.00,0.00) open True
+stand gio-la at (2.00,0.00) open True
+stand noi-mut at (2.00,-2.67) open True
+stand coi-hoa at (-1.00,-2.67) open True
+stand lo-banh at (6.00,0.00) open True
+stand to-mat at (5.00,-2.67) open False
+stand tra-sua at (4.00,2.67) open True
+stand binh-sao at (-4.00,-2.67) open False
+fixture Mortar at (0.50,1.33)
+fixture Shop at (-0.50,4.00)
+fixture Aquarium at (-1.00,2.67)
+lamp at (3.80,-0.40) screen (1029,1100)
 am-tra rabbit 112.3 px tall at screen (402,1066) in THO-11
 gio-la rabbit 112.6 px tall at screen (739,1100)
 tra-sua rabbit 110.7 px tall at screen (1008,899)
 146-dem-4x3 1440x1920 distance 35.00 m
+render counters (camera pass, Editor batch mode): draw calls 0, batches 0, set pass 0; world renderers enabled 158, in view 152, textures 35, materials 9, estimated batches by texture and material changes along the draw order 48; rain level 0.00
 formula rabbit px 109.0
+stand am-tra at (0.00,0.00) open True
+stand gio-la at (2.00,0.00) open True
+stand noi-mut at (2.00,-2.67) open True
+stand coi-hoa at (-1.00,-2.67) open True
+stand lo-banh at (6.00,0.00) open True
+stand to-mat at (5.00,-2.67) open False
+stand tra-sua at (4.00,2.67) open True
+stand binh-sao at (-4.00,-2.67) open False
+fixture Mortar at (0.50,1.33)
+fixture Shop at (-0.50,4.00)
+fixture Aquarium at (-1.00,2.67)
+lamp at (3.80,-0.40) screen (1209,1100)
 am-tra rabbit 112.3 px tall at screen (582,1066) in THO-11
 gio-la rabbit 112.6 px tall at screen (919,1100)
 tra-sua rabbit 110.7 px tall at screen (1188,899)
-146-ngay 1080x1920 distance 35.00 m
+146-dem-16x10 1200x1920 distance 35.00 m
+render counters (camera pass, Editor batch mode): draw calls 0, batches 0, set pass 0; world renderers enabled 158, in view 143, textures 33, materials 9, estimated batches by texture and material changes along the draw order 45; rain level 0.00
 formula rabbit px 109.0
+stand am-tra at (0.00,0.00) open True
+stand gio-la at (2.00,0.00) open True
+stand noi-mut at (2.00,-2.67) open True
+stand coi-hoa at (-1.00,-2.67) open True
+stand lo-banh at (6.00,0.00) open True
+stand to-mat at (5.00,-2.67) open False
+stand tra-sua at (4.00,2.67) open True
+stand binh-sao at (-4.00,-2.67) open False
+fixture Mortar at (0.50,1.33)
+fixture Shop at (-0.50,4.00)
+fixture Aquarium at (-1.00,2.67)
+lamp at (3.80,-0.40) screen (1089,1100)
+am-tra rabbit 112.3 px tall at screen (462,1066) in THO-11
+gio-la rabbit 112.6 px tall at screen (799,1100)
+tra-sua rabbit 110.7 px tall at screen (1068,899)
+146-mua-dem 1080x1920 distance 35.00 m
+render counters (camera pass, Editor batch mode): draw calls 0, batches 0, set pass 0; world renderers enabled 158, in view 135, textures 32, materials 9, estimated batches by texture and material changes along the draw order 41; rain level 1.00
+formula rabbit px 109.0
+stand am-tra at (0.00,0.00) open True
+stand gio-la at (2.00,0.00) open True
+stand noi-mut at (2.00,-2.67) open True
+stand coi-hoa at (-1.00,-2.67) open True
+stand lo-banh at (6.00,0.00) open True
+stand to-mat at (5.00,-2.67) open False
+stand tra-sua at (4.00,2.67) open True
+stand binh-sao at (-4.00,-2.67) open False
+fixture Mortar at (0.50,1.33)
+fixture Shop at (-0.50,4.00)
+fixture Aquarium at (-1.00,2.67)
+lamp at (3.80,-0.40) screen (1029,1100)
+am-tra rabbit 112.3 px tall at screen (402,1066) in THO-11
+gio-la rabbit 112.6 px tall at screen (739,1100)
+tra-sua rabbit 110.7 px tall at screen (1008,899)
+146-ngay 1080x1920 distance 35.00 m
+render counters (camera pass, Editor batch mode): draw calls 0, batches 0, set pass 0; world renderers enabled 158, in view 135, textures 32, materials 9, estimated batches by texture and material changes along the draw order 41; rain level 0.00
+formula rabbit px 109.0
+stand am-tra at (0.00,0.00) open True
+stand gio-la at (2.00,0.00) open True
+stand noi-mut at (2.00,-2.67) open True
+stand coi-hoa at (-1.00,-2.67) open True
+stand lo-banh at (6.00,0.00) open True
+stand to-mat at (5.00,-2.67) open False
+stand tra-sua at (4.00,2.67) open True
+stand binh-sao at (-4.00,-2.67) open False
+fixture Mortar at (0.50,1.33)
+fixture Shop at (-0.50,4.00)
+fixture Aquarium at (-1.00,2.67)
+lamp at (3.80,-0.40) screen (1029,1100)
 am-tra rabbit 112.3 px tall at screen (402,1066) in THO-11
 gio-la rabbit 112.6 px tall at screen (739,1100)
 tra-sua rabbit 110.7 px tall at screen (1008,899)
 146-ngay-4x3 1440x1920 distance 35.00 m
+render counters (camera pass, Editor batch mode): draw calls 0, batches 0, set pass 0; world renderers enabled 158, in view 152, textures 35, materials 9, estimated batches by texture and material changes along the draw order 48; rain level 0.00
 formula rabbit px 109.0
+stand am-tra at (0.00,0.00) open True
+stand gio-la at (2.00,0.00) open True
+stand noi-mut at (2.00,-2.67) open True
+stand coi-hoa at (-1.00,-2.67) open True
+stand lo-banh at (6.00,0.00) open True
+stand to-mat at (5.00,-2.67) open False
+stand tra-sua at (4.00,2.67) open True
+stand binh-sao at (-4.00,-2.67) open False
+fixture Mortar at (0.50,1.33)
+fixture Shop at (-0.50,4.00)
+fixture Aquarium at (-1.00,2.67)
+lamp at (3.80,-0.40) screen (1209,1100)
 am-tra rabbit 112.3 px tall at screen (582,1066) in THO-11
 gio-la rabbit 112.6 px tall at screen (919,1100)
 tra-sua rabbit 110.7 px tall at screen (1188,899)
-146-dem-day-du 1080x1920 distance 35.00 m
+146-ngay-16x10 1200x1920 distance 35.00 m
+render counters (camera pass, Editor batch mode): draw calls 0, batches 0, set pass 0; world renderers enabled 158, in view 143, textures 33, materials 9, estimated batches by texture and material changes along the draw order 45; rain level 0.00
 formula rabbit px 109.0
+stand am-tra at (0.00,0.00) open True
+stand gio-la at (2.00,0.00) open True
+stand noi-mut at (2.00,-2.67) open True
+stand coi-hoa at (-1.00,-2.67) open True
+stand lo-banh at (6.00,0.00) open True
+stand to-mat at (5.00,-2.67) open False
+stand tra-sua at (4.00,2.67) open True
+stand binh-sao at (-4.00,-2.67) open False
+fixture Mortar at (0.50,1.33)
+fixture Shop at (-0.50,4.00)
+fixture Aquarium at (-1.00,2.67)
+lamp at (3.80,-0.40) screen (1089,1100)
+am-tra rabbit 112.3 px tall at screen (462,1066) in THO-11
+gio-la rabbit 112.6 px tall at screen (799,1100)
+tra-sua rabbit 110.7 px tall at screen (1068,899)
+146-mua-ngay 1080x1920 distance 35.00 m
+render counters (camera pass, Editor batch mode): draw calls 0, batches 0, set pass 0; world renderers enabled 158, in view 135, textures 32, materials 9, estimated batches by texture and material changes along the draw order 41; rain level 1.00
+formula rabbit px 109.0
+stand am-tra at (0.00,0.00) open True
+stand gio-la at (2.00,0.00) open True
+stand noi-mut at (2.00,-2.67) open True
+stand coi-hoa at (-1.00,-2.67) open True
+stand lo-banh at (6.00,0.00) open True
+stand to-mat at (5.00,-2.67) open False
+stand tra-sua at (4.00,2.67) open True
+stand binh-sao at (-4.00,-2.67) open False
+fixture Mortar at (0.50,1.33)
+fixture Shop at (-0.50,4.00)
+fixture Aquarium at (-1.00,2.67)
+lamp at (3.80,-0.40) screen (1029,1100)
+am-tra rabbit 112.3 px tall at screen (402,1066) in THO-11
+gio-la rabbit 112.6 px tall at screen (739,1100)
+tra-sua rabbit 110.7 px tall at screen (1008,899)
+146-dem-day-du 1080x1920 distance 35.00 m
+render counters (camera pass, Editor batch mode): draw calls 0, batches 0, set pass 0; world renderers enabled 217, in view 117, textures 32, materials 9, estimated batches by texture and material changes along the draw order 45; rain level 0.00
+formula rabbit px 109.0
+stand am-tra at (0.00,0.00) open True
+stand gio-la at (2.00,0.00) open True
+stand noi-mut at (2.00,-2.67) open True
+stand coi-hoa at (-1.00,-2.67) open True
+stand lo-banh at (6.00,0.00) open True
+stand to-mat at (5.00,-2.67) open True
+stand tra-sua at (4.00,2.67) open True
+stand binh-sao at (-4.00,-2.67) open True
+stand gian-nho at (7.00,2.67) open True
+stand tiem-banh at (9.00,2.67) open True
+stand suoi-hoa at (-7.00,-2.67) open True
+stand dai-sao at (-8.00,0.00) open True
+stand ho-sen at (9.00,5.33) open True
+stand lo-keo at (10.50,6.67) open True
+stand ruong-nep at (8.00,8.00) open True
+stand thuyen-tra at (-4.50,-6.67) open True
+fixture Mortar at (0.50,1.33)
+fixture Shop at (-0.50,4.00)
+fixture Aquarium at (-1.00,2.67)
+lamp at (3.80,-0.40) screen (1029,1100)
+lamp at (-2.03,0.19) screen (282,1050)
+lamp at (-4.14,0.78) screen (21,1002)
 am-tra rabbit 112.3 px tall at screen (402,1066) in THO-11
 gio-la rabbit 112.6 px tall at screen (739,1100)
 tra-sua rabbit 110.7 px tall at screen (1008,899)

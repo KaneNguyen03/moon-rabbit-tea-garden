@@ -276,6 +276,23 @@ namespace VuonTra.Game
             return true;
         }
 
+        public const float LampHidesAcross = 0.7f, LampHidesBehind = 2f, LampHidesInFront = 0.3f;
+
+        public static bool Hides(Vector3 post, Vector3 piece)
+        {
+            float across = Mathf.Abs(piece.x - post.x), behind = piece.z - post.z;
+            return across < LampHidesAcross && behind > -LampHidesInFront && behind < LampHidesBehind;
+        }
+
+        bool HidesDressing(GroundPoint post)
+        {
+            var at = new Vector3((float)post.X, 0f, (float)post.Z);
+            foreach (Station station in _stations)
+                foreach (GardenStand piece in station.Dressing)
+                    if (piece.gameObject.activeSelf && Hides(at, piece.transform.localPosition)) return true;
+            return false;
+        }
+
         bool ClearOfLamps(GroundPoint post, int placed)
         {
             float clear = _settings.LampKeepClear;
@@ -396,16 +413,19 @@ namespace VuonTra.Game
                     Ribbon(ribbon.GetComponent<MeshFilter>().sharedMesh, _curve, _settings.PathSpriteDepth, _settings.PathPieceLength, GardenStand.PadLift * 0.5f);
                 }
                 _trodden.AddRange(_curve);
-                if (_settings.LampPost != null) _posts.Add(GardenStands.OutsideBend(a, bend, b, _settings.LampPostAside));
+                if (_settings.LampPost != null) GardenStands.LampSpots(a, bend, b, _settings.LampPostAside, _posts);
             }
-            foreach (GroundPoint post in _posts)
-            {
-                if (!ClearOfOthers(post, -1, count, _settings.LampKeepClear) || !ClearOfLamps(post, lamps) || !ClearOfPaths(post)) continue;
-                GardenStand lamp = lamps < _lamps.Count ? _lamps[lamps] : Lamp();
-                lamps++;
-                lamp.gameObject.SetActive(true);
-                lamp.PlaceAt(post);
-            }
+            for (int path = 0; path < _posts.Count; path += GardenStands.LampTries)
+                for (int k = 0; k < GardenStands.LampTries; k++)
+                {
+                    GroundPoint post = _posts[path + k];
+                    if (!ClearOfOthers(post, -1, count, _settings.LampKeepClear) || !ClearOfLamps(post, lamps) || !ClearOfPaths(post) || HidesDressing(post)) continue;
+                    GardenStand lamp = lamps < _lamps.Count ? _lamps[lamps] : Lamp();
+                    lamps++;
+                    lamp.gameObject.SetActive(true);
+                    lamp.PlaceAt(post);
+                    break;
+                }
             for (int n = lamps; n < _lamps.Count; n++) _lamps[n].gameObject.SetActive(false);
             for (int n = laid; n < _ribbons.Count; n++) _ribbons[n].gameObject.SetActive(false);
         }

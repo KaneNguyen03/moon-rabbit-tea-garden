@@ -161,6 +161,34 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
+        public void A_Path_Offers_Six_Lamp_Spots_The_Outside_Of_Its_Bend_First_Then_Further_Along()
+        {
+            var a = new GroundPoint(0d, 0d);
+            var b = new GroundPoint(4d, 0d);
+            GroundPoint bend = GardenStands.Bend(a, b, 0.2d, 0);
+            var spots = new List<GroundPoint>();
+            GardenStands.LampSpots(a, bend, b, 0.9d, spots);
+            Assert.AreEqual(GardenStands.LampTries, spots.Count);
+            GroundPoint first = GardenStands.OutsideBend(a, bend, b, 0.9d);
+            Assert.AreEqual(first.X, spots[0].X, 1e-9, "the first choice is the outside of the bend at its middle");
+            Assert.AreEqual(first.Z, spots[0].Z, 1e-9);
+            Assert.AreEqual(2d, spots[1].X, 1e-9);
+            Assert.AreEqual(0.4d - 0.9d, spots[1].Z, 1e-9, "then the inside");
+            Assert.Greater(spots[2].X, 2d, "then further along towards the far station");
+            Assert.Less(spots[4].X, 2d, "then back towards the near one");
+            foreach (GroundPoint spot in spots)
+            {
+                double best = double.MaxValue;
+                for (int n = 0; n <= 100; n++)
+                {
+                    GroundPoint on = GardenStands.OnCurve(a, bend, b, n / 100d);
+                    best = System.Math.Min(best, System.Math.Sqrt((on.X - spot.X) * (on.X - spot.X) + (on.Z - spot.Z) * (on.Z - spot.Z)));
+                }
+                Assert.AreEqual(0.9d, best, 0.02d, "every spot stands the same step off the path");
+            }
+        }
+
+        [Test]
         public void A_Lamp_Stands_Beside_The_Middle_Of_A_Path_On_The_Side_Away_From_The_Teapot()
         {
             GroundPoint lamp = GardenStands.Aside(new GroundPoint(2d, -1d), new GroundPoint(2d, 1d), 0.9d);

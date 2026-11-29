@@ -289,10 +289,8 @@ namespace VuonTra.Core.Tests
         {
             var expected = new List<GroundPoint>();
             var bends = new List<GroundPoint>();
-            var placedLamps = new List<GroundPoint>();
             var trodden = new List<GroundPoint>();
-            var posts = new List<GroundPoint>();
-            int paths = 0, lampsWanted = 0;
+            int paths = 0;
             for (int p = 0; p < GardenStands.Paths.Length; p++)
             {
                 StationPair pair = GardenStands.Paths[p];
@@ -306,21 +304,6 @@ namespace VuonTra.Core.Tests
                 var line = new List<GroundPoint>();
                 GardenStands.CurvePoints(from, bend, to, _settings.PathStep, line);
                 trodden.AddRange(line);
-                posts.Add(GardenStands.OutsideBend(from, bend, to, _settings.LampPostAside));
-            }
-            foreach (GroundPoint post in posts)
-            {
-                if (!Clear(post, _settings.LampKeepClear)) continue;
-                bool offPath = true;
-                foreach (GroundPoint point in trodden)
-                    if ((point.X - post.X) * (point.X - post.X) + (point.Z - post.Z) * (point.Z - post.Z) < System.Math.Pow(_settings.PathWidth / 2f + GardenStandRow.PathRoom, 2)) offPath = false;
-                if (!offPath) continue;
-                bool apart = true;
-                foreach (GroundPoint other in placedLamps)
-                    if ((other.X - post.X) * (other.X - post.X) + (other.Z - post.Z) * (other.Z - post.Z) < _settings.LampKeepClear * _settings.LampKeepClear) apart = false;
-                if (!apart) continue;
-                placedLamps.Add(post);
-                lampsWanted++;
             }
             int shown = 0;
             foreach (MeshRenderer ribbon in _row.Paths)
@@ -362,7 +345,21 @@ namespace VuonTra.Core.Tests
                 Assert.AreEqual(SceneOverlays.LanternPoolAlpha * _row.Night, pool.color.a, 1e-4, "the shared #185 pool strength");
                 Assert.AreEqual(ColorUtility.ToHtmlStringRGB(_settings.LampPoolTint), "FFC866");
             }
-            Assert.AreEqual(lampsWanted, lamps, "a lamp for every path whose bend is clear of the bases");
+            Assert.Greater(lamps, 0, "the full garden has lanterns along its paths");
+            Assert.LessOrEqual(lamps, paths, "at most one lamp a path");
+            foreach (GardenStand lamp in _row.Lamps)
+            {
+                if (!lamp.gameObject.activeSelf) continue;
+                var at = new GroundPoint(lamp.Foot.x, lamp.Foot.z);
+                Assert.IsTrue(Clear(at, _settings.LampKeepClear), "no lamp within the keep-clear of a station, the mortar, the shop or the tank");
+                foreach (GroundPoint point in trodden)
+                    Assert.GreaterOrEqual(Vector2.Distance(new Vector2(lamp.Foot.x, lamp.Foot.z), new Vector2((float)point.X, (float)point.Z)), _settings.PathWidth / 2f + GardenStandRow.PathRoom - 0.05f, "no lamp stands on a path");
+                foreach (GardenStand other in _row.Lamps)
+                    if (other != lamp && other.gameObject.activeSelf) Assert.GreaterOrEqual(Vector3.Distance(other.Foot, lamp.Foot), _settings.LampKeepClear - 1e-3f, "lamps keep apart");
+                for (int i = 0; i < _defs.Count; i++)
+                    foreach (GardenStand piece in _row.Dressing(i))
+                        if (piece.gameObject.activeSelf) Assert.IsFalse(GardenStandRow.Hides(lamp.Foot, piece.Foot), "no lantern hangs in front of a mushroom or a flower box");
+            }
             GameState fresh = GameState.NewGame(_defs);
             fresh.Plots = 2;
             _row.Refresh(_defs, fresh);
@@ -381,6 +378,29 @@ namespace VuonTra.Core.Tests
                     if (piece.gameObject.activeSelf)
                         Assert.GreaterOrEqual(Vector3.Distance(piece.Foot, rabbit), GardenStandRow.RabbitRoom - 1e-4f, _defs[i].Id + " keeps its rabbit clear of mushrooms and stones");
             }
+        }
+
+        [Test]
+        public void The_Early_Garden_Of_Seven_Stations_Already_Has_A_Lit_Lamp_Clear_Of_Every_Station()
+        {
+            GameState early = GameState.NewGame(_defs);
+            int[] levels = { 27, 12, 9, 4, 2, 0, 3 };
+            early.Plots = levels.Length;
+            for (int i = 0; i < levels.Length; i++) early.Levels[i] = levels[i];
+            GardenGrid.Settle(_defs, early);
+            _row.Refresh(_defs, early);
+            _row.Light(1f);
+            int lit = 0;
+            foreach (GardenStand lamp in _row.Lamps)
+            {
+                if (!lamp.gameObject.activeSelf) continue;
+                lit++;
+                Assert.AreEqual(1f, lamp.transform.Find(GardenStandRow.LitName).GetComponent<SpriteRenderer>().color.a, 1e-4, "its paper is lit at night");
+                for (int i = 0; i < _defs.Count; i++)
+                    if (_row.Stand(i).gameObject.activeSelf)
+                        Assert.GreaterOrEqual(Vector3.Distance(lamp.Foot, _row.Stand(i).Foot), _settings.LampKeepClear - 1e-3f, "no closer to " + _defs[i].Id + " than the keep-clear, so it never hides a working rabbit");
+            }
+            Assert.GreaterOrEqual(lit, 1, "the garden the preview seeds (five open stations, the milk tea counter, one plot waiting) has a lantern from the start");
         }
 
         [Test]

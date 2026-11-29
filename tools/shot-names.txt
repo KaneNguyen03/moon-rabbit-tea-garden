@@ -498,12 +498,17 @@ garden-25d	145-sau
 garden-25d	145-sau-en-chu-to
 garden-25d	145-sau-ban-do
 stands-25d	146-truoc
+stands-25d	146-truoc-gan
 stands-25d	146-dem
 stands-25d	146-dem-4x3
+stands-25d	146-dem-16x10
 stands-25d	146-dem-gan
+stands-25d	146-mua-dem
 stands-25d	146-ngay
 stands-25d	146-ngay-4x3
+stands-25d	146-ngay-16x10
 stands-25d	146-ngay-gan
+stands-25d	146-mua-ngay
 stands-25d	146-dem-day-du
 stands-25d	146-vong-0
 stands-25d	146-vong-1

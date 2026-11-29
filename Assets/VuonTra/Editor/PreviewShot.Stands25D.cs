@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Reflection;
+using Unity.Profiling;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.U2D.Animation;
@@ -19,32 +20,13 @@ namespace VuonTra.EditorTools
         const string RiggedBreed = "tho-bong";
         static readonly int[] StaffedStations = { 0, 1, 2, 3, 4, MilkTeaStation };
 
-        [MenuItem("VuonTra/Render 2.5D Stations Before And After (#146)")]
-        public static void RenderStands25D()
-        {
-            Directory.CreateDirectory(StandsFolder);
-            bool reduced = Motion.Reduced;
-            try
-            {
-                Motion.Reduced = false;
-                ShootGarden(false, "vi", false, false, "146-truoc", StandsFolder, -1, true);
-                ShootGarden(true, "vi", false, false, "146-sau", StandsFolder, -1, true);
-                ShootGarden(false, "vi", false, false, "146-truoc-gan", StandsFolder, MilkTeaStation, true);
-                ShootGarden(true, "vi", false, false, "146-sau-gan", StandsFolder, MilkTeaStation, true);
-            }
-            finally
-            {
-                Features.Garden25D = Features.Garden25DByDefault;
-                Motion.Reduced = reduced;
-                UiKit.SetLargeText(false);
-                L10n.SetLocale("vi");
-            }
-        }
-
         public const string LoopFrames = "Logs/po146-loop";
         public const string MeasureFile = "146-do.txt";
         static readonly Vector2Int TabletFrame = new Vector2Int(1440, 1920);
+        static readonly Vector2Int WideTabletFrame = new Vector2Int(1200, 1920);
+        static float _rainShown;
 
+        [MenuItem("VuonTra/Render 2.5D Stations, Rain, Sizes And Work Loops (#146)")]
         public static void RenderStandsShots()
         {
             Directory.CreateDirectory(StandsFolder);
@@ -54,12 +36,23 @@ namespace VuonTra.EditorTools
             {
                 Motion.Reduced = false;
                 ShootGarden(false, "vi", false, false, "146-truoc", StandsFolder, -1, true);
+                ShootGarden(false, "vi", false, false, "146-truoc-gan", StandsFolder, 0, true);
                 foreach (var hour in new[] { ("dem", 22.0), ("ngay", 12.0) })
                 {
                     _islandHour = hour.Item2;
                     ShootGarden(true, "vi", false, false, "146-" + hour.Item1, StandsFolder, -1, true, (runner, screen, eye, rt) => Measure(runner, eye, rt, "146-" + hour.Item1));
                     AtFrameSize(TabletFrame, () => ShootGarden(true, "vi", false, false, "146-" + hour.Item1 + "-4x3", StandsFolder, -1, true, (runner, screen, eye, rt) => Measure(runner, eye, rt, "146-" + hour.Item1 + "-4x3")));
+                    AtFrameSize(WideTabletFrame, () => ShootGarden(true, "vi", false, false, "146-" + hour.Item1 + "-16x10", StandsFolder, -1, true, (runner, screen, eye, rt) => Measure(runner, eye, rt, "146-" + hour.Item1 + "-16x10")));
                     ShootGarden(true, "vi", false, false, "146-" + hour.Item1 + "-gan", StandsFolder, 0, true);
+                    ShootGarden(true, "vi", false, false, "146-mua-" + hour.Item1, StandsFolder, -1, true, (runner, screen, eye, rt) =>
+                    {
+                        screen.Raining = () => true;
+                        Step(screen, 2f);
+                        _rainShown = screen.RainLevel;
+                        Measure(runner, eye, rt, "146-mua-" + hour.Item1);
+                        _rainShown = 0f;
+                        screen.Raining = null;
+                    });
                 }
                 _islandHour = 22.0;
                 ShootGarden(true, "vi", false, false, "146-dem-day-du", StandsFolder, -1, true, (runner, screen, eye, rt) =>
@@ -93,7 +86,16 @@ namespace VuonTra.EditorTools
         {
             Canvas.ForceUpdateCanvases();
             eye.Render();
-            eye.Render();
+            long drawn, batched, passes;
+            using (ProfilerRecorder draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count"))
+            using (ProfilerRecorder batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count"))
+            using (ProfilerRecorder setPass = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count"))
+            {
+                eye.Render();
+                drawn = draws.CurrentValue;
+                batched = batches.CurrentValue;
+                passes = setPass.CurrentValue;
+            }
             RenderTexture.active = rt;
             var tex = new Texture2D(Width, Height, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
@@ -105,7 +107,52 @@ namespace VuonTra.EditorTools
             float metres = (float)row.Settings.RabbitMetres;
             var lines = new System.Collections.Generic.List<string>();
             lines.Add(name + " " + Width + "x" + Height + " distance " + runner.Garden25D.Rig.Distance.ToString("0.00") + " m");
+            int shown = 0;
+            foreach (Renderer each in runner.Garden25D.GetComponentsInChildren<Renderer>())
+                if (each.enabled && each.gameObject.activeInHierarchy) shown++;
+            Plane[] view = GeometryUtility.CalculateFrustumPlanes(eye);
+            int seen = 0;
+            var textures = new System.Collections.Generic.HashSet<Texture>();
+            var looks = new System.Collections.Generic.HashSet<Material>();
+            foreach (Renderer each in runner.Garden25D.GetComponentsInChildren<Renderer>())
+            {
+                if (!each.enabled || !each.gameObject.activeInHierarchy || !GeometryUtility.TestPlanesAABB(view, each.bounds)) continue;
+                seen++;
+                looks.Add(each.sharedMaterial);
+                if (each is SpriteRenderer sprite && sprite.sprite != null) textures.Add(sprite.sprite.texture);
+                else if (each.sharedMaterial != null && each.sharedMaterial.mainTexture != null) textures.Add(each.sharedMaterial.mainTexture);
+            }
+            var order = new System.Collections.Generic.List<(int layer, float depth, int inner, float innerDepth, Material look, Texture picture)>();
+            foreach (Renderer each in runner.Garden25D.GetComponentsInChildren<Renderer>())
+            {
+                if (!each.enabled || !each.gameObject.activeInHierarchy || !GeometryUtility.TestPlanesAABB(view, each.bounds)) continue;
+                var group = each.GetComponentInParent<UnityEngine.Rendering.SortingGroup>();
+                Texture picture = each is SpriteRenderer drawn2 && drawn2.sprite != null ? drawn2.sprite.texture : each.sharedMaterial != null ? each.sharedMaterial.mainTexture : null;
+                bool sorted = each is SpriteRenderer || each is ParticleSystemRenderer || each.sortingOrder != 0;
+                if (!sorted) order.Add((int.MinValue, 0f, 0, 0f, each.sharedMaterial, picture));
+                else if (group != null) order.Add((group.sortingOrder, -group.transform.position.z, each.sortingOrder, -each.transform.position.z, each.sharedMaterial, picture));
+                else order.Add((each.sortingOrder, -each.transform.position.z, 0, 0f, each.sharedMaterial, picture));
+            }
+            order.Sort((x, y) => x.layer != y.layer ? x.layer.CompareTo(y.layer) : x.depth != y.depth ? x.depth.CompareTo(y.depth) : x.inner != y.inner ? x.inner.CompareTo(y.inner) : x.innerDepth.CompareTo(y.innerDepth));
+            int breaks = 0;
+            for (int n = 0; n < order.Count; n++)
+                if (n == 0 || order[n].look != order[n - 1].look || order[n].picture != order[n - 1].picture) breaks++;
+            lines.Add($"render counters (camera pass, Editor batch mode): draw calls {drawn}, batches {batched}, set pass {passes}; world renderers enabled {shown}, in view {seen}, textures {textures.Count}, materials {looks.Count}, estimated batches by texture and material changes along the draw order {breaks}; rain level {_rainShown:0.00}");
             lines.Add("formula rabbit px " + GardenFraming.ScreenPixels(metres, runner.Garden25D.Rig.Distance, Height, runner.Garden25D.Rig.Spec).ToString("0.0"));
+            for (int i = 0; i < row.Count; i++)
+                if (row.Stand(i).gameObject.activeSelf) lines.Add($"stand {runner.Defs[i].Id} at ({row.Stand(i).Foot.x:0.00},{row.Stand(i).Foot.z:0.00}) open {runner.State.Levels[i] > 0}");
+            for (int f = 0; f < 3; f++)
+                if (GardenStands.FixtureShown(runner.State, (GardenFixture)f))
+                {
+                    GroundPoint at = GardenFraming.Ground(GardenStands.FixtureTile(runner.State, (GardenFixture)f), runner.Garden25D.Rig.Spec);
+                    lines.Add($"fixture {(GardenFixture)f} at ({at.X:0.00},{at.Z:0.00})");
+                }
+            foreach (GardenStand lamp in row.Lamps)
+                if (lamp.gameObject.activeSelf)
+                {
+                    Vector3 on = eye.WorldToScreenPoint(lamp.Foot);
+                    lines.Add($"lamp at ({lamp.Foot.x:0.00},{lamp.Foot.z:0.00}) screen ({on.x:0},{Height - on.y:0})");
+                }
             for (int i = 0; i < row.Count; i++)
             {
                 Vector3 foot = row.RabbitInClip(i) ? row.Stand(i).transform.TransformPoint(new Vector3(row.Settings.Station(runner.Defs[i].Id).RabbitSpot.x, 0f, row.Settings.Station(runner.Defs[i].Id).RabbitSpot.y)) : row.Rig(i) != null ? row.Rig(i).transform.position : Vector3.positiveInfinity;
@@ -116,77 +163,6 @@ namespace VuonTra.EditorTools
             File.AppendAllText(Path.Combine(OutFolder(StandsFolder), MeasureFile), string.Join("\n", lines) + "\n");
         }
         const int LoopFps = 12;
-
-        [MenuItem("VuonTra/Render 2.5D Stations And Work Loops (#146)")]
-        public static void RenderAll146()
-        {
-            RenderStands25D();
-            RenderLoops25D();
-        }
-
-        [MenuItem("VuonTra/Render 2.5D Work Loops Of The Three Sample Stations (#146)")]
-        public static void RenderLoops25D()
-        {
-            bool reduced = Motion.Reduced;
-            try
-            {
-                Motion.Reduced = false;
-                foreach (int station in new[] { 0, 1, MilkTeaStation })
-                    ShootGarden(true, "vi", false, false, "loop", StandsFolder, station, true, (runner, screen, eye, rt) => FilmLoop(runner, screen, eye, rt, station));
-            }
-            finally
-            {
-                Features.Garden25D = Features.Garden25DByDefault;
-                Motion.Reduced = reduced;
-                UiKit.SetLargeText(false);
-                L10n.SetLocale("vi");
-            }
-        }
-
-        [MenuItem("VuonTra/Render 2.5D Stall Edge Filtering Check (#146)")]
-        public static void RenderEdges146()
-        {
-            bool reduced = Motion.Reduced;
-            try
-            {
-                Motion.Reduced = false;
-                ShootGarden(true, "vi", false, false, "edges", StandsFolder, MilkTeaStation, true, FilmEdges);
-            }
-            finally
-            {
-                Features.Garden25D = Features.Garden25DByDefault;
-                Motion.Reduced = reduced;
-                L10n.SetLocale("vi");
-            }
-        }
-
-        static void FilmEdges(GameRunner runner, GardenScreen screen, Camera eye, RenderTexture rt)
-        {
-            Directory.CreateDirectory(LoopFrames);
-            GardenStandRow row = runner.Garden25D.Stands;
-            Texture2D stall = row.Stand(MilkTeaStation).Art.sprite.texture;
-            Texture2D rabbit = row.Rig(MilkTeaStation) != null ? row.Rig(MilkTeaStation).GetComponentInChildren<SpriteRenderer>().sprite.texture : null;
-            var looks = new (string name, FilterMode filter, float bias)[] { ("trilinear", FilterMode.Trilinear, 0f), ("bilinear", FilterMode.Bilinear, 0f), ("trilinear-bias", FilterMode.Trilinear, -0.5f) };
-            var readback = new Texture2D(Width, Height, TextureFormat.RGB24, false);
-            foreach (var look in looks)
-            {
-                foreach (Texture2D texture in new[] { stall, rabbit })
-                {
-                    if (texture == null) continue;
-                    texture.filterMode = look.filter;
-                    texture.mipMapBias = look.bias;
-                }
-                Canvas.ForceUpdateCanvases();
-                eye.Render();
-                eye.Render();
-                RenderTexture.active = rt;
-                readback.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
-                readback.Apply();
-                File.WriteAllBytes(Path.Combine(LoopFrames, "edges-" + look.name + ".png"), readback.EncodeToPNG());
-            }
-            RenderTexture.active = null;
-            UnityEngine.Object.DestroyImmediate(readback);
-        }
 
         static void FilmLoop(GameRunner runner, GardenScreen screen, Camera eye, RenderTexture rt, int station)
         {

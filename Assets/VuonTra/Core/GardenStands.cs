@@ -146,6 +146,30 @@ namespace VuonTra.Core
             return new GroundPoint(middle.X + dx / length * aside, middle.Z + dz / length * aside);
         }
 
+        public const int LampTries = 6;
+        static readonly double[] LampAlong = { 0.5d, 0.65d, 0.35d };
+
+        public static void LampSpots(GroundPoint from, GroundPoint bend, GroundPoint to, double aside, List<GroundPoint> into)
+        {
+            double ox = bend.X - (from.X + to.X) / 2d, oz = bend.Z - (from.Z + to.Z) / 2d;
+            foreach (double t in LampAlong)
+            {
+                GroundPoint on = OnCurve(from, bend, to, t);
+                double tx = (1d - t) * (bend.X - from.X) + t * (to.X - bend.X), tz = (1d - t) * (bend.Z - from.Z) + t * (to.Z - bend.Z);
+                double length = Math.Sqrt(tx * tx + tz * tz);
+                if (length <= 0d)
+                {
+                    into.Add(on);
+                    into.Add(on);
+                    continue;
+                }
+                double nx = -tz / length, nz = tx / length;
+                if (nx * ox + nz * oz < 0d || (ox == 0d && oz == 0d && nx * on.X + nz * on.Z < 0d)) { nx = -nx; nz = -nz; }
+                into.Add(new GroundPoint(on.X + nx * aside, on.Z + nz * aside));
+                into.Add(new GroundPoint(on.X - nx * aside, on.Z - nz * aside));
+            }
+        }
+
         public static GroundPoint OnCurve(GroundPoint from, GroundPoint bend, GroundPoint to, double t)
         {
             double a = (1d - t) * (1d - t), b = 2d * (1d - t) * t, c = t * t;

@@ -94,7 +94,7 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue; acce
 **Required evidence**:
 - Visual/Feel: ảnh trước/sau ở `docs/anh/po-146/` (thư mục bằng chứng của dự án) + `visual-critic-gate` APPROVED ghi trong comment issue
 
-**Status**: [x] 29/11: khung đêm/ngày, 1080×1920 và 1440×1920, vườn đủ có đèn, zoom gần, ba crop 200 %, ảnh xám 25 % và GIF ba trạm ở `docs/anh/po-146/`; `visual-critic-gate` APPROVED (builder tự chấm, `docs/anh/qa/146/VERDICT.md`), chờ QA chấm riêng. Thỏ 110,7–112,6 px ở 1080×1920 (công thức 109,0 px ở 35 m). `tools/verify.sh --fast` GREEN (2118/2140, bỏ Slow), Core 1054/1054. Ghi chép cũ bên dưới là của PR nháp #263 (rig Cream), giữ làm lịch sử.
+**Status**: [x] 29/11: khung đêm/ngày, 1080×1920 và 1440×1920, vườn đủ có đèn, zoom gần, ba crop 200 %, ảnh xám 25 % và GIF ba trạm ở `docs/anh/po-146/`; `visual-critic-gate` APPROVED (builder tự chấm, `docs/anh/qa/146/VERDICT.md`), chờ QA chấm riêng. Thỏ 110,7–112,6 px ở 1080×1920 (công thức 109,0 px ở 35 m). `tools/verify.sh --fast` GREEN (2118/2140, bỏ Slow), Core 1054/1054. Ghi chép cũ bên dưới là của PR nháp #263 (rig Cream), giữ làm lịch sử. Vòng QA 29/11 tối (PASS WITH CONDITIONS): thêm khung mưa (`146-mua-*`) và 16:10 (`146-*-16x10`), chụp lại ảnh trước/sau, xoá ảnh cũ của #263; vườn 7 trạm có đèn (ADR-0007 mục 19, test `The_Early_Garden_Of_Seven_Stations_Already_Has_A_Lit_Lamp_Clear_Of_Every_Station`); số renderer và texture ở `146-do.json`, atlas chuyển #149. `Features.Garden25DByDefault` vẫn `false`.
 
 ---
 
