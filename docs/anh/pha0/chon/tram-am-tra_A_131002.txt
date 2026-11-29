@@ -1,0 +1,13 @@
+asset: tram-am-tra
+spec: TRAM-01 (docs/anh/asset-spec/tram.md)
+method: A: SDXL base 1.0 + watercolor_v1_sdxl 0.75 + IP-Adapter Plus ViT-H style transfer precise 0.30 (ref/style-ref.png = rabbit B), no Qwen
+seed: 131002
+size: (1024, 1024)
+steps: 32
+cfg: 6
+sampler: dpmpp_2m karras
+positive: (a round chubby celadon teal glazed teapot:1.3) with a tiny cream crescent moon painted on it, (sitting on top of a small round lilac-grey stone charcoal stove:1.3), a few glowing carrot coals visible in the stove's front opening, lid closed, the whole object about as wide as tall, the stove mid value not black, three-quarter view from slightly above, about 35 degrees, top surfaces visible, (single object centered, whole object visible, plain flat muted dark green #2E5E49 background:1.3), generous empty margin, nothing else, hand-painted watercolor and gouache storybook illustration on textured paper, soft wet-on-wet washes, visible paper grain inside the shapes, (thin warm brown-plum ink line:1.2), slightly broken delicate linework, soft painterly shading for volume, 2-3 gentle value steps, light from the upper left, chubby rounded huggable shapes, no sharp corners, muted warm colours, cozy children's book
+negative: thick outline, uniform outline, black outline, dark purple outline, sticker, sticker border, white border, die-cut, clip art, flat vector, icon style, cel shading, glossy plastic highlights, gradient sticker, 3d render, photo, realistic, pixel art, neon, oversaturated, ground shadow, cast shadow, drop shadow, puddle, steam, smoke, sparkles, glow halo, falling leaves, scenery, landscape, background painting, frame, border, text, letters, watermark, signature, cropped, multiple objects, blurry, muddy, dirty colours, table, shelf, wall, floor, plinth, pedestal, fruit, apple, cup, mug, bowl, plate, tray, cream teapot, white teapot, pink teapot, paper edge
+cut: BiRefNet General
+seconds: 11.3
+time: 2026-11-29 11:06:48
