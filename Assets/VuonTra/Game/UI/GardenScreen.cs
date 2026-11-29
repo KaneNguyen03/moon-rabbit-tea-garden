@@ -2522,16 +2522,7 @@ namespace VuonTra.Game.UI
         void UpdateDaylight()
         {
             double hour = ClockHours();
-            float night = (float)Daylight.NightAt(hour);
-            float lift = (1f - night) / (1f - (float)Daylight.DayFloor); // 0 at night, 1 at midday
-            Color wash;
-            switch (Daylight.PhaseAt(hour))
-            {
-                case DayPhase.Dusk: wash = Palette.Alpha(Palette.Carrot, 0.22f * lift); break;
-                case DayPhase.Dawn: wash = Palette.Alpha(Palette.Mix(Palette.Blush, new Color(0.62f, 0.77f, 1f), 0.5f), 0.22f * lift); break;
-                case DayPhase.Day: wash = Palette.Alpha(Palette.Mix(Palette.Lantern, Color.white, 0.55f), 0.2f); break;
-                default: wash = new Color(0, 0, 0, 0); break;
-            }
+            Color wash = SceneOverlays.LightAt(hour);
             if (_daylight != null)
             {
                 _daylight.color = wash;

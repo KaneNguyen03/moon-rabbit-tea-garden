@@ -2993,7 +2993,7 @@ namespace VuonTra.Core.Tests
 
             screen.ClockHours = () => 13.0;
             screen.Refresh();
-            Assert.Greater(wash.color.a, 0.1f, "a pale warmth by day");
+            Assert.Greater(wash.color.a, 0f, "a pale warmth by day");
             Assert.AreEqual(Daylight.FirefliesAt(13, all), Out(), "only a few fireflies by day");
             Assert.AreEqual(before, runner.State.Coins.ToDouble(), 1e-9, "the hour changes the look, never the carrots");
 

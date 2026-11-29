@@ -1073,6 +1073,13 @@ namespace VuonTra.EditorTools
                 screen.LookAt(screen.StationSpot(0) + new Vector2(0, -120f));
                 Step(screen, 2f);
                 Capture(screen, "62-quang-ngay");
+                screen.ClockHours = () => 18.0;
+                Step(screen, 0.5f);
+                Capture(screen, "62-hoang-hon");
+                screen.ClockHours = () => 6.0;
+                Step(screen, 0.5f);
+                Capture(screen, "62-binh-minh");
+                screen.ClockHours = () => 10.5;
                 screen.Raining = () => true;
                 Step(screen, 2f);
                 Capture(screen, "62-mua-ngay");
