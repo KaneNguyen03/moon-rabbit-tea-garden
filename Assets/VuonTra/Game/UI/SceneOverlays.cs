@@ -23,8 +23,8 @@ namespace VuonTra.Game.UI
         }
 
         public static readonly Color DayLight = Palette.Alpha(Palette.Lantern, 0.03f);
-        public static readonly Color DuskLight = Palette.Alpha(Palette.Carrot, 0.03f);
-        public static readonly Color DawnLight = Palette.Alpha(Palette.Mix(Palette.Blush, new Color(0.62f, 0.77f, 1f), 0.5f), 0.06f);
+        public static readonly Color DuskLight = Palette.Alpha(Palette.Carrot, 0.06f);
+        public static readonly Color DawnLight = Palette.Alpha(Palette.Mix(Palette.Blush, new Color(0.62f, 0.77f, 1f), 0.5f), 0.08f);
 
         public static Color LightAt(double hour)
         {

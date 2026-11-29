@@ -227,28 +227,56 @@ namespace VuonTra.Core.Tests
             Assert.LessOrEqual(v, 1.20f * green, "and at most a fifth brighter");
         }
 
+        static float Hue(Color c)
+        {
+            Color.RGBToHSV(c, out float h, out _, out _);
+            return h * 360f;
+        }
+
+        Color LitGrassAt(double hour)
+        {
+            Color wash = DaylightWashAt(hour);
+            return SceneOverlays.Washed(Canvas.Find("Ground").GetComponent<Image>().color, wash);
+        }
+
+        const double ClearDay = 10.5, DuskPeak = 17.0, DawnPeak = 7.0 - 1e-6;
+
         [TestCase(17.0, 1f)]
         [TestCase(18.0, 0.5f)]
         [TestCase(18.75, 0.125f)]
-        public void At_Dusk_The_Light_Is_Carrot_At_Most_0_03_And_Fades_Into_The_Night(double hour, float lift)
+        public void At_Dusk_The_Light_Is_Carrot_At_Most_0_06_And_Fades_Into_The_Night(double hour, float lift)
         {
             Color wash = DaylightWashAt(hour);
             AssertTint(Palette.Carrot, wash, "carrot light");
-            Assert.AreEqual(0.03f * lift, wash.a, 1e-3f);
-            Color lit = SceneOverlays.Washed(Canvas.Find("Ground").GetComponent<Image>().color, wash);
-            Assert.GreaterOrEqual(Saturation(lit), 0.70f * Saturation(Palette.Grass));
+            Assert.AreEqual(0.06f * lift, wash.a, 1e-3f);
+            Assert.GreaterOrEqual(Saturation(LitGrassAt(hour)), 0.50f * Saturation(Palette.Grass), "the grass keeps half the art bible green's saturation");
         }
 
         [TestCase(7.0 - 1e-6, 1f)]
         [TestCase(6.0, 0.5f)]
         [TestCase(5.25, 0.125f)]
-        public void At_Dawn_The_Light_Is_Rose_And_Blue_At_Most_0_06(double hour, float lift)
+        public void At_Dawn_The_Light_Is_Rose_And_Blue_At_Most_0_08(double hour, float lift)
         {
             Color wash = DaylightWashAt(hour);
             AssertTint(DawnSky, wash, "rose and pale blue");
-            Assert.AreEqual(0.06f * lift, wash.a, 1e-3f);
-            Color lit = SceneOverlays.Washed(Canvas.Find("Ground").GetComponent<Image>().color, wash);
-            Assert.GreaterOrEqual(Saturation(lit), 0.70f * Saturation(Palette.Grass));
+            Assert.AreEqual(0.08f * lift, wash.a, 1e-3f);
+            Assert.GreaterOrEqual(Saturation(LitGrassAt(hour)), 0.50f * Saturation(Palette.Grass), "the grass keeps half the art bible green's saturation");
+        }
+
+        [Test]
+        public void At_Five_In_The_Evening_The_Grass_Turns_At_Least_Six_Degrees_Toward_Orange()
+        {
+            float day = Hue(LitGrassAt(ClearDay));
+            float dusk = Hue(LitGrassAt(DuskPeak));
+            Assert.GreaterOrEqual(day - dusk, 6f, "dusk grass hue " + dusk + " against the clear day's " + day);
+        }
+
+        [Test]
+        public void Just_Before_Seven_In_The_Morning_The_Grass_Turns_At_Least_Six_Degrees_Toward_Rose_And_Pale_Blue()
+        {
+            float day = Hue(LitGrassAt(ClearDay));
+            float dawn = Hue(LitGrassAt(DawnPeak));
+            Assert.GreaterOrEqual(dawn - day, 6f, "dawn grass hue " + dawn + " against the clear day's " + day);
         }
 
         [Test]

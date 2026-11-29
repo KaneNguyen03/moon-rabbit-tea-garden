@@ -134,8 +134,10 @@ guidance	9-tiem-mua-them
 guidance	9-goi-ca-rot-vang
 guidance	9-da-mua
 guidance	62-quang-ngay
+guidance	62-hoang-hon-17h
 guidance	62-hoang-hon
 guidance	62-binh-minh
+guidance	62-binh-minh-7h
 guidance	62-mua-ngay
 guidance	62-mua-dem
 guidance	62-mua-giam-chuyen-dong
