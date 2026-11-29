@@ -120,13 +120,40 @@ class UnityEnvTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("could not test the lock", result.stderr)
 
+    def mac_editor_open(self, command_line):
+        project = self.project_with_lock()
+        bin_dir = os.path.join(self.temp, "bin")
+        os.makedirs(bin_dir, exist_ok=True)
+        with open(os.path.join(bin_dir, "pgrep"), "w") as handle:
+            handle.write('#!/bin/bash\ncase "$1" in -if|-fi) flags=-qiE ;; -f) flags=-qE ;; *) exit 2 ;; esac\n'
+                         'printf "%s\\n" "$FAKE_PROCESS" | grep $flags -- "$2"\n')
+        os.chmod(os.path.join(bin_dir, "pgrep"), 0o755)
+        script = '. "%s/tools/unity-env.sh"; unity_editor_open "$1"' % ROOT
+        env = self.env(UNITY_WSL="0", UNITY="/opt/Unity", PATH=bin_dir + os.pathsep + os.environ["PATH"],
+                       FAKE_PROCESS=command_line % project)
+        return subprocess.run(["bash", "-c", script, "bash", project], env=env, capture_output=True, text=True).returncode
+
+    def test_on_the_mac_an_editor_on_this_project_is_open_however_hub_spells_projectpath(self):
+        unity = "/Applications/Unity/Hub/Editor/6000.6.10f1/Unity.app/Contents/MacOS/Unity"
+        self.assertEqual(self.mac_editor_open(unity + " -projectPath %s -useHub"), 0)
+        self.assertEqual(self.mac_editor_open(unity + " -projectpath %s -useHub -hubIPC"), 0)
+        self.assertEqual(self.mac_editor_open(unity + " -projectpath %s"), 0)
+
+    def test_on_the_mac_an_editor_on_another_project_does_not_count(self):
+        unity = "/Applications/Unity/Hub/Editor/6000.6.10f1/Unity.app/Contents/MacOS/Unity"
+        self.assertEqual(self.mac_editor_open(unity + " -projectpath %s-other -useHub"), 1)
+
     def test_no_tool_lists_or_reads_windows_processes(self):
-        banned = re.compile(r"Win32_Process|Get-CimInstance|Get-WmiObject|gwmi|\btasklist\b|\bwmic\b|"
-                            r"EnumProcesses|CreateToolhelp32Snapshot|GetProcesses|GetProcessesByName", re.I)
+        banned = re.compile(r"Win32_Process|Get-CimInstance|Get-WmiObject|\bgwmi\b|\btasklist\b|\bwmic\b|"
+                            r"\btaskkill\b|Stop-Process|\bgps\b|wmisearcher|ManagementObjectSearcher|"
+                            r"EnumProcesses|CreateToolhelp32Snapshot|GetProcesses|GetProcessesByName|"
+                            r"GetProcessById|OpenProcess|NtQuerySystemInformation", re.I)
         found = []
-        for folder, _, names in os.walk(os.path.join(ROOT, "tools")):
+        folders = ["tools", ".githooks", os.path.join(".claude", "hooks"), os.path.join("Assets", "VuonTra", "Editor")]
+        walked = [entry for folder in folders for entry in os.walk(os.path.join(ROOT, folder))]
+        for folder, _, names in walked:
             for name in names:
-                if name.endswith((".pyc", ".tsv")) or name == os.path.basename(__file__):
+                if name.endswith((".pyc", ".tsv", ".meta")) or name == os.path.basename(__file__):
                     continue
                 path = os.path.join(folder, name)
                 with open(path, errors="replace") as handle:

@@ -128,5 +128,5 @@ unity_editor_open() {
       *) echo "unity-env: could not test the lock on $lock (exit $code${answer:+: $(printf '%s' "$answer" | tr -d '\r')}); counting the Editor as closed, and Unity refuses a project it holds anyway" >&2; return 1 ;;
     esac
   fi
-  pgrep -f "Unity.app/Contents/MacOS/Unity .*-projectPath $project( |\$)" >/dev/null
+  pgrep -if "Unity.app/Contents/MacOS/Unity .*-projectPath $project( |\$)" >/dev/null
 }
