@@ -226,9 +226,9 @@ namespace VuonTra.Core.Tests
             float effects = Sfx.SfxGain;
 
             screen.Shell.OpenPause();
-            Slider slider = root.transform.Find("Canvas/Pause/Card/Station").GetComponent<Slider>();
+            Slider slider = root.transform.Find("Canvas/Pause/Card/Rows/Content/Station").GetComponent<Slider>();
             Assert.AreEqual(0.7f, slider.value, 1e-4f, "the slider shows the saved level, not the 0.5 default");
-            Assert.AreEqual("Tiếng trạm", root.transform.Find("Canvas/Pause/Card/Station Label").GetComponent<Text>().text);
+            Assert.AreEqual("Tiếng trạm", root.transform.Find("Canvas/Pause/Card/Rows/Content/Station Label").GetComponent<Text>().text);
             slider.value = 0f;
             Step(Frame);
             Assert.AreEqual(0f, Sfx.StationGain);
@@ -303,11 +303,11 @@ namespace VuonTra.Core.Tests
             Sfx.SetTune(Sfx.Tune.Auto);
             screen.Shell.SkipTitle();
             screen.Shell.OpenPause();
-            Transform pill = root.transform.Find("Canvas/Pause/Card/Tune");
+            Transform pill = root.transform.Find("Canvas/Pause/Card/Rows/Content/Tune");
             Assert.IsNotNull(pill);
             Text label = pill.Find("Text").GetComponent<Text>();
             Assert.AreEqual("Tự động · Theo mùa", label.text);
-            Assert.AreEqual("Nhạc", root.transform.Find("Canvas/Pause/Card/Tune Label").GetComponent<Text>().text);
+            Assert.AreEqual("Nhạc", root.transform.Find("Canvas/Pause/Card/Rows/Content/Tune Label").GetComponent<Text>().text);
             string[] next = { "Đêm trăng", "Rạng sáng", "Mưa", "Tự động · Theo mùa" };
             for (int i = 0; i < next.Length; i++)
             {

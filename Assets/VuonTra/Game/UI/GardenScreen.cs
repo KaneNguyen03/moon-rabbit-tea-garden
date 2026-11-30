@@ -1487,10 +1487,10 @@ namespace VuonTra.Game.UI
                 standing.Add(new KeyValuePair<float, Transform>(spot.y - 112f * StationSize(i), actor.Root));
 
                 // Every name plate is the same size on screen and floats the same distance above its rabbit.
-                var chip = UiKit.Rect("Tier", actor.Root).Place(0.5f, 0.5f, -72, 122 + 40f / StationSize(i), 200, 44);
-                chip.localScale = Vector3.one * (0.78f / StationSize(i));
+                var chip = UiKit.Rect("Tier", actor.Root).Place(0.5f, 0.5f, -72, 122 + 40f / StationSize(i), 200, 52);
+                chip.localScale = Vector3.one * (WorldScale / StationSize(i));
                 _tierChips.Add(chip.AddImage(catalog.Panel, Palette.Paper, true));
-                _tierLabels.Add(UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 34, 0, 6, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold));
+                _tierLabels.Add(UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 50, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold));
                 // The rabbit's trade, at the head of its name: gold when this is a station of that trade, grey when not.
                 var badge = UiKit.Rect("Trade", chip).Place(0f, 0.5f, 4, 0, 50, 50);
                 _tierTradeBadges.Add(badge.AddImage(catalog.Round, Palette.Lantern));
@@ -1999,7 +1999,7 @@ namespace VuonTra.Game.UI
                     _cardWorkerFrame.color = Palette.Tiers[worker.Tier];
                     _cardWorkerName.text = worker.Name;
                     if (_cardWorkerShown.Changes(_cardWorkerSub, worker.Id, inTrade ? 1L : 0L, Rabbits.KindOf(worker), (long)Rabbits.TradeOf(worker)))
-                        _cardWorkerSub.text = L10n.T("card.worker", L10n.Kind(worker), L10n.Trade(Rabbits.TradeOf(worker)))
+                        _cardWorkerSub.text = L10n.Trade(Rabbits.TradeOf(worker))
                             + (inTrade ? L10n.T("rabbits.intrade", UiKit.Times(Rabbits.TradeBonus)) : "");
                 }
             }
@@ -3523,17 +3523,17 @@ namespace VuonTra.Game.UI
             };
             // The name and the action each get their own half of the top row, one line tall, and shrink to fit it:
             // "Trà lực 28" and "×2 · 30 giây" never run into each other (test).
-            _energyLabel = UiKit.Rect("Label", _energyButton.FaceRect).Stretch(0, 1, 1, 1, 14, -(6 + 44), 14, 6)
+            _energyLabel = UiKit.Rect("Label", _energyButton.FaceRect).Stretch(0, 1, 1, 1, 14, -(4 + 44), 14, 4)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _energyLabel.resizeTextMinSize = UiKit.TextFloor;
             _energyLabel.verticalOverflow = VerticalWrapMode.Truncate;
-            _energyAction = UiKit.Rect("Action", _energyButton.FaceRect).Stretch(0, 1, 1, 1, 14, -(6 + 44 + 40), 14, 6 + 44)
+            _energyAction = UiKit.Rect("Action", _energyButton.FaceRect).Stretch(0, 1, 1, 1, 14, -(4 + 44 + 46), 14, 4 + 44)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _energyAction.resizeTextForBestFit = true;
             _energyAction.resizeTextMinSize = UiKit.TextFloor;
             _energyAction.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _energyAction.verticalOverflow = VerticalWrapMode.Truncate;
-            var track = UiKit.Rect("Track", _energyButton.FaceRect).Band(20, 20, 10, 12);
+            var track = UiKit.Rect("Track", _energyButton.FaceRect).Band(20, 20, 8, 12);
             track.AddImage(catalog.Panel, Palette.Track, true);
             _energyFill = UiKit.Rect("Fill", track).Stretch(0, 0, 0, 1);
             _energyFill.AddImage(catalog.Panel, Palette.Moss, true);

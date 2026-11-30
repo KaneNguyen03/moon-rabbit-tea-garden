@@ -8,9 +8,9 @@ namespace VuonTra.Game.UI
 {
     public sealed class QuestChestsView
     {
-        public const float TodayHeight = 132f, WeekHeight = 232f;
+        public const float TodayHeight = 132f, WeekHeight = 272f;
         const float ShakeEvery = 1.6f;
-        const float TrackLeft = 36f, TrackRight = 60f, TrackY = 96f;
+        const float TrackLeft = 36f, TrackRight = 60f, TrackY = 136f;
 
         public static readonly Color[] ChestTints =
         {

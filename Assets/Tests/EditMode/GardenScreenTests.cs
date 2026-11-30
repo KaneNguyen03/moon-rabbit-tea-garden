@@ -955,9 +955,9 @@ namespace VuonTra.Core.Tests
             screen.Shell.StartGame();
             for (int i = 0; i < 40; i++) screen.Advance(1f / 30f);
             screen.Shell.OpenPause();
-            Text label = root.transform.Find("Canvas/Pause/Card/Motion/Text").GetComponent<Text>();
+            Text label = root.transform.Find("Canvas/Pause/Card/Rows/Content/Motion/Text").GetComponent<Text>();
             Assert.AreEqual("Tắt", label.text);
-            Find("Canvas/Pause/Card/Motion").onClick.Invoke();
+            Find("Canvas/Pause/Card/Rows/Content/Motion").onClick.Invoke();
             Assert.IsTrue(Motion.Reduced);
             Assert.AreEqual("Bật", label.text);
             Find("Canvas/Pause/Card/Resume").onClick.Invoke();
@@ -1078,8 +1078,8 @@ namespace VuonTra.Core.Tests
             Assert.Greater(Haptics.LastMilliseconds, light, "a milestone is felt more than a plain upgrade");
 
             screen.Shell.OpenPause();
-            Assert.AreEqual("Bật", root.transform.Find("Canvas/Pause/Card/Haptics/Text").GetComponent<Text>().text);
-            Find("Canvas/Pause/Card/Haptics").onClick.Invoke();
+            Assert.AreEqual("Bật", root.transform.Find("Canvas/Pause/Card/Rows/Content/Haptics/Text").GetComponent<Text>().text);
+            Find("Canvas/Pause/Card/Rows/Content/Haptics").onClick.Invoke();
             Assert.IsFalse(Haptics.On);
             Find("Canvas/Pause/Card/Resume").onClick.Invoke();
             int quiet = Haptics.Count;
@@ -1110,18 +1110,18 @@ namespace VuonTra.Core.Tests
             fake.Asked = 0;
             screen.Shell.StartGame();
             screen.Shell.OpenPause();
-            Assert.AreEqual("Nhắc tôi", root.transform.Find("Canvas/Pause/Card/Remind Label").GetComponent<Text>().text);
-            Text pill = root.transform.Find("Canvas/Pause/Card/Remind/Text").GetComponent<Text>();
+            Assert.AreEqual("Nhắc tôi", root.transform.Find("Canvas/Pause/Card/Rows/Content/Remind Label").GetComponent<Text>().text);
+            Text pill = root.transform.Find("Canvas/Pause/Card/Rows/Content/Remind/Text").GetComponent<Text>();
             Assert.AreEqual("Tắt", pill.text, "off until the player turns it on");
             Assert.AreEqual(0, fake.Asked, "opening the game and the card asks nothing");
 
-            Find("Canvas/Pause/Card/Remind").onClick.Invoke();
+            Find("Canvas/Pause/Card/Rows/Content/Remind").onClick.Invoke();
             Assert.IsTrue(Notifications.On);
             Assert.AreEqual(1, fake.Asked, "turning it on asks once");
             Assert.AreEqual("Bật", pill.text);
             Assert.AreEqual(1, Prefs.GetInt("remind.on", 0), "kept for the next launch");
 
-            Find("Canvas/Pause/Card/Remind").onClick.Invoke();
+            Find("Canvas/Pause/Card/Rows/Content/Remind").onClick.Invoke();
             Assert.IsFalse(Notifications.On);
             Assert.AreEqual(1, fake.Asked, "turning it off asks nothing");
             Assert.AreEqual("Tắt", pill.text);
@@ -1135,10 +1135,10 @@ namespace VuonTra.Core.Tests
             Notifications.SetOn(false);
             screen.Shell.StartGame();
             screen.Shell.OpenPause();
-            Find("Canvas/Pause/Card/Remind").onClick.Invoke();
+            Find("Canvas/Pause/Card/Rows/Content/Remind").onClick.Invoke();
             Assert.AreEqual(1, fake.Asked);
             Assert.IsFalse(Notifications.On, "refused: the switch is off again");
-            Assert.AreEqual("Tắt", root.transform.Find("Canvas/Pause/Card/Remind/Text").GetComponent<Text>().text);
+            Assert.AreEqual("Tắt", root.transform.Find("Canvas/Pause/Card/Rows/Content/Remind/Text").GetComponent<Text>().text);
         }
 
         [Test]
@@ -1905,7 +1905,7 @@ namespace VuonTra.Core.Tests
         {
             screen.Shell.StartGame();
             screen.Shell.OpenPause();
-            Find("Canvas/Pause/Card/Language en").onClick.Invoke();
+            Find("Canvas/Pause/Card/Rows/Content/Language en").onClick.Invoke();
             Assert.AreEqual("en", L10n.Code);
         }
 

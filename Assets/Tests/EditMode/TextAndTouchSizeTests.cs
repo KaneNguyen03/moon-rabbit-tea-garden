@@ -71,7 +71,7 @@ namespace VuonTra.Core.Tests
             runner.State.Coins = new BigNum(123456789);
             runner.State.Clovers = 7;
             runner.State.GoldenCarrots = 12;
-            Rabbits.Arrive(runner.State, 3, "Thỏ Tím Rất Dài Tên", 0.5);
+            Rabbits.Assign(runner.State, Rabbits.Arrive(runner.State, 3, "Thỏ Tím Rất Dài Tên", 0.5).Id, 0);
             screen = root.AddComponent<GardenScreen>();
             screen.Runner = runner;
             screen.Cam = cam.GetComponent<Camera>();

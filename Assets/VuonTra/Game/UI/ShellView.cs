@@ -24,6 +24,11 @@ namespace VuonTra.Game.UI
         readonly GameObject _title, _pause;
         readonly CanvasGroup _titleGroup, _pauseGroup;
         readonly RectTransform _pauseCard;
+        RectTransform _pauseRows;
+        public const float PauseRowsTop = 290f, PauseRowsFoot = 500f, PausePitch = 148f;
+        public const int PauseRowCount = 9;
+
+        static float PauseRow(int index) => -(PausePitch / 2f + index * PausePitch);
         readonly Text _prompt, _resetLabel, _profileName, _profileCode, _newMoonLocked;
         readonly Image _profileArt;
         readonly Action _onReset;
@@ -115,25 +120,36 @@ namespace VuonTra.Game.UI
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperLeft);
             UiKit.Rect("Chevron", profile).Place(1f, 0.5f, -40, 0, 40, 60).AddText("›", 44, Palette.InkSoft, TextAnchor.MiddleCenter, FontStyle.Bold);
 
-            AddVolumeRow(catalog, "Music", L10n.T("pause.music"), -350, Sfx.MusicGain, Sfx.SetMusic);
-            AddVolumeRow(catalog, "Effects", L10n.T("pause.sfx"), -460, Sfx.SfxGain, v =>
+            var rowsView = UiKit.Rect("Rows", _pauseCard).Stretch(0, 0, 1, 1, 0, PauseRowsFoot, 0, PauseRowsTop);
+            rowsView.AddImage(null, new Color(0, 0, 0, 0)).raycastTarget = true;
+            rowsView.gameObject.AddComponent<RectMask2D>();
+            _pauseRows = UiKit.Rect("Content", rowsView).Stretch(0, 1, 1, 1);
+            _pauseRows.pivot = new Vector2(0.5f, 1f);
+            _pauseRows.sizeDelta = new Vector2(0f, PauseRowCount * PausePitch);
+            var rowsScroll = rowsView.gameObject.AddComponent<ScrollRect>();
+            rowsScroll.content = _pauseRows;
+            rowsScroll.viewport = rowsView;
+            rowsScroll.horizontal = false;
+            rowsScroll.movementType = ScrollRect.MovementType.Clamped;
+            AddVolumeRow(catalog, "Music", L10n.T("pause.music"), PauseRow(0), Sfx.MusicGain, Sfx.SetMusic);
+            AddVolumeRow(catalog, "Effects", L10n.T("pause.sfx"), PauseRow(1), Sfx.SfxGain, v =>
             {
                 Sfx.SetSfx(v);
                 Sfx.Click();
             });
 
-            RowLabel(UiKit.Rect("Language Label", _pauseCard).Place(0.5f, 1f, -200, -570, 300, 60), L10n.T("pause.language"));
-            UiKit.Rect("Language Track", _pauseCard).Place(0.5f, 1f, 130, -570, 440, 76).AddImage(catalog.Panel, Palette.Track, true);
+            RowLabel(UiKit.Rect("Language Label", _pauseRows).Place(0.5f, 1f, -200, PauseRow(2), 300, 60), L10n.T("pause.language"));
+            UiKit.Rect("Language Track", _pauseRows).Place(0.5f, 1f, 130, PauseRow(2), 440, 76).AddImage(catalog.Panel, Palette.Track, true);
             AddLanguageButton(catalog, "vi", 22);
             AddLanguageButton(catalog, "en", 238);
 
-            AddToggleRow(catalog, "Motion", L10n.T("pause.motion"), -680, () => Motion.Reduced, Motion.SetReduced);
-            AddToggleRow(catalog, "Haptics", L10n.T("pause.haptics"), -780, () => Haptics.On, Haptics.SetOn);
-            AddToggleRow(catalog, "Text", L10n.T("pause.text"), -880, () => UiKit.LargeText, UiKit.SetLargeText);
-            Action showRemind = AddToggleRow(catalog, "Remind", L10n.T("pause.remind"), -980, () => Notifications.On, Notifications.SetOn);
+            AddToggleRow(catalog, "Motion", L10n.T("pause.motion"), PauseRow(3), () => Motion.Reduced, Motion.SetReduced);
+            AddToggleRow(catalog, "Haptics", L10n.T("pause.haptics"), PauseRow(4), () => Haptics.On, Haptics.SetOn);
+            AddToggleRow(catalog, "Text", L10n.T("pause.text"), PauseRow(5), () => UiKit.LargeText, UiKit.SetLargeText);
+            Action showRemind = AddToggleRow(catalog, "Remind", L10n.T("pause.remind"), PauseRow(6), () => Notifications.On, Notifications.SetOn);
             Notifications.Watch(_pauseCard.gameObject, showRemind);
-            AddVolumeRow(catalog, "Station", L10n.T("pause.station"), -1080, Sfx.StationGain, Sfx.SetStation);
-            AddTuneRow(catalog, -1180);
+            AddVolumeRow(catalog, "Station", L10n.T("pause.station"), PauseRow(7), Sfx.StationGain, Sfx.SetStation);
+            AddTuneRow(catalog, PauseRow(8));
 
             var newMoon = UiKit.Rect("NewMoon", _pauseCard).Place(0.5f, 0f, 0, 420, 700, 100);
             _newMoon = newMoon.gameObject;
@@ -201,8 +217,8 @@ namespace VuonTra.Game.UI
 
         Action AddToggleRow(GameCatalog catalog, string id, string label, float y, Func<bool> get, Action<bool> set)
         {
-            RowLabel(UiKit.Rect(id + " Label", _pauseCard).Place(0.5f, 1f, -120, y, 460, 60), label);
-            var pill = UiKit.Rect(id, _pauseCard).Place(0.5f, 1f, 262, y, 176, UiKit.MinTouch);
+            RowLabel(UiKit.Rect(id + " Label", _pauseRows).Place(0.5f, 1f, -120, y, 460, 60), label);
+            var pill = UiKit.Rect(id, _pauseRows).Place(0.5f, 1f, 262, y, 176, UiKit.MinTouch);
             Image plate = pill.AddImage(catalog.Panel, Palette.Track, true);
             plate.raycastTarget = true;
             Text text = UiKit.Rect("Text", pill).Stretch(0, 0, 1, 1).AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -228,8 +244,8 @@ namespace VuonTra.Game.UI
 
         void AddTuneRow(GameCatalog catalog, float y)
         {
-            RowLabel(UiKit.Rect("Tune Label", _pauseCard).Place(0.5f, 1f, -200, y, 300, 60), L10n.T("pause.tune"));
-            var pill = UiKit.Rect("Tune", _pauseCard).Place(0.5f, 1f, 130, y, 420, UiKit.MinTouch);
+            RowLabel(UiKit.Rect("Tune Label", _pauseRows).Place(0.5f, 1f, -200, y, 300, 60), L10n.T("pause.tune"));
+            var pill = UiKit.Rect("Tune", _pauseRows).Place(0.5f, 1f, 130, y, 420, UiKit.MinTouch);
             Image plate = pill.AddImage(catalog.Panel, Palette.Track, true);
             plate.raycastTarget = true;
             Text text = UiKit.Rect("Text", pill).Stretch(0, 0, 1, 1, 48, 0, 48, 0)
@@ -251,7 +267,7 @@ namespace VuonTra.Game.UI
         void AddLanguageButton(GameCatalog catalog, string code, float x)
         {
             bool current = L10n.Code == code;
-            var rt = UiKit.Rect("Language " + code, _pauseCard).Place(0.5f, 1f, x, -570, 208, 60);
+            var rt = UiKit.Rect("Language " + code, _pauseRows).Place(0.5f, 1f, x, PauseRow(2), 208, 60);
             UiKit.Touchable(rt, 208, 60);
             Image img = rt.AddImage(catalog.Panel, current ? Palette.Carrot : Palette.Alpha(Palette.Carrot, 0f), true);
             img.raycastTarget = true;
@@ -285,8 +301,8 @@ namespace VuonTra.Game.UI
 
         void AddVolumeRow(GameCatalog catalog, string id, string label, float y, float value, Action<float> onChange)
         {
-            RowLabel(UiKit.Rect(id + " Label", _pauseCard).Place(0.5f, 1f, -200, y, 300, 60), label);
-            var slider = UiKit.Rect(id, _pauseCard).Place(0.5f, 1f, 130, y, 420, 60);
+            RowLabel(UiKit.Rect(id + " Label", _pauseRows).Place(0.5f, 1f, -200, y, 300, 60), label);
+            var slider = UiKit.Rect(id, _pauseRows).Place(0.5f, 1f, 130, y, 420, 60);
             UiKit.AddSlider(slider, catalog.Panel, catalog.Round, value, onChange);
         }
 

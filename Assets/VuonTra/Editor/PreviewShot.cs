@@ -388,10 +388,10 @@ namespace VuonTra.EditorTools
             Capture(screen, "10-pause");
             {
                 Sfx.Tune tuneBefore = Sfx.CurrentTune;
-                for (int i = 0; i < 4 && Sfx.CurrentTune != Sfx.Tune.Dawn; i++) Press(screen, "Canvas/Pause/Card/Tune");
+                for (int i = 0; i < 4 && Sfx.CurrentTune != Sfx.Tune.Dawn; i++) Press(screen, "Canvas/Pause/Card/Rows/Content/Tune");
                 Step(screen, 0.1f);
                 Capture(screen, "63-tieng-tram");
-                for (int i = 0; i < 4 && Sfx.CurrentTune != tuneBefore; i++) Press(screen, "Canvas/Pause/Card/Tune");
+                for (int i = 0; i < 4 && Sfx.CurrentTune != tuneBefore; i++) Press(screen, "Canvas/Pause/Card/Rows/Content/Tune");
             }
             Press(screen, "Canvas/Pause/Card/Profile");
             Step(screen, 0.4f);
