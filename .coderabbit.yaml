@@ -104,7 +104,7 @@ reviews:
 
     - path: "Assets/VuonTra/Game/**"
       instructions: |
-        Layer `runtime` (assembly VuonTra.Game): the Unity shell, UI, 2.5D garden, audio, text, platform adapters, ScriptableObject data. May reference VuonTra.Core, DOTween.Modules and runtime Unity packages; never VuonTra.Editor, a `*.Editor` package, test assemblies or nunit. `UnityEditor` only inside `#if UNITY_EDITOR`.
+        Layer `runtime` (assembly VuonTra.Game): the Unity shell, UI, 2.5D garden, audio, text, platform adapters, ScriptableObject data. May reference VuonTra.Core, DOTween.Modules and runtime Unity packages; never VuonTra.Editor, a `*.Editor` package, test assemblies or nunit. `UnityEditor` only inside `#if UNITY_EDITOR` alone or joined with `&&`; flag `#if UNITY_EDITOR || <player symbol>` and `#else` branches around editor code.
         - Rules and numbers belong in Core. Flag game logic computed here that Core should own, or a `GameState` field changed outside a Core function (load and init in GameRunner excepted).
         - `GameRunner` is the one per-frame tick. Flag any new `Update`/`LateUpdate`/`FixedUpdate`; UI listens to GameRunner events.
         - No procedural motion math (`Mathf.Sin`/`Cos`/`Lerp`/`SmoothDamp`, `Vector3.Lerp`) for animation: use Animator clips, DOTween, or Shuriken for VFX. No `GameObject.Find`/`FindObjectOfType`; wire with `[SerializeField]` or events.

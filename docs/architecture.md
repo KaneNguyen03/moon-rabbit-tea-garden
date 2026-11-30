@@ -41,6 +41,9 @@ flowchart BT
   tests --> runtime
   tests --> editor
   tests --> vendor
+  tests --> pkgR
+  tests --> pkgE
+  vendor --> pkgR
   tests --> pkgT
 ```
 
@@ -52,7 +55,9 @@ flowchart BT
 | tests | yes | yes | yes | | yes | yes | yes | yes |
 | vendor | | | | | yes | yes | | |
 
-Also enforced: editor and tests assemblies set `includePlatforms: ["Editor"]`; runtime and core do not; core keeps `noEngineReferences: true`; tests keep `UNITY_INCLUDE_TESTS`; references are by name, not GUID; no `.asmref`; no cycles. A new assembly outside these folders fails until the layer is added here, in `tools/layers.py` and in an ADR ([ADR-0011](architecture/adr-0011-assembly-layers-enforced.md)).
+Also enforced: editor and tests assemblies set `includePlatforms: ["Editor"]`; runtime and core do not, and do not exclude player platforms; core keeps `noEngineReferences: true`; tests keep `UNITY_INCLUDE_TESTS`; references are by name, not GUID; no `.asmref`; no cycles. A new assembly outside these folders fails until the layer is added here, in `tools/layers.py` and in an ADR ([ADR-0011](architecture/adr-0011-assembly-layers-enforced.md)).
+
+`UnityEditor` in runtime code counts as guarded only inside a branch that no player build compiles: `#if UNITY_EDITOR` alone or joined with `&&`, never with `||` a player symbol, and never the `#else` of an editor branch. Test packages are known by name (the test runners, `Unity.PerformanceTesting*`, `Unity.TestTools.*`, a `Tests` segment), so a test package named otherwise would slip through.
 
 Not enforced by any assembly, only by convention and review: the tiers inside Core (feature systems over core state over foundation, master doc §System Layer Map), and the split inside `VuonTra.Game` between `GameRunner`, `UI/`, `Platform/` and `Store/`.
 
@@ -81,7 +86,7 @@ Each is later work; this PR does not fix them.
 | Procedural animation math: 246 hits in 29 files, 116 in `GardenScreen.cs`, 49 in `Sfx.cs`, 17 in `StationActorView.cs` | `Assets/VuonTra/Game/**` | `tools/conventions.baseline`; part of `Sfx.cs` may be tone synthesis rather than motion, not yet sorted |
 | Three per-frame `Update()` | `Game/GameRunner.cs`, `Game/UI/GardenScreen.cs`, `Game/UI/PressDip.cs` | Only `GameRunner`'s tick is by design |
 | One scene search | `Game/UI/GardenScreen.cs` | `tools/conventions.baseline` |
-| Real clock read outside the three providers | `Game/Audio/Sfx.cs:71,156`, `Game/GameRunner.Offers.cs:17`, `Game/GameRunner.cs:1283` (`PlanReminders`), `Game/UI/GardenScreen.cs:1284,2169,2334` | Flaky tests #166, #179; fix tracked in #253 |
+| Real clock read outside the three providers | `Game/Audio/Sfx.cs:71,156`, `Game/GameRunner.Offers.cs:17`, `Game/GameRunner.cs:1283` (`PlanReminders`), `Game/UI/GardenScreen.cs:1284,2169,2334,4331` | Flaky tests #166, #179; fix tracked in #253 |
 | UI and the Unity shell share one assembly | `Assets/VuonTra/Game/VuonTra.Game.asmdef` | Nothing stops UI from calling a platform SDK or `SaveStore`; only review and `.coderabbit.yaml` catch it |
 | The test assembly is named for Core but holds every EditMode test and references Game and Editor | `Assets/Tests/EditMode/VuonTra.Core.Tests.asmdef` | Pure tests are picked by a text search for Unity names in `tools/ci/core-tests.sh` |
 | CI compiles neither `VuonTra.Game` nor `VuonTra.Editor` | `.github/workflows/checks.yml` | A broken Game compile reaches review; `tools/verify.sh --fast` is the only gate |

@@ -14,7 +14,7 @@ The only hard boundary in the project is the assembly graph: `VuonTra.Core` refe
 
 ## Decision
 
-The layers and their allowed directions are the table in [docs/architecture.md](../architecture.md): core, runtime, editor, tests, vendor, mapped by folder. `tools/layers.py` parses every `.asmdef` and fails on a forbidden reference, a cycle, an assembly outside a layer folder, an `.asmref`, a GUID reference, a wrong `includePlatforms`, a Core without `noEngineReferences`, tests without `UNITY_INCLUDE_TESTS`, or `UnityEditor` in runtime code outside `#if UNITY_EDITOR`. It needs no Unity and runs in the `conventions` CI job.
+The layers and their allowed directions are the table in [docs/architecture.md](../architecture.md): core, runtime, editor, tests, vendor, mapped by folder. `tools/layers.py` parses every `.asmdef` and fails on a forbidden reference, a cycle, an assembly outside a layer folder, an `.asmref`, a GUID reference, a wrong `includePlatforms`, a Core without `noEngineReferences`, tests without `UNITY_INCLUDE_TESTS`, or `UnityEditor` in runtime code outside a branch only the editor compiles (`#if UNITY_EDITOR`, alone or with `&&`; `||` with a player symbol and `#else` branches do not count). Runtime assemblies may not exclude player platforms. It needs no Unity and runs in the `conventions` CI job.
 
 ## Consequences
 

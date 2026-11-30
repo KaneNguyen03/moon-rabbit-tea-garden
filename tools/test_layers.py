@@ -76,6 +76,16 @@ class Layers(unittest.TestCase):
             problems = self.replace("Assets/VuonTra/Game/VuonTra.Game.asmdef", asmdef("VuonTra.Game", ["VuonTra.Core", reference]))
             self.assertTrue(any("may not reference" in p for p in problems), reference)
 
+    def test_runtime_referencing_performance_or_coverage_tools_fails(self):
+        for reference in ("Unity.PerformanceTesting", "Unity.TestTools.CodeCoverage"):
+            problems = self.replace("Assets/VuonTra/Game/VuonTra.Game.asmdef", asmdef("VuonTra.Game", ["VuonTra.Core", reference]))
+            self.assertTrue(any("test assembly" in p for p in problems), reference)
+
+    def test_runtime_excluding_player_platforms_fails(self):
+        problems = self.replace("Assets/VuonTra/Game/VuonTra.Game.asmdef",
+                                asmdef("VuonTra.Game", ["VuonTra.Core"], excludePlatforms=["Android", "iOS", "WebGL"]))
+        self.assertTrue(any("exclude player platforms" in p for p in problems))
+
     def test_runtime_with_nunit_fails(self):
         problems = self.replace("Assets/VuonTra/Game/VuonTra.Game.asmdef",
                                 asmdef("VuonTra.Game", ["VuonTra.Core"], precompiledReferences=["nunit.framework.dll"]))
@@ -131,6 +141,38 @@ class EditorCode(unittest.TestCase):
         text = "#if UNITY_EDITOR\nint a;\n#else\nusing UnityEditor;\n#endif\n#if !UNITY_EDITOR\nusing UnityEditor;\n#endif\n"
         self.assertEqual([4, 7], layers.unguarded_editor_lines(text))
 
+    def guarded(self, condition):
+        return layers.unguarded_editor_lines(f"#if {condition}\nusing UnityEditor;\n#endif\n") == []
+
+    def test_plain_editor_guard_passes(self):
+        self.assertTrue(self.guarded("UNITY_EDITOR"))
+
+    def test_editor_and_another_symbol_passes(self):
+        self.assertTrue(self.guarded("UNITY_EDITOR && DEBUG"))
+        self.assertTrue(self.guarded("(UNITY_EDITOR) && !UNITY_WEBGL"))
+
+    def test_editor_or_a_player_symbol_fails(self):
+        for condition in ("UNITY_EDITOR || UNITY_ANDROID", "UNITY_EDITOR || DEVELOPMENT_BUILD", "UNITY_ANDROID || UNITY_EDITOR",
+                          "!UNITY_EDITOR", "UNITY_EDITOR == false", "true", "UNITY_ANDROID"):
+            self.assertFalse(self.guarded(condition), condition)
+
+    def test_else_of_an_editor_guard_fails_and_else_of_a_negated_guard_passes(self):
+        self.assertEqual([4], layers.unguarded_editor_lines("#if UNITY_EDITOR\nint a;\n#else\nusing UnityEditor;\n#endif\n"))
+        self.assertEqual([], layers.unguarded_editor_lines("#if !UNITY_EDITOR\nint a;\n#else\nusing UnityEditor;\n#endif\n"))
+
+    def test_elif_after_an_editor_branch_is_not_guarded(self):
+        text = "#if UNITY_EDITOR\nint a;\n#elif UNITY_ANDROID\nusing UnityEditor;\n#endif\n"
+        self.assertEqual([4], layers.unguarded_editor_lines(text))
+
+    def test_nested_branches_combine(self):
+        text = "#if UNITY_EDITOR || UNITY_ANDROID\n#if !UNITY_ANDROID\nusing UnityEditor;\n#endif\n#endif\n"
+        self.assertEqual([], layers.unguarded_editor_lines(text))
+        text = "#if UNITY_ANDROID\n#if UNITY_EDITOR || DEBUG\nusing UnityEditor;\n#endif\n#endif\n"
+        self.assertEqual([3], layers.unguarded_editor_lines(text))
+
+    def test_an_unreadable_condition_counts_as_unguarded(self):
+        self.assertFalse(self.guarded("UNITY_EDITOR &&"))
+
     def test_strings_and_comments_do_not_count(self):
         self.assertEqual([], layers.unguarded_editor_lines('string s = "UnityEditor";\nint x;\n'))
 
@@ -159,6 +201,14 @@ class AdrIndex(unittest.TestCase):
     def test_an_adr_missing_from_the_index_fails(self):
         self.project.write("docs/architecture/adr-0002-data.md", "# ADR-0002\n")
         self.assertTrue(any("adr-0002-data.md: missing from the ADR index" in p for p in self.project.problems()))
+
+    def test_uppercase_adr_names_fail_in_both_folders(self):
+        self.project.write("docs/architecture/ADR-0002-data.md", "# ADR-0002\n")
+        self.project.write("docs/adr/ADR-0003-more.md", "# ADR-0003\n")
+        problems = self.project.problems()
+        self.assertTrue(any("ADR-0002-data.md: name ADR files in lowercase" in p for p in problems))
+        self.assertTrue(any("ADR-0002-data.md: missing from the ADR index" in p for p in problems))
+        self.assertTrue(any("docs/adr/ADR-0003-more.md" in p for p in problems))
 
     def test_a_numbered_adr_in_docs_adr_fails(self):
         self.project.write("docs/adr/0002-data.md", "# ADR-0002\n")

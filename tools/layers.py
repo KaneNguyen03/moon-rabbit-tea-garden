@@ -1,4 +1,5 @@
 import argparse
+import itertools
 import json
 import os
 import re
@@ -36,11 +37,15 @@ LAYERS = (
     Layer("vendor", "Assets/Plugins/", frozenset({"vendor"})),
 )
 
-TEST_PACKAGES = {"UnityEngine.TestRunner", "UnityEditor.TestRunner"}
+TEST_PACKAGES = {"UnityEngine.TestRunner", "UnityEditor.TestRunner", "Unity.PerformanceTesting"}
+TEST_PACKAGE_PREFIXES = ("Unity.PerformanceTesting.", "Unity.TestTools.")
 TEST_PRECOMPILED = {"nunit.framework.dll"}
 TEST_CONSTRAINT = "UNITY_INCLUDE_TESTS"
 EDITOR_SYMBOL = re.compile(r"\bUnityEditor\b")
-EDITOR_GUARD = re.compile(r"(?<![!\w])UNITY_EDITOR\b")
+EDITOR_DEFINE = "UNITY_EDITOR"
+DIRECTIVE = re.compile(r"^\s*#\s*(if|elif|else|endif)\b(.*)$")
+CONDITION_TOKEN = re.compile(r"\s*(&&|\|\||==|!=|!|\(|\)|[A-Za-z_]\w*)")
+MAX_FREE_SYMBOLS = 12
 
 
 @dataclass
@@ -57,7 +62,7 @@ def is_editor_package(name):
 
 
 def is_test_package(name):
-    return name in TEST_PACKAGES or "Tests" in name.split(".")
+    return name in TEST_PACKAGES or name.startswith(TEST_PACKAGE_PREFIXES) or "Tests" in name.split(".")
 
 
 def layer_for(path):
@@ -126,6 +131,9 @@ def check_assembly(assembly, assemblies, problems):
         problems.append(f"{where}: must set includePlatforms to [\"Editor\"]")
     if not layer.editor_only and "Editor" in platforms:
         problems.append(f"{where}: runtime layer may not be editor-only")
+    excluded_players = [p for p in data.get("excludePlatforms", []) if p != "Editor"]
+    if not layer.editor_only and excluded_players:
+        problems.append(f"{where}: runtime layer may not exclude player platforms {excluded_players}")
     if layer.needs_no_engine and data.get("noEngineReferences") is not True:
         problems.append(f"{where}: must set noEngineReferences to true")
     if layer.needs_test_constraint and TEST_CONSTRAINT not in data.get("defineConstraints", []):
@@ -156,21 +164,137 @@ def find_cycles(assemblies):
     return cycles
 
 
+class ConditionError(ValueError):
+    pass
+
+
+def parse_condition(text):
+    tokens = []
+    position = 0
+    text = text.strip()
+    while position < len(text):
+        match = CONDITION_TOKEN.match(text, position)
+        if not match:
+            raise ConditionError(text)
+        tokens.append(match.group(1))
+        position = match.end()
+        while position < len(text) and text[position].isspace():
+            position += 1
+    node, rest = parse_or(tokens)
+    if rest:
+        raise ConditionError(text)
+    return node
+
+
+def parse_or(tokens):
+    node, tokens = parse_and(tokens)
+    while tokens[:1] == ["||"]:
+        right, tokens = parse_and(tokens[1:])
+        node = ("or", node, right)
+    return node, tokens
+
+
+def parse_and(tokens):
+    node, tokens = parse_equality(tokens)
+    while tokens[:1] == ["&&"]:
+        right, tokens = parse_equality(tokens[1:])
+        node = ("and", node, right)
+    return node, tokens
+
+
+def parse_equality(tokens):
+    node, tokens = parse_unary(tokens)
+    while tokens[:1] in (["=="], ["!="]):
+        operator = tokens[0]
+        right, tokens = parse_unary(tokens[1:])
+        node = ("eq" if operator == "==" else "ne", node, right)
+    return node, tokens
+
+
+def parse_unary(tokens):
+    if not tokens:
+        raise ConditionError("empty condition")
+    head = tokens[0]
+    if head == "!":
+        node, rest = parse_unary(tokens[1:])
+        return ("not", node), rest
+    if head == "(":
+        node, rest = parse_or(tokens[1:])
+        if rest[:1] != [")"]:
+            raise ConditionError("unbalanced parentheses")
+        return node, rest[1:]
+    if head in ("true", "false"):
+        return ("const", head == "true"), tokens[1:]
+    if head[0].isalpha() or head[0] == "_":
+        return ("symbol", head), tokens[1:]
+    raise ConditionError(head)
+
+
+def evaluate(node, defined):
+    kind = node[0]
+    if kind == "const":
+        return node[1]
+    if kind == "symbol":
+        return node[1] in defined
+    if kind == "not":
+        return not evaluate(node[1], defined)
+    left, right = evaluate(node[1], defined), evaluate(node[2], defined)
+    return {"and": left and right, "or": left or right, "eq": left == right, "ne": left != right}[kind]
+
+
+def symbols_of(node):
+    if node[0] == "symbol":
+        return {node[1]}
+    if node[0] == "const":
+        return set()
+    return set().union(*(symbols_of(child) for child in node[1:]))
+
+
+def all_of(nodes):
+    combined = ("const", True)
+    for node in nodes:
+        combined = ("and", combined, node)
+    return combined
+
+
+def none_of(nodes):
+    return all_of([("not", node) for node in nodes])
+
+
+def requires_editor(condition):
+    free = sorted(symbols_of(condition) - {EDITOR_DEFINE})
+    if len(free) > MAX_FREE_SYMBOLS:
+        return False
+    for values in itertools.product((False, True), repeat=len(free)):
+        defined = {name for name, on in zip(free, values) if on}
+        if evaluate(condition, defined):
+            return False
+    return True
+
+
 def unguarded_editor_lines(text):
     code, _ = split_code(text)
-    guards = []
+    frames = []
     hits = []
     for number, line in enumerate(code.splitlines(), 1):
-        directive = line.strip()
-        if directive.startswith("#if"):
-            guards.append(bool(EDITOR_GUARD.search(directive)))
-        elif directive.startswith("#elif") and guards:
-            guards[-1] = bool(EDITOR_GUARD.search(directive))
-        elif directive.startswith("#else") and guards:
-            guards[-1] = False
-        elif directive.startswith("#endif") and guards:
-            guards.pop()
-        elif EDITOR_SYMBOL.search(line) and not any(guards):
+        directive = DIRECTIVE.match(line)
+        if directive:
+            keyword, rest = directive.group(1), directive.group(2)
+            try:
+                condition = parse_condition(rest) if keyword in ("if", "elif") else None
+            except ConditionError:
+                condition = ("const", True)
+            if keyword == "if":
+                frames.append({"taken": [condition], "branch": condition})
+            elif keyword == "elif" and frames:
+                frame = frames[-1]
+                frame["branch"] = ("and", condition, none_of(frame["taken"]))
+                frame["taken"].append(condition)
+            elif keyword == "else" and frames:
+                frames[-1]["branch"] = none_of(frames[-1]["taken"])
+            elif keyword == "endif" and frames:
+                frames.pop()
+        elif EDITOR_SYMBOL.search(line) and not requires_editor(all_of(f["branch"] for f in frames)):
             hits.append(number)
     return hits
 
@@ -183,13 +307,13 @@ def check_editor_code(root, assemblies, problems):
         with open(os.path.join(root, path), encoding="utf-8-sig") as f:
             text = f.read()
         for number in unguarded_editor_lines(text):
-            problems.append(f"{path}:{number}: runtime code uses UnityEditor outside #if UNITY_EDITOR; the player build has no UnityEditor")
+            problems.append(f"{path}:{number}: runtime code uses UnityEditor outside a branch that only the editor compiles (#if UNITY_EDITOR, alone or with &&); the player build has no UnityEditor")
 
 
 ADR_FOLDER = "docs/architecture"
 ADR_INDEX = "docs/adr/README.md"
-ADR_FILE = re.compile(r"^adr-\d{4}-.+\.md$")
-NUMBERED = re.compile(r"^(adr-)?\d{4}")
+ADR_FILE = re.compile(r"^adr-\d{4}-.+\.md$", re.IGNORECASE)
+NUMBERED = re.compile(r"^(adr-)?\d{4}", re.IGNORECASE)
 
 
 def check_adr_index(root, problems):
@@ -200,6 +324,8 @@ def check_adr_index(root, problems):
     with open(index_path, encoding="utf-8") as f:
         index = f.read()
     for name in sorted(os.listdir(folder)):
+        if ADR_FILE.match(name) and not name.startswith("adr-"):
+            problems.append(f"{ADR_FOLDER}/{name}: name ADR files in lowercase, adr-NNNN-<slug>.md")
         if ADR_FILE.match(name) and f"(../architecture/{name})" not in index:
             problems.append(f"{ADR_FOLDER}/{name}: missing from the ADR index {ADR_INDEX}")
     for name in sorted(os.listdir(os.path.dirname(index_path))):
