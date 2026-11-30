@@ -2,12 +2,12 @@
 
 > **GitHub**: KaneNguyen03/moon-rabbit-tea-garden#252
 > **Epic**: Gắn bó và gameplay
-> **Status**: In Review
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (0,5 ngày)
 > **Manifest Version**: none — `docs/architecture/control-manifest.md` chưa có
-> **Last Updated**: 2026-11-30
+> **Last Updated**: 2026-12-01
 
 Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Tạo theo các bước của `/create-stories` (làm tay) ngày 30/11 khi #252 vào sprint 2. PR: PR #284. Epic: hộp thư (`Mailbox`) thuộc GDD `nhiem-vu-ngay-tuan-thang.md` của epic này; lưu vườn là hệ thống Foundation không có epic riêng (`production/epics/index.md`).
 
@@ -99,3 +99,13 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 
 - Depends on: story-191 (kho prefs và thư mục save riêng cho test, PR #199 đã gộp)
 - Unlocks: Không
+
+## Completion Notes
+**Completed**: 2026-12-01
+**Criteria**: 4/4 passing (builder's evidence on PR #284: `tools/test.sh 'SaveStoreTests|GiftCodeScreenTests|MailboxTests|FreshGardenTests|TestSaveFolderTests|SaveCodecTests'` → `ok (63/63)`; CI Core tests green; merged as `07d9e7e2` on 30 Nov 2026)
+**Deviations**: Advisory: PR #284 carries no `## QA review` comment from an Opus QA, only CodeRabbit's reviews and the builder's evidence; the merging session merged it on that. CodeRabbit's finding that an IO read failure now looks like a first run is the owner's decision of 30 Nov on #252 (question 24 in `docs/studio/cau-hoi-cho-chu.md` stays open)
+**Test Evidence**: `Assets/Tests/EditMode/FreshGardenTests.cs`, `SaveStoreTests.cs`, `GiftCodeScreenTests.cs`, `MailboxTests.cs`
+**Reviewed by**: CodeRabbit (PR #284), no Opus QA comment found; closed by the coordinator's delegate following `/story-done`'s phases by hand
+
+## Calls beyond the design
+- none beyond the design
