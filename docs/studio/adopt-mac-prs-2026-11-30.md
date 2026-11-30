@@ -2,34 +2,42 @@
 
 The owner moved seven open PRs from the outside Mac session into the PC queue: #260, #261, #262, #265, #266, #269, #271. Everything that existed only on the Mac is backed up as `backup/mac-2026-11-30/<checkout>`. Each backup is one snapshot commit of the working tree, on top of that checkout's local HEAD.
 
-This triage only reads: `gh`, `git diff`, `git merge-tree` against `origin/main` at `215948d9`, and `tools/conventions.py` run on the merge trees. No Unity, no Core tests, no pushes to the adopted branches. Every Unity check below is NOT ASSESSED.
+This triage only reads: `gh`, `git diff`, `git merge-tree` against `origin/main`, and `tools/conventions.py` run on the merge trees. No Unity, no Core tests, no pushes to the adopted branches. Every Unity check below is NOT ASSESSED.
+
+The facts were first checked at `215948d9` (30 Nov) and refreshed at `e0eb06eb` (1 Dec), after QA's review of this PR. Since the first check, #269, #260, #261 and #262 merged on 30 Nov, following the order below. #284 (#252, from the `VuonTraNam-252` backup) merged too. #253 is PR #286, in progress.
 
 ## Summary, in order of work
 
-| # | PR | Issue | Backup | Conflicts with main | Recommendation |
+| # | PR | Issue | Backup | Conflicts with main at `e0eb06eb` | Recommendation, status |
 |---|---|---|---|---|---|
-| 1 | #269 Slow tests get a 10-minute timeout, and the rules check enforces it | #268 | `VuonTraNam-268` = PR head, nothing extra | none; conventions ok on the merge (1202) | **MERGE after fixes**: re-run CI (the red is a flake), one Unity run of `AccessibilityTests`, QA |
-| 2 | #260 Reminder and map tests run on a pinned clock | #166, #179 | `VuonTraNam-166m` = PR head; `VuonTraNam-166` = PR head + the #253 work (15 files) | none; conventions ok (1202) | **MERGE after fixes**: Unity area tests and QA. Then open #253 from `VuonTraNam-166` as its own PR |
-| 3 | #261 Daytime rain: thin night-and-grass wash | #198 (story `do-hoa-198`) | covered by `VuonTraNam-198` (which holds #261, #262 and #271) | `SceneOverlays.cs` | **MERGE after fixes**: resolve the conflict, re-shoot, QA's own visual gate |
-| 4 | #262 Clear daytime no longer milky | #212 (story `do-hoa-212`) | same | `SceneOverlays.cs` (from #261's part) | **MERGE after fixes**, right after #261; retarget to `main` |
-| 5 | #266 Early garden layout, one pad size, lantern clusters | #169 | `VuonTraNam-169` = PR head + design's 29 Nov decisions (9 files); `MoonRabbitTeaGarden-169g` = PR head; `MoonRabbitTeaGarden-169` = its first commit | none; conventions ok (1201, one entry can be lowered) | **MERGE after fixes**: create the story, apply the backup's code (not its Unity-rewritten files), visual gate |
-| 6 | #271 Lamps brighten in the evening, dim at dawn | #270 | `VuonTraNam-198` = PR head + a lamp retune (4 files) | `SceneOverlays.cs` (inherited from #261) | **Keep draft, then MERGE after fixes**: needs a story and design's numbers; its own AC fails today |
-| 7 | #265 Next goal, Core only | #172 | `VuonTraNam-172` = first PR commit + the held UI badge (16 files, +696) | none; conventions ok (1202) | **Hold until #172 has a story**, then MERGE the Core part; the UI from the backup goes in the same PR or a follow-up |
+| 1 | #269 Slow tests get a 10-minute timeout, and the rules check enforces it | #268 | `VuonTraNam-268` = PR head, nothing extra | — | **Merged** 30 Nov, `5dd3e004` |
+| 2 | #260 Reminder and map tests run on a pinned clock | #166, #179 | `VuonTraNam-166m` = PR head; `VuonTraNam-166` = PR head + the #253 work (15 files) | — | **Merged** 30 Nov, `e08eac9b`. #253 is PR #286, started from `VuonTraNam-166` |
+| 3 | #261 Daytime rain: thin night-and-grass wash | #198 (story `do-hoa-198`) | covered by `VuonTraNam-198` (which holds #261, #262 and #271) | — | **Merged** 30 Nov, `dd0f99c0` |
+| 4 | #262 Clear daytime no longer milky | #212 (story `do-hoa-212`) | same | — | **Merged** 30 Nov, `e0eb06eb` |
+| 5 | #266 Early garden layout, one pad size, lantern clusters | #169 | `VuonTraNam-169` = PR head + design's 29 Nov decisions (9 files); `MoonRabbitTeaGarden-169g` = PR head; `MoonRabbitTeaGarden-169` = its first commit | `tools/conventions.baseline` (take main's line); then conventions ok (1198, one entry can be lowered) | **MERGE after fixes**: create the story, apply the backup's code (not its Unity-rewritten files), visual gate |
+| 6 | #271 Lamps brighten in the evening, dim at dawn | #270 | `VuonTraNam-198` = PR head + a lamp retune (4 files) | none; conventions ok (1199) | **Keep draft, then MERGE after fixes**: retarget to `main` now, then it needs a story and design's numbers; its own AC fails today |
+| 7 | #265 Next goal, Core only | #172 | `VuonTraNam-172` = first PR commit + the held UI badge (16 files, +696) | none; conventions ok (1199) | **Hold until #172 has a story**, then MERGE the Core part; the UI from the backup goes in the same PR or a follow-up |
 
-Not one of the seven should be closed: each is still needed after the merges up to #281, and none duplicates work on `main`.
+Not one of the seven should be closed: each was still needed after the merges up to #281, and none duplicates work on `main`.
 
-Only #198 and #212 have a story in sprint 2 (`production/sprint-status.yaml`). #268, #166/#179, #169, #270 and #172 need `/sprint-plan update` and `/create-stories` before a builder takes them (CLAUDE.md, studio workflow).
+When this was first written, only #198 and #212 had a story in sprint 2 (`production/sprint-status.yaml`); #252 got one since (`gan-bo-252`). #169, #270 and #172 still need `/sprint-plan update` and `/create-stories` before a builder takes them (CLAUDE.md, studio workflow). #268 and #166/#179 merged without a story.
+
+Loose end: on `main` at `e0eb06eb`, `do-hoa-198`, `do-hoa-212` and `gan-bo-252` were still `status: review` with no `completed:`, although their PRs had merged and #198, #212 and #252 were closed. The merging session owes `/story-done`, or its equivalent, for all three. That is not part of this PR; PR #287 does it.
 
 ## Facts every PR shares
 
-- All seven branch from `fb8c52be` (#259) and are 47 commits behind `main`. Since then `main` gained #267, #273, #154, #274, #160, #275 (#146 2.5D phase 1) and #281.
+- All seven branched from `fb8c52be` (#259). At `215948d9` they were 47 commits behind `main`; at `e0eb06eb`, #265 and #266 are 86 behind and #271 is 76. By `215948d9`, `main` had gained #267, #273, #154, #274, #160, #275 (#146 2.5D phase 1) and #281; since then, #282, #269, #260, #284, #261 and #262.
 - The lighting and wash PRs #185, #187 and #189 were already in `fb8c52be`, so #261, #262 and #271 are built on top of them. They do not revert them.
 - The stack is real in git: `#261 ⊂ #262 ⊂ #271`. #261 targets `main`, #262 targets #261's branch, #271 targets #262's branch.
-- `main` still has the milky daylight wash (`Palette.Mix(Lantern, white, 0.55)` at 0.2 in `GardenScreen.UpdateDaylight`) and the old rain wash, so #198 and #212 are still open problems.
+- At `215948d9`, `main` still had the milky daylight wash (`Palette.Mix(Lantern, white, 0.55)` at 0.2 in `GardenScreen.UpdateDaylight`) and the old rain wash. #261 and #262 replaced both.
 
 ## Per PR
 
+The sections for #269, #260, #261 and #262 are kept as written at `215948d9`, as the record the merges followed. Each now opens with what happened.
+
 ### #269 (#268): Slow tests get a timeout
+
+**Merged** on 30 Nov as `5dd3e004`.
 
 **What it does.** `[Timeout(600000)]` on the three Slow tests in `AccessibilityTests` that had none, and a new rule `slow-test-without-timeout` in `tools/conventions.py` with eight self-tests. No game code.
 
@@ -42,6 +50,13 @@ Only #198 and #212 have a story in sprint 2 (`production/sprint-status.yaml`). #
 **Fixes before merge.** Re-run the failed job. Run `tools/test.sh AccessibilityTests` once through the gate (the PR's third criterion is NOT ASSESSED). QA.
 
 ### #260 (#166, #179): tests on a pinned clock
+
+**Merged** on 30 Nov as `e08eac9b`. #253 is now PR #286 (open, branch `KaneNguyen03/issue-253-clock`), started from `VuonTraNam-166`. A note for its builder: onto `main` at `e0eb06eb`, `VuonTraNam-166` conflicts in three files, not only `tools/test-areas.tsv`:
+- `Assets/VuonTra/Game/GameRunner.cs`, from #284's `FreshGarden`;
+- `tools/conventions.py`, from #269's Slow-timeout rule;
+- `tools/test-areas.tsv`.
+
+ADR-0010 on `main` still names neither `WallClock` nor `DeviceClock`, so that item stays open for #286.
 
 **What it does.** Adds `GameRunner.WallClock` (defaults to `DateTimeOffset.Now`). `Save`, `LocalSaveText` and `PlanReminders` read it. `GardenScreen.ClockHours` reads the runner's clock unless a test sets its own. The reminder test runs at a fixed date, and a new Core test, `RemindersTests`, covers the season-versus-"miss you" rule. 5 files, +60/−6.
 
@@ -65,6 +80,8 @@ It has never been committed or run as far as the record shows. Onto `main` it co
 
 ### #261 (#198): daytime rain
 
+**Merged** on 30 Nov as `dd0f99c0`, with QA's frames, including a 2.5D frame, in `docs/anh/po-198/pc/`.
+
 **What it does.** `SceneOverlays.RainAt(hour)`: daytime rain lays `Mix(Night, Grass, 0.5)` at 0.10, night rain keeps (0.16, 0.23, 0.38) at 0.22, and the two blend by hour. `GardenScreen.RainWash` uses it. Adds frame `62-quang-ngay` and the evidence in `docs/anh/po-198/`.
 
 **Still needed.** Yes; see above. Story `do-hoa-198` is `ready-for-dev`, must-have.
@@ -78,6 +95,8 @@ It has never been committed or run as far as the record shows. Onto `main` it co
 **Fixes before merge.** Merge `main` and resolve `SceneOverlays.cs`. Then: Core tests, `tools/test.sh --changed`, re-shoot `62-mua-ngay`/`62-mua-dem`/`62-quang-ngay` plus one 2.5D rain frame, and QA's own `visual-critic-gate`. The PR's gate verdict is "PASS by design sign-off", which QA still has to grade.
 
 ### #262 (#212): clear daytime not milky
+
+**Merged** on 30 Nov as `e0eb06eb`, right after #261, with QA's frames in `docs/anh/po-212/pc/`. QA's condition: the 2.5D day sky stays with #148, and #276 waits for #148.
 
 **What it does.** `SceneOverlays.LightAt(hour)`: `Lantern` at 0.03 by day, `Carrot` at 0.06 × lift at dusk, rose-blue at 0.08 × lift at dawn, as design chose in option (b) on 29 Nov. It also adjusts the grass colours by hour, updates the story file, and adds frames and `docs/anh/po-212/`.
 
@@ -109,7 +128,7 @@ Folding #261 into #262 would save one QA round, but #198 and #212 are separate s
 - #280 is about the 2.5D station level labels, not the 2D layout, so it does not overlap #266. The fix #280 needs is in the `VuonTraNam-146` backup (see below).
 - One risk to check: #266 moves the 2D opening glide. With the 2.5D switch on, the 2D street is hidden, so the glide should not matter. The #172 PR notes the same pattern for camera taps.
 
-**Conflicts.** None. Conventions ok; `GardenScreen.cs` comments can be lowered by one after the merge (`--lower`).
+**Conflicts.** At `215948d9`: none. At `e0eb06eb`: `tools/conventions.baseline`, on the line `comment GardenScreen.cs` (merge base 953, `main` 951, branch 952). Take `main`'s line. The merge then passes with `ok (1198 …, 1 entries can be lowered)`, so fix 6 (`--lower`) still applies.
 
 **Backup `VuonTraNam-169` adds** design's decisions from the 29 Nov PR comment:
 - `MostPastEdge = 100` (clusters reach at most 100 into locked land);
@@ -121,7 +140,7 @@ Folding #261 into #262 would save one QA round, but #198 and #212 are separate s
 This is useful and is the work design asked for. It also rewrote `Assets/Localization/LocalizationSettings.asset` and `Assets/VuonTra/Scenes/Garden.unity`. Those are files Unity rewrites on every batch run (CLAUDE.md) and must not be carried over.
 
 **Fixes before merge.**
-1. Create the #169 story.
+1. Merge `main`, taking `main`'s line in `tools/conventions.baseline`, and create the #169 story.
 2. Apply the backup's changes under `Assets/VuonTra/Core`, `Editor`, `Game` and `Assets/Tests`, without the `.asset`/`.unity` files.
 3. Drop the "next locked plot centred in the lower band" criterion, as design decided.
 4. Re-render the level 2/4/7 vi/en frames without the level-up card.
@@ -136,7 +155,7 @@ This is useful and is the work design asked for. It also rewrote `Assets/Localiz
 
 **Status.** Draft. Its own criterion fails: at 17:30 the lamp pools are +9.8 % brighter than at 15:00, against a target of ≥ +25 %. The gate is REJECTED on 3(a), and the art director has not signed. No story.
 
-**Conflicts.** `SceneOverlays.cs`, inherited from #261. Its own files merge cleanly.
+**Conflicts.** At `215948d9`: `SceneOverlays.cs`, inherited from #261. At `e0eb06eb`, with #261 and #262 merged: none, and conventions pass (`ok (1199)`). Its base is still `KaneNguyen03/issue-212-daylight`, a merged branch.
 
 **Backup `VuonTraNam-198` (branch `agent-270`) adds** an unshot retune toward the +25 %:
 - `LampLow` 0.25 → 0.10;
@@ -146,13 +165,13 @@ This is useful and is the work design asked for. It also rewrote `Assets/Localiz
 
 It is useful as a starting point, but it has not been rendered or graded. It also needs design's yes, because it changes the numbers in the issue.
 
-**Fixes before merge.** After #262 merges, retarget to `main`. Then: create the #270 story, ask design for the lamp values (the backup's or others), apply them, re-shoot the nine frames, run the gate, and get the art director's line.
+**Fixes before merge.** Retarget to `main` now; there is nothing left to wait for. Then: create the #270 story, ask design for the lamp values (the backup's or others), apply them, re-shoot the nine frames, run the gate, and get the art director's line.
 
 ### #265 (#172): next goal, Core only
 
 **What it does.** Adds a Core `NextGoal.Pick`, which always returns one goal in the issue's priority order. `GoalWatch` holds a reached goal for 1.5 s. Three funnel events: `goal_shown`, `goal_tapped`, `goal_done`. Has 18 tests and a 17-garden simulation. No call sites yet: the UI badge was held by the PO.
 
-**Still needed.** Yes. Nothing on `main` picks a goal. It merges cleanly and conventions pass on the merge. `AnalyticsTests` expects 51 events, and `main` has not changed `Analytics.cs` since `fb8c52be`.
+**Still needed.** Yes. Nothing on `main` picks a goal. It merges cleanly and conventions pass on the merge (at `e0eb06eb`: `ok (1199)`). `AnalyticsTests` expects 51 events, and `main` has not changed `Analytics.cs` since `fb8c52be`.
 
 **Backup `VuonTraNam-172`** sits on the PR's first commit `c4f0de96` (before its merge of `main`). It adds the held UI:
 - `GoalBadgeView`, `GardenScreen.Goal.cs`, `GoalBadgeScreenTests`;
@@ -166,6 +185,8 @@ This is the round-1 fix for the REJECTED gate (height 108, Card face), not rende
 ## The other backups
 
 ### `VuonTraNam-146` (78 files, +983/−1919): what is left for `main`
+
+Still holds at `e0eb06eb`: `Garden25D/` and `Garden25DLabelTests.cs` are unchanged since `215948d9`, and #280 is still open with no PR.
 
 This checkout is branch `agent-146` (`8507c0bd`, `4c45d4ab`, also on `origin/KaneNguyen03/issue-146-billboards`). It is **not** the line that merged: #275 merged `KaneNguyen03/issue-146` as two new commits (`e76007b0`, `ee465777`). Onto `main` the backup has 87 conflicts, and every one of its 78 files differs from `main`. Do not merge or rebase it whole.
 
@@ -187,7 +208,7 @@ A full fix for #252 (a corrupt save still sends a make-up letter, against `luu-v
 - `GiftCodeScreenTests` and `MailboxTests` adjusted;
 - the GDD `nhiem-vu-ngay-tuan-thang.md` and ADR-0009 updated to say no letter.
 
-It merges onto `main` with no conflicts and is useful. However, #252 says the owner must first choose which side is right, the GDD or the code. `docs/studio/cau-hoi-cho-chu.md` has no recorded answer (question 24 is the related "tell the player and offer the backup" question, proposal A). The backup chose the GDD's side. Next step: the coordinator asks the owner. If the answer is "no letter", #252 takes this backup as is: create a story, run Core tests and the two screen tests. If not, keep only `FreshGarden` and the tests, with the letter kept in.
+**Done.** The owner chose "no letter" on 30 Nov (comment on #252), and #284 merged it (`07d9e7e2`). #284 took `FreshGardenTests`, `MailboxTests`, `GiftCodeScreenTests` and the GDD as they were in the backup. It changed `FreshGarden.Begin` to take a `GameState`, and rewrote ADR-0009 with the IO-error path. #252 is closed, so nothing is left in this backup.
 
 ### The rest
 
@@ -202,9 +223,9 @@ It merges onto `main` with no conflicts and is useful. However, #252 says the ow
 
 All through the gate, on a `D:` worktree, outside the sandbox, with `UNITY_GATE_MAX_WAIT=1800`:
 
-- #269: `tools/test.sh AccessibilityTests`
-- #260: `tools/test.sh --changed`; `tools/test.sh MapViewScreenTests` (repeat for the 20-run criterion)
-- #261 and #262 after the merge with `main`: `tools/test.sh --changed`; `tools/shot.sh 62-quang-ngay 62-mua-ngay 62-mua-dem 62-hoang-hon-17h 62-hoang-hon 62-binh-minh 62-binh-minh-7h`, and one 2.5D rain or clear frame from #275's set
+#269, #260, #261 and #262 merged with their own evidence, so their rows are done.
+
+- #286 (#253): `tools/test.sh --changed`
 - #266: `tools/test.sh --changed`; `tools/shot.sh 169-cap-2-vi … 169-cap-7-en` (12 frames in group `early-garden`) and the `115-phut-15` vi/en frames
 - #271: `tools/test.sh --changed`; `tools/shot.sh 270-den-1200` … `270-den-0700`
 - Before each merge of a `Game`/`Editor` change: `tools/verify.sh --fast`
