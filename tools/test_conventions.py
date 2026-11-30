@@ -44,6 +44,48 @@ class Counting(unittest.TestCase):
         self.assertEqual(self.counts("var a = Mathf.Sin(1);\n", "Assets/VuonTra/Core/Probe.cs"), {})
 
 
+class SlowTests(unittest.TestCase):
+    def slow(self, text, path="Assets/Tests/EditMode/ProbeTests.cs"):
+        return conventions.count(path, text).get("slow-test-without-timeout", 0)
+
+    def test_a_slow_test_with_no_timeout_counts(self):
+        text = 'class T\n{\n    [Category("Slow")]\n    [Test]\n    public void Long() { }\n}\n'
+        self.assertEqual(self.slow(text), 1)
+
+    def test_a_timeout_in_the_same_section_or_a_separate_one_covers_it(self):
+        text = ('class T\n{\n    [Test, Category("Slow"), Timeout(3600000)]\n    public void A() { }\n\n'
+                '    [Category("Slow")]\n    [Timeout(600_000)]\n    [Test]\n    public void B() { }\n}\n')
+        self.assertEqual(self.slow(text), 0)
+
+    def test_a_timeout_under_ten_minutes_does_not_cover_it(self):
+        text = 'class T\n{\n    [Test, Category("Slow"), Timeout(300000)]\n    public void Long() { }\n}\n'
+        self.assertEqual(self.slow(text), 1)
+
+    def test_a_class_timeout_covers_its_methods_past_a_nested_class(self):
+        text = ('[Category("Slow")]\n[Timeout(600000)]\npublic partial class T\n{\n'
+                '    sealed class Run { int[] a = new int[2]; }\n\n'
+                '    [Test, Category("Slow")]\n    public void Long() { var s = "}"; }\n}\n')
+        self.assertEqual(self.slow(text), 0)
+
+    def test_a_class_timeout_does_not_reach_a_slow_test_after_the_class_ends(self):
+        text = ('[Timeout(600000)]\nclass Covered { }\n\n'
+                'class Other\n{\n    [Test, Category("Slow")]\n    public void Long() { }\n}\n')
+        self.assertEqual(self.slow(text), 1)
+
+    def test_a_slow_class_without_a_timeout_counts_once(self):
+        text = '[Category("Slow")]\npublic class T\n{\n    [Test]\n    public void Long() { }\n}\n'
+        self.assertEqual(self.slow(text), 1)
+
+    def test_other_categories_comments_and_strings_do_not_count(self):
+        text = ('class T\n{\n    [Test, Category("Graphics")]\n    public void A() { }\n\n'
+                '    // [Category("Slow")]\n    [Test]\n    public void B() { var s = "[Category(\\"Slow\\")]"; }\n}\n')
+        self.assertEqual(self.slow(text), 0)
+
+    def test_the_rule_reads_only_tests(self):
+        text = 'class T\n{\n    [Category("Slow")]\n    public void Long() { }\n}\n'
+        self.assertEqual(self.slow(text, "Assets/VuonTra/Core/Probe.cs"), 0)
+
+
 class Repository(unittest.TestCase):
     def setUp(self):
         self.root = os.path.realpath(tempfile.mkdtemp())
