@@ -18,7 +18,7 @@ On Windows, run the scripts from WSL. They use `D:\Unity\Editors\<project versio
 | `Assets/VuonTra/Content`, `Art`, `Scenes` | Seeded data assets, art, and the one scene, `Garden.unity` |
 | `Assets/Tests/EditMode` | All tests. Files with no Unity reference also run without Unity |
 | `tools` | Checks and builds: `verify.sh`, `test.sh`, `build.sh`, `conventions.py`, `ci/core-tests.sh` |
-| `docs` | Project documents, mostly Vietnamese: ADRs in `docs/architecture`, release plan in `docs/phat-hanh`, studio guide in `docs/studio` |
+| `docs` | Project documents, mostly Vietnamese: the enforced assembly layers in [docs/architecture.md](docs/architecture.md), ADRs in `docs/architecture` (index in [docs/adr](docs/adr/README.md)), release plan in `docs/phat-hanh`, studio guide in `docs/studio` |
 | `design` | Game design documents (`design/gdd`), UX specs, art bible |
 | `production` | Epics and story files (one per GitHub issue), sprint status, QA plans |
 | `.claude` | Agent skills, agents and the edit hook |

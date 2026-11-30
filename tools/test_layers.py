@@ -1,0 +1,167 @@
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPT = os.path.join(HERE, "layers.py")
+sys.path.insert(0, HERE)
+import layers
+
+
+def asmdef(name, references=(), **extra):
+    data = {"name": name, "references": list(references), "includePlatforms": [], "noEngineReferences": False}
+    data.update(extra)
+    return data
+
+
+EDITOR = {"includePlatforms": ["Editor"]}
+
+
+class Project:
+    def __init__(self):
+        self.root = tempfile.mkdtemp()
+
+    def write(self, path, content):
+        full = os.path.join(self.root, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8") as f:
+            f.write(content if isinstance(content, str) else json.dumps(content))
+
+    def problems(self):
+        return layers.check(self.root)[1]
+
+
+def healthy():
+    project = Project()
+    project.write("Assets/VuonTra/Core/VuonTra.Core.asmdef", asmdef("VuonTra.Core", noEngineReferences=True))
+    project.write("Assets/VuonTra/Game/VuonTra.Game.asmdef", asmdef("VuonTra.Game", ["VuonTra.Core", "DOTween.Modules", "UnityEngine.UI"]))
+    project.write("Assets/VuonTra/Editor/VuonTra.Editor.asmdef",
+                  asmdef("VuonTra.Editor", ["VuonTra.Core", "VuonTra.Game", "Unity.Localization.Editor"], **EDITOR))
+    project.write("Assets/Tests/EditMode/VuonTra.Core.Tests.asmdef",
+                  asmdef("VuonTra.Core.Tests", ["VuonTra.Core", "VuonTra.Game", "VuonTra.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+                         precompiledReferences=["nunit.framework.dll"], defineConstraints=["UNITY_INCLUDE_TESTS"], **EDITOR))
+    project.write("Assets/Plugins/Demigiant/DOTween.Modules.asmdef", asmdef("DOTween.Modules", ["UnityEngine.UI"]))
+    return project
+
+
+class Layers(unittest.TestCase):
+    def setUp(self):
+        self.project = healthy()
+
+    def tearDown(self):
+        shutil.rmtree(self.project.root)
+
+    def replace(self, path, data):
+        self.project.write(path, data)
+        return self.project.problems()
+
+    def test_the_layers_as_they_are_today_pass(self):
+        self.assertEqual([], self.project.problems())
+
+    def test_core_referencing_anything_fails(self):
+        for reference in ("VuonTra.Game", "UnityEngine.UI", "UnityEditor.UI"):
+            problems = self.replace("Assets/VuonTra/Core/VuonTra.Core.asmdef", asmdef("VuonTra.Core", [reference], noEngineReferences=True))
+            self.assertTrue(any("may not reference" in p for p in problems), reference)
+
+    def test_core_must_stay_free_of_the_engine(self):
+        problems = self.replace("Assets/VuonTra/Core/VuonTra.Core.asmdef", asmdef("VuonTra.Core"))
+        self.assertTrue(any("noEngineReferences" in p for p in problems))
+
+    def test_runtime_referencing_editor_or_tests_fails(self):
+        for reference in ("VuonTra.Editor", "Unity.2D.Animation.Editor", "UnityEditor.UI", "UnityEngine.TestRunner", "VuonTra.Core.Tests"):
+            problems = self.replace("Assets/VuonTra/Game/VuonTra.Game.asmdef", asmdef("VuonTra.Game", ["VuonTra.Core", reference]))
+            self.assertTrue(any("may not reference" in p for p in problems), reference)
+
+    def test_runtime_with_nunit_fails(self):
+        problems = self.replace("Assets/VuonTra/Game/VuonTra.Game.asmdef",
+                                asmdef("VuonTra.Game", ["VuonTra.Core"], precompiledReferences=["nunit.framework.dll"]))
+        self.assertTrue(any("nunit" in p for p in problems))
+
+    def test_editor_assembly_must_be_editor_only(self):
+        problems = self.replace("Assets/VuonTra/Editor/VuonTra.Editor.asmdef", asmdef("VuonTra.Editor", ["VuonTra.Game"]))
+        self.assertTrue(any("includePlatforms" in p for p in problems))
+
+    def test_editor_referencing_tests_fails(self):
+        problems = self.replace("Assets/VuonTra/Editor/VuonTra.Editor.asmdef", asmdef("VuonTra.Editor", ["VuonTra.Core.Tests"], **EDITOR))
+        self.assertTrue(any("VuonTra.Core.Tests" in p for p in problems))
+
+    def test_tests_keep_their_define_constraint(self):
+        problems = self.replace("Assets/Tests/EditMode/VuonTra.Core.Tests.asmdef", asmdef("VuonTra.Core.Tests", ["VuonTra.Core"], **EDITOR))
+        self.assertTrue(any("UNITY_INCLUDE_TESTS" in p for p in problems))
+
+    def test_vendor_referencing_first_party_fails(self):
+        problems = self.replace("Assets/Plugins/Demigiant/DOTween.Modules.asmdef", asmdef("DOTween.Modules", ["VuonTra.Game"]))
+        self.assertTrue(any("DOTween.Modules" in p and "VuonTra.Game" in p for p in problems))
+
+    def test_a_cycle_is_named(self):
+        self.project.write("Assets/VuonTra/Editor/Tools/VuonTra.Editor.Tools.asmdef", asmdef("VuonTra.Editor.Tools", ["VuonTra.Editor"], **EDITOR))
+        problems = self.replace("Assets/VuonTra/Editor/VuonTra.Editor.asmdef", asmdef("VuonTra.Editor", ["VuonTra.Editor.Tools"], **EDITOR))
+        self.assertTrue(any(p.startswith("assembly cycle:") for p in problems))
+
+    def test_an_assembly_outside_every_layer_fails(self):
+        problems = self.replace("Assets/Stray/Stray.asmdef", asmdef("Stray"))
+        self.assertTrue(any("outside every layer" in p for p in problems))
+
+    def test_an_asmref_fails(self):
+        problems = self.replace("Assets/VuonTra/Game/Extra/Extra.asmref", {"reference": "VuonTra.Core"})
+        self.assertTrue(any(".asmref" in p for p in problems))
+
+    def test_guid_references_fail(self):
+        problems = self.replace("Assets/VuonTra/Game/VuonTra.Game.asmdef", asmdef("VuonTra.Game", ["GUID:0123456789abcdef"]))
+        self.assertTrue(any("by GUID" in p for p in problems))
+
+    def test_duplicate_names_fail(self):
+        problems = self.replace("Assets/VuonTra/Game/Other/Other.asmdef", asmdef("VuonTra.Game", ["VuonTra.Core"]))
+        self.assertTrue(any("also used by" in p for p in problems))
+
+
+class EditorCode(unittest.TestCase):
+    def test_unguarded_editor_use_is_found(self):
+        self.assertEqual([1], layers.unguarded_editor_lines("using UnityEditor;\nclass A {}\n"))
+
+    def test_guarded_editor_use_passes(self):
+        text = "#if UNITY_EDITOR\nusing UnityEditor;\n#endif\nclass A { void B() {\n#if UNITY_EDITOR && DEV\nUnityEditor.EditorApplication.isPaused = true;\n#endif\n} }\n"
+        self.assertEqual([], layers.unguarded_editor_lines(text))
+
+    def test_the_else_branch_and_a_negated_guard_are_not_guarded(self):
+        text = "#if UNITY_EDITOR\nint a;\n#else\nusing UnityEditor;\n#endif\n#if !UNITY_EDITOR\nusing UnityEditor;\n#endif\n"
+        self.assertEqual([4, 7], layers.unguarded_editor_lines(text))
+
+    def test_strings_and_comments_do_not_count(self):
+        self.assertEqual([], layers.unguarded_editor_lines('string s = "UnityEditor";\nint x;\n'))
+
+    def test_runtime_file_with_editor_use_fails_the_project(self):
+        project = healthy()
+        try:
+            project.write("Assets/VuonTra/Game/Probe.cs", "using UnityEditor;\n")
+            self.assertTrue(any("Probe.cs:1" in p for p in project.problems()))
+        finally:
+            shutil.rmtree(project.root)
+
+
+class Command(unittest.TestCase):
+    def run_script(self, root):
+        return subprocess.run([sys.executable, "-I", SCRIPT, "--root", root], capture_output=True, text=True)
+
+    def test_exit_codes(self):
+        project = healthy()
+        try:
+            self.assertEqual(0, self.run_script(project.root).returncode)
+            project.write("Assets/VuonTra/Core/VuonTra.Core.asmdef", asmdef("VuonTra.Core", ["VuonTra.Game"], noEngineReferences=True))
+            result = self.run_script(project.root)
+            self.assertEqual(1, result.returncode)
+            self.assertIn("may not reference VuonTra.Game", result.stdout)
+        finally:
+            shutil.rmtree(project.root)
+
+    def test_the_repository_passes(self):
+        result = subprocess.run([sys.executable, "-I", SCRIPT], capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
