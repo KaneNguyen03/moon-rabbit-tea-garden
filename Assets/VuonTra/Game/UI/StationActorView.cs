@@ -201,7 +201,7 @@ namespace VuonTra.Game.UI
 
         public const float PlateX = 16f, PlateY = -152f, PlateW = 224f, PlateH = 58f, BarPlateH = 28f;
         public const int PadHintSize = UiKit.TextSmall;
-        const float PadW = 250f, PadTouch = 260f, PadTagMinW = 150f, PadTagMaxW = 260f, PadTagPad = 24f, PadTagX = -14f, PadTagY = 6f, PadTagLines = 0.9f, PadTagTrim = 6f;
+        const float PadW = 250f, PadTouch = 260f, PadTagMinW = 150f, PadTagPad = 24f, PadTagX = -14f, PadTagY = 6f, PadTagLines = 0.9f, PadTagTrim = 6f;
 
         public void ShowWords(bool near, Tweens tweens)
         {
@@ -248,7 +248,7 @@ namespace VuonTra.Game.UI
 
         void FitPadTag(float scale)
         {
-            float width = Mathf.Clamp(_padText.preferredWidth + PadTagPad, PadTagMinW, PadTagMaxW);
+            float width = Mathf.Clamp(_padText.preferredWidth + PadTagPad, PadTagMinW, PadW / scale);
             _padTag.sizeDelta = new Vector2(width, _padTag.sizeDelta.y);
             float height = _padText.preferredHeight;
             while (width - PadTagTrim >= PadTagMinW)

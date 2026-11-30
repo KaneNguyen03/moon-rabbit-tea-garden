@@ -299,7 +299,7 @@ namespace VuonTra.Game.UI
         /// <summary>How far either side of the teapot the opening view shows, at the usual zoom, less <see cref="ReadMargin"/>.</summary>
         const float OpeningReach = (ScreenW / 2f - ReadMargin) / ZoomDefault;
         /// <summary>A station's level plate is drawn at this size, whatever the station's own.</summary>
-        const float PlateInset = 2f, PlateScale = WorldScale, NamePlateWidth = 200f, NamePlateHeight = 50f, ActivityPlateWidth = 300f, ActivityPlateHeight = 50f, JarPlateWidth = 220f, JarPlateHeight = 88f;
+        const float TierTextWidth = 200f - 58f, PlateInset = 2f, PlateScale = WorldScale, NamePlateWidth = 200f, NamePlateHeight = 50f, ActivityPlateWidth = 300f, ActivityPlateHeight = 50f, JarPlateWidth = 220f, JarPlateHeight = 88f;
         int _sheetRun, _glideRun;
         float _sheetDragSpeed;
 
@@ -1490,7 +1490,9 @@ namespace VuonTra.Game.UI
                 var chip = UiKit.Rect("Tier", actor.Root).Place(0.5f, 0.5f, -72, 122 + 40f / StationSize(i), 200, 52);
                 chip.localScale = Vector3.one * (WorldScale / StationSize(i));
                 _tierChips.Add(chip.AddImage(catalog.Panel, Palette.Paper, true));
-                _tierLabels.Add(UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 50, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold));
+                Text tierText = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 50, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                tierText.horizontalOverflow = HorizontalWrapMode.Overflow;
+                _tierLabels.Add(tierText);
                 // The rabbit's trade, at the head of its name: gold when this is a station of that trade, grey when not.
                 var badge = UiKit.Rect("Trade", chip).Place(0f, 0.5f, 4, 0, 50, 50);
                 _tierTradeBadges.Add(badge.AddImage(catalog.Round, Palette.Lantern));
@@ -1744,9 +1746,7 @@ namespace VuonTra.Game.UI
         {
             float size = StationSize(i);
             Vector2 spot = StationSpot(i);
-            Rect plate = PlateBox(i);
-            return Rect.MinMaxRect(Mathf.Min(spot.x - 160f * size, plate.xMin), Mathf.Min(spot.y - 215f * size, plate.yMin),
-                Mathf.Max(spot.x + 178f * size, plate.xMax), Mathf.Max(spot.y + 196f * size, plate.yMax));
+            return Rect.MinMaxRect(spot.x - 160f * size, spot.y - 215f * size, spot.x + 178f * size, spot.y + 196f * size);
         }
 
         Rect PlateBox(int i)
@@ -1997,7 +1997,9 @@ namespace VuonTra.Game.UI
                     _cardWorkerArt.sprite = Runner.Catalog.RabbitArt(worker);
                     _cardWorkerArt.color = RabbitGridView.Fur(worker);
                     _cardWorkerFrame.color = Palette.Tiers[worker.Tier];
-                    _cardWorkerName.text = worker.Name;
+                    _cardWorkerName.fontSize = UiKit.Scaled(UiKit.TextBody);
+                    _cardWorkerName.FitOneLine(_cardWorkerName.rectTransform.rect.width, UiKit.TextFloor);
+                    UiKit.Shorten(_cardWorkerName, worker.Name, _cardWorkerName.rectTransform.rect.width);
                     if (_cardWorkerShown.Changes(_cardWorkerSub, worker.Id, inTrade ? 1L : 0L, Rabbits.KindOf(worker), (long)Rabbits.TradeOf(worker)))
                         _cardWorkerSub.text = L10n.Trade(Rabbits.TradeOf(worker))
                             + (inTrade ? L10n.T("rabbits.intrade", UiKit.Times(Rabbits.TradeBonus)) : "");
@@ -4484,7 +4486,7 @@ namespace VuonTra.Game.UI
                 if (!named) continue;
                 _tierChips[i].color = Palette.Tiers[worker.Tier];
                 while (_tierShown.Count <= i) _tierShown.Add(new ShownText());
-                if (_tierShown[i].Changes(_tierLabels[i], worker.Id, Rabbits.Stars(worker), worker.Name)) _tierLabels[i].text = worker.Name + L10n.LevelStars(worker);
+                if (_tierShown[i].Changes(_tierLabels[i], worker.Id, Rabbits.Stars(worker), worker.Name)) UiKit.Shorten(_tierLabels[i], worker.Name + L10n.LevelStars(worker), TierTextWidth);
                 bool inTrade = Rabbits.InTrade(defs, worker);
                 _tierTradeIcons[i].sprite = catalog.TradeIcon(Rabbits.TradeOf(worker));
                 _tierTradeBadges[i].color = inTrade ? Palette.Lantern : Palette.Mix(Palette.Ink, Palette.Paper, 0.6f);
