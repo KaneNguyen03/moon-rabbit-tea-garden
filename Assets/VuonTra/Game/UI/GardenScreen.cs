@@ -1328,6 +1328,7 @@ namespace VuonTra.Game.UI
             BuildMail(catalog);
             FirstWeek = new NewcomerView(_canvas, _hud, Runner, Tweens, OnClaimNewcomer);
             BuildWelcomeBack();
+            BuildGoal();
             BuildFair();
             BuildTrunk();
             BuildRecipeBook(catalog);
@@ -4309,6 +4310,7 @@ namespace VuonTra.Game.UI
             RefreshJarChip(s);
             RefreshLeafChip(s);
             RefreshMoonPassPill();
+            RefreshGoal(s);
             bool shopNews = Runner.GiftWaiting || Runner.VisitorUnseen; // a gift to take, or a visitor not yet looked at
             if (_shopBadge != null && _shopBadge.activeSelf != shopNews) _shopBadge.SetActive(shopNews);
             ProductTray.Refresh(s);

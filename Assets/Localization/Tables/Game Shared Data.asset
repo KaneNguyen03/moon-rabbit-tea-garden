@@ -5375,6 +5375,62 @@ MonoBehaviour:
     m_Key: pet.favourite
     m_Metadata:
       m_Items: []
+  - m_Id: 2682371160662016
+    m_Key: goal.tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633536
+    m_Key: goal.station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633537
+    m_Key: goal.segment.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633538
+    m_Key: goal.segment.rabbits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633539
+    m_Key: goal.segment.kinds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633540
+    m_Key: goal.segment.days
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633541
+    m_Key: goal.segment.carrots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633542
+    m_Key: goal.segment.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633543
+    m_Key: goal.album
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633544
+    m_Key: goal.rank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633545
+    m_Key: goal.daily
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633546
+    m_Key: goal.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633547
+    m_Key: goal.rest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371198410752
+    m_Key: goal.album.one
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

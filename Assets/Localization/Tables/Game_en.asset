@@ -5417,6 +5417,62 @@ MonoBehaviour:
     m_Localized: "\u2665 Favorite spot!"
     m_Metadata:
       m_Items: []
+  - m_Id: 2682371160662016
+    m_Localized: Guide {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633536
+    m_Localized: Open {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633537
+    m_Localized: Garden level {0} opens new land
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633538
+    m_Localized: '{0} rabbits open new land'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633539
+    m_Localized: Meet {0} kinds to open new land
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633540
+    m_Localized: New land after {0} days of play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633541
+    m_Localized: Save carrots for new land
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633542
+    m_Localized: New land is ready to open!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633543
+    m_Localized: '{0} more kinds for the {2} {1} set'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633544
+    m_Localized: '{0} to level {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633545
+    m_Localized: 'Today: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633546
+    m_Localized: Reach garden level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371181633547
+    m_Localized: Your garden is full. Rest a while
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2682371198410752
+    m_Localized: '{0} more kind for the {2} {1} set'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

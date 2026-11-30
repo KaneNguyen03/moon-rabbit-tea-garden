@@ -1029,6 +1029,19 @@ namespace VuonTra.EditorTools
             { "recipes.book.max", "Tối đa", "Top level" },
 
             { "newcomer.pill", "Tuần đầu · ngày {0}", "First week · day {0}" },
+            { "goal.tutorial", "Hướng dẫn {0}/{1}", "Guide {0}/{1}" },
+            { "goal.station", "Mở {0}", "Open {0}" },
+            { "goal.segment.level", "Lên cấp vườn {0} để mở đất mới", "Garden level {0} opens new land" },
+            { "goal.segment.rabbits", "Có {0} bé thỏ để mở đất mới", "{0} rabbits open new land" },
+            { "goal.segment.kinds", "Gặp {0} loài thỏ để mở đất mới", "Meet {0} kinds to open new land" },
+            { "goal.segment.days", "Đất mới mở sau {0} ngày chơi", "New land after {0} days of play" },
+            { "goal.segment.carrots", "Gom cà rốt để mở đất mới", "Save carrots for new land" },
+            { "goal.segment.open", "Đất mới đã sẵn sàng!", "New land is ready to open!" },
+            { "goal.album", "Còn {0} loài cho bộ {1} {2}", "{0} more kinds for the {2} {1} set" },
+            { "goal.rank", "{0} lên cấp {1}", "{0} to level {1}" },
+            { "goal.daily", "Hôm nay: {0}", "Today: {0}" },
+            { "goal.level", "Lên cấp vườn {0}", "Reach garden level {0}" },
+            { "goal.rest", "Vườn đã đủ đầy, nghỉ chút nhé", "Your garden is full. Rest a while" },
             { "newcomer.title", "Tuần đầu", "Your first week" },
             { "newcomer.sub", "Mỗi ngày mở 4 việc nhỏ · quà chưa nhận giữ tới hết ngày {0}", "Four small tasks open each day · unclaimed gifts wait until day {0} ends" },
             { "newcomer.day", "Ngày {0}", "Day {0}" },
@@ -1221,6 +1234,7 @@ namespace VuonTra.EditorTools
         public static readonly string[,] EnglishOne =
         {
             { "shop.gift.amount.one", "+{0} golden carrot" },
+            { "goal.album.one", "{0} more kind for the {2} {1} set" },
             { "fair.days.one", "Little fair · day {1}/{2} · {0} day left" },
             { "quests.tiers.total.one", "{0} tier reached in all" },
             { "quest.anh.count.one", "{0}/{1} photo" },
