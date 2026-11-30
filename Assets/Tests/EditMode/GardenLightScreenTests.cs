@@ -153,20 +153,22 @@ namespace VuonTra.Core.Tests
 
         List<Image> Named(string name) => Canvas.Find("Garden/Content").GetComponentsInChildren<Image>(true).Where(i => i.name == name).ToList();
 
-        List<float> PoolLevels()
+        List<KeyValuePair<Image, float>> LitPools()
         {
             Transform world = Canvas.Find("Garden/Content");
             var rim = world.GetComponentsInChildren<Image>(true).Where(i => i.transform.parent == world && i.name == "Rim Lantern").ToList();
-            var levels = new List<float>();
+            var lit = new List<KeyValuePair<Image, float>>();
             foreach (Image pool in Named("LanternPool"))
             {
                 Vector2 at = pool.rectTransform.anchoredPosition;
                 Image lantern = rim.FirstOrDefault(l => Vector2.Distance(l.rectTransform.anchoredPosition, at) < 1f);
                 float shown = lantern != null ? lantern.color.a : 1f;
-                if (shown > 0.01f) levels.Add(pool.color.a / (SceneOverlays.LanternPoolAlpha * shown));
+                if (shown > 0.01f) lit.Add(new KeyValuePair<Image, float>(pool, pool.color.a / (SceneOverlays.LanternPoolAlpha * shown)));
             }
-            return levels;
+            return lit;
         }
+
+        List<float> PoolLevels() => LitPools().Select(p => p.Value).ToList();
 
         [TestCase(12.0)]
         [TestCase(17.0)]
@@ -189,9 +191,27 @@ namespace VuonTra.Core.Tests
             }
             foreach (float glow in glows)
                 Assert.IsTrue(pools.Any(p => Mathf.Abs(p - glow) < 1e-3f), "a lantern's glow and its pool burn alike: " + glow);
-            if (hour == 12.0) Assert.AreEqual(0.25f, high, 1e-6f, "by day every lamp burns low but stays lit");
+            if (hour == 12.0) Assert.AreEqual((float)Daylight.LampLow, high, 1e-6f, "by day every lamp burns low but stays lit");
             if (hour == 19.0) Assert.AreEqual(1f, low, 1e-6f, "by night every lamp burns full");
             if (hour == 17.0 || hour == 6.0) Assert.Greater(glows.Concat(pools).Distinct().Count(), 1, "the lamps light one by one");
+        }
+
+        [TestCase(12.0, 0.875f)]
+        [TestCase(17.0, 0f)]
+        [TestCase(19.0, 1.1f)]
+        public void Every_Pool_Spreads_On_The_Grass_As_Its_Lamp_Brightens_Without_Growing_Brighter_Than_The_Bible_Allows(double hour, float everywhere)
+        {
+            OverlaysAt(hour, false);
+            List<KeyValuePair<Image, float>> lit = LitPools();
+            Assert.Greater(lit.Count, 0);
+            foreach (KeyValuePair<Image, float> pool in lit)
+            {
+                float spread = (float)Daylight.LampPoolScale(pool.Value);
+                Assert.AreEqual(spread, pool.Key.rectTransform.localScale.x, 1e-3f, "the pool spreads with its lamp at " + hour);
+                Assert.AreEqual(spread, pool.Key.rectTransform.localScale.y, 1e-3f, "and keeps its shape");
+                if (everywhere > 0f) Assert.AreEqual(everywhere, spread, 1e-3f);
+                Assert.LessOrEqual(pool.Value, 1f + 1e-4f, "never past the pool's own alpha");
+            }
         }
 
         [Test]
@@ -202,7 +222,7 @@ namespace VuonTra.Core.Tests
             float steady = glow.color.a;
             List<float> pools = Named("LanternPool").Select(p => p.color.a).ToList();
             Assert.Less(steady, GardenScreen.LanternGlowAlpha, "at five the lamp is not yet full");
-            Assert.Greater(steady, 0.25f * GardenScreen.LanternGlowAlpha, "but brighter than by day");
+            Assert.Greater(steady, (float)Daylight.LampLow * GardenScreen.LanternGlowAlpha, "but brighter than by day");
             screen.Advance(0.3f);
             Assert.AreEqual(steady, glow.color.a, 1e-6f, "still: no flicker");
 

@@ -38,8 +38,8 @@ namespace VuonTra.Core
             }
         }
 
-        public const double LampLow = 0.25;
-        public const double LampRiseStart = 16, LampRiseEnd = 18.5, LampFallStart = 5.5, LampFallEnd = 7.5;
+        public const double LampLow = 0.10;
+        public const double LampRiseStart = 16, LampRiseEnd = 17.5, LampFallStart = 5.5, LampFallEnd = 7.5;
         public const double LampStagger = 20d / 60d;
         const double GoldenFraction = 0.6180339887498949;
 
@@ -60,6 +60,8 @@ namespace VuonTra.Core
         }
 
         static double Smooth(double t) => t * t * (3d - 2d * t);
+
+        public static double LampPoolScale(double level) => 0.85 + 0.25 * level;
 
         public static int FirefliesAt(double hour, int all)
         {
