@@ -1744,10 +1744,25 @@ namespace VuonTra.Game.UI
         {
             float size = StationSize(i);
             Vector2 spot = StationSpot(i);
-            float plateX = spot.x + (StationActorView.PlateX + PlateNudge(spot, size) / size) * size, plateY = spot.y + (StationActorView.PlateY - 26f) * size;
+            Rect plate = PlateBox(i);
+            return Rect.MinMaxRect(Mathf.Min(spot.x - 160f * size, plate.xMin), Mathf.Min(spot.y - 215f * size, plate.yMin),
+                Mathf.Max(spot.x + 178f * size, plate.xMax), Mathf.Max(spot.y + 196f * size, plate.yMax));
+        }
+
+        Rect PlateBox(int i)
+        {
+            float size = StationSize(i);
+            Vector2 spot = StationSpot(i);
+            float x = spot.x + StationActorView.PlateX * size + PlateNudge(spot, size), y = spot.y + (StationActorView.PlateY - 26f) * size;
             float halfW = StationActorView.PlateW * PlateScale / 2f, halfH = StationActorView.PlateH * PlateScale / 2f;
-            return Rect.MinMaxRect(Mathf.Min(spot.x - 160f * size, plateX - halfW), Mathf.Min(spot.y - 215f * size, plateY - halfH),
-                Mathf.Max(spot.x + 178f * size, plateX + halfW), Mathf.Max(spot.y + 196f * size, plateY + halfH));
+            return Rect.MinMaxRect(x - halfW, y - halfH, x + halfW, y + halfH);
+        }
+
+        bool OnAPlate(Vector2 foot, int stations)
+        {
+            var tuft = new Rect(foot.x - TuftW / 2f, foot.y, TuftW, TuftH);
+            for (int i = 0; i < stations; i++) if (PlateBox(i).Overlaps(tuft)) return true;
+            return false;
         }
 
         /// <summary>The hint is for the very first moments only: it fades at the first tap or drag and never returns.</summary>
@@ -7541,6 +7556,8 @@ namespace VuonTra.Game.UI
         /// prop, and at the lawn's edge where a piece of the rim stood before it stepped back for this segment. Only rows the view
         /// can bring clear of the tab bar and the HUD at every zoom; the wood closes over the rest.
         /// </summary>
+        const float TuftW = 80f, TuftH = 50f;
+
         List<Vector2> RingGrassSpots(int segment, int stations)
         {
             var spots = new List<Vector2>();
@@ -7549,6 +7566,7 @@ namespace VuonTra.Game.UI
             void Add(Vector2 at)
             {
                 if (aside ? Mathf.Abs(at.y - Heart.y) > StripHalfH - RingGrassBand : at.y < RingGrassBand || at.y > WorldH - RingGrassBand) return;
+                if (OnAPlate(at, stations)) return;
                 foreach (Vector2 other in spots) if (Vector2.Distance(other, at) < 60f) return;
                 spots.Add(at);
             }
@@ -7813,7 +7831,7 @@ namespace VuonTra.Game.UI
             for (int n = 0; n < spots.Count; n++)
             {
                 Vector2 at = spots[n];
-                var tuft = UiKit.Rect("Tuft " + n, ring).Place(0f, 0f, at.x, at.y, 80f, 50f);
+                var tuft = UiKit.Rect("Tuft " + n, ring).Place(0f, 0f, at.x, at.y, TuftW, TuftH);
                 tuft.pivot = new Vector2(0.5f, 0f);
                 float seed = at.x * 0.13f + at.y * 0.077f + segment;
                 for (int k = 0; k < 5; k++)
