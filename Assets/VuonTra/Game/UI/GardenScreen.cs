@@ -2461,7 +2461,9 @@ namespace VuonTra.Game.UI
 
         /// <summary>Moonlight and darkened corners over the garden, under the HUD.</summary>
         /// <summary>The hour of the day the garden is lit for. Tests and previews set their own.</summary>
-        public System.Func<double> ClockHours = () => System.DateTime.Now.TimeOfDay.TotalHours;
+        public System.Func<double> ClockHours { get => _clockHours ??= GameHours; set => _clockHours = value; }
+        System.Func<double> _clockHours;
+        double GameHours() => Runner.WallClock().TimeOfDay.TotalHours;
         Image _daylight;
         /// <summary>The light round the edges of the screen while a speed burst runs, and how far it has come up.</summary>
         GameObject _boostEdge;
