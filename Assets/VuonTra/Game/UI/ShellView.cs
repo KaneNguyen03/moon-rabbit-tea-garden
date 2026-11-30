@@ -25,7 +25,7 @@ namespace VuonTra.Game.UI
         readonly CanvasGroup _titleGroup, _pauseGroup;
         readonly RectTransform _pauseCard;
         RectTransform _pauseRows;
-        public const float PauseRowsTop = 290f, PauseRowsFoot = 500f, PausePitch = 148f;
+        public const float PauseHeight = 1720f, PauseMargin = 40f, PauseRowsTop = 326f, PausePitch = 148f, PauseRowsFoot = PauseHeight - PauseRowsTop - 6f * PausePitch;
         public const int PauseRowCount = 9;
 
         static float PauseRow(int index) => -(PausePitch / 2f + index * PausePitch);
@@ -76,7 +76,7 @@ namespace VuonTra.Game.UI
             _pauseGroup = _pause.AddComponent<CanvasGroup>();
             pause.AddImage(null, Palette.Scrim).raycastTarget = true;
 
-            _pauseCard = UiKit.Rect("Card", pause).Place(0.5f, 0.5f, 0, 0, 820, 1720);
+            _pauseCard = UiKit.Rect("Card", pause).Place(0.5f, 0.5f, 0, 0, 820, PauseHeight);
             UiKit.Rect("Lip", _pauseCard).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _pauseCard).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true);
             UiKit.Rect("Heading", _pauseCard).Place(0.5f, 1f, 0, -100, 440, 88)
@@ -103,7 +103,7 @@ namespace VuonTra.Game.UI
             _mailBadge = mailBadge.gameObject;
             RefreshMail();
 
-            var profile = UiKit.Rect("Profile", _pauseCard).Place(0.5f, 1f, 0, -218, 700, UiKit.MinTouch);
+            var profile = UiKit.Rect("Profile", _pauseCard).Place(0.5f, 1f, 0, -248, 700, UiKit.MinTouch);
             Image profilePlate = profile.AddImage(catalog.Panel, Palette.Track, true);
             profilePlate.raycastTarget = true;
             var profileButton = profile.gameObject.AddComponent<Button>();
@@ -332,6 +332,8 @@ namespace VuonTra.Game.UI
             _resetLabel.color = Palette.InkSoft;
             ShowNewMoon();
             RefreshMail();
+            float room = ((RectTransform)_pause.transform).rect.height - 2f * PauseMargin;
+            _pauseCard.sizeDelta = new Vector2(_pauseCard.sizeDelta.x, room > 0f ? Mathf.Min(PauseHeight, room) : PauseHeight);
             _pause.SetActive(true);
             _pauseGroup.alpha = 0f;
             _pauseGroup.blocksRaycasts = true;

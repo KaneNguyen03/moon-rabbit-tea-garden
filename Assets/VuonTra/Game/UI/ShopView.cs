@@ -100,7 +100,7 @@ namespace VuonTra.Game.UI
             var giftButton = UiKit.Rect("Gift", today_).Place(1f, 1f, -170, -66, ShopButtonWidth, 110);
             _gift = UiKit.Chunky(giftButton, catalog.Panel, () => { Sfx.Blip(); onGift(); });
             _giftLabel = UiKit.Rect("Text", _gift.FaceRect).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _giftLabel.resizeTextForBestFit = true;
+            _giftLabel.FitBetween(UiKit.TextFloor, UiKit.TextBody);
             _giftLabel.resizeTextMinSize = UiKit.TextFloor;
             _giftLabel.resizeTextMaxSize = UiKit.TextBody;
             BuildDays(UiKit.Rect("Days", today_).Band(0, 0, 10, DayTileHeight + 8f), catalog);

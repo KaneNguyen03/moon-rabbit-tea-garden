@@ -48,7 +48,7 @@ namespace VuonTra.Game.UI
             icon.AddImage(catalog.Panel, Palette.Mix(data.Accent, Palette.Paper, 0.62f), true);
             UiKit.Rect("Prop", icon).Stretch(0, 0, 1, 1, 12, 12, 12, 12).AddImage(data.Prop, Color.white).preserveAspect = true;
 
-            const float left = 212f, right = 330f;
+            const float left = 212f, right = 330f, FeedsAfterWords = 224f;
             Text name = UiKit.Rect("Name", Root).Stretch(0, 0.68f, 1, 1, left, 0, 480, 6)
                 .AddText(L10n.Station(data.Id), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
 
@@ -64,7 +64,7 @@ namespace VuonTra.Game.UI
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             if (data.Kind == StationKind.Ingredient)
             {
-                var feeds = UiKit.Rect("Feeds", Root).Stretch(0, 0.26f, 1, 0.46f, left + 150f, 0, right, 0);
+                var feeds = UiKit.Rect("Feeds", Root).Stretch(0, 0.26f, 1, 0.46f, left + FeedsAfterWords, 0, right, 0);
                 _feeds = feeds.gameObject;
                 int n = 0;
                 foreach (StationData fed in data.Boosts)
