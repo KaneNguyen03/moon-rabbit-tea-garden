@@ -30,7 +30,7 @@ stories:
     name: "Lớp sáng ban ngày không làm vườn 2D trắng đục"
     file: "production/epics/do-hoa-va-giao-dien/story-212-lop-sang-ban-ngay.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: "cần Unity cho tools/shot.sh và test màn hình; light mode"
