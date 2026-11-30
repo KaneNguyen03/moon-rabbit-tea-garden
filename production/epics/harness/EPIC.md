@@ -24,7 +24,7 @@ Không có ADR; luật máy là `tools/conventions.py` + baseline, luật Unity 
 | [story-213](story-213-project-yaml-pc.md) | #213 | `project.yaml` chạy được trên Mac và PC | Config/Data | In Review |
 | [story-204](story-204-worktree-am.md) | #204 | Worktree có Library ấm, dọn worktree đã xong | Logic | In Review |
 | [story-206](story-206-lich-su-gate.md) | #206 | Lịch sử chờ và giữ gate Unity | Logic | In Review |
-| [story-253](story-253-dong-ho-thay-duoc.md) | #253 | Mọi lần đọc giờ trong Game đi qua đồng hồ thay được | Integration | Ready |
+| [story-253](story-253-dong-ho-thay-duoc.md) | #253 | Mọi lần đọc giờ trong Game đi qua đồng hồ thay được | Integration | In Progress |
 
 ## Definition of Done
 

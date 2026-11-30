@@ -66,7 +66,7 @@ stories:
     name: "Mọi lần đọc giờ trong Game đi qua đồng hồ thay được"
     file: "production/epics/harness/story-253-dong-ho-thay-duoc.md"
     priority: should-have
-    status: ready-for-dev
+    status: in-progress
     owner: "builder, coordinator cho phép viết story ở commit đầu"
     estimate_days: 0.5
     blocker: "AC-2 cần 20 lượt Unity qua gate"

@@ -43,6 +43,25 @@ class Counting(unittest.TestCase):
     def test_game_only_rules_skip_core(self):
         self.assertEqual(self.counts("var a = Mathf.Sin(1);\n", "Assets/VuonTra/Core/Probe.cs"), {})
 
+    def test_reading_the_device_clock_in_game_or_core_counts(self):
+        text = "var a = DateTime.Now; var b = System.DateTimeOffset.UtcNow; var c = DateTime . Today; var d = DateTimeOffset.Now;\n"
+        self.assertEqual(self.counts(text).get("wall-clock"), 4)
+        self.assertEqual(self.counts(text, "Assets/VuonTra/Core/Probe.cs").get("wall-clock"), 4)
+
+    def test_the_wall_clock_seam_and_other_dates_do_not_count(self):
+        text = 'var a = runner.WallClock(); var b = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero); var s = "DateTime.Now"; var n = DateTime.NowAndThen;\n'
+        self.assertEqual(self.counts(text), {})
+
+    def test_only_the_device_clock_file_may_read_the_device_clock(self):
+        text = "public static DateTimeOffset Now() => DateTimeOffset.Now;\n"
+        self.assertEqual(self.counts(text, "Assets/VuonTra/Game/DeviceClock.cs"), {})
+        self.assertEqual(self.counts(text, "Assets/VuonTra/Game/UI/DeviceClock.cs").get("wall-clock"), 1)
+
+    def test_the_wall_clock_rule_leaves_tests_and_editor_tools_alone(self):
+        text = "long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();\n"
+        self.assertEqual(self.counts(text, "Assets/VuonTra/Editor/Probe.cs"), {})
+        self.assertEqual(self.counts(text, "Assets/Tests/EditMode/Probe.cs"), {})
+
 
 class SlowTests(unittest.TestCase):
     def slow(self, text, path="Assets/Tests/EditMode/ProbeTests.cs"):

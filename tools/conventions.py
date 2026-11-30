@@ -9,6 +9,7 @@ import sys
 ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 BASELINE = "tools/conventions.baseline"
 SCANNED = ("Assets/VuonTra/*.cs", "Assets/Tests/*.cs")
+WALL_CLOCK = r"\bDateTime(Offset)?\s*\.\s*(Now|UtcNow|Today)\b"
 
 RULES = [
     ("procedural-animation", "Assets/VuonTra/Game/*.cs",
@@ -20,15 +21,19 @@ RULES = [
     ("workaround", "Assets/*.cs",
      r"yield\s+return\s+null\b|WaitForEndOfFrame|(?<![.?\w])Invoke\(\s*(\"|nameof)|\bInvokeRepeating\b|\bSendMessage\(|DelayedCall\(\s*0(\.0*)?f?\s*,"
      r"|\bcatch\s*(\([^)]*\))?\s*\{\s*\}|#pragma\s+warning\s+disable|\bSuppressMessage\b"),
+    ("wall-clock", "Assets/VuonTra/Game/*.cs", WALL_CLOCK),
+    ("wall-clock", "Assets/VuonTra/Core/*.cs", WALL_CLOCK),
 ]
 
 SLOW_SCOPE = "Assets/Tests/*.cs"
 SLOW_TIMEOUT_MS = 600000
 MODIFIERS = r"(?:(?:public|internal|private|protected|sealed|static|partial|abstract|unsafe|new)\s+)*"
+EXEMPT = {("wall-clock", "Assets/VuonTra/Game/DeviceClock.cs")}
 
 HINT = ("Fix the cause instead of working around it: remove the comment, drive motion from an Animator or DOTween, "
         "wire references through [SerializeField] or events, replace the deferred or swallowed call with the real "
-        f"ordering, and give every [Category(\"Slow\")] test a [Timeout({SLOW_TIMEOUT_MS})] or longer on the test or "
+        "ordering, read the time through GameRunner.WallClock or another replaceable clock instead of DateTime.Now, "
+        f"and give every [Category(\"Slow\")] test a [Timeout({SLOW_TIMEOUT_MS})] or longer on the test or "
         "its class in the same file, since NUnit stops it at 180 s otherwise. The baseline only goes down (tools/conventions.py --lower); raising it needs the owner's review.")
 
 
@@ -178,7 +183,7 @@ def count(path, text):
     if comments:
         counts["comment"] = comments
     for rule, scope, pattern in RULES:
-        if fnmatch.fnmatchcase(path, scope):
+        if fnmatch.fnmatchcase(path, scope) and (rule, path) not in EXEMPT:
             hits = len(re.findall(pattern, code))
             if hits:
                 counts[rule] = hits
