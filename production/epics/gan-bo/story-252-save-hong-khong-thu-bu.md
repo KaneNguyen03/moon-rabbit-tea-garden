@@ -2,14 +2,14 @@
 
 > **GitHub**: KaneNguyen03/moon-rabbit-tea-garden#252
 > **Epic**: Gắn bó và gameplay
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (0,5 ngày)
 > **Manifest Version**: none — `docs/architecture/control-manifest.md` chưa có
 > **Last Updated**: 2026-11-30
 
-Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Tạo theo các bước của `/create-stories` (làm tay) ngày 30/11 khi #252 vào sprint 2. Epic: hộp thư (`Mailbox`) thuộc GDD `nhiem-vu-ngay-tuan-thang.md` của epic này; lưu vườn là hệ thống Foundation không có epic riêng (`production/epics/index.md`).
+Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Tạo theo các bước của `/create-stories` (làm tay) ngày 30/11 khi #252 vào sprint 2. PR: PR #284. Epic: hộp thư (`Mailbox`) thuộc GDD `nhiem-vu-ngay-tuan-thang.md` của epic này; lưu vườn là hệ thống Foundation không có epic riêng (`production/epics/index.md`).
 
 ## Context
 
@@ -33,10 +33,10 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 
 *Từ thân issue #252 và quyết định của chủ dự án ngày 30/11/2026 (comment trên issue): save hỏng không gửi thư đền bù.*
 
-- [ ] Save hỏng do nội dung (`Decode` → `Corrupt`): vườn mới như khi chưa có save, có thỏ đầu tiên, hộp thư trống, `save.bad.json` được giữ
-- [ ] Lỗi IO khi đọc (`save.json` có mà không đọc được): vườn mới, hộp thư trống, phiên chỉ đọc (không ghi), `save.json` cũ còn nguyên
-- [ ] Save tốt vẫn giữ thư của nó, kể cả thư `MakeUp` có sẵn; save từ bản mới hơn vẫn bị từ chối và chỉ đọc
-- [ ] GDD `luu-vuon.md`, `nhiem-vu-ngay-tuan-thang.md` và ADR-0009 khớp code trong cùng PR
+- [x] Save hỏng do nội dung (`Decode` → `Corrupt`): vườn mới như khi chưa có save, có thỏ đầu tiên, hộp thư trống, `save.bad.json` được giữ
+- [x] Lỗi IO khi đọc (`save.json` có mà không đọc được): vườn mới, hộp thư trống, phiên chỉ đọc (không ghi), `save.json` cũ còn nguyên
+- [x] Save tốt vẫn giữ thư của nó, kể cả thư `MakeUp` có sẵn; save từ bản mới hơn vẫn bị từ chối và chỉ đọc
+- [x] GDD `luu-vuon.md`, `nhiem-vu-ngay-tuan-thang.md` và ADR-0009 khớp code trong cùng PR
 
 ---
 
@@ -90,7 +90,7 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 **Required evidence**:
 - Logic: `FreshGardenTests` (Core, chạy không cần Unity), `SaveStoreTests` và `GiftCodeScreenTests` (Unity EditMode)
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: FreshGardenTests, SaveStoreTests (+4), GiftCodeScreenTests; Unity 63/63 tại `c0ab8ce6` (PR #284)
 
 ---
 
