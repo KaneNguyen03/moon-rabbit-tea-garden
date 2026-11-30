@@ -115,8 +115,12 @@ namespace VuonTra.Game.UI
 
         public static void Touchable(RectTransform rt, float width, float height, float least = MinTouch)
         {
-            if (rt.Find("Hit") != null) return;
             float dx = Mathf.Max(0f, (least - width) / 2f), dy = Mathf.Max(0f, (least - height) / 2f);
+            if (rt.Find("Hit") is RectTransform made)
+            {
+                made.Stretch(0, 0, 1, 1, Mathf.Min(-dx, made.offsetMin.x), Mathf.Min(-dy, made.offsetMin.y), Mathf.Min(-dx, -made.offsetMax.x), Mathf.Min(-dy, -made.offsetMax.y));
+                return;
+            }
             if (dx <= 0f && dy <= 0f) return;
             Image hit = Rect("Hit", rt).Stretch(0, 0, 1, 1, -dx, -dy, -dx, -dy).AddImage(null, new Color(0, 0, 0, 0));
             hit.raycastTarget = true;

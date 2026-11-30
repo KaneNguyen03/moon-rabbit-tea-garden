@@ -12,6 +12,8 @@ namespace VuonTra.Core.Tests
 {
     public class LayoutModeTests
     {
+        const float ReferenceBar = 1040f;
+
         GameObject root;
         GameRunner runner;
         GardenScreen screen;
@@ -121,7 +123,7 @@ namespace VuonTra.Core.Tests
             var button = (RectTransform)bar.Find("Layout");
             var stations = (RectTransform)bar.Find("Open Trạm");
             Assert.IsNotNull(button.GetComponent<Button>());
-            Assert.GreaterOrEqual(button.rect.width, UiKit.MinTouch);
+            Assert.GreaterOrEqual(button.rect.width * ReferenceBar / bar.rect.width, UiKit.MinTouch, "wide enough to press on the 1080-wide reference canvas");
             Assert.GreaterOrEqual(button.rect.height, UiKit.MinTouch);
             Assert.Less(button.anchorMax.x, stations.anchorMin.x + 0.001f, "it stands just left of the stations tab");
             Assert.AreEqual(L10n.T("layout.button"), button.Find("Label").GetComponent<Text>().text);
@@ -470,7 +472,8 @@ namespace VuonTra.Core.Tests
             Canvas.ForceUpdateCanvases();
             var wrong = new List<string>();
             var button = (RectTransform)root.transform.Find("Canvas/TabBar/Layout");
-            Assert.GreaterOrEqual(Mathf.Min(button.rect.width, button.rect.height), UiKit.MinTouch);
+            Assert.GreaterOrEqual(button.rect.width * ReferenceBar / ((RectTransform)button.parent).rect.width, UiKit.MinTouch, "wide enough to press on the 1080-wide reference canvas");
+            Assert.GreaterOrEqual(button.rect.height, UiKit.MinTouch);
             Check(wrong, "Canvas/TabBar/Layout/Label");
             screen.EnterLayoutMode();
             Canvas.ForceUpdateCanvases();

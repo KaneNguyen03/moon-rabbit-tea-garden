@@ -174,9 +174,8 @@ namespace VuonTra.Core.Tests
                     s.PassPoints = 30 * MonthPass.PointsPerTier;
                     MonthPass.Buy(s, Tuesday);
                     screen.Refresh();
-                    Press(Pass + "Next");
-                    Press(Pass + "Next");
-                    Press(Pass + "Premium/Tier 10");
+                    for (int page = 0; page < MonthPassView.Pages - 1; page++) Press(Pass + "Next");
+                    Press(Pass + "Premium/Tier " + MonthPassView.PerPage);
                     Assert.IsTrue(screen.KindChooser.IsOpen);
                     Watch();
                     screen.KindChooser.Pick(0);

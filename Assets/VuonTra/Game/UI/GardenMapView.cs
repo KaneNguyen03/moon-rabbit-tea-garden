@@ -117,9 +117,7 @@ namespace VuonTra.Game.UI
 
         static void Reach(RectTransform button, float width, float height)
         {
-            float dx = Mathf.Max(0f, (WideTouch - width) / 2f), dy = Mathf.Max(0f, (WideTouch - height) / 2f);
-            Image hit = UiKit.Rect("Hit", button).Stretch(0, 0, 1, 1, -dx, -dy, -dx, -dy).AddImage(null, new Color(0, 0, 0, 0));
-            hit.raycastTarget = true;
+            UiKit.Touchable(button, width, height, WideTouch);
         }
 
         void OnTap(BaseEventData data)

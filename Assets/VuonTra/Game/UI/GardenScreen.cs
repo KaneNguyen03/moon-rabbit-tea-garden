@@ -3929,7 +3929,7 @@ namespace VuonTra.Game.UI
             const float Pad = 8f, Gap = 6f;
             int[] modes = { Simulation.BuyOne, Simulation.BuyTen, Simulation.BuyToMilestone, Simulation.BuyMax };
             string[] labels = { "×1", "×10", L10n.T("mode.milestone"), L10n.T("mode.max") };
-            float[] widths = { 96f, 112f, 150f, 140f };
+            float[] widths = { 88f, 100f, 140f, 124f };
             for (int i = 0; i < widths.Length; i++) widths[i] *= UiKit.TextScale; // large text: wider pills, never a second line
             float width = Pad * 2f + Gap * (modes.Length - 1);
             foreach (float w in widths) width += w;
@@ -4722,6 +4722,7 @@ namespace VuonTra.Game.UI
 
             // The way home: a paper pill at the bottom right, just over the tray, with the teapot and the words for where it goes (#16).
             var home = UiKit.Rect("Home", _canvas).Place(1f, 0f, -(ReadMargin + HomeW / 2f), bottom - 20f + HomeH / 2f, HomeW, HomeH);
+            UiKit.Touchable(home, HomeW, HomeH);
             home.AddShadow(14f, 10f, 0.3f);
             Image homeBack = home.AddImage(catalog.Panel, Palette.Paper, true);
             homeBack.raycastTarget = true;
@@ -4795,7 +4796,7 @@ namespace VuonTra.Game.UI
         }
 
         /// <summary>The home button's size: wide enough for its teapot and "Về tiệm trà" or "Back to the tea shop" on two lines.</summary>
-        const float HomeW = 270f, HomeH = UiKit.MinTouch;
+        const float HomeW = 270f, HomeH = 92f;
 
         /// <summary>Where the home button looks: the tea shop above the teapot, the middle of the strip.</summary>
         public Vector2 HomeSpot => Heart + new Vector2(0f, 120f);
@@ -6703,13 +6704,14 @@ namespace VuonTra.Game.UI
         /// <summary>Where the line stands from the rabbit's head: straight over it, unless that covers a plate (#16).</summary>
         Vector2 _chatShift;
         /// <summary>The line's paper, as <see cref="BuildChatLine"/> makes it; it stands on its foot.</summary>
-        static readonly Vector2 ChatSize = new Vector2(560f, 84f);
+        static readonly Vector2 ChatSize = new Vector2(620f, 104f);
         /// <summary>The places a line tries from the rabbit's head: over it, a little higher, then to either side, then higher still.</summary>
         static readonly Vector2[] ChatShifts =
         {
             new Vector2(0f, 0f), new Vector2(0f, 60f), new Vector2(-150f, 0f), new Vector2(150f, 0f), new Vector2(0f, 120f),
             new Vector2(-150f, 60f), new Vector2(150f, 60f), new Vector2(-240f, 0f), new Vector2(240f, 0f),
             new Vector2(-240f, 90f), new Vector2(240f, 90f), new Vector2(0f, 180f),
+            new Vector2(-240f, 180f), new Vector2(240f, 180f), new Vector2(0f, 240f),
         };
         /// <summary>
         /// The plates of the garden a line must not cover (#16): every station's level plate, the mortar's "Giã bánh", the
@@ -6778,7 +6780,7 @@ namespace VuonTra.Game.UI
         /// <summary>A paper bubble like the bond line's, standing on the garden; it never takes a touch.</summary>
         void BuildChatLine()
         {
-            _chatLine = UiKit.Rect("ChatLine", _street).Place(0f, 0f, 0, 0, ChatSize.x, ChatSize.y);
+            _chatLine = ReadsAtDefaultZoom(UiKit.Rect("ChatLine", _street).Place(0f, 0f, 0, 0, ChatSize.x / WorldScale, ChatSize.y / WorldScale));
             _chatLine.pivot = new Vector2(0.5f, 0f);
             _chatLine.AddShadow(10f, 6f, 0.25f);
             _chatLine.AddImage(Runner.Catalog.Panel, Palette.Paper, true).raycastTarget = false;
@@ -7520,7 +7522,7 @@ namespace VuonTra.Game.UI
         readonly List<CanvasGroup> _ringGrass = new List<CanvasGroup>();
         /// <summary>The lawn's open segments as last drawn, and the plots the sign was last placed for.</summary>
         int _ringShown = -1, _signPlots = -1;
-        const float ForestSignW = 230f, ForestSignH = 104f, ForestPostH = 80f;
+        const float ForestSignW = 230f, ForestSignH = 104f, ForestPostH = 80f, SignW = ForestSignW * WorldScale, SignTall = (ForestSignH + ForestPostH) * WorldScale;
         /// <summary>The sign's middle stands this far in from the garden's side, on the edge line where the wood begins, so all of its board is in view.</summary>
         const float ForestSignOut = 50f;
         const float SignInk = 4f;
@@ -7597,19 +7599,19 @@ namespace VuonTra.Game.UI
             // Just inside the lawn's end, so the whole board is in view when the garden looks at that end.
             GardenSide side = GardenGrid.SideOf(segments + 1);
             if (side == GardenSide.Up || side == GardenSide.Down) return BandSignSpot(Heart.x, segments, side);
-            float x = LawnEdgeX(segments, side) - (side == GardenSide.Left ? -1f : 1f) * (ForestSignW / 2f + 10f);
+            float x = LawnEdgeX(segments, side) - (side == GardenSide.Left ? -1f : 1f) * (SignW / 2f + 10f);
             // Whole in the opening view when it stands in it, and short of the trees at the garden's ends (#16).
-            float teapot = StationSpot(0).x, reach = OpeningReach - ForestSignW / 2f;
+            float teapot = StationSpot(0).x, reach = OpeningReach - SignW / 2f;
             if (Mathf.Abs(x - teapot) < OpeningReach) x = Mathf.Clamp(x, teapot - reach, teapot + reach);
-            x = Mathf.Clamp(x, WorldW - ReadableRight + ForestSignW / 2f, ReadableRight - ForestSignW / 2f);
+            x = Mathf.Clamp(x, WorldW - ReadableRight + SignW / 2f, ReadableRight - SignW / 2f);
             var plates = new List<Rect>();
             foreach (RectTransform rt in _street.GetComponentsInChildren<RectTransform>(true))
                 if (rt.name == "Level" || rt.name == "Plate") plates.Add(StreetRect(rt));
-            float low = RingGrassBand, high = WorldH - RingGrassBand - ForestSignH - ForestPostH, start = Mathf.Clamp(plot.y - 150f, low, high);
+            float low = RingGrassBand, high = WorldH - RingGrassBand - SignTall, start = Mathf.Clamp(plot.y - 150f, low, high);
             for (int n = 0; n < 60; n++)
             {
                 float y = Mathf.Clamp(start + (n % 2 == 0 ? -1f : 1f) * ((n + 1) / 2) * 30f, low, high);
-                var sign = new Rect(x - ForestSignW / 2f - 8f, y - 8f, ForestSignW + 16f, ForestSignH + ForestPostH + 16f);
+                var sign = new Rect(x - SignW / 2f - 8f, y - 8f, SignW + 16f, SignTall + 16f);
                 bool clear = true;
                 foreach (Rect plate in plates) if (plate.Overlaps(sign)) { clear = false; break; }
                 if (clear) return new Vector2(x, y);
@@ -7620,17 +7622,17 @@ namespace VuonTra.Game.UI
         /// <summary>The x of the open lawn's edge on one side with this many segments open: half a tile past the last tile of its rows.</summary>
         Vector2 BandSignSpot(float near, int segments, GardenSide side)
         {
-            float edge = LawnEdgeY(segments, side), tall = ForestSignH + ForestPostH;
+            float edge = LawnEdgeY(segments, side), tall = SignTall;
             float y = side == GardenSide.Up ? edge - tall - 40f : edge + 40f;
             Vector2 span = SegmentSpan(segments + 1);
-            float low = span.x + 200f + ForestSignW / 2f, high = span.y - 200f - ForestSignW / 2f, start = Mathf.Clamp(near, low, high);
+            float low = span.x + 200f + SignW / 2f, high = span.y - 200f - SignW / 2f, start = Mathf.Clamp(near, low, high);
             var plates = new List<Rect>();
             foreach (RectTransform rt in _street.GetComponentsInChildren<RectTransform>(true))
                 if (rt.name == "Level" || rt.name == "Plate") plates.Add(StreetRect(rt));
             for (int n = 0; n < 80; n++)
             {
                 float x = Mathf.Clamp(start + (n % 2 == 0 ? -1f : 1f) * ((n + 1) / 2) * 30f, low, high);
-                var sign = new Rect(x - ForestSignW / 2f - 160f, y - 60f, ForestSignW + 320f, tall + 120f);
+                var sign = new Rect(x - SignW / 2f - 160f, y - 60f, SignW + 320f, tall + 120f);
                 bool clear = true;
                 foreach (Rect plate in plates) if (plate.Overlaps(sign)) { clear = false; break; }
                 if (clear) return new Vector2(x, y);
@@ -7657,7 +7659,7 @@ namespace VuonTra.Game.UI
 
             // On the ground, where it can be read (it does not drift with the far wood); brought to the front when it shows, so nothing covers it.
             Transform parent = _street;
-            _forestSign = UiKit.Rect("Forest Sign", parent).Place(0f, 0f, 0f, 0f, ForestSignW, ForestSignH + ForestPostH);
+            _forestSign = ReadsAtDefaultZoom(UiKit.Rect("Forest Sign", parent).Place(0f, 0f, 0f, 0f, ForestSignW, ForestSignH + ForestPostH));
             _forestSign.pivot = new Vector2(0.5f, 0f);
             UiKit.Rect("Shadow", _forestSign).Place(0.5f, 0f, 4f, 6f, 120f, 34f)
                 .AddImage(catalog.Glow, Palette.Alpha(Palette.Night, 0.35f)).raycastTarget = false;
@@ -7667,8 +7669,9 @@ namespace VuonTra.Game.UI
                 .AddImage(catalog.Panel, Palette.Mix(Palette.Carrot, Palette.Ink, 0.55f), true).raycastTarget = false;
             UiKit.Rect("Board Ink", _forestSign).Place(0.5f, 1f, 0f, -ForestSignH / 2f, ForestSignW + 2f * SignInk, ForestSignH + 2f * SignInk)
                 .AddImage(catalog.Panel, Palette.Alpha(Palette.Ink, 0.85f), true).raycastTarget = false;
-            var board = ReadsAtDefaultZoom(UiKit.Rect("Board", _forestSign).Place(0.5f, 1f, 0f, -ForestSignH / 2f, ForestSignW, ForestSignH));
+            var board = UiKit.Rect("Board", _forestSign).Place(0.5f, 1f, 0f, -ForestSignH / 2f, ForestSignW, ForestSignH);
             _forestSignButton = UiKit.Chunky(board, catalog.Panel, OnForestSign);
+            UiKit.Touchable(board, ForestSignW, ForestSignH, UiKit.MinTouch + 4f);
             _forestSignText = UiKit.Rect("Text", _forestSignButton.FaceRect).Stretch(0, 0, 1, 1, 14, 6, 14, 6)
                 .AddText(L10n.T("garden.expand"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _forestSignText.resizeTextForBestFit = true;
@@ -8070,7 +8073,7 @@ namespace VuonTra.Game.UI
             _layoutStoreCount = UiKit.Rect("Count", _layoutStore).Stretch(0, 0, 1, 0.46f, 116, 12, 14, 0)
                 .AddText(L10n.T("layout.store.count", 0), UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft);
             BestFit(_layoutStoreCount, 18, UiKit.TextSmall);
-            var done = UiKit.Rect("Done", bar).Place(1f, 0.5f, -150, 9, 260, 112);
+            var done = UiKit.Rect("Done", bar).Place(1f, 0.5f, -150, 9, 260, UiKit.MinTouch);
             ChunkyButton doneButton = UiKit.Chunky(done, catalog.Panel, () => { Sfx.Click(); ExitLayoutMode(); });
             Text doneText = UiKit.Rect("Text", doneButton.FaceRect).Stretch(0, 0, 1, 1, 12, 0, 12, 0)
                 .AddText(L10n.T("layout.done"), UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);

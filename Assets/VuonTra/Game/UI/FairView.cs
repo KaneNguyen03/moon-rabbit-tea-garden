@@ -160,7 +160,7 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Rim", rt).Stretch(0, 0, 1, 1).AddImage(_catalog.Round, Palette.Mix(Palette.Ink, Palette.Paper, 0.25f));
             var coin = new Coin { Disc = UiKit.Rect("Disc", rt).Stretch(0, 0, 1, 1, 3, 3, 3, 3).AddImage(_catalog.Round, Palette.Lantern) };
             UiKit.Rect("Shine", rt).Stretch(0.18f, 0.5f, 0.62f, 0.86f).AddImage(_catalog.Round, Palette.Alpha(Color.white, 0.35f));
-            coin.Letter = UiKit.Rect("Letter", rt).Stretch(0, 0, 1, 1).AddText("", Mathf.RoundToInt(size * 0.55f), Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            coin.Letter = UiKit.Rect("Letter", rt).Stretch(0, 0, 1, 1, -6, -6, -6, -6).AddText("", Mathf.RoundToInt(size * 0.55f), Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _coins.Add(coin);
             return rt;
         }

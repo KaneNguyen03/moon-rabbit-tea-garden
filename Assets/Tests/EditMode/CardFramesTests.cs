@@ -284,8 +284,12 @@ namespace VuonTra.Core.Tests
             screen.Refresh();
             int cal = MonthPass.CalendarMonth(MonthPass.MonthOf(runner.TodayNumber));
             Image swatch = null;
-            foreach (Image image in At("Canvas/Sheet/Panel/Quests/Content/MonthPassRow").GetComponentsInChildren<Image>(true))
-                if (image.name == "Icon" && image.sprite == LanternSwatch.SpriteFor(catalog, MonthPass.LanternIndex(cal))) swatch = image;
+            for (int page = 0; page < MonthPassView.Pages && swatch == null; page++)
+            {
+                screen.MonthPassRows.ShowPage(page);
+                foreach (Image image in At("Canvas/Sheet/Panel/Quests/Content/MonthPassRow").GetComponentsInChildren<Image>(false))
+                    if (image.name == "Icon" && image.sprite == LanternSwatch.SpriteFor(catalog, MonthPass.LanternIndex(cal))) swatch = image;
+            }
             Assert.IsNotNull(swatch, "the lantern tier shows the hanging lantern");
             AssertLooksAsHung(swatch, MonthPass.LanternIndex(cal));
         }
