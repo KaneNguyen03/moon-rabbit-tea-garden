@@ -17,12 +17,14 @@ Một story = một issue ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studi
 **Requirement**: TR-divang-002 (nguồn thời gian tiêm được, chống lùi đồng hồ), TR-mua-002
 
 **ADR Governing Implementation**: ADR-0010: Nguồn thời gian
+**ADR Version**: 2026-11-29
 **ADR Decision Summary**: Core không đọc đồng hồ, nhận giây Unix UTC hoặc số ngày làm tham số. Trong `Game`, mọi chỗ cần giờ đọc qua một trường `Func<…>` thay được trong test; số ngày đi qua `Seasons.Clamp` nên không lùi. Test phụ thuộc giờ phải đặt trường đồng hồ, không dựa vào giờ chạy test.
 
 **ADR status exception**: ADR-0010 còn `Proposed`. Coordinator cho phép làm story này theo Implementation Guidelines hiện có của ADR như một ngoại lệ được ghi lại cho bước 2 của `/dev-story` (01/12); chủ project đã quyết phần ý định liên quan ở #166 (mùa lễ thắng lời "nhớ bạn") và #252 (save hỏng không gửi thư bù). Story này không đổi ADR-0010 sang `Accepted`.
 
 **Engine**: Unity 6000.6.10f1 | **Risk**: LOW
 **Engine Notes**: chỉ `System.DateTimeOffset`; không API mới.
+**Performance**: no performance impact expected — mỗi lần cần giờ vẫn là một lần đọc `DateTimeOffset.Now` qua một delegate như trước; `Sfx.Attach` chạy một lần khi mở vườn; không thêm cấp phát mỗi khung.
 
 **Control Manifest Rules (this layer)** — manifest chưa có; tạm lấy từ `CLAUDE.md`:
 - Forbidden: comment trong code; workaround; `Update()` mới

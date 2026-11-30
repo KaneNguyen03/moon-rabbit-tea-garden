@@ -82,8 +82,10 @@ def split_code(text, literal=blank_literal):
         elif c == '"' or (c in "@$" and nxt in '"@$'):
             j = i
             verbatim = False
+            interpolated = False
             while j < n and text[j] in "@$":
                 verbatim |= text[j] == "@"
+                interpolated |= text[j] == "$"
                 j += 1
             if j >= n or text[j] != '"':
                 code.append(c)
@@ -99,12 +101,33 @@ def split_code(text, literal=blank_literal):
                     break
                 else:
                     j += 1
-            code.append(literal(text[text.index('"', i) + 1:j]))
+            content = text[text.index('"', i) + 1:j]
+            code.append(literal(content))
+            if interpolated:
+                code.extend(" " + hole + " " for hole in interpolation_holes(content))
             i = j + 1
         else:
             code.append(c)
             i += 1
     return "".join(code), comments
+
+
+def interpolation_holes(content):
+    holes = []
+    i, n = 0, len(content)
+    while i < n:
+        if content.startswith("{{", i):
+            i += 2
+        elif content[i] == "{":
+            depth, j = 1, i + 1
+            while j < n and depth:
+                depth += {"{": 1, "}": -1}.get(content[j], 0)
+                j += 1
+            holes.append(content[i + 1:j - 1])
+            i = j
+        else:
+            i += 1
+    return holes
 
 
 def matching(code, i, opening, closing):

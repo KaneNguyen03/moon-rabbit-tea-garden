@@ -30,7 +30,7 @@ namespace VuonTra.Core.Tests
         {
             L10n.SetLocale("vi");
             UiKit.SetLargeText(false);
-            tuneBefore = (Sfx.Tune)PlayerPrefs.GetInt("music.tune", 0);
+            tuneBefore = (Sfx.Tune)Prefs.GetInt("music.tune", 0);
             catalog = AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/VuonTra/Content/GameCatalog.asset");
             Assert.IsNotNull(catalog, "Run VuonTra > Seed Content first.");
             dir = Path.Combine(Path.GetTempPath(), "vuontra-wallclock-" + Guid.NewGuid().ToString("N"));
@@ -178,6 +178,7 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
+        [Category("Graphics")]
         public void The_Photo_Frame_And_The_Photo_File_Carry_The_Wall_Clock_Date()
         {
             GardenScreen.PhotoFrameOn = true;
