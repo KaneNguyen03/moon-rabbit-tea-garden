@@ -1282,7 +1282,7 @@ namespace VuonTra.Game.UI
             UpgradeAll = new UpgradeAllView(_canvas, catalog, Tweens, share => Runner.SetSpendShare(share), OnUpgradeAll);
             BuildAwayPopup(catalog);
             Guide = new TutorialView(_canvas, catalog, Feel, () => Runner.SkipTutorial());
-            Shop = new ShopView(_canvas, catalog, Tweens, () => Runner.TodayNumber, () => SecondsToNextDay(System.DateTimeOffset.Now) / 3600d, OnDailyGift, OnSummonGolden, OnBuyVisitor,
+            Shop = new ShopView(_canvas, catalog, Tweens, () => Runner.TodayNumber, () => SecondsToNextDay(Runner.WallClock()) / 3600d, OnDailyGift, OnSummonGolden, OnBuyVisitor,
                 Runner.ItemDefs, OnBuyHat, OnBuyDecor, OnLanternColor, () => { Runner.Analytics.LogGoldenPacksOpened(AnalyticsEvents.FromShop); GoldenPacks.Open(Runner.Store); }, OnBuyMoonJar);
             DecorCard = new DecorView(_canvas, catalog, Tweens, OnPlaceDecor, OnStoreDecor);
             BuildOrders(catalog);
@@ -1386,7 +1386,7 @@ namespace VuonTra.Game.UI
             BuildTankPanels(catalog);
             Rename.Root.SetAsLastSibling();
             Shell.Changed += OnShellChanged;
-            Sfx.Attach(gameObject, Runner.SeasonNow);
+            Sfx.Attach(gameObject, ClockHours(), Runner.SeasonNow);
 
             // Title state: the street runs behind it, the HUD and tab bar wait off screen.
             _hud.gameObject.SetActive(false);
@@ -2167,7 +2167,7 @@ namespace VuonTra.Game.UI
                 string frameHex = Fairs.FrameHex(month);
                 Color paper = frameHex != null ? Palette.Hex(frameHex) : Palette.Paper;
                 foreach (Image side in _framePaper) side.color = paper;
-                _frameDate.text = System.DateTime.Now.ToString("dd/MM/yyyy") + (Runner.State.Season > 0 ? " · " + L10n.T("hud.season", Runner.State.Season) : "");
+                _frameDate.text = Runner.WallClock().ToString("dd/MM/yyyy") + (Runner.State.Season > 0 ? " · " + L10n.T("hud.season", Runner.State.Season) : "");
             }
             bool fireflies = !PhotoMode || PhotoFirefliesOn;
             if (_fireflyLayer != null && _fireflyLayer.activeSelf != fireflies) _fireflyLayer.SetActive(fireflies);
@@ -2332,7 +2332,7 @@ namespace VuonTra.Game.UI
             {
                 System.IO.Directory.CreateDirectory(folder);
                 // One file per picture, even two in the same second.
-                string stamp = System.DateTime.Now.ToString("yyyyMMdd-HHmmss");
+                string stamp = Runner.WallClock().ToString("yyyyMMdd-HHmmss");
                 string path = System.IO.Path.Combine(folder, "vuon-" + stamp + ".png");
                 for (int n = 2; System.IO.File.Exists(path); n++) path = System.IO.Path.Combine(folder, "vuon-" + stamp + "-" + n + ".png");
                 return path;
@@ -4328,7 +4328,7 @@ namespace VuonTra.Game.UI
             for (int i = 0; i < _questRows.Count; i++) _questRows[i].Refresh(Runner.QuestDefs, defs, s, m, dt);
             _questChests.Refresh(Runner.QuestDefs, s, Runner.TodayNumber, dt);
             _monthPass.Refresh(s, Runner.TodayNumber, Runner.PriceOf(MonthPass.ProductId));
-            double toNextDay = SecondsToNextDay(System.DateTimeOffset.Now);
+            double toNextDay = SecondsToNextDay(Runner.WallClock());
             if (_questTodayShown.Changes(_questToday, SpanMinutes(toNextDay), 0L, "quests.today.refresh"))
                 _questToday.text = L10n.T("quests.today.refresh", Span(toNextDay));
             _tiersShown.Line(_achievementTiers, "quests.tiers.total", Quests.TiersDone(Runner.QuestDefs, s));

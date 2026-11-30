@@ -9,7 +9,7 @@ namespace VuonTra.Game
         AwayReport ClaimAway()
         {
             int leaves = State.RecipeLeaves;
-            AwayReport away = Away.Claim(Defs, State, Now, Mods, TodayNumber);
+            AwayReport away = Away.Claim(Defs, State, WallNow, Mods, TodayNumber);
             Analytics.LogRecipeLeaves(State.RecipeLeaves - leaves, AnalyticsEvents.FromAway);
             TellDropped(away);
             return away;

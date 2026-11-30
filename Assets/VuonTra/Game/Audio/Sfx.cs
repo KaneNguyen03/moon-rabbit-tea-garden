@@ -46,7 +46,7 @@ namespace VuonTra.Game
         public static string Last { get; private set; } = "";
         static float _lastTick;
 
-        public static void Attach(GameObject host, Season season = Season.None)
+        public static void Attach(GameObject host, double hour, Season season = Season.None)
         {
             Load(true);
             _season = season;
@@ -68,7 +68,7 @@ namespace VuonTra.Game
             _music.playOnAwake = false;
             _music.spatialBlend = 0f;
             _music.loop = true;
-            if (_lastHour < 0d) _lastHour = DateTime.Now.TimeOfDay.TotalHours;
+            _lastHour = hour;
             PlayingTune = TuneAt(CurrentTune, _lastHour, _season);
             _music.clip = TuneClip(PlayingTune);
             _tuneLevel = 1f;
@@ -115,7 +115,7 @@ namespace VuonTra.Game
         public static Tune PlayingTune { get; private set; } = Tune.Moon;
         public static AudioClip MusicClip => _music != null ? _music.clip : null;
         public static float MusicVolume => _music != null ? _music.volume : 0f;
-        static double _lastHour = -1d;
+        static double _lastHour;
         static Season _season;
         static float _tuneLevel = 1f;
         static AudioClip _dawn, _rain, _midAutumn, _tet, _christmas;
@@ -153,7 +153,7 @@ namespace VuonTra.Game
 
         static void Retune()
         {
-            PlayingTune = TuneAt(CurrentTune, _lastHour < 0d ? DateTime.Now.TimeOfDay.TotalHours : _lastHour, _season);
+            PlayingTune = TuneAt(CurrentTune, _lastHour, _season);
         }
 
         static void FadeTune(float dt)
