@@ -1,0 +1,178 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "sd_xl_base_1.0.safetensors"
+    }
+  },
+  "2": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "clip": [
+        "1",
+        1
+      ],
+      "lora_name": "watercolor_v1_sdxl.safetensors",
+      "strength_model": 0.75,
+      "strength_clip": 0.75
+    }
+  },
+  "3": {
+    "class_type": "IPAdapterModelLoader",
+    "inputs": {
+      "ipadapter_file": "ip-adapter-plus_sdxl_vit-h.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "CLIPVisionLoader",
+    "inputs": {
+      "clip_name": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "style-ref-bluegrey.png"
+    }
+  },
+  "6": {
+    "class_type": "IPAdapterAdvanced",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "ipadapter": [
+        "3",
+        0
+      ],
+      "image": [
+        "5",
+        0
+      ],
+      "clip_vision": [
+        "4",
+        0
+      ],
+      "weight": 0.5,
+      "weight_type": "style transfer precise",
+      "combine_embeds": "concat",
+      "start_at": 0.4,
+      "end_at": 1.0,
+      "embeds_scaling": "V only"
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "2",
+        1
+      ],
+      "text": "(a soft packed earth footpath seen from directly above, running straight from the left edge to the right edge:1.3), warm sandy earth in the middle to darker warm brown at the edges, a few tiny cool grey pebbles, small grass tufts creeping over the soft edges, gentle watercolor texture, seen straight from above, top-down orthographic, no perspective, a flat texture filling the whole image from edge to edge, hand-painted watercolor and gouache storybook illustration on textured paper, soft wet-on-wet washes, visible paper grain inside the shapes, matte unvarnished paint, soft painterly shading for volume, 2-3 gentle value steps, light from the upper left, chubby rounded huggable shapes, no sharp corners, muted warm colours, cozy children's book"
+    }
+  },
+  "8": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "2",
+        1
+      ],
+      "text": "thick outline, uniform outline, black outline, dark purple outline, sticker, sticker border, white border, die-cut, clip art, flat vector, icon style, cel shading, (glossy, shiny, specular highlights, reflections, porcelain shine, glazed shine, varnish:1.3), gradient sticker, 3d render, photo, realistic, pixel art, neon, oversaturated, ground shadow, cast shadow, drop shadow, puddle, steam, smoke, sparkles, glow halo, falling leaves, scenery, landscape, background painting, frame, border, text, letters, watermark, signature, cropped, multiple objects, blurry, muddy, dirty colours, table, shelf, wall, floor, plinth, pedestal, paper edge, hills, sky, animal, rabbit, cream colored object, perspective, road, bricks, stepping stones, straight hard edges, (tree trunk, wood planks, wood grain, bark:1.3)"
+    }
+  },
+  "10": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "6",
+        0
+      ],
+      "positive": [
+        "7",
+        0
+      ],
+      "negative": [
+        "8",
+        0
+      ],
+      "latent_image": [
+        "53",
+        0
+      ],
+      "seed": 156502,
+      "steps": 32,
+      "cfg": 6.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.55
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "10",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "11",
+        0
+      ],
+      "filename_prefix": "pha0r2/loi_156002_lap"
+    }
+  },
+  "50": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "loi_156002_lap_in.png"
+    }
+  },
+  "51": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "50",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    }
+  },
+  "52": {
+    "class_type": "LoadImageMask",
+    "inputs": {
+      "image": "loi_156002_lap_mask.png",
+      "channel": "red"
+    }
+  },
+  "53": {
+    "class_type": "SetLatentNoiseMask",
+    "inputs": {
+      "samples": [
+        "51",
+        0
+      ],
+      "mask": [
+        "52",
+        0
+      ]
+    }
+  }
+}

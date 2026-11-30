@@ -2,12 +2,12 @@
 
 > **GitHub**: KaneNguyen03/moon-rabbit-tea-garden#198
 > **Epic**: Đồ hoạ và giao diện
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S (1 ngày)
 > **Manifest Version**: none — `docs/architecture/control-manifest.md` chưa có
-> **Last Updated**: 2026-11-28
+> **Last Updated**: 2026-11-30
 
 Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Tạo bằng `/create-stories` cho sprint 2 (#218). PR: chưa có PR (nhánh `agent-198`).
 

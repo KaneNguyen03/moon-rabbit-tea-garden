@@ -71,6 +71,7 @@ namespace VuonTra.EditorTools
             new Group("qa-nits-2", RenderQaNits2),
             new Group("reserved-props", RenderReservedProps),
             new Group("guest-by-pond", RenderGuestByPond),
+            new Group("lantern-colours", RenderLanternColours) { Standalone = true },
             new Group("ngang-nits", RenderNgangNits),
             new Group("station-spacing", RenderStationSpacing),
             new Group("empty-spot-hold", () => { foreach (string locale in BothLocales) RenderEmptySpotHold(locale); }),
@@ -79,6 +80,7 @@ namespace VuonTra.EditorTools
             new Group("away-count", () => { foreach (string locale in BothLocales) RenderAwayCount(locale); }),
             new Group("monetization-off", RenderMonetizationOffOnly),
             new Group("garden-25d", RenderGarden25D) { OnlyByName = true },
+            new Group("stands-25d", RenderStandsShots) { OnlyByName = true },
             new Group("feel-lane", RenderFeelLane) { Standalone = true },
             new Group("overnight", RenderOvernight) { Standalone = true },
         };

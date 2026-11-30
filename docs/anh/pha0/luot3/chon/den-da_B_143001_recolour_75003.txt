@@ -1,0 +1,6 @@
+asset: den-da
+method: Qwen recolour of the stone in r2 B 143001, masked: Qwen pixels only inside the object alpha eroded 4 px, so the gated outer line stays
+source: r2/B/den-da/den-da_B_143001.png
+qwen_seed: 75003
+prompt: Change only the colour of the stone: paint all of the stone a light cool grey with a faint violet tint, like #A79FB0 in the light and #6E6680 in the shadows, with no green and no olive. Keep exactly everything else: the same shapes, the same thin warm brown-plum ink lines, the same soft watercolor washes and paper grain, the dark unlit window, and the same plain flat muted dark green #2E5E49 background.
+seconds: 15.8

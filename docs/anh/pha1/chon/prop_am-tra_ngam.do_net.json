@@ -1,0 +1,12 @@
+{
+  "docs/anh/pha1/chon/prop_am-tra_ngam.png": {
+    "line_px_at_448": 2.99,
+    "line_px_measured": 3,
+    "coverage": 0.76,
+    "halo": 0.22,
+    "height": 449,
+    "target_height": 448,
+    "passed": true,
+    "reasons": []
+  }
+}
