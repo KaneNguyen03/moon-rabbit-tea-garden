@@ -1,0 +1,4 @@
+asset: loi
+source: loi_156002.png
+step: roll by half on x, then SDXL inpaint (SetLatentNoiseMask) on a 192 px band across the old edges, denoise 0.55, seed 156502; blended through the blurred mask so only the band changes
+seconds: 11.2

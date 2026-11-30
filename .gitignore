@@ -41,3 +41,7 @@ crashlytics-build.properties
 # The key signed gift codes are checked with (#68): never in the repository. tools/make-code.sh --new-key makes one.
 /Assets/Resources/keys.json
 /Assets/Resources/keys.json.meta
+
+# Python
+__pycache__/
+*.pyc

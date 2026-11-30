@@ -53,6 +53,9 @@ namespace VuonTra.Game
 
         static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
+        public Func<DateTimeOffset> WallClock = () => DateTimeOffset.Now;
+        long WallNow => WallClock().ToUnixTimeSeconds();
+
         public long TodayNumber => Seasons.Clamp(State, DayClock());
 
         public Func<long> DayClock = () => Today;
@@ -122,10 +125,7 @@ namespace VuonTra.Game
                 }
                 else
                 {
-                    Rabbits.GiftFirst(State, PickName());
-                    State.LastSeenUnixSeconds = Now;
-                    State.IntrosKnown = true;
-                    if (loaded.Status == LoadStatus.Corrupt) Mailbox.Compensate(State, TodayNumber);
+                    FreshGarden.Begin(State, PickName(), Now);
                 }
                 Mods = Modifiers.From(UpgradeDefs, State);
             }
@@ -609,7 +609,7 @@ namespace VuonTra.Game
 
         string LocalSaveText()
         {
-            State.LastSeenUnixSeconds = Now;
+            State.LastSeenUnixSeconds = WallNow;
             return SaveCodec.Encode(Defs, State, UpgradeDefs);
         }
 
@@ -1250,7 +1250,7 @@ namespace VuonTra.Game
         {
             _sinceSave = 0f;
             if (_store == null) return;
-            State.LastSeenUnixSeconds = Now;
+            State.LastSeenUnixSeconds = WallNow;
             _store.Save(Defs, State, UpgradeDefs);
         }
 
@@ -1280,7 +1280,7 @@ namespace VuonTra.Game
             PlanReminders();
         }
 
-        void PlanReminders() => Notifications.GoingAway(State, Mods, DateTimeOffset.Now);
+        void PlanReminders() => Notifications.GoingAway(State, Mods, WallClock());
 
         #region Gift codes and mailbox (#68)
 

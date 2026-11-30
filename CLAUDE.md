@@ -6,6 +6,13 @@ Never add comments to code. No `//`, `/* */`, `///` XML docs, `#` notes or comme
 ## Enforced Rules
 `tools/conventions.py` holds the rules a machine checks: no comments, no procedural animation math or scene searches in `Game`, no new per-frame `Update()`, and no quick-fix workarounds (a deferred frame, `Invoke` by name, `SendMessage`, a swallowed `catch {}`, a disabled warning). It counts them per file, with strings and comments told apart by a small C# lexer, against `tools/conventions.baseline`, which only goes down (`python3 tools/conventions.py --lower`). A Claude hook checks every edit, `.githooks/pre-commit` checks the staged snapshot (`git config core.hooksPath .githooks`), `tools/verify.sh` runs it first, and CI runs it with the Core tests (`tools/ci/core-tests.sh`, the pure-C# tests without Unity; its last line prints the count). When a check fails, fix the cause; a workaround copied once becomes the pattern everyone copies.
 
+## Architecture And CodeRabbit
+The assembly layers and their allowed directions are in `docs/architecture.md`; decisions are ADRs in `docs/architecture/adr-*.md` (index and short template in `docs/adr/`). `tools/layers.py` fails CI on a reference that crosses a layer, a cycle or `UnityEditor` in runtime code outside a branch only the editor compiles (`#if UNITY_EDITOR`, alone or with `&&`). CodeRabbit reviews every PR with `.coderabbit.yaml`; it is an extra reviewer, not a required check, and the Opus QA review stays the merge gate.
+
+Before a builder hands a PR to review:
+- Address every CodeRabbit comment: fix it, or reply on the thread why not. An unanswered comment means the PR is not ready.
+- When the PR changes a boundary (an `.asmdef` reference, a new assembly or code folder, code moved between layers, a new side effect or I/O path), update `docs/architecture.md`, the table in `tools/layers.py` and an ADR in the same PR. When it fixes a debt listed in `docs/architecture.md`, remove that row.
+
 ## Studio Workflow On This Project
 Every agent works through the Claude Code Game Studios skills in `.claude/skills` (`docs/studio/HUONG-DAN-STUDIO.md` §7 has the full map). One GitHub issue is one story is one PR:
 
@@ -42,15 +49,18 @@ Of the four Unity rows only the area tests ran for this table: `tools/test.sh --
 |---|---|
 | Docs, `production/`, `design/` only | Rules |
 | `tools/conventions.py` or its baseline | Rules and checker self-tests |
+| `tools/layers.py`, an `*.asmdef` or `docs/architecture.md` | Rules, `python3 -I tools/layers.py` and `python3 -I tools/test_layers.py` (1 s, no Unity) |
+| `.coderabbit.yaml` | Rules and `check-jsonschema --schemafile https://coderabbit.ai/integrations/schema.v2.json .coderabbit.yaml` (CI job `coderabbit-config`) |
 | `tools/unity-gate.sh` or a tool that starts Unity | Rules and `python3 -I tools/test_unity_gate.py` (24 s, no Unity, outside the sandbox) |
 | `tools/unity-env.sh`, `tools/unity.sh` or `tools/ci/core-tests.sh` | Rules and `python3 -I tools/test_unity_env.py` (1 s, no Unity) |
 | `Assets/VuonTra/Core` or a pure test | Rules and Core tests |
 | `tools/test.sh` or `tools/test-areas.tsv` | Rules and `python3 -I tools/test_test_areas.py` (1 s) |
 | `tools/worktree.py` | Rules and `python3 -I tools/test_worktree.py` (2 s, no Unity) |
+| `docs/anh/asset-spec/cong-cu/do_net.py` (the art line gate) | Rules and `python3 -I docs/anh/asset-spec/cong-cu/test_do_net.py` (about 2 s, no Unity) |
 | `Game`, `Editor`, a screen test, assets | Rules, Core tests, `tools/test.sh --changed`, then fast verify before merge |
 | A round of merges on `main`, or a release | Full verify |
 
-CI (`.github/workflows/checks.yml`) runs only the first three rows. Nothing in CI compiles `Game` or `Editor`.
+CI (`.github/workflows/checks.yml`) runs only the first three rows, the layer check and the CodeRabbit schema check. Nothing in CI compiles `Game` or `Editor`.
 
 Traps:
 - `tools/ci/core-tests.sh` fails inside the Claude Code sandbox with `SocketException (13): Permission denied`, because the .NET test host binds a local socket. Run it outside the sandbox.

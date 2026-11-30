@@ -517,6 +517,21 @@ namespace VuonTra.EditorTools
             p.Save("item_long-den");
         }
 
+        public const string LanternPaper = "decor_lantern_paper";
+
+        static void HangingLantern(string name, Color halo, Color paper, Color rib, Color shine)
+        {
+            var p = new Painter(120, 240, 2);
+            p.Box(46, 100, 6, 100, 5, Hex("5a4660"));
+            p.Box(66, 196, 26, 5, 4, Hex("5a4660"));
+            if (halo.a > 0f) p.Ellipse(86, 150, 40, 44, 0, halo);
+            p.Blob(86, 150, 22, 30, 0, paper);
+            p.Ellipse(86, 150, 22, 3, 0, rib); p.Ellipse(86, 164, 19, 3, 0, rib); p.Ellipse(86, 136, 19, 3, 0, rib);
+            p.Ellipse(80, 158, 6, 9, 0, shine);
+            p.Box(86, 184, 10, 4, 3, Hex("5a4660"), 3); p.Box(86, 117, 8, 4, 3, Hex("5a4660"), 3);
+            p.Save(name);
+        }
+
         static void Decor()
         {
             Painter p;
@@ -539,15 +554,8 @@ namespace VuonTra.EditorTools
             }
             p.Save("decor_bush");
 
-            p = new Painter(120, 240, 2);
-            p.Box(46, 100, 6, 100, 5, Hex("5a4660"));
-            p.Box(66, 196, 26, 5, 4, Hex("5a4660"));
-            p.Ellipse(86, 150, 40, 44, 0, Hex("ffc866", 0.28f));
-            p.Blob(86, 150, 22, 30, 0, Hex("ffd98a"));
-            p.Ellipse(86, 150, 22, 3, 0, Hex("e0a54a")); p.Ellipse(86, 164, 19, 3, 0, Hex("e0a54a")); p.Ellipse(86, 136, 19, 3, 0, Hex("e0a54a"));
-            p.Ellipse(80, 158, 6, 9, 0, Hex("fff8dc"));
-            p.Box(86, 184, 10, 4, 3, Hex("5a4660"), 3); p.Box(86, 117, 8, 4, 3, Hex("5a4660"), 3);
-            p.Save("decor_lantern");
+            HangingLantern("decor_lantern", Hex("ffc866", 0.28f), Hex("ffd98a"), Hex("e0a54a"), Hex("fff8dc"));
+            HangingLantern(LanternPaper, Color.clear, Hex("f6f3ef"), Hex("d2cbc3"), Hex("ffffff"));
 
             p = new Painter(240, 110, 2);
             for (int k = 0; k < 5; k++) p.Box(30 + k * 45, 48, 11, 40, 9, Hex("e6d2a8"));

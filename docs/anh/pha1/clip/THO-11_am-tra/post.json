@@ -1,0 +1,55 @@
+{
+  "clip": "tram_14b_98001_w832_h640",
+  "frames_generated": 33,
+  "frames_kept": 16,
+  "loop_mode": "full",
+  "loop_end_frame": 32,
+  "fps": 12,
+  "loop_seconds": 1.33,
+  "picked_indices": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    21,
+    25,
+    27,
+    29,
+    31
+  ],
+  "seam_first_vs_last_mean_abs_diff": 2.56,
+  "mean_step_diff": 4.17,
+  "max_step_diff": 8.67,
+  "sprite_size": [
+    650,
+    484
+  ],
+  "rest_rabbit_height_px": 402,
+  "game_scale": 0.291,
+  "rabbit_mean_rgb_first": [
+    179.2,
+    166.9,
+    156.2
+  ],
+  "rabbit_mean_rgb_range": [
+    3.9,
+    5.5,
+    5.6
+  ],
+  "ink_fraction_range": [
+    0.2006,
+    0.2176
+  ],
+  "silhouette_iou_consecutive_min": 0.658,
+  "soft_edge_ratio_range": [
+    0.0384,
+    0.0427
+  ]
+}

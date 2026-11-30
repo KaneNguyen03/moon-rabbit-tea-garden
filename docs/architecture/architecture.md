@@ -48,7 +48,7 @@ Tooling (ngoài game): VuonTra.Editor (seeder nội dung, BuildScript, PreviewSh
 tools/*.sh|py (gate Unity, test, ảnh, worktree), .github/workflows/checks.yml
 ```
 
-Ranh giới cứng nhất là **assembly**: `VuonTra.Core` có `noEngineReferences: true` và không tham chiếu gì (ADR-0001). `VuonTra.Game` tham chiếu Core và các gói Unity; `VuonTra.Editor` tham chiếu cả hai, chỉ chạy trong Editor. Test EditMode (`VuonTra.Core.Tests`) tham chiếu cả ba; tệp test không có tham chiếu Unity chạy ngoài Unity bằng `tools/ci/core-tests.sh` (CI).
+Ranh giới cứng nhất là **assembly** (bảng hướng phụ thuộc và kiểm CI `tools/layers.py`: [docs/architecture.md](../architecture.md), [ADR-0011](adr-0011-assembly-layers-enforced.md)): `VuonTra.Core` có `noEngineReferences: true` và không tham chiếu gì (ADR-0001). `VuonTra.Game` tham chiếu Core và các gói Unity; `VuonTra.Editor` tham chiếu cả hai, chỉ chạy trong Editor. Test EditMode (`VuonTra.Core.Tests`) tham chiếu cả ba; tệp test không có tham chiếu Unity chạy ngoài Unity bằng `tools/ci/core-tests.sh` (CI).
 
 Tầng trong Core là quy ước, không có assembly riêng: tầng trên gọi tầng dưới qua hàm tĩnh trên `GameState`; tầng dưới không biết tầng trên.
 
@@ -118,10 +118,10 @@ Quyết định đang chạy trong code mà chưa có ADR, xếp theo tầng:
 |---|---|---|---|---|
 | 1 | Foundation | **Định dạng save và nâng cấp phiên bản** (JSON viết tay, `CurrentVersion`, tệp tạm, chỉ đọc khi bản mới hơn, không mã hoá) | mọi hệ thống thêm khối save; GDD `luu-vuon.md` đề xuất | `/architecture-decision` |
 | 2 | Foundation | **Nguồn thời gian** (Core nhận `now`; Game cấp giờ; tiêm đồng hồ cho test) | Game còn đọc giờ trực tiếp (`DateTime.Now` 5 lần trong 2 tệp, `DateTimeOffset.Now` ở 4 chỗ); #166 từ `PlanReminders`, #179 từ `GardenScreen.cs`; nay là ADR-0010 (Proposed), sửa ở #253 | `/architecture-decision` |
-| 3 | Presentation | **UI dựng bằng code với uGUI** (không UI Toolkit, không prefab màn hình; `GardenScreen` partial theo màn) | 68 tệp UI và `GardenScreen.cs` 8 984 dòng theo mô hình này; kế hoạch UI art (#215) cần biết khung thẻ, 9-slice đi vào đâu | `/architecture-decision` |
+| 3 | Presentation | **UI dựng bằng code với uGUI** (nay là [ADR-0013](adr-0013-code-built-ugui-screens.md), Proposed) (không UI Toolkit, không prefab màn hình; `GardenScreen` partial theo màn) | 68 tệp UI và `GardenScreen.cs` 8 984 dòng theo mô hình này; kế hoạch UI art (#215) cần biết khung thẻ, 9-slice đi vào đâu | `/architecture-decision` |
 | 4 | Presentation | **Đưa ADR-0007 lên main** (tỉ lệ billboard và khoảng cách camera của #146) hoặc gộp nội dung vào ADR-0008 | ADR-0008 sửa một ADR không có trên main | chủ project + B |
 | 5 | Platform | **Bản web**: WebGPU với dự phòng WebGL 2, DPR và kích thước canvas (#167, #200) | engine reference không có nguồn cho Web | `/architecture-decision` sau khi #200 kiểm bằng trình duyệt |
-| 6 | Presentation | **Chữ và bản địa hoá**: `L10n` bọc Unity Localization, phông có dấu (#142) | `/localize` và story chữ đọc từ đây | `/architecture-decision` |
+| 6 | Presentation | **Chữ và bản địa hoá** (nay là [ADR-0014](adr-0014-text-through-l10n.md), Proposed): `L10n` bọc Unity Localization, phông có dấu (#142) | `/localize` và story chữ đọc từ đây | `/architecture-decision` |
 
 ## Architecture Principles
 
