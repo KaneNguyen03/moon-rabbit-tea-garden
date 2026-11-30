@@ -38,7 +38,7 @@ Chưa có TR-ID. Mỗi story phải giữ luật nhịp đã ghim trong mô ph�
 | [story-175](story-175-the-gioi-thieu.md) | #175 | Thẻ giới thiệu rời 10 phút đầu | Logic | In Review |
 | [story-176](story-176-tinh-cach-tho.md) | #176 | Mỗi loài một tính cách, món thích, 3 câu nói | Logic | In Review |
 | [story-173](story-173-goi-tho-loai-moi.md) | #173 | Gọi thỏ ưu tiên loài chưa gặp, đèn may mắn | Logic | In Review |
-| [story-252](story-252-save-hong-khong-thu-bu.md) | #252 | Save hỏng bắt đầu vườn mới, không gửi thư bù | Integration | In Review |
+| [story-252](story-252-save-hong-khong-thu-bu.md) | #252 | Save hỏng bắt đầu vườn mới, không gửi thư bù | Integration | Complete |
 
 #172 và #177 chưa có story file; tạo bằng `/create-stories gan-bo` khi vào sprint.
 
