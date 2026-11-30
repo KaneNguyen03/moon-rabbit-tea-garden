@@ -1,6 +1,6 @@
 # Architecture decision records
 
-ADR files live in [docs/architecture/](../architecture/), where the studio skills (`/architecture-decision`, `/architecture-review`, `/story-readiness`) read and number them; this folder holds the short template and this index so both stay in one series. Start a new ADR from [0000-template.md](0000-template.md), or with `/architecture-decision`, which uses the longer studio template.
+ADR files live in [docs/architecture/](../architecture/), where the studio skills (`/architecture-decision`, `/architecture-review`, `/story-readiness`) read and number them; this folder holds the short template and this index so both stay in one series. Never put a numbered ADR in this folder: `tools/layers.py` fails CI when one appears here or when an ADR in `docs/architecture/` is missing from the table below. Start a new ADR from [0000-template.md](0000-template.md), or with `/architecture-decision`, which uses the longer studio template.
 
 | ADR | Decision | Status |
 |---|---|---|

@@ -143,6 +143,28 @@ class EditorCode(unittest.TestCase):
             shutil.rmtree(project.root)
 
 
+class AdrIndex(unittest.TestCase):
+    def setUp(self):
+        self.project = healthy()
+        self.project.write("docs/architecture/adr-0001-core.md", "# ADR-0001\n")
+        self.project.write("docs/adr/0000-template.md", "# template\n")
+        self.project.write("docs/adr/README.md", "| [0001](../architecture/adr-0001-core.md) |\n")
+
+    def tearDown(self):
+        shutil.rmtree(self.project.root)
+
+    def test_every_adr_linked_passes(self):
+        self.assertEqual([], self.project.problems())
+
+    def test_an_adr_missing_from_the_index_fails(self):
+        self.project.write("docs/architecture/adr-0002-data.md", "# ADR-0002\n")
+        self.assertTrue(any("adr-0002-data.md: missing from the ADR index" in p for p in self.project.problems()))
+
+    def test_a_numbered_adr_in_docs_adr_fails(self):
+        self.project.write("docs/adr/0002-data.md", "# ADR-0002\n")
+        self.assertTrue(any("docs/adr/0002-data.md" in p for p in self.project.problems()))
+
+
 class Command(unittest.TestCase):
     def run_script(self, root):
         return subprocess.run([sys.executable, "-I", SCRIPT, "--root", root], capture_output=True, text=True)

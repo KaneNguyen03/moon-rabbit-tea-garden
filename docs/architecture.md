@@ -1,6 +1,6 @@
 # Architecture: assemblies, directions, debts
 
-The enforced layer map of the Unity project, as the code stands on 30 Nov 2026. The full Vietnamese master document, with modules, data flow and API boundaries, is [docs/architecture/architecture.md](architecture/architecture.md); this page does not repeat it. Decisions are ADRs, listed in [docs/adr/README.md](adr/README.md).
+The enforced layer map of the Unity project, as the code stands on 30 Nov 2026. The full Vietnamese master document, with modules, data flow and API boundaries, is [docs/architecture/architecture.md](architecture/architecture.md); this page does not repeat it. Decisions are ADRs. Every ADR file lives in `docs/architecture/adr-NNNN-<slug>.md`, one number series, numbered by `/architecture-decision`; [docs/adr/](adr/README.md) holds only the short template and the index of all of them, never an ADR of its own. `tools/layers.py` fails when an ADR is missing from that index or a numbered ADR appears in `docs/adr/`.
 
 Two machines check the rules here:
 

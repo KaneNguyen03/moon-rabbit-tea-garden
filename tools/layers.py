@@ -186,6 +186,27 @@ def check_editor_code(root, assemblies, problems):
             problems.append(f"{path}:{number}: runtime code uses UnityEditor outside #if UNITY_EDITOR; the player build has no UnityEditor")
 
 
+ADR_FOLDER = "docs/architecture"
+ADR_INDEX = "docs/adr/README.md"
+ADR_FILE = re.compile(r"^adr-\d{4}-.+\.md$")
+NUMBERED = re.compile(r"^(adr-)?\d{4}")
+
+
+def check_adr_index(root, problems):
+    index_path = os.path.join(root, ADR_INDEX)
+    folder = os.path.join(root, ADR_FOLDER)
+    if not os.path.isfile(index_path) or not os.path.isdir(folder):
+        return
+    with open(index_path, encoding="utf-8") as f:
+        index = f.read()
+    for name in sorted(os.listdir(folder)):
+        if ADR_FILE.match(name) and f"(../architecture/{name})" not in index:
+            problems.append(f"{ADR_FOLDER}/{name}: missing from the ADR index {ADR_INDEX}")
+    for name in sorted(os.listdir(os.path.dirname(index_path))):
+        if NUMBERED.match(name) and name != "0000-template.md":
+            problems.append(f"docs/adr/{name}: ADRs live in {ADR_FOLDER}/ in one number series; move it there and link it from {ADR_INDEX}")
+
+
 def check(root):
     problems = []
     assemblies = load_assemblies(root, problems)
@@ -194,6 +215,7 @@ def check(root):
     for cycle in find_cycles(assemblies):
         problems.append("assembly cycle: " + " -> ".join(cycle))
     check_editor_code(root, assemblies, problems)
+    check_adr_index(root, problems)
     return assemblies, problems
 
 
