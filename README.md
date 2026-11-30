@@ -120,7 +120,7 @@ Then open the project in Unity and play `Assets/VuonTra/Scenes/Garden.unity`. Gi
 | `Assets/VuonTra/Editor` | Content seeders, preview shots, build script |
 | `Assets/Tests/EditMode` | All tests; files with no Unity reference also run without Unity |
 | `tools` | Checks, the Unity gate, builds, web publishing |
-| `docs`, `design`, `production` | ADRs, release plan, game design documents, stories, sprint status, QA plans, all mostly in Vietnamese |
+| `docs`, `design`, `production` | ADRs, release plan, game design documents, stories, sprint status, QA plans, all mostly in Vietnamese. The enforced assembly layers are in [docs/architecture.md](docs/architecture.md); every ADR lives in `docs/architecture/adr-NNNN-*.md`, indexed in [docs/adr](docs/adr/README.md) |
 | `.claude` | Agent skills, agents and the edit hook; third-party parts are listed in [ASSETS-LICENSE.md](ASSETS-LICENSE.md) |
 
 ## Roadmap
