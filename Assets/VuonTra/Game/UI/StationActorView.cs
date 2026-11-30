@@ -190,7 +190,7 @@ namespace VuonTra.Game.UI
             _bar = barBg.gameObject;
             _fill = UiKit.Rect("Fill", barBg).Stretch(0, 0, 0, 1);
             _fill.AddImage(catalog.Panel, Palette.Carrot, true);
-            _label = UiKit.Rect("Text", _chipRect).Stretch(0, 0, 1, 1, 0, 19, 0, 0)
+            _label = UiKit.Rect("Text", _chipRect).Stretch(0, 0, 1, 1, 0, 17, 0, 0)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _label.resizeTextForBestFit = true;
             _label.resizeTextMinSize = UiKit.TextFloor;
@@ -199,7 +199,7 @@ namespace VuonTra.Game.UI
             _wordsGroup = _label.gameObject.AddComponent<CanvasGroup>();
         }
 
-        public const float PlateX = 16f, PlateY = -152f, PlateW = 224f, PlateH = 58f, BarPlateH = 28f;
+        public const float PlateX = 16f, PlateY = -152f, PlateW = 224f, PlateH = 68f, BarPlateH = 28f;
         public const int PadHintSize = UiKit.TextSmall;
         const float PadW = 250f, PadTouch = 260f, PadTagMinW = 150f, PadTagPad = 24f, PadTagX = -14f, PadTagY = 6f, PadTagLines = 0.9f, PadTagTrim = 6f;
 

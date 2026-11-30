@@ -611,10 +611,6 @@ MonoBehaviour:
     m_Key: rabbits.suits
     m_Metadata:
       m_Items: []
-  - m_Id: 36084741300224
-    m_Key: card.worker
-    m_Metadata:
-      m_Items: []
   - m_Id: 36084741300225
     m_Key: card.noworker
     m_Metadata:

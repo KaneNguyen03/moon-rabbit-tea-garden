@@ -213,9 +213,20 @@ namespace VuonTra.Core.Tests
                 {
                     if (text.preferredWidth > r.width + 1f && reported.Add(path)) cut.Add(where + ": " + path + " wide " + Mathf.RoundToInt(text.preferredWidth) + ">" + Mathf.RoundToInt(r.width) + " \"" + text.text.Replace("\n", "⏎") + "\"");
                 }
+                else if (NothingShows(text))
+                {
+                    if (reported.Add(path)) cut.Add(where + ": " + path + " cut to nothing in " + Mathf.RoundToInt(r.width) + "x" + Mathf.RoundToInt(r.height) + " \"" + text.text.Replace("\n", "⏎") + "\"");
+                }
                 else if (TextFit.Height(text) > r.height + 1f)
                     if (reported.Add(path)) cut.Add(where + ": " + path + " tall " + Mathf.RoundToInt(TextFit.Height(text)) + ">" + Mathf.RoundToInt(r.height) + " \"" + text.text.Replace("\n", "⏎") + "\"");
             }
+        }
+
+        static bool NothingShows(Text text)
+        {
+            var gen = new TextGenerator();
+            gen.Populate(text.text, text.GetGenerationSettings(text.rectTransform.rect.size));
+            return gen.characterCountVisible == 0;
         }
 
         static IEnumerable<Component> Tappables(GameObject root)

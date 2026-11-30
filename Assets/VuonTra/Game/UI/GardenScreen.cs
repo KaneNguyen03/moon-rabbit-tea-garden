@@ -299,7 +299,7 @@ namespace VuonTra.Game.UI
         /// <summary>How far either side of the teapot the opening view shows, at the usual zoom, less <see cref="ReadMargin"/>.</summary>
         const float OpeningReach = (ScreenW / 2f - ReadMargin) / ZoomDefault;
         /// <summary>A station's level plate is drawn at this size, whatever the station's own.</summary>
-        const float CardWorkerWidth = 460f, CardWorkerNameWidth = CardWorkerWidth - 104f - 12f, TierChipWidth = 200f, TierChipHeight = 52f, TierTextWidth = TierChipWidth - 58f, PlateInset = 2f, PlateScale = WorldScale, NamePlateWidth = 200f, NamePlateHeight = 50f, ActivityPlateWidth = 300f, ActivityPlateHeight = 50f, JarPlateWidth = 220f, JarPlateHeight = 88f;
+        const float CardWorkerWidth = 460f, CardWorkerNameWidth = CardWorkerWidth - 104f - 12f, TierChipWidth = 240f, TierChipHeight = 52f, TierTextWidth = TierChipWidth - 58f, PlateInset = 2f, PlateScale = WorldScale, NamePlateWidth = 200f, NamePlateHeight = 50f, ActivityPlateWidth = 300f, ActivityPlateHeight = 50f, JarPlateWidth = 220f, JarPlateHeight = 88f;
         int _sheetRun, _glideRun;
         float _sheetDragSpeed;
 

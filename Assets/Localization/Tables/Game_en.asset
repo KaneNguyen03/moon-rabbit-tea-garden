@@ -616,10 +616,6 @@ MonoBehaviour:
     m_Localized: 'Best at: {0}'
     m_Metadata:
       m_Items: []
-  - m_Id: 36084741300224
-    m_Localized: "{0} \xB7 {1}"
-    m_Metadata:
-      m_Items: []
   - m_Id: 36084741300225
     m_Localized: No rabbit yet
     m_Metadata:

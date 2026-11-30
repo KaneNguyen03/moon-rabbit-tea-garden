@@ -614,10 +614,6 @@ MonoBehaviour:
     m_Localized: "H\u1EE3p v\u1EDBi: {0}"
     m_Metadata:
       m_Items: []
-  - m_Id: 36084741300224
-    m_Localized: "{0} \xB7 {1}"
-    m_Metadata:
-      m_Items: []
   - m_Id: 36084741300225
     m_Localized: "Ch\u01B0a c\xF3 th\u1ECF"
     m_Metadata:
