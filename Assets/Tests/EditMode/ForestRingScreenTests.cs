@@ -120,7 +120,7 @@ namespace VuonTra.Core.Tests
         {
             Motion.SetReduced(true);
             ReadyForTheNextRing();
-            Assert.AreEqual(Vector3.one, Sign.localScale, "the sign is simply there");
+            Assert.AreEqual(Vector3.one * GardenScreen.WorldScale, Sign.localScale, "the sign is simply there, at the size that reads at the usual zoom");
             Sign.Find("Board").GetComponent<Button>().onClick.Invoke();
             screen.Refresh();
             Transform grass = World.Find("Segment Grass 1");

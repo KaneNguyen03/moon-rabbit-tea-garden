@@ -288,7 +288,7 @@ namespace VuonTra.Core.Tests
             {
                 screen.MonthPassRows.ShowPage(page);
                 screen.Refresh();
-                foreach (Image image in At("Canvas/Sheet/Panel/Quests/Content/MonthPassRow").GetComponentsInChildren<Image>(false))
+                foreach (Image image in At("Canvas/Sheet/Panel/Quests/Content/MonthPassRow").GetComponentsInChildren<Image>(true))
                     if (image.name == "Icon" && image.sprite == LanternSwatch.SpriteFor(catalog, MonthPass.LanternIndex(cal))) swatch = image;
             }
             Assert.IsNotNull(swatch, "the lantern tier shows the hanging lantern");

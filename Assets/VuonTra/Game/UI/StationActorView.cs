@@ -181,7 +181,7 @@ namespace VuonTra.Game.UI
             _dozeBubble = doze.gameObject;
             _dozeBubble.SetActive(false);
 
-            _chipRect = UiKit.Rect("Level", Front).Place(0.5f, 0.5f, PlateX, -152, PlateW, PlateH);
+            _chipRect = UiKit.Rect("Level", Front).Place(0.5f, 0.5f, PlateX, PlateY, PlateW, PlateH);
             _chipHome = _chipRect.anchoredPosition;
             _chip = _chipRect.AddImage(catalog.Panel, Palette.Paper, true);
             _plateGroup = _chipRect.gameObject.AddComponent<CanvasGroup>();
@@ -199,7 +199,7 @@ namespace VuonTra.Game.UI
             _wordsGroup = _label.gameObject.AddComponent<CanvasGroup>();
         }
 
-        public const float PlateX = 16f, PlateW = 224f, PlateH = 58f, BarPlateH = 28f;
+        public const float PlateX = 16f, PlateY = -152f, PlateW = 224f, PlateH = 58f, BarPlateH = 28f;
         public const int PadHintSize = 38;
         const float PadW = 250f, PadTouch = 260f, PadTagMinW = 150f, PadTagPad = 24f, PadTagX = -14f, PadTagY = 6f, PadTagLines = 0.9f, PadTagTrim = 6f;
 

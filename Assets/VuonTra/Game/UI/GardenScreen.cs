@@ -1744,7 +1744,10 @@ namespace VuonTra.Game.UI
         {
             float size = StationSize(i);
             Vector2 spot = StationSpot(i);
-            return Rect.MinMaxRect(spot.x - 160f * size, spot.y - 215f * size, spot.x + 178f * size, spot.y + 196f * size);
+            float plateX = spot.x + (StationActorView.PlateX + PlateNudge(spot, size) / size) * size, plateY = spot.y + (StationActorView.PlateY - 26f) * size;
+            float halfW = StationActorView.PlateW * PlateScale / 2f, halfH = StationActorView.PlateH * PlateScale / 2f;
+            return Rect.MinMaxRect(Mathf.Min(spot.x - 160f * size, plateX - halfW), Mathf.Min(spot.y - 215f * size, plateY - halfH),
+                Mathf.Max(spot.x + 178f * size, plateX + halfW), Mathf.Max(spot.y + 196f * size, plateY + halfH));
         }
 
         /// <summary>The hint is for the very first moments only: it fades at the first tap or drag and never returns.</summary>
