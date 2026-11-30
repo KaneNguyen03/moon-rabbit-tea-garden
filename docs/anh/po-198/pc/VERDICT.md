@@ -12,7 +12,7 @@ Grass is the median of x 480–620, y 1120–1220 in 2D, and x 60–600, y 1380�
 
 | Frame | main | this branch | Against clear day at the same hour |
 |---|---|---|---|
-| 2D clear day 10:30 (`62-quang-ngay`) | `#869A7B` (S 38 %) | `#869A7B` | reference |
+| 2D clear day 10:30 (`62-quang-ngay`) | not shot: `main` has no `62-quang-ngay`, which this PR adds | `#869A7B` (S 38 %) | reference. This PR leaves the clear-day wash alone, as the clear-day frame `21-ban-ngay` shows: `#86967A` on both |
 | 2D daytime rain 10:30 (`62-mua-ngay`) | `#80947E` (S 28 %) | `#809578` (S 36 %) | S −26.2 % → −3.3 % |
 | 2D night rain 22:00 (`62-mua-dem`) | `#3B7463` | `#3B7463` | unchanged |
 | 2D clear night (`2-garden`), clear 13:00 (`21-ban-ngay`) | `#537C63`, `#86967A` | identical | unchanged |
