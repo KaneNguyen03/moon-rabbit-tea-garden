@@ -122,7 +122,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(Trunk.LocalClock(newYork), runner.LocalClock());
             Assert.AreEqual(Trunk.LocalClock(newYork), runner.OfferWallClock());
 
-            now = newYork.AddDays(1).AddHours(4);
+            now = newYork.AddDays(1).AddHours(6);
             Assert.AreEqual(GiftCodes.Day(2026, 10, 16), runner.TodayNumber, "the next local midnight opens the next day");
         }
 
