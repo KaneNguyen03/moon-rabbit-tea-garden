@@ -299,7 +299,7 @@ namespace VuonTra.Game.UI
         /// <summary>How far either side of the teapot the opening view shows, at the usual zoom, less <see cref="ReadMargin"/>.</summary>
         const float OpeningReach = (ScreenW / 2f - ReadMargin) / ZoomDefault;
         /// <summary>A station's level plate is drawn at this size, whatever the station's own.</summary>
-        const float TierTextWidth = 200f - 58f, PlateInset = 2f, PlateScale = WorldScale, NamePlateWidth = 200f, NamePlateHeight = 50f, ActivityPlateWidth = 300f, ActivityPlateHeight = 50f, JarPlateWidth = 220f, JarPlateHeight = 88f;
+        const float CardWorkerWidth = 460f, CardWorkerNameWidth = CardWorkerWidth - 104f - 12f, TierChipWidth = 200f, TierChipHeight = 52f, TierTextWidth = TierChipWidth - 58f, PlateInset = 2f, PlateScale = WorldScale, NamePlateWidth = 200f, NamePlateHeight = 50f, ActivityPlateWidth = 300f, ActivityPlateHeight = 50f, JarPlateWidth = 220f, JarPlateHeight = 88f;
         int _sheetRun, _glideRun;
         float _sheetDragSpeed;
 
@@ -1487,7 +1487,7 @@ namespace VuonTra.Game.UI
                 standing.Add(new KeyValuePair<float, Transform>(spot.y - 112f * StationSize(i), actor.Root));
 
                 // Every name plate is the same size on screen and floats the same distance above its rabbit.
-                var chip = UiKit.Rect("Tier", actor.Root).Place(0.5f, 0.5f, -72, 122 + 40f / StationSize(i), 200, 52);
+                var chip = UiKit.Rect("Tier", actor.Root).Place(0.5f, 0.5f, -72, 122 + 40f / StationSize(i), TierChipWidth, TierChipHeight);
                 chip.localScale = Vector3.one * (WorldScale / StationSize(i));
                 _tierChips.Add(chip.AddImage(catalog.Panel, Palette.Paper, true));
                 Text tierText = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 50, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -1807,7 +1807,7 @@ namespace VuonTra.Game.UI
             CardScene = new StationSceneView(_card, catalog, 32f, 140f, StationSceneView.WidthBeside(1040f - 64f));
 
             // Who works here: the rabbit's face, its name, and its kind and trade.
-            _cardWorker = UiKit.Rect("Worker", _card).Place(0f, 0f, 262, 74, 460, UiKit.MinTouch);
+            _cardWorker = UiKit.Rect("Worker", _card).Place(0f, 0f, 262, 74, CardWorkerWidth, UiKit.MinTouch);
             Image workerBack = _cardWorker.AddImage(catalog.Panel, Palette.Track, true);
             workerBack.raycastTarget = true; // the second place to put a rabbit to work
             var workerButton = _cardWorker.gameObject.AddComponent<Button>();
@@ -1998,8 +1998,9 @@ namespace VuonTra.Game.UI
                     _cardWorkerArt.color = RabbitGridView.Fur(worker);
                     _cardWorkerFrame.color = Palette.Tiers[worker.Tier];
                     _cardWorkerName.fontSize = UiKit.Scaled(UiKit.TextBody);
-                    _cardWorkerName.FitOneLine(_cardWorkerName.rectTransform.rect.width, UiKit.TextFloor);
-                    UiKit.Shorten(_cardWorkerName, worker.Name, _cardWorkerName.rectTransform.rect.width);
+                    _cardWorkerName.text = worker.Name;
+                    _cardWorkerName.FitOneLine(CardWorkerNameWidth, UiKit.TextFloor);
+                    UiKit.Shorten(_cardWorkerName, worker.Name, CardWorkerNameWidth);
                     if (_cardWorkerShown.Changes(_cardWorkerSub, worker.Id, inTrade ? 1L : 0L, Rabbits.KindOf(worker), (long)Rabbits.TradeOf(worker)))
                         _cardWorkerSub.text = L10n.Trade(Rabbits.TradeOf(worker))
                             + (inTrade ? L10n.T("rabbits.intrade", UiKit.Times(Rabbits.TradeBonus)) : "");
@@ -2883,7 +2884,18 @@ namespace VuonTra.Game.UI
         {
             Vector2 spot = StationSpot(i);
             float s = StationSize(i);
-            return Rect.MinMaxRect(spot.x - 210f * s, spot.y - 243f * s, spot.x + 250f * s, spot.y + 205f * s);
+            Rect reach = Rect.MinMaxRect(spot.x - 210f * s, spot.y - 243f * s, spot.x + 250f * s, spot.y + 205f * s);
+            Rect plate = PlateBox(i), tier = TierBox(i);
+            return Rect.MinMaxRect(Mathf.Min(reach.xMin, plate.xMin, tier.xMin), Mathf.Min(reach.yMin, plate.yMin, tier.yMin),
+                Mathf.Max(reach.xMax, plate.xMax, tier.xMax), Mathf.Max(reach.yMax, plate.yMax, tier.yMax));
+        }
+
+        Rect TierBox(int i)
+        {
+            Vector2 spot = StationSpot(i);
+            float s = StationSize(i), x = spot.x - 72f * s, y = spot.y + 122f * s + 40f;
+            float halfW = TierChipWidth * WorldScale / 2f, halfH = TierChipHeight * WorldScale / 2f;
+            return Rect.MinMaxRect(x - halfW, y - halfH, x + halfW, y + halfH);
         }
 
         /// <summary>How far apart two rectangles stand: negative when they overlap.</summary>
