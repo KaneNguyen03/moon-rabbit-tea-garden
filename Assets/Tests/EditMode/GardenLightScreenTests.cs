@@ -118,7 +118,7 @@ namespace VuonTra.Core.Tests
             Transform world = Canvas.Find("Garden/Content");
             var pools = world.GetComponentsInChildren<Image>(false).Where(i => i.name == "LanternPool").ToList();
             var standing = world.GetComponentsInChildren<Image>(false)
-                .Where(i => (i.transform.parent == world && i.name == "Lantern") || i.name == "StoneLantern").ToList();
+                .Where(i => (i.transform.parent == world && (i.name == "Lantern" || i.name == "Rim Lantern")) || i.name == "StoneLantern").ToList();
             int lanterns = standing.Count;
             Assert.Greater(lanterns, 0);
             Assert.AreEqual(lanterns, pools.Count, "one pool for every lantern");
@@ -133,10 +133,27 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
-        public void Every_Stone_Lantern_Stands_In_A_Cluster_In_Its_Own_Pool_Of_Light_And_None_On_The_Forest_Rim()
+        public void Every_Stone_Lantern_Of_The_Forest_Rim_Stands_In_Its_Own_Pool_Of_Light()
         {
             Transform world = Canvas.Find("Garden/Content");
-            Assert.IsEmpty(world.GetComponentsInChildren<Image>(true).Where(i => i.name == "Rim Lantern"), "the rim keeps to trees, bushes, mushrooms and stones");
+            var rim = world.GetComponentsInChildren<Image>(true).Where(i => i.transform.parent == world && i.name == "Rim Lantern").ToList();
+            var pools = world.GetComponentsInChildren<Image>(true).Where(i => i.name == "LanternPool").ToList();
+            Assert.Greater(rim.Count, 0, "the rim has stone lanterns");
+            foreach (Image lantern in rim)
+            {
+                Vector2 foot = lantern.rectTransform.anchoredPosition;
+                Image pool = pools.FirstOrDefault(p => Vector2.Distance(p.rectTransform.anchoredPosition, foot) < 1f);
+                Assert.IsNotNull(pool, "a pool at the foot of the rim lantern at " + foot);
+                Assert.AreEqual(300f, pool.rectTransform.sizeDelta.x, 1e-3f, "the size of the other stone lanterns' pools");
+                Assert.AreEqual(SceneOverlays.LanternPoolAlpha * lantern.color.a, pool.color.a, 1e-4f, "it fades with its lantern");
+                Assert.AreEqual(lantern.gameObject.activeSelf, pool.gameObject.activeSelf, "the pool shows only with its lantern");
+            }
+        }
+
+        [Test]
+        public void Every_Stone_Lantern_Of_The_Lawns_Edge_Stands_In_A_Cluster_In_Its_Own_Pool_Of_Light()
+        {
+            Transform world = Canvas.Find("Garden/Content");
             var lanterns = world.Find("Stone Lanterns").GetComponentsInChildren<Image>(true).Where(i => i.name == "StoneLantern").ToList();
             Assert.Greater(lanterns.Count, 0, "the lawn's edge has stone lanterns");
             foreach (Image lantern in lanterns)
