@@ -4,7 +4,7 @@
 > **Epic**: Gắn bó và gameplay
 > **Status**: In Review
 > **Layer**: Foundation
-> **Type**: Logic
+> **Type**: Integration
 > **Estimate**: S (0,5 ngày)
 > **Manifest Version**: none — `docs/architecture/control-manifest.md` chưa có
 > **Last Updated**: 2026-11-30
@@ -18,6 +18,7 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 
 **ADR Governing Implementation**: ADR-0001: Core thuần C#
 **ADR Decision Summary**: Luật "vườn mới" ở Core, test không cần Unity. ADR-0009 (định dạng save, Proposed) ghi hành vi save hỏng và lỗi IO khi đọc; sửa cho khớp trong cùng PR.
+**ADR Version**: 2026-11-26
 
 **Engine**: Unity 6000.6.10f1, URP 17.6 | **Risk**: LOW
 **Engine Notes**: Không có API engine mới.
@@ -86,9 +87,9 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 
 ## Test Evidence
 
-**Story Type**: Logic
+**Story Type**: Integration (`SaveStore` đọc tệp, `GameRunner` dựng vườn, hộp thư)
 **Required evidence**:
-- Logic: `FreshGardenTests` (Core, chạy không cần Unity), `SaveStoreTests` và `GiftCodeScreenTests` (Unity EditMode)
+- Integration: `SaveStoreTests` và `GiftCodeScreenTests` (Unity EditMode, `TestResults.xml` trong comment PR); phần luật thuần: `FreshGardenTests` (Core, chạy không cần Unity)
 
 **Status**: [x] Created: FreshGardenTests, SaveStoreTests (+4), GiftCodeScreenTests; Unity 63/63 tại `c0ab8ce6` (PR #284)
 

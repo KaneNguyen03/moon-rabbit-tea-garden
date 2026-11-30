@@ -55,6 +55,8 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(7, back.State.Levels[0]);
         }
 
+        static readonly long PinnedDay = GiftCodes.Day(2026, 11, 23);
+
         string MainPath => Path.Combine(dir, "save.json");
         string BadPath => Path.Combine(dir, "save.bad.json");
 
@@ -133,6 +135,7 @@ namespace VuonTra.Core.Tests
                 var runner = go.AddComponent<GameRunner>();
                 runner.Catalog = catalog;
                 runner.SaveDirectory = dir;
+                runner.DayClock = () => PinnedDay;
                 Directory.CreateDirectory(dir);
                 File.WriteAllText(MainPath, "{\"version\":1}");
                 string onDisk = File.ReadAllText(MainPath);
