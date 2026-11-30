@@ -7200,9 +7200,8 @@ namespace VuonTra.Game.UI
 
         Color RainWash()
         {
-            float night = (float)Daylight.NightAt(ClockHours());
-            Color wash = Color.Lerp(new Color(0.46f, 0.56f, 0.68f), new Color(0.16f, 0.23f, 0.38f), night);
-            return Palette.Alpha(wash, Mathf.Lerp(0.13f, 0.22f, night) * RainLevel);
+            Color wash = SceneOverlays.RainAt(ClockHours());
+            return Palette.Alpha(wash, wash.a * RainLevel);
         }
 
         void WashIsland(Garden25DWorld island, Color day, Color rain)

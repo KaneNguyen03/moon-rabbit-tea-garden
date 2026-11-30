@@ -39,7 +39,7 @@ stories:
     name: "Lớp mưa ban ngày không làm vườn 2D trắng đục"
     file: "production/epics/do-hoa-va-giao-dien/story-198-lop-mua-ban-ngay.md"
     priority: must-have
-    status: ready-for-dev
+    status: review
     owner: ""
     estimate_days: 0.5
     blocker: "sau do-hoa-212; cần Unity cho tools/shot.sh; light mode"

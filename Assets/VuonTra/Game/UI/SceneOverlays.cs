@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using VuonTra.Core;
 
 namespace VuonTra.Game.UI
 {
@@ -19,6 +20,15 @@ namespace VuonTra.Game.UI
             if (wash.a <= 0f) return under;
             Color tone = Palette.Mix(under.linear, wash.linear, wash.a).gamma;
             return Palette.Alpha(tone, under.a);
+        }
+
+        public static readonly Color DayRain = Palette.Alpha(Palette.Mix(Palette.Night, Palette.Grass, 0.5f), 0.10f);
+        public static readonly Color NightRain = new Color(0.16f, 0.23f, 0.38f, 0.22f);
+
+        public static Color RainAt(double hour)
+        {
+            double dark = (Daylight.NightAt(hour) - Daylight.DayFloor) / (1d - Daylight.DayFloor);
+            return Palette.Mix(DayRain, NightRain, (float)dark);
         }
 
         public static Color Combined(Color first, Color second)
