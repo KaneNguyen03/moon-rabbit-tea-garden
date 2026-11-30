@@ -14,7 +14,7 @@ goal: "Năm việc còn lại đều cần Unity hoặc trình duyệt: test Pla
 start: "2026-11-30"
 end: "2026-12-06"
 generated: "2026-11-28"
-updated: "2026-11-29"
+updated: "2026-11-30"
 
 stories:
   - id: "harness-191"
@@ -52,6 +52,15 @@ stories:
     owner: "builder eng-173, PR #180 mở"
     estimate_days: 1
     blocker: "QA cần Unity: test màn hình, mô phỏng Slow; light mode"
+    completed: ""
+  - id: "gan-bo-252"
+    name: "Save hỏng bắt đầu vườn mới, không gửi thư bù"
+    file: "production/epics/gan-bo/story-252-save-hong-khong-thu-bu.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 0.5
+    blocker: ""
     completed: ""
   - id: "web-200"
     name: "Bản web sắc: canvas khớp pixel, DPR thật, UI không nhoè"
