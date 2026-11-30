@@ -3929,7 +3929,7 @@ namespace VuonTra.Game.UI
             const float Pad = 8f, Gap = 6f;
             int[] modes = { Simulation.BuyOne, Simulation.BuyTen, Simulation.BuyToMilestone, Simulation.BuyMax };
             string[] labels = { "×1", "×10", L10n.T("mode.milestone"), L10n.T("mode.max") };
-            float[] widths = { 88f, 100f, 140f, 124f };
+            float[] widths = { 86f, 98f, 138f, 122f };
             for (int i = 0; i < widths.Length; i++) widths[i] *= UiKit.TextScale; // large text: wider pills, never a second line
             float width = Pad * 2f + Gap * (modes.Length - 1);
             foreach (float w in widths) width += w;
@@ -7522,7 +7522,7 @@ namespace VuonTra.Game.UI
         readonly List<CanvasGroup> _ringGrass = new List<CanvasGroup>();
         /// <summary>The lawn's open segments as last drawn, and the plots the sign was last placed for.</summary>
         int _ringShown = -1, _signPlots = -1;
-        const float ForestSignW = 230f, ForestSignH = 104f, ForestPostH = 80f, SignW = ForestSignW * WorldScale, SignTall = (ForestSignH + ForestPostH) * WorldScale;
+        public const float ForestSignW = 230f, ForestSignH = 106f, ForestPostH = 80f, SignW = ForestSignW * WorldScale, SignTall = (ForestSignH + ForestPostH) * WorldScale;
         /// <summary>The sign's middle stands this far in from the garden's side, on the edge line where the wood begins, so all of its board is in view.</summary>
         const float ForestSignOut = 50f;
         const float SignInk = 4f;
@@ -7878,12 +7878,12 @@ namespace VuonTra.Game.UI
             if (can) _forestSign.SetAsLastSibling();
             if (_forestSignText != null) _forestSignText.text = L10n.T("garden.expand");
             if (can && !Motion.Reduced) GrowForestSign(_forestSign);
-            else _forestSign.localScale = Vector3.one;
+            else _forestSign.localScale = Vector3.one * WorldScale;
         }
 
         void GrowForestSign(RectTransform sign)
         {
-            Tweens.Add(Motion.Panel, t => { if (sign != null) sign.localScale = Vector3.one * Mathf.Max(0f, t); }, Ease.OutBack, 0f, () => { if (sign != null) sign.localScale = Vector3.one; });
+            Tweens.Add(Motion.Panel, t => { if (sign != null) sign.localScale = Vector3.one * (WorldScale * Mathf.Max(0f, t)); }, Ease.OutBack, 0f, () => { if (sign != null) sign.localScale = Vector3.one * WorldScale; });
         }
 
         /// <summary>Shows a segment's mist while it is shut; when it opens the mist thins and drifts out, or simply goes under reduced motion.</summary>

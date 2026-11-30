@@ -287,6 +287,7 @@ namespace VuonTra.Core.Tests
             for (int page = 0; page < MonthPassView.Pages && swatch == null; page++)
             {
                 screen.MonthPassRows.ShowPage(page);
+                screen.Refresh();
                 foreach (Image image in At("Canvas/Sheet/Panel/Quests/Content/MonthPassRow").GetComponentsInChildren<Image>(false))
                     if (image.name == "Icon" && image.sprite == LanternSwatch.SpriteFor(catalog, MonthPass.LanternIndex(cal))) swatch = image;
             }
