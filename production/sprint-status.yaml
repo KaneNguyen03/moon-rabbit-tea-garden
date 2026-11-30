@@ -14,7 +14,7 @@ goal: "Năm việc còn lại đều cần Unity hoặc trình duyệt: test Pla
 start: "2026-11-30"
 end: "2026-12-06"
 generated: "2026-11-28"
-updated: "2026-11-30"
+updated: "2026-12-01"
 
 stories:
   - id: "harness-191"
@@ -61,6 +61,15 @@ stories:
     owner: "builder, PR #284 mở"
     estimate_days: 0.5
     blocker: ""
+    completed: ""
+  - id: "harness-253"
+    name: "Mọi lần đọc giờ trong Game đi qua đồng hồ thay được"
+    file: "production/epics/harness/story-253-dong-ho-thay-duoc.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: "builder, coordinator cho phép viết story ở commit đầu"
+    estimate_days: 0.5
+    blocker: "AC-2 cần 20 lượt Unity qua gate"
     completed: ""
   - id: "web-200"
     name: "Bản web sắc: canvas khớp pixel, DPR thật, UI không nhoè"
