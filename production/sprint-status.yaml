@@ -57,8 +57,8 @@ stories:
     name: "Save hỏng bắt đầu vườn mới, không gửi thư bù"
     file: "production/epics/gan-bo/story-252-save-hong-khong-thu-bu.md"
     priority: should-have
-    status: ready-for-dev
-    owner: ""
+    status: in-progress
+    owner: "builder, Pc nhà"
     estimate_days: 0.5
     blocker: ""
     completed: ""

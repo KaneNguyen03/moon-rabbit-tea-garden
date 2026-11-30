@@ -2,7 +2,7 @@
 
 > **GitHub**: KaneNguyen03/moon-rabbit-tea-garden#252
 > **Epic**: Gắn bó và gameplay
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (0,5 ngày)
