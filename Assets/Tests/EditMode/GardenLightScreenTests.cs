@@ -89,7 +89,7 @@ namespace VuonTra.Core.Tests
             int garden = Canvas.Find("Garden").GetSiblingIndex();
             Image daylight = Canvas.Find("Daylight").GetComponent<Image>();
             Image rain = Canvas.Find("RainTint").GetComponent<Image>();
-            Assert.Greater(daylight.color.a, 0.1f);
+            Assert.Greater(daylight.color.a, 0f);
             Assert.Greater(screen.RainTintAlpha, 0f);
             Assert.Greater(daylight.transform.GetSiblingIndex(), Canvas.Find("Ground").GetSiblingIndex());
             Assert.Less(daylight.transform.GetSiblingIndex(), garden);
@@ -192,6 +192,93 @@ namespace VuonTra.Core.Tests
             Assert.LessOrEqual(wet.grayscale, clear.grayscale, "and is no brighter than the clear day");
         }
 
+        static readonly Color DawnSky = Palette.Mix(Palette.Blush, new Color(0.62f, 0.77f, 1f), 0.5f);
+
+        Color DaylightWashAt(double hour)
+        {
+            OverlaysAt(hour, false);
+            Image daylight = Canvas.Find("Daylight").GetComponent<Image>();
+            return daylight.enabled ? daylight.color : Color.clear;
+        }
+
+        static void AssertTint(Color want, Color got, string what)
+        {
+            Assert.AreEqual(want.r, got.r, 1e-4f, what);
+            Assert.AreEqual(want.g, got.g, 1e-4f, what);
+            Assert.AreEqual(want.b, got.b, 1e-4f, what);
+        }
+
+        [TestCase(7.0)]
+        [TestCase(10.5)]
+        [TestCase(13.0)]
+        [TestCase(16.9)]
+        public void By_Day_The_Light_Is_A_Faint_Lantern_Wash_That_Keeps_The_Grass_Green_And_A_Little_Lifted(double hour)
+        {
+            Color wash = DaylightWashAt(hour);
+            AssertTint(Palette.Lantern, wash, "lantern light, no white mixed in");
+            Assert.AreEqual(0.03f, wash.a, 1e-4f);
+
+            Color grass = Canvas.Find("Ground").GetComponent<Image>().color;
+            Color lit = SceneOverlays.Washed(grass, wash);
+            Assert.GreaterOrEqual(Saturation(lit), 0.70f * Saturation(Palette.Grass), "the lit grass keeps 70 % of the art bible green's saturation");
+            Color.RGBToHSV(lit, out _, out _, out float v);
+            Color.RGBToHSV(Palette.Grass, out _, out _, out float green);
+            Assert.GreaterOrEqual(v, 0.98f * green, "no darker than the art bible green");
+            Assert.LessOrEqual(v, 1.20f * green, "and at most a fifth brighter");
+        }
+
+        static float Hue(Color c)
+        {
+            Color.RGBToHSV(c, out float h, out _, out _);
+            return h * 360f;
+        }
+
+        Color LitGrassAt(double hour)
+        {
+            Color wash = DaylightWashAt(hour);
+            return SceneOverlays.Washed(Canvas.Find("Ground").GetComponent<Image>().color, wash);
+        }
+
+        const double ClearDay = 10.5, DuskPeak = 17.0, DawnPeak = 7.0 - 1e-6;
+
+        [TestCase(17.0, 1f)]
+        [TestCase(18.0, 0.5f)]
+        [TestCase(18.75, 0.125f)]
+        public void At_Dusk_The_Light_Is_Carrot_At_Most_0_06_And_Fades_Into_The_Night(double hour, float lift)
+        {
+            Color wash = DaylightWashAt(hour);
+            AssertTint(Palette.Carrot, wash, "carrot light");
+            Assert.AreEqual(0.06f * lift, wash.a, 1e-3f);
+            Assert.GreaterOrEqual(Saturation(LitGrassAt(hour)), 0.50f * Saturation(Palette.Grass), "the grass keeps half the art bible green's saturation");
+        }
+
+        [TestCase(7.0 - 1e-6, 1f)]
+        [TestCase(6.0, 0.5f)]
+        [TestCase(5.25, 0.125f)]
+        public void At_Dawn_The_Light_Is_Rose_And_Blue_At_Most_0_08(double hour, float lift)
+        {
+            Color wash = DaylightWashAt(hour);
+            AssertTint(DawnSky, wash, "rose and pale blue");
+            Assert.AreEqual(0.08f * lift, wash.a, 1e-3f);
+            Assert.GreaterOrEqual(Saturation(LitGrassAt(hour)), 0.50f * Saturation(Palette.Grass), "the grass keeps half the art bible green's saturation");
+        }
+
+        [Test]
+        public void At_Five_In_The_Evening_The_Grass_Turns_At_Least_Six_Degrees_Toward_Orange()
+        {
+            float day = Hue(LitGrassAt(ClearDay));
+            float dusk = Hue(LitGrassAt(DuskPeak));
+            Assert.GreaterOrEqual(day - dusk, 6f, "dusk grass hue " + dusk + " against the clear day's " + day);
+        }
+
+        [Test]
+        public void Just_Before_Seven_In_The_Morning_The_Grass_Turns_At_Least_Six_Degrees_Toward_Rose_And_Pale_Blue()
+        {
+            float day = Hue(LitGrassAt(ClearDay));
+            float dawn = Hue(LitGrassAt(DawnPeak));
+            Assert.GreaterOrEqual(dawn - day, 6f, "dawn grass hue " + dawn + " against the clear day's " + day);
+        }
+
         [Test]
         public void Night_Rain_Keeps_Its_Deep_Blue_Wash()
         {
@@ -221,7 +308,7 @@ namespace VuonTra.Core.Tests
             Image tint = Canvas.Find("RainTint").GetComponent<Image>();
             Color day = daylight.enabled ? daylight.color : Color.clear;
             Color wet = tint.gameObject.activeSelf ? tint.color : Color.clear;
-            Assert.Greater(day.a + wet.a, 0.1f, "a wash lies on the grass");
+            Assert.Greater(day.a + wet.a, 0f, "a wash lies on the grass");
             for (int i = 0; i < flat.Count; i++)
             {
                 Color want = SceneOverlays.Washed(SceneOverlays.Washed(night[i], day), wet);

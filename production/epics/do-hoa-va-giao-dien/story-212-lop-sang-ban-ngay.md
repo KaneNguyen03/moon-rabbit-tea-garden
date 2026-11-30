@@ -2,12 +2,12 @@
 
 > **GitHub**: KaneNguyen03/moon-rabbit-tea-garden#212
 > **Epic**: Đồ hoạ và giao diện
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S (1 ngày)
 > **Manifest Version**: none — `docs/architecture/control-manifest.md` chưa có
-> **Last Updated**: 2026-11-28
+> **Last Updated**: 2026-11-30
 
 Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Tạo bằng `/create-stories` cho sprint 2 (#218). PR: chưa có PR.
 
@@ -31,19 +31,21 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 
 ## Acceptance Criteria
 
-*Từ thân issue #212:*
+*Từ thân issue #212 và hai lần design chốt (28/11, 29/11):*
 
-- [ ] Trời quang ban ngày, cỏ đo trên màn giữ bão hoà ≥ 70% của `#3D8369`, độ sáng trong khoảng +0% tới +20% so với `#3D8369`
+- [ ] Trời quang ban ngày (`Palette.Lantern` alpha 0,03), cỏ đo trên màn giữ bão hoà ≥ 70% của `#3D8369`, độ sáng trong khoảng −2% tới +20% so với `#3D8369`
+- [ ] Hoàng hôn (`Palette.Carrot` 0,06 × lift) và bình minh (`Mix(Blush, (0.62, 0.77, 1), 0.5)` 0,08 × lift): ở đỉnh lift cỏ giữ bão hoà ≥ 50% của `#3D8369` (sàn 70% chỉ áp cho trời quang)
+- [ ] Ở 17 h sắc cỏ lệch về cam ≥ 6° so với trời quang cùng chỗ; ở 07 h thấy rõ lệch về hồng/xanh nhạt
 - [ ] Mưa ban ngày (#198) vẫn giữ bão hoà trong ±15% so với trời quang cùng giờ
 - [ ] Test EditMode đo alpha và màu lớp ngày, hoàng hôn, bình minh, và độ bão hoà màu cỏ cuối cùng
-- [ ] Ảnh trước/sau bằng `tools/shot.sh` ở giờ ngày, hoàng hôn, bình minh và mưa ngày; `visual-critic-gate` APPROVED
+- [ ] Ảnh trước/sau bằng `tools/shot.sh` ở giờ ngày, hoàng hôn (17 h, 18 h), bình minh (07 h, 6 h) và mưa ngày; `visual-critic-gate` APPROVED
 - [ ] `python3 -I tools/conventions.py` không tăng baseline; `tools/test.sh --changed` xanh
 
 ---
 
 ## Implementation Notes
 
-- Giá trị đích do design chốt trong issue: ban ngày `Palette.Lantern` không pha trắng, alpha 0,06; hoàng hôn `Palette.Carrot` alpha tối đa 0,10 × lift; bình minh `Palette.Mix(Blush, (0.62, 0.77, 1), 0.5)` alpha tối đa 0,10 × lift.
+- Giá trị đích do design chốt trong issue: ban ngày `Palette.Lantern` không pha trắng, alpha 0,03; hoàng hôn `Palette.Carrot` alpha tối đa 0,06 × lift; bình minh `Palette.Mix(Blush, (0.62, 0.77, 1), 0.5)` alpha tối đa 0,08 × lift.
 - Không thêm lớp phủ thứ ba (`SceneOverlays.Budget = 2`); ban đêm giữ nguyên (đạt ở #168).
 - Chỗ sửa: `Assets/VuonTra/Game/UI/GardenScreen.cs` `UpdateDaylight`.
 
@@ -71,11 +73,19 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 - **AC-1**
   - Setup: khung `21-ban-ngay` 1080×1920, giờ và seed cố định
   - Verify: trung vị màu cỏ vùng (480–620, 1120–1220)
-  - Pass condition: bão hoà ≥ 70% `#3D8369`, sáng +0…+20%
+  - Pass condition: bão hoà ≥ 70% `#3D8369`, sáng −2…+20%
 - **AC-2**
   - Setup: khung `62-mua-ngay` và khung trời quang cùng giờ
   - Verify: bão hoà cỏ hai khung
   - Pass condition: chênh trong ±15%
+- **AC-3**
+  - Setup: khung `62-hoang-hon-17h` (17 h) và `62-binh-minh-7h` (07 h), cùng chỗ nhìn với `62-quang-ngay`
+  - Verify: trung vị màu cỏ vùng (480–620, 1120–1220)
+  - Pass condition: bão hoà ≥ 50% `#3D8369` ở cả hai khung
+- **AC-4**
+  - Setup: ba khung `62-quang-ngay`, `62-hoang-hon-17h`, `62-binh-minh-7h`
+  - Verify: sắc (hue) cỏ cùng vùng
+  - Pass condition: 17 h lệch về cam ≥ 6° so với trời quang; 07 h lệch về hồng/xanh nhạt thấy được
 
 ---
 
