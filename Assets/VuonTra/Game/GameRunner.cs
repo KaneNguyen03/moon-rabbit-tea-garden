@@ -125,10 +125,7 @@ namespace VuonTra.Game
                 }
                 else
                 {
-                    Rabbits.GiftFirst(State, PickName());
-                    State.LastSeenUnixSeconds = Now;
-                    State.IntrosKnown = true;
-                    if (loaded.Status == LoadStatus.Corrupt) Mailbox.Compensate(State, TodayNumber);
+                    FreshGarden.Begin(State, PickName(), Now);
                 }
                 Mods = Modifiers.From(UpgradeDefs, State);
             }
