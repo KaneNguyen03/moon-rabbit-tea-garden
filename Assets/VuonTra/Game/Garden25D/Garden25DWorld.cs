@@ -103,6 +103,7 @@ namespace VuonTra.Game
             if (Stands != null)
             {
                 Rig.TierChanged -= Stands.ShowTier;
+                Rig.Framed -= Stands.Reframe;
                 Destroy(Stands.gameObject);
             }
             var row = new GameObject("Stands");
@@ -116,6 +117,7 @@ namespace VuonTra.Game
             Fixtures.Ring(Shore, LockedLand.Top);
             Stands.Watch(Rig.View);
             Rig.TierChanged += Stands.ShowTier;
+            Rig.Framed += Stands.Reframe;
             Stands.ShowTier(Rig.Tier);
             return Stands;
         }

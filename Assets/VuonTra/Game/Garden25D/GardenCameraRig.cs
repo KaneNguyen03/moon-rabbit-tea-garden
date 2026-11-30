@@ -18,6 +18,7 @@ namespace VuonTra.Game
         public LabelTier Tier { get; private set; } = LabelTier.Default;
 
         public event Action<LabelTier> TierChanged;
+        public event Action Framed;
 
         public void Attach(Camera camera, CameraSpec spec)
         {
@@ -39,6 +40,7 @@ namespace VuonTra.Game
             view.orthographic = false;
             view.fieldOfView = (float)Spec.FovDegrees;
             view.transform.SetPositionAndRotation(new Vector3((float)pose.X, (float)pose.Y, (float)pose.Z), Quaternion.Euler((float)pose.PitchDegrees, 0f, 0f));
+            Framed?.Invoke();
         }
     }
 }

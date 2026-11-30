@@ -44,9 +44,55 @@ namespace VuonTra.EditorTools
             return new Vector2((left + right + 1) / 2f / w, (float)foot / h);
         }
 
-        public static FilterMode FilterOf(bool standing) => standing ? FilterMode.Bilinear : FilterMode.Trilinear;
+        public const int BleedReach = 8;
 
-        public static bool MipmapsOf(bool standing) => !standing;
+        public static void Bleed(Color32[] px, int w, int h, int reach)
+        {
+            var queue = new System.Collections.Generic.Queue<int>();
+            var steps = new int[px.Length];
+            for (int i = 0; i < px.Length; i++)
+            {
+                steps[i] = px[i].a >= FootAlpha ? 0 : -1;
+                if (steps[i] == 0) queue.Enqueue(i);
+            }
+            while (queue.Count > 0)
+            {
+                int at = queue.Dequeue();
+                if (steps[at] >= reach) continue;
+                int ax = at % w, ay = at / w;
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int x = ax + dx, y = ay + dy;
+                        if ((dx == 0 && dy == 0) || x < 0 || y < 0 || x >= w || y >= h) continue;
+                        int next = y * w + x;
+                        if (steps[next] >= 0 || px[next].a != 0) continue;
+                        steps[next] = steps[at] + 1;
+                        Color32 source = px[at];
+                        px[next] = new Color32(source.r, source.g, source.b, 0);
+                        queue.Enqueue(next);
+                    }
+            }
+        }
+
+        static void BleedFile(string file)
+        {
+            var image = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            image.LoadImage(File.ReadAllBytes(file));
+            Color32[] px = image.GetPixels32();
+            Color32[] bled = (Color32[])px.Clone();
+            Bleed(bled, image.width, image.height, BleedReach);
+            bool changed = false;
+            for (int i = 0; i < px.Length && !changed; i++) changed = !px[i].Equals(bled[i]);
+            if (changed)
+            {
+                image.SetPixels32(bled);
+                image.Apply();
+                File.WriteAllBytes(file, image.EncodeToPNG());
+                AssetDatabase.ImportAsset(file, ImportAssetOptions.ForceUpdate);
+            }
+            Object.DestroyImmediate(image);
+        }
 
         static void ImportFolder(string folder, bool standing)
         {
@@ -56,14 +102,15 @@ namespace VuonTra.EditorTools
                 string file = path.Replace('\\', '/');
                 var importer = AssetImporter.GetAtPath(file) as TextureImporter;
                 if (importer == null) continue;
+                BleedFile(file);
                 Vector2 pivot = standing ? FootPivot(file) : new Vector2(0.5f, 0.5f);
                 var settings = new TextureImporterSettings();
                 importer.ReadTextureSettings(settings);
                 bool ok = importer.textureType == TextureImporterType.Sprite
                     && importer.spriteImportMode == SpriteImportMode.Single
                     && importer.alphaIsTransparency
-                    && importer.mipmapEnabled == MipmapsOf(standing)
-                    && importer.filterMode == FilterOf(standing)
+                    && importer.mipmapEnabled
+                    && importer.filterMode == FilterMode.Trilinear
                     && importer.textureCompression == TextureImporterCompression.Uncompressed
                     && settings.spriteMeshType == SpriteMeshType.Tight
                     && settings.spriteAlignment == (int)SpriteAlignment.Custom
@@ -72,8 +119,8 @@ namespace VuonTra.EditorTools
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
                 importer.alphaIsTransparency = true;
-                importer.mipmapEnabled = MipmapsOf(standing);
-                importer.filterMode = FilterOf(standing);
+                importer.mipmapEnabled = true;
+                importer.filterMode = FilterMode.Trilinear;
                 importer.spritePixelsPerUnit = 100;
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
                 importer.ReadTextureSettings(settings);

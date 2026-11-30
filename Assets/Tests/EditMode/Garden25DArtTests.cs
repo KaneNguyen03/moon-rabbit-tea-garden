@@ -12,7 +12,7 @@ namespace VuonTra.Core.Tests
         static string[] Files(string folder) => Directory.GetFiles(folder, "*.png");
 
         [Test]
-        public void The_Two_And_A_Half_D_Billboards_Import_Bilinear_Without_Mipmaps_And_Flat_Pieces_Trilinear_With_Them_Uncompressed()
+        public void The_Two_And_A_Half_D_Billboards_Import_With_Mipmaps_And_Trilinear_Uncompressed()
         {
             int count = 0;
             foreach (string folder in new[] { BillboardArt.StandFolder, BillboardArt.FlatFolder })
@@ -21,9 +21,8 @@ namespace VuonTra.Core.Tests
                     var importer = (TextureImporter)AssetImporter.GetAtPath(file.Replace('\\', '/'));
                     Assert.AreEqual(TextureImporterType.Sprite, importer.textureType, file);
                     Assert.AreEqual(SpriteImportMode.Single, importer.spriteImportMode, file);
-                    bool standing = folder == BillboardArt.StandFolder;
-                    Assert.AreEqual(!standing, importer.mipmapEnabled, file + ": art bible §11, standing cards have no mipmaps, flat ground pieces seen at a slant keep them");
-                    Assert.AreEqual(standing ? FilterMode.Bilinear : FilterMode.Trilinear, importer.filterMode, file + ": standing cards bilinear (the trilinear render left a sawtooth rim on the stall, 146-vien-loc.png), flat ground pieces trilinear");
+                    Assert.IsTrue(importer.mipmapEnabled, file + ": art bible §11 and ADR-0008 item 5, a picture shrunk about four times needs mipmaps");
+                    Assert.AreEqual(FilterMode.Trilinear, importer.filterMode, file);
                     Assert.AreEqual(TextureImporterCompression.Uncompressed, importer.textureCompression, file);
                     Assert.IsTrue(importer.alphaIsTransparency, file);
                     var settings = new TextureImporterSettings();
@@ -32,6 +31,45 @@ namespace VuonTra.Core.Tests
                     count++;
                 }
             Assert.Greater(count, 10);
+        }
+
+        [Test]
+        public void Every_Billboard_Has_Its_Edge_Colour_Bled_Eight_Pixels_Into_The_Clear_Area()
+        {
+            int count = 0;
+            foreach (string folder in new[] { BillboardArt.StandFolder, BillboardArt.FlatFolder })
+                foreach (string file in Files(folder))
+                {
+                    var image = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    image.LoadImage(File.ReadAllBytes(file));
+                    Color32[] px = image.GetPixels32();
+                    Color32[] again = (Color32[])px.Clone();
+                    BillboardArt.Bleed(again, image.width, image.height, BillboardArt.BleedReach);
+                    Object.DestroyImmediate(image);
+                    for (int i = 0; i < px.Length; i++)
+                        if (!px[i].Equals(again[i])) Assert.Fail(file + " pixel " + i + " is not bled yet: the import must bleed the edge colour before mipmaps average it in");
+                    count++;
+                }
+            Assert.Greater(count, 10);
+            Assert.GreaterOrEqual(BillboardArt.BleedReach, 8);
+        }
+
+        [Test]
+        public void Bleeding_Fills_Clear_Pixels_Within_Reach_With_The_Nearest_Solid_Colour_And_Changes_No_Alpha()
+        {
+            const int w = 25, h = 25;
+            var px = new Color32[w * h];
+            px[12 * w + 12] = new Color32(200, 40, 60, 255);
+            px[12 * w + 13] = new Color32(10, 10, 10, 60);
+            BillboardArt.Bleed(px, w, h, 8);
+            Assert.AreEqual(new Color32(200, 40, 60, 255), px[12 * w + 12], "solid pixels are kept");
+            Assert.AreEqual(new Color32(10, 10, 10, 60), px[12 * w + 13], "half-clear edge pixels keep their painted colour");
+            Assert.AreEqual(new Color32(200, 40, 60, 0), px[12 * w + 20], "8 pixels away takes the solid colour, still fully clear");
+            Assert.AreEqual(new Color32(200, 40, 60, 0), px[4 * w + 4], "diagonal steps count as one");
+            Assert.AreEqual(new Color32(0, 0, 0, 0), px[12 * w + 21], "beyond reach stays as it was");
+            Color32[] again = (Color32[])px.Clone();
+            BillboardArt.Bleed(again, w, h, 8);
+            CollectionAssert.AreEqual(px, again, "bleeding twice changes nothing, so the import writes a file once");
         }
 
         [Test]
@@ -56,7 +94,7 @@ namespace VuonTra.Core.Tests
         [Test]
         public void The_Two_D_Garden_Keeps_Its_Own_Import_Without_Mipmaps()
         {
-            foreach (string name in new[] { "prop_tra-sua", "prop_am-tra", "pad_san-go", "decor_bon-hoa" })
+            foreach (string name in new[] { "product_tra-sua", "prop_am-tra", "pad_san-go", "decor_bon-hoa" })
             {
                 var importer = (TextureImporter)AssetImporter.GetAtPath(FinalArt.Folder + "/" + name + ".png");
                 Assert.IsFalse(importer.mipmapEnabled, name);

@@ -114,7 +114,7 @@ namespace VuonTra.Game
         [SerializeField, Min(0f)] float shadowMinWidth = 0.3f;
         [SerializeField, Min(0.05f)] float shadowDepth = 0.55f;
         [SerializeField, Range(0f, 1f), FormerlySerializedAs("shadowForward")] float shadowInFront = 0.35f;
-        [SerializeField, Range(0f, 1f)] float padShadowAlpha = 0.45f;
+        [SerializeField, Range(0f, 1f)] float padShadowAlpha = 0.75f;
         [Header("Flat base under every station")]
         [SerializeField] Sprite[] pads = new Sprite[0];
         [SerializeField] Color padTint = Color.white;

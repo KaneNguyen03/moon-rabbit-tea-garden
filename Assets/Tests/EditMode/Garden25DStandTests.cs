@@ -138,7 +138,9 @@ namespace VuonTra.Core.Tests
             {
                 GardenStand stand = _row.Stand(i);
                 float art = stand.Art.bounds.size.x;
-                Assert.AreEqual(Mathf.Max(_settings.ShadowMinWidth, art * _settings.ShadowShare), stand.Shadow.bounds.size.x, 0.02f, _defs[i].Id);
+                float footprint = GardenStand.FootprintOf(stand.Art.sprite) * stand.Art.transform.lossyScale.x;
+                Assert.LessOrEqual(footprint, art + 1e-4f, _defs[i].Id + " stands on part of its picture's width");
+                Assert.AreEqual(Mathf.Max(_settings.ShadowMinWidth, footprint * _settings.ShadowShare), stand.Shadow.bounds.size.x, 0.02f, _defs[i].Id + " shadow is 1.3 times what it stands on, not its whole picture");
                 Assert.AreSame(_settings.ShadowSprite, stand.Shadow.sprite);
                 Assert.IsTrue(stand.Pad.enabled, _defs[i].Id + " has its base");
                 Assert.AreSame(_settings.PadFor(i), stand.Pad.sprite, _defs[i].Id);
@@ -551,9 +553,11 @@ namespace VuonTra.Core.Tests
         {
             Texture2D ink = Readable(_settings.ShadowSprite);
             Assert.AreEqual(0.6f, ink.GetPixelBilinear(0.5f, 0.5f).a, 0.02f, "shadow_elip is ink at 60 % in its middle");
+            for (int i = 0; i < _defs.Count; i++)
+                if (_row.Loop(i) != null && _row.Loop(i).DishShadow != null) _row.Loop(i).DishShadow.enabled = true;
             var shadows = new List<SpriteRenderer>();
             foreach (SpriteRenderer each in _world.GetComponentsInChildren<SpriteRenderer>())
-                if (each.enabled && each.sprite == _settings.ShadowSprite && each.sortingOrder > GardenStand.PadOrder) shadows.Add(each);
+                if (each.enabled && each.sprite == _settings.ShadowSprite && each.sortingOrder > GardenStand.PadOrder && each.transform.position.y < GardenStand.FlatLift * 2f) shadows.Add(each);
             foreach (GardenStand fixture in new[] { _world.Fixtures.Fixture(GardenFixture.Mortar), _world.Fixtures.Fixture(GardenFixture.Shop), _world.Fixtures.Fixture(GardenFixture.Aquarium) })
                 Assert.Less(fixture.Shadow.sortingOrder, GardenStand.PadOrder, fixture.name + " casts its shadow on the grass under the bases, not over a station's base");
             int pads = 0;
@@ -563,10 +567,10 @@ namespace VuonTra.Core.Tests
                 if (!pad.enabled) continue;
                 pads++;
                 Bounds area = pad.bounds;
-                for (int gx = 1; gx < 8; gx++)
-                    for (int gz = 1; gz < 8; gz++)
+                for (int gx = 1; gx < 24; gx++)
+                    for (int gz = 1; gz < 24; gz++)
                     {
-                        var at = new Vector3(area.min.x + area.size.x * gx / 8f, 0f, area.min.z + area.size.z * gz / 8f);
+                        var at = new Vector3(area.min.x + area.size.x * gx / 24f, 0f, area.min.z + area.size.z * gz / 24f);
                         float clear = 1f;
                         var over = new List<string>();
                         foreach (SpriteRenderer shadow in shadows)
@@ -582,6 +586,51 @@ namespace VuonTra.Core.Tests
             }
             Object.DestroyImmediate(ink);
             Assert.Greater(pads, 2);
+        }
+
+        static float Cover(Texture2D ink, SpriteRenderer shadow, Vector3 at)
+        {
+            Bounds b = shadow.bounds;
+            if (!shadow.enabled || at.x < b.min.x || at.x > b.max.x || at.z < b.min.z || at.z > b.max.z) return 0f;
+            return ink.GetPixelBilinear((at.x - b.min.x) / b.size.x, (at.z - b.min.z) / b.size.z).a * shadow.color.a;
+        }
+
+        [Test]
+        public void A_Working_Rabbit_Shows_Its_Own_Contact_Shadow_On_Its_Base_Clear_Of_The_Station_Shadow()
+        {
+            Texture2D ink = Readable(_settings.ShadowSprite);
+            int rabbits = 0;
+            for (int i = 0; i < _defs.Count; i++)
+            {
+                GardenStand stand = _row.Stand(i);
+                SpriteRenderer rabbit = _row.RabbitShadow(i);
+                if (!stand.gameObject.activeSelf || !stand.Pad.enabled || rabbit == null || !rabbit.enabled) continue;
+                rabbits++;
+                Vector3 middle = rabbit.bounds.center;
+                Assert.GreaterOrEqual(Cover(ink, rabbit, middle), 0.4f, _defs[i].Id + " rabbit's contact shadow darkens its base enough to read in a screenshot");
+                Bounds r = rabbit.bounds;
+                for (int gx = 1; gx < 16; gx++)
+                    for (int gz = 1; gz < 16; gz++)
+                    {
+                        var at = new Vector3(r.min.x + r.size.x * gx / 16f, 0f, r.min.z + r.size.z * gz / 16f);
+                        if (Cover(ink, rabbit, at) < 0.05f) continue;
+                        Assert.Less(Cover(ink, stand.Shadow, at), 0.05f, _defs[i].Id + " station shadow reaches under the rabbit's feet at " + at + "; it should cover the station's footprint only");
+                    }
+            }
+            Object.DestroyImmediate(ink);
+            Assert.Greater(rabbits, 2);
+        }
+
+        [Test]
+        public void A_Footprint_Is_The_Width_Of_The_Bottom_Band_Not_The_Whole_Picture()
+        {
+            Sprite teapot = _settings.Station("am-tra").Art;
+            Assert.IsNotNull(teapot);
+            float footprint = GardenStand.FootprintOf(teapot);
+            Assert.Greater(footprint, 0f);
+            Assert.Less(footprint, teapot.bounds.size.x * 0.85f, "the teapot stands on its stove; the spout and handle reach out past it");
+            Sprite post = _settings.LampPost;
+            Assert.Less(GardenStand.FootprintOf(post), post.bounds.size.x * 0.5f, "a lamp post stands on its post, not under the lantern that hangs to the side");
         }
 
         static Texture2D Readable(Sprite sprite)

@@ -22,7 +22,7 @@ MonoBehaviour:
   shadowMinWidth: 0.3
   shadowDepth: 0.55
   shadowInFront: 0.35
-  padShadowAlpha: 0.45
+  padShadowAlpha: 0.75
   pads:
   - {fileID: 21300000, guid: 0cac8242aaf6475e90d8abeec77fe5bf, type: 3}
   - {fileID: 21300000, guid: adb3f7c16fe34aa68ad73b85143ccfb6, type: 3}

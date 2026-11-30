@@ -9,7 +9,7 @@ namespace VuonTra.Game
     {
         public const float FlatLift = 0.01f, PadLift = 0.005f;
         public const int PathOrder = -30, GroundShadowOrder = -25, PadOrder = -20, ShadowOrder = -10, ArtOrder = 0, WorkerOrder = 1;
-        public const float FootPivotShare = 0.25f;
+        public const float FootPivotShare = 0.25f, FootprintBandShare = 0.08f;
 
         GardenStandSettings _settings;
         SpriteRenderer _art, _shadow, _pad;
@@ -69,6 +69,21 @@ namespace VuonTra.Game
         }
 
         public static float FootOf(Sprite sprite) => sprite.pivot.y <= sprite.rect.height * FootPivotShare ? 0f : sprite.bounds.min.y;
+
+        public static float FootprintOf(Sprite sprite)
+        {
+            if (sprite == null) return 0f;
+            Bounds shape = sprite.bounds;
+            float band = shape.min.y + shape.size.y * FootprintBandShare;
+            float left = float.MaxValue, right = float.MinValue;
+            foreach (Vector2 corner in sprite.vertices)
+            {
+                if (corner.y > band) continue;
+                left = Mathf.Min(left, corner.x);
+                right = Mathf.Max(right, corner.x);
+            }
+            return right > left ? right - left : shape.size.x;
+        }
 
         public static float Stand(SpriteRenderer renderer, Sprite sprite, double metres)
         {
@@ -137,7 +152,7 @@ namespace VuonTra.Game
             _pad.enabled = sprite != null && pad != null;
             _shadow.enabled = sprite != null && _settings.ShadowSprite != null;
             _shadow.sortingOrder = _pad.enabled ? ShadowOrder : GroundShadowOrder;
-            if (sprite != null) LayShadow(_shadow, _settings, baseWidth, Vector2.zero, _pad.enabled);
+            if (sprite != null) LayShadow(_shadow, _settings, FootprintOf(sprite) * _art.transform.localScale.x, Vector2.zero, _pad.enabled);
             if (_pad.enabled)
             {
                 float wide = Mathf.Max(_settings.PadMinWidth, baseWidth * _settings.PadShare);

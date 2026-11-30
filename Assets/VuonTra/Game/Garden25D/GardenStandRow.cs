@@ -50,6 +50,9 @@ namespace VuonTra.Game
         LabelTier _tier = LabelTier.Default;
         float _upX, _upY, _upZ;
         readonly List<Vector4> _taken = new List<Vector4>();
+        static readonly Vector4 Nowhere = new Vector4(float.MaxValue, float.MaxValue, float.MinValue, float.MinValue);
+        Vector4[] _artRects = new Vector4[0], _rabbitRects = new Vector4[0];
+        const float RabbitRoom = 6f;
 
         public event Action<int> StationTapped;
 
@@ -87,7 +90,7 @@ namespace VuonTra.Game
                 stand.gameObject.SetActive(false);
                 var station = new Station { Stand = stand, Look = look, Prop = look.Art != null ? look.Art : data.Prop, Pad = settings.PadFor(i) };
                 if (stand.Look != null) station.Loop = stand.Look.Loop;
-                station.Label = StandLabel.Attach(stand, spec);
+                station.Label = StandLabel.Attach(stand, spec, catalog.Round);
                 foreach (DressingPiece piece in settings.Dressing)
                 {
                     GardenStand dress = GardenStand.Create("Dressing " + data.Id, transform, -1, null, yawDegrees, settings);
@@ -174,20 +177,65 @@ namespace VuonTra.Game
         {
             _labelsStale = false;
             _taken.Clear();
+            if (_artRects.Length != _stations.Count)
+            {
+                _artRects = new Vector4[_stations.Count];
+                _rabbitRects = new Vector4[_stations.Count];
+            }
+            for (int i = 0; i < _stations.Count; i++)
+            {
+                _artRects[i] = ArtRect(_stations[i]);
+                _rabbitRects[i] = RabbitRect(_stations[i]);
+            }
+            bool near = _tier == LabelTier.Near;
             int texts = 0;
             for (int i = 0; i < _stations.Count; i++)
             {
                 Station station = _stations[i];
                 bool open = station.Shown && station.State == StandLook.Open && _tier != LabelTier.Far;
-                bool pad = open && station.NeedsRabbit && (_tier == LabelTier.Near || texts < GardenStands.LabelsAtDefault);
-                bool level = open && _tier == LabelTier.Near && station.Level > 0;
-                if (level && !Free(station, pad, true)) level = false;
-                if (pad && !Free(station, true, level)) pad = false;
-                station.Label.Show(pad, level, station.Level);
+                bool pad = open && station.NeedsRabbit && (near || texts < GardenStands.LabelsAtDefault);
+                bool level = open && near && station.Level > 0;
+                Place(station, near);
+                if (level) station.Label.Number(station.Level);
+                if (level && !Free(i, pad, true)) level = false;
+                if (pad && !Free(i, true, level)) pad = false;
+                station.Label.Show(pad, level, station.Level, near);
                 if (!pad && !level) continue;
                 if (pad) texts++;
                 _taken.Add(RectOf(station, pad, level));
             }
+        }
+
+        void Place(Station station, bool near)
+        {
+            SpriteRenderer pad = station.Stand.Pad;
+            if (!near || !pad.enabled || pad.sprite == null)
+            {
+                station.Label.PlaceAbove(station.Stand.Height);
+                return;
+            }
+            Transform t = pad.transform;
+            float deep = t.localScale.y * pad.sprite.bounds.size.y;
+            station.Label.PlaceCentre(new Vector3(0f, t.localPosition.y, t.localPosition.z - deep / 2f));
+        }
+
+        Vector4 RabbitRect(Station station)
+        {
+            if (_eye == null || !station.Shown || station.Worker == 0) return Nowhere;
+            if (station.Rig != null && station.Rig.gameObject.activeInHierarchy) return ScreenRect(station.Rig.Extent());
+            if (station.Still != null && station.Still.enabled && station.Still.sprite != null) return ScreenRect(station.Still.bounds);
+            return Nowhere;
+        }
+
+        Vector4 ScreenRect(Bounds b)
+        {
+            Vector4 r = Nowhere;
+            for (int c = 0; c < 8; c++)
+            {
+                Vector3 p = _eye.WorldToScreenPoint(new Vector3((c & 1) == 0 ? b.min.x : b.max.x, (c & 2) == 0 ? b.min.y : b.max.y, (c & 4) == 0 ? b.min.z : b.max.z));
+                r = new Vector4(Mathf.Min(r.x, p.x), Mathf.Min(r.y, p.y), Mathf.Max(r.z, p.x), Mathf.Max(r.w, p.y));
+            }
+            return r;
         }
 
         public void Watch(Camera eye)
@@ -196,11 +244,23 @@ namespace VuonTra.Game
             _labelsStale = true;
         }
 
+        public void Reframe()
+        {
+            if (_eye != null && _stations.Count > 0) Labels();
+        }
+
+        Vector4 ArtRect(Station station)
+        {
+            SpriteRenderer art = station.Stand.Art;
+            if (_eye == null || !station.Shown || !art.enabled || art.sprite == null) return Nowhere;
+            return ScreenRect(art.bounds);
+        }
+
         Vector4 RectOf(Station station, bool pad, bool level)
         {
             Transform label = station.Label.transform;
             Vector3 at = label.position;
-            float half = station.Label.Width / 2f * LabelRoom, tall = station.Label.HeightOf(pad, level) * LabelRoom;
+            float half = station.Label.WidthOf(pad, level) / 2f * LabelRoom, tall = station.Label.HeightOf(pad, level) * LabelRoom;
             if (_eye == null)
             {
                 float low = at.x * _upX + at.y * _upY + at.z * _upZ;
@@ -211,11 +271,27 @@ namespace VuonTra.Game
             return new Vector4(Mathf.Min(left.x, right.x), Mathf.Min(left.y, right.y), Mathf.Max(left.x, right.x), Mathf.Max(top.y, Mathf.Max(left.y, right.y)));
         }
 
-        bool Free(Station station, bool pad, bool level)
+        static bool Overlap(Vector4 a, Vector4 b) => a.x < b.z && b.x < a.z && a.y < b.w && b.y < a.w;
+
+        bool Free(int index, bool pad, bool level)
         {
+            Station station = _stations[index];
             Vector4 mine = RectOf(station, pad, level);
+            if (_eye != null && Overlap(mine, _rabbitRects[index]))
+            {
+                float perPixel = station.Label.WidthOf(pad, level) * LabelRoom / Mathf.Max(1f, mine.z - mine.x);
+                station.Label.Shift((_rabbitRects[index].z - mine.x + RabbitRoom) * perPixel);
+                mine = RectOf(station, pad, level);
+                if (Overlap(mine, _rabbitRects[index])) return false;
+            }
+            if (_eye != null)
+            {
+                if (mine.x < 0f || mine.y < 0f || mine.z > _eye.pixelWidth || mine.w > _eye.pixelHeight) return false;
+                for (int j = 0; j < _artRects.Length; j++)
+                    if (j != index && (Overlap(mine, _artRects[j]) || Overlap(mine, _rabbitRects[j]))) return false;
+            }
             foreach (Vector4 other in _taken)
-                if (mine.x < other.z && other.x < mine.z && mine.y < other.w && other.y < mine.w) return false;
+                if (Overlap(mine, other)) return false;
             return true;
         }
 
@@ -289,7 +365,34 @@ namespace VuonTra.Game
             if (still != null) wide = GardenStand.Stand(station.Still, still, _settings.RabbitMetres);
             else if (rig) wide = station.Rig.Extent().size.x;
             station.StillShadow.enabled = worker != 0;
-            if (worker != 0) GardenStand.LayShadow(station.StillShadow, _settings, wide, station.Look.RabbitSpot, station.Stand.Pad.enabled);
+            if (worker == 0) return;
+            Vector2 spot = ClearSpot(station, wide);
+            station.Spot.localPosition = new Vector3(spot.x, 0f, spot.y);
+            GardenStand.LayShadow(station.StillShadow, _settings, wide, spot, station.Stand.Pad.enabled);
+        }
+
+        Vector2 ClearSpot(Station station, float wide)
+        {
+            Vector2 spot = station.Look.RabbitSpot;
+            float across = Mathf.Max(_settings.ShadowMinWidth, wide * _settings.ShadowShare) / 2f, deep = across * _settings.ShadowDepth;
+            float middle = spot.y + deep * 2f * (0.5f - _settings.ShadowInFront);
+            for (int pass = 0; pass < 3; pass++)
+            {
+                spot.x = Clear(spot.x, middle, across, deep, station.Stand.Shadow);
+                if (station.Loop != null) spot.x = Clear(spot.x, middle, across, deep, station.Loop.DishShadow);
+            }
+            return spot;
+        }
+
+        static float Clear(float x, float z, float across, float deep, SpriteRenderer other)
+        {
+            if (other == null || other.sprite == null) return x;
+            Transform t = other.transform;
+            Vector3 size = other.sprite.bounds.size;
+            float a = across + t.localScale.x * size.x / 2f, b = deep + t.localScale.y * size.y / 2f;
+            float dz = (z - t.localPosition.z) / b, dx = (x - t.localPosition.x) / a;
+            if (dx * dx + dz * dz >= 1f) return x;
+            return Mathf.Min(x, t.localPosition.x - a * Mathf.Sqrt(Mathf.Max(0f, 1f - dz * dz)));
         }
 
         RabbitActor RigOf(Station station, RabbitActor prefab)
