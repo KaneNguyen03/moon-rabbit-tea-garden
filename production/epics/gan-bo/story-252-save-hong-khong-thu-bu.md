@@ -102,10 +102,10 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 
 ## Completion Notes
 **Completed**: 2026-12-01
-**Criteria**: 4/4 passing (builder's evidence on PR #284: `tools/test.sh 'SaveStoreTests|GiftCodeScreenTests|MailboxTests|FreshGardenTests|TestSaveFolderTests|SaveCodecTests'` → `ok (63/63)`; CI Core tests green; merged as `07d9e7e2` on 30 Nov 2026)
-**Deviations**: Advisory: PR #284 carries no `## QA review` comment from an Opus QA, only CodeRabbit's reviews and the builder's evidence; the merging session merged it on that. CodeRabbit's finding that an IO read failure now looks like a first run is the owner's decision of 30 Nov on #252 (question 24 in `docs/studio/cau-hoi-cho-chu.md` stays open)
+**Criteria**: 4/4 passing (builder's evidence on PR #284: `tools/test.sh 'SaveStoreTests|GiftCodeScreenTests|MailboxTests|FreshGardenTests|TestSaveFolderTests|SaveCodecTests'` → `ok (63/63)`; CI Core tests green; Opus QA `## QA review @ f85f9eea`, Verdict APPROVED (PR review on #284); merged as `07d9e7e2` on 30 Nov 2026)
+**Deviations**: Advisory: CodeRabbit's finding that an IO read failure now looks like a first run is the owner's decision of 30 Nov on #252 (question 24 in `docs/studio/cau-hoi-cho-chu.md` stays open)
 **Test Evidence**: `Assets/Tests/EditMode/FreshGardenTests.cs`, `SaveStoreTests.cs`, `GiftCodeScreenTests.cs`, `MailboxTests.cs`
-**Reviewed by**: CodeRabbit (PR #284), no Opus QA comment found; closed by the coordinator's delegate following `/story-done`'s phases by hand
+**Reviewed by**: Opus QA (PR #284 review) and CodeRabbit; closed by the coordinator's delegate following `/story-done`'s phases by hand
 
 ## Calls beyond the design
 - none beyond the design

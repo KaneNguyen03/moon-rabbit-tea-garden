@@ -9,7 +9,7 @@
 > **Manifest Version**: none — `docs/architecture/control-manifest.md` chưa có
 > **Last Updated**: 2026-12-01
 
-Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Tạo bằng `/create-stories` cho sprint 2 (#218). PR: chưa có PR (nhánh `agent-198`).
+Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Tạo bằng `/create-stories` cho sprint 2 (#218). PR: #261 (đã gộp 30/11).
 
 ## Context
 
@@ -84,7 +84,7 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 **Required evidence**:
 - Visual/Feel: `docs/anh/po-198/` (builder), `docs/anh/qa/198/` (QA); `visual-critic-gate` APPROVED do QA chấm
 
-**Status**: [x] Created: `GardenLightScreenTests` (rain cases), `RainScreenTests`; builder frames `docs/anh/po-198/`, QA frames and gate `docs/anh/po-198/pc/` (PR #261)
+**Status**: [x] Created: `GardenLightScreenTests` (rain cases), `RainScreenTests`; builder frames `docs/anh/po-198/` and `docs/anh/po-198/pc/` (builder's PC run and gate); QA frames `docs/anh/qa/198/` (PR #261)
 
 ---
 
@@ -96,8 +96,8 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 ## Completion Notes
 **Completed**: 2026-12-01
 **Criteria**: 5/5 passing (Opus QA `## QA review @ 5e93c72b`, Verdict APPROVED, on PR #261; merged as `dd0f99c0` on 30 Nov 2026)
-**Deviations**: Advisory: QA's frames are in `docs/anh/po-198/pc/`, not `docs/anh/qa/198/` as Test Evidence names. QA nit: the existing comment at `GardenScreen.cs` "A grey-blue wash by day" is stale; left as is, per CLAUDE.md
-**Test Evidence**: `Assets/Tests/EditMode/GardenLightScreenTests.cs`, `RainScreenTests.cs`; `docs/anh/po-198/`, `docs/anh/po-198/pc/`
+**Deviations**: Advisory: QA nit: the existing comment at `GardenScreen.cs` "A grey-blue wash by day" is stale; left as is, per CLAUDE.md
+**Test Evidence**: `Assets/Tests/EditMode/GardenLightScreenTests.cs`, `RainScreenTests.cs`; `docs/anh/po-198/`, `docs/anh/po-198/pc/` (builder); `docs/anh/qa/198/` (QA: `main-vs-261-clear.png`, `main-vs-261-rain.png`, `crop-200-mua-ngay.png`)
 **Reviewed by**: Opus QA (PR #261); closed by the coordinator's delegate following `/story-done`'s phases by hand
 
 ## Calls beyond the design
