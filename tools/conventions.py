@@ -160,6 +160,7 @@ def interpolation_holes(content):
             depth, j = 1, i + 1
             while j < n and depth:
                 if content.startswith("{{", j):
+                    depth += 2
                     j += 2
                 elif content.startswith("/*", j):
                     end = content.find("*/", j + 2)
@@ -180,10 +181,13 @@ def interpolation_holes(content):
                 elif content[j] == "'":
                     j += 1
                     while j < n:
-                        if content[j] == "'":
+                        if content[j] == "\\":
+                            j += 2
+                        elif content[j] == "'":
                             j += 1
                             break
-                        j += 1
+                        else:
+                            j += 1
                 else:
                     depth += {"{": 1, "}": -1}.get(content[j], 0)
                     j += 1
