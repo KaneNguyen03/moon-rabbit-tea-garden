@@ -30,20 +30,20 @@ stories:
     name: "Lớp sáng ban ngày không làm vườn 2D trắng đục"
     file: "production/epics/do-hoa-va-giao-dien/story-212-lop-sang-ban-ngay.md"
     priority: must-have
-    status: review
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "cần Unity cho tools/shot.sh và test màn hình; light mode"
-    completed: ""
+    completed: "2026-12-01"
   - id: "do-hoa-198"
     name: "Lớp mưa ban ngày không làm vườn 2D trắng đục"
     file: "production/epics/do-hoa-va-giao-dien/story-198-lop-mua-ban-ngay.md"
     priority: must-have
-    status: review
+    status: done
     owner: ""
     estimate_days: 0.5
     blocker: "sau do-hoa-212; cần Unity cho tools/shot.sh; light mode"
-    completed: ""
+    completed: "2026-12-01"
   - id: "gan-bo-173"
     name: "Gọi thỏ ưu tiên loài chưa gặp, đèn may mắn"
     file: "production/epics/gan-bo/story-173-goi-tho-loai-moi.md"
@@ -57,11 +57,11 @@ stories:
     name: "Save hỏng bắt đầu vườn mới, không gửi thư bù"
     file: "production/epics/gan-bo/story-252-save-hong-khong-thu-bu.md"
     priority: should-have
-    status: review
+    status: done
     owner: "builder, PR #284 mở"
     estimate_days: 0.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-01"
   - id: "harness-253"
     name: "Mọi lần đọc giờ trong Game đi qua đồng hồ thay được"
     file: "production/epics/harness/story-253-dong-ho-thay-duoc.md"
