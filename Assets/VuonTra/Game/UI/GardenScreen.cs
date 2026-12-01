@@ -4356,7 +4356,7 @@ namespace VuonTra.Game.UI
             bool anyGolden = s.GoldenCarrots > 0;
             if (_goldenChip.gameObject.activeSelf != anyGolden) _goldenChip.gameObject.SetActive(anyGolden);
             _goldenShown.Number(_goldenText, s.GoldenCarrots);
-            _goldenChip.anchoredPosition = new Vector2(470f, HudChipY);
+            _goldenChip.anchoredPosition = new Vector2(anyGolden && _moonPill != null && _moonPill.gameObject.activeSelf ? MoonPillLastGoldenX : 240f, HudChipY);
             RefreshJarChip(s);
             RefreshLeafChip(s);
             RefreshMoonPassPill();
