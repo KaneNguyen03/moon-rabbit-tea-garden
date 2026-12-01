@@ -23,7 +23,7 @@ namespace VuonTra.Core
     {
         public const double OpeningShare = 0.45;
         public const double LockedBandShare = 0.25, LockedBandMost = 360d;
-        public const double MostApart = 180d, SideInset = 120d, EdgeReach = 80d, DecorSpotClearance = 150d;
+        public const double MostApart = 180d, SideInset = 120d, EdgeReach = 80d, MostPastEdge = 100d, DecorSpotClearance = 150d;
         public const double LanternFoot = -750d;
 
         public static readonly LanternCluster[] Clusters =

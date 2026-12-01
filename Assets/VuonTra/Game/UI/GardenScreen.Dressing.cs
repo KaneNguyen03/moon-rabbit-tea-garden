@@ -31,8 +31,35 @@ namespace VuonTra.Game.UI
             }
         }
 
-        public Vector2 OpeningSpot =>
-            new Vector2(StationSpot(0).x, BoughtStationsBox.center.y + ScreenH * (CentredAt - (1f - (float)GardenDressing.OpeningShare)) / _zoom);
+        public Vector2 OpeningSpot => OpeningSpotAt(_zoom);
+
+        Vector2 OpeningSpotAt(float zoom) =>
+            new Vector2(StationSpot(0).x, BoughtStationsBox.center.y + ScreenH * (CentredAt - (1f - (float)GardenDressing.OpeningShare)) / zoom);
+
+        public Vector2 OpeningView => ClampView(new Vector2(ScreenW / 2f, ScreenH * CentredAt) - OpeningSpotAt(ZoomDefault) * ZoomDefault, ZoomDefault);
+
+        public bool CutInOpeningView(Rect world)
+        {
+            Vector2 view = OpeningView;
+            var seen = Rect.MinMaxRect(world.xMin * ZoomDefault + view.x, world.yMin * ZoomDefault + view.y, world.xMax * ZoomDefault + view.x, world.yMax * ZoomDefault + view.y);
+            bool onScreen = seen.xMax > 0f && seen.xMin < ScreenW && seen.yMax > 0f && seen.yMin < ScreenH;
+            bool whole = seen.xMin >= ReadMargin && seen.xMax <= ScreenW - ReadMargin && seen.yMin >= ReadMargin && seen.yMax <= ScreenH - ReadMargin;
+            return onScreen && !whole;
+        }
+
+        void ShowRimLanterns()
+        {
+            foreach (RimPiece piece in _rim)
+            {
+                if (piece.Pool == null) continue;
+                float x = float.IsNaN(piece.Target) ? piece.X : piece.Target;
+                bool shown = !CutInOpeningView(new Rect(x - piece.Width / 2f, piece.Y, piece.Width, piece.Height));
+                if (piece.Art.gameObject.activeSelf == shown) continue;
+                piece.Art.gameObject.SetActive(shown);
+                piece.Pool.gameObject.SetActive(shown);
+                if (piece.Shade != null) piece.Shade.gameObject.SetActive(shown);
+            }
+        }
 
         static Vector2 DressingAt(DressingSpot spot) => Heart + new Vector2((float)spot.X, (float)spot.Y);
 

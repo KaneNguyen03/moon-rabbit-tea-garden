@@ -19,7 +19,6 @@ namespace VuonTra.EditorTools
         {
             GameState s = GameState.NewGame(runner.Catalog.BuildDefs());
             int segments = EarlyGardenSegments(level);
-            s.GardenXp = Garden.XpForLevel(level);
             s.Plots = Expansion.PlotsForSegments(runner.Defs, segments);
             s.Grid = new GardenGrid(segments);
             s.RestSpots = Mathf.Min(RestSpots.Max, RestSpots.Starting + segments);
@@ -35,6 +34,7 @@ namespace VuonTra.EditorTools
                 Rabbit rabbit = Rabbits.Arrive(s, k % 3, EarlyGardenNames[k], 0.13 * k);
                 Rabbits.Assign(s, rabbit.Id, k);
             }
+            s.GardenXp = Garden.XpForLevel(level);
             GardenGrid.Settle(runner.Defs, s);
             return s;
         }

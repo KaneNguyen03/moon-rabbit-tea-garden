@@ -63,6 +63,19 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
+        public void No_Cluster_Reaches_More_Than_100_Past_The_Lawns_Lower_Edge_At_Any_Level()
+        {
+            for (int segments = 0; segments <= GardenGrid.MaxSegments; segments++)
+            {
+                double edge = GardenDressing.LawnEdgeY(segments, GardenSide.Down);
+                foreach (LanternCluster cluster in GardenDressing.Shown(segments))
+                    foreach (DressingSpot piece in cluster.Pieces)
+                        Assert.LessOrEqual(edge - piece.Y, GardenDressing.MostPastEdge, segments + " segments open: " + piece.Piece + " reaches into the land still to open");
+            }
+            Assert.AreEqual(100d, GardenDressing.MostPastEdge, 1e-9);
+        }
+
+        [Test]
         public void No_Cluster_Piece_Stands_On_A_Decoration_Spot_The_Player_Fills()
         {
             foreach (LanternCluster cluster in GardenDressing.Clusters)

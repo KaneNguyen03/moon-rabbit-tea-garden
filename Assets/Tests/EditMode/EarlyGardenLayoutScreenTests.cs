@@ -172,7 +172,7 @@ namespace VuonTra.Core.Tests
                 BuildAt(level);
                 int segments = SegmentsAt(level);
                 var standing = Street.GetComponentsInChildren<Image>(false)
-                    .Where(i => i.sprite == catalog.StoneLantern && i.transform.parent.name != "RankLanterns" && !i.transform.parent.name.StartsWith("Spot ")).ToList();
+                    .Where(i => i.sprite == catalog.StoneLantern && i.name != "Rim Lantern" && i.transform.parent.name != "RankLanterns" && !i.transform.parent.name.StartsWith("Spot ")).ToList();
                 Assert.IsNotEmpty(standing, "level " + level);
                 float left = GardenScreen.LawnEdgeX(segments, GardenSide.Left) + (float)GardenDressing.SideInset;
                 float right = GardenScreen.LawnEdgeX(segments, GardenSide.Right) - (float)GardenDressing.SideInset;
@@ -180,7 +180,7 @@ namespace VuonTra.Core.Tests
                 foreach (Image lantern in standing)
                 {
                     Transform cluster = lantern.transform.parent;
-                    Assert.AreEqual("Stone Lanterns", cluster.parent.name, "level " + level + ": every stone lantern belongs to a cluster, none stands alone on the rim or in the locked land");
+                    Assert.AreEqual("Stone Lanterns", cluster.parent.name, "level " + level + ": every stone lantern off the forest rim belongs to a cluster, none stands alone in the locked land");
                     var pieces = cluster.GetComponentsInChildren<Image>(false).Where(i => i.name.StartsWith("StoneLantern")).ToList();
                     Assert.That(pieces.Count, Is.InRange(2, 3), "level " + level);
                     foreach (Image a in pieces)
@@ -188,6 +188,7 @@ namespace VuonTra.Core.Tests
                         Rect ra = InStreet(a.rectTransform);
                         Assert.That(ra.center.x, Is.InRange(left, right), "level " + level + ": " + a.name + " keeps 120 inside the lawn's sides");
                         Assert.LessOrEqual(Mathf.Abs(ra.yMin - edge), (float)GardenDressing.EdgeReach, "level " + level + ": " + a.name + " at the lawn's lower edge");
+                        Assert.LessOrEqual(edge - ra.yMin, (float)GardenDressing.MostPastEdge, "level " + level + ": " + a.name + " reaches no more than 100 into the land still to open");
                         foreach (Image b in pieces)
                             Assert.LessOrEqual(Vector2.Distance(new Vector2(ra.center.x, ra.yMin), new Vector2(InStreet(b.rectTransform).center.x, InStreet(b.rectTransform).yMin)), (float)GardenDressing.MostApart, "level " + level);
                         float xMin = ScreenX(ra.xMin), xMax = ScreenX(ra.xMax);
@@ -196,6 +197,35 @@ namespace VuonTra.Core.Tests
                     }
                 }
             }
+        }
+
+        [Test]
+        public void Rim_Lanterns_The_Screen_Edge_Cuts_In_The_Opening_Frame_Are_Gone_And_Every_Other_Stays_With_Its_Pool()
+        {
+            int kept = 0, gone = 0;
+            foreach (int level in EarlyLevels)
+            {
+                BuildAt(level);
+                var rim = Street.GetComponentsInChildren<Image>(true).Where(i => i.name == "Rim Lantern" && i.transform.parent == Street).ToList();
+                Assert.IsNotEmpty(rim, "level " + level + ": the forest rim has its stone lanterns");
+                var pools = Street.GetComponentsInChildren<Image>(true).Where(i => i.name == "LanternPool" && i.transform.parent == Street).ToList();
+                foreach (Image lantern in rim)
+                {
+                    Rect at = InStreet(lantern.rectTransform);
+                    float xMin = ScreenX(at.xMin), xMax = ScreenX(at.xMax), yMin = ScreenY(at.yMin), yMax = ScreenY(at.yMax);
+                    bool onScreen = xMax > 0f && xMin < ScreenW && yMax > 0f && yMin < ScreenH;
+                    float m = GardenScreen.ReadMargin;
+                    bool whole = xMin >= m && xMax <= ScreenW - m && yMin >= m && yMax <= ScreenH - m;
+                    bool cut = onScreen && !whole;
+                    Assert.AreEqual(!cut, lantern.gameObject.activeSelf, "level " + level + ": rim lantern at " + at + " on screen " + xMin + ".." + xMax + ", " + yMin + ".." + yMax + (cut ? " is cut by the edge and goes" : " stays"));
+                    Image pool = pools.FirstOrDefault(p => Vector2.Distance(p.rectTransform.anchoredPosition, lantern.rectTransform.anchoredPosition) < 1f);
+                    Assert.IsNotNull(pool, "level " + level + ": the rim lantern's pool");
+                    Assert.AreEqual(lantern.gameObject.activeSelf, pool.gameObject.activeSelf, "level " + level + ": the pool goes and stays with its lantern");
+                    if (cut) gone++; else kept++;
+                }
+            }
+            Assert.Greater(kept, 0, "rim lanterns that are whole stay");
+            Assert.Greater(gone, 0, "the lanterns the screen edge cut are gone");
         }
 
         [Test]
