@@ -8,16 +8,8 @@ namespace VuonTra.Game
     {
         public event Action<OfferGift> OfferDelivered;
 
-        public Func<long> OfferWallClock = () => LocalNow;
-
-        static long LocalNow
-        {
-            get
-            {
-                DateTimeOffset local = DateTimeOffset.Now;
-                return local.ToUnixTimeSeconds() + (long)local.Offset.TotalSeconds;
-            }
-        }
+        public Func<long> OfferWallClock { get => _offerWallClock ??= () => WallLocalSeconds; set => _offerWallClock = value; }
+        Func<long> _offerWallClock;
 
         public long OfferNow
         {

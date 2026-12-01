@@ -1,0 +1,15 @@
+asset: cay
+spec: CN-01 (docs/anh/asset-spec/canh-nen.md)
+method: B: the raw A image scaled into the Qwen frame (input beside this file), then Qwen-Image-Edit-2511 fp8mixed + Lightning 4-step thin trace (prompt from _phong-cach.md, round 2)
+source: r2/A/cay/cay_A_142004.png
+sdxl_seed: 142004
+qwen_seed: 74001
+size: (1152, 1984)
+steps: 4
+cfg: 1
+sampler: euler simple
+shift: 3
+prompt: Keep exactly this painting: same shapes, same soft watercolor texture and paper grain, same colours. Only make these changes: remove any paint puddle and any shadow under the object; trace the object with a very thin, delicate warm brown-plum ink line that is slightly broken in places, thinner than a pencil line, never a thick sticker outline. Do not add any other lines inside the shapes, no cracks. Plain flat muted dark green #2E5E49 background, nothing else.
+cut: BiRefNet General
+seconds: 31.1
+time: 2026-11-29 13:01:45

@@ -76,13 +76,15 @@ Không tệp nào trong `Assets/VuonTra/Core` gọi `DateTime.Now`, `DateTimeOff
 ### GameRunner cấp giờ
 
 ```
-GameRunner.Now          = DateTimeOffset.UtcNow → giây Unix UTC
-GameRunner.Today        = floor((UtcNow giây + offset múi giờ) / 86400)
-GameRunner.DayClock     : Func<long> = () => Today          (test thay)
+DeviceClock.Now         = DateTimeOffset.Now                 (chỗ duy nhất đọc đồng hồ máy)
+GameRunner.WallClock    : Func<DateTimeOffset> = DeviceClock.Now   (test thay)
+GameRunner.WallNow      = WallClock() → giây Unix UTC
+GameRunner.DayClock     : Func<long> = floor((WallNow + offset) / 86400)   (test thay)
 GameRunner.TodayNumber  = Seasons.Clamp(State, DayClock())   (không lùi)
-SessionClock, FishingClock : Func<long> = () => Now          (test thay)
-LocalClock (Trunk)      : Func<long>                         (test thay)
-GardenScreen.ClockHours : Func<double> = giờ địa phương      (test thay)
+SessionClock, FishingClock : Func<long> = () => WallNow       (test thay)
+LocalClock (Trunk), OfferWallClock : Func<long> = Trunk.LocalClock(WallClock())   (test thay)
+GardenScreen.ClockHours : Func<double> = WallClock().TimeOfDay   (test thay)
+Sfx.Attach(host, hour, season) : giờ lấy từ ClockHours, đặt lại mỗi lần mở vườn
 ```
 
 ### Ngày không lùi
@@ -95,7 +97,8 @@ GardenScreen.ClockHours : Func<double> = giờ địa phương      (test thay)
 
 ### Key Interfaces
 
-- `GameRunner.DayClock`, `SessionClock`, `FishingClock`, `LocalClock` (`Func<long>`), `GardenScreen.ClockHours` (`Func<double>`)
+- `DeviceClock.Now`, `GameRunner.WallClock` (`Func<DateTimeOffset>`)
+- `GameRunner.DayClock`, `SessionClock`, `FishingClock`, `LocalClock`, `OfferWallClock` (`Func<long>`, mặc định suy ra từ `WallClock`), `GardenScreen.ClockHours` (`Func<double>`)
 - `Seasons.Clamp(GameState, long) -> long`, `Seasons.DaysPlayed(GameState)`
 - `Simulation.ClaimAway(defs, state, nowUnixSeconds, out counted, mods)`
 
@@ -133,7 +136,7 @@ Không có phương án nào được ghi lại. Kẹp ngày chống lùi đồn
 ### Negative
 
 - Tiến đồng hồ máy vẫn trả đi vắng tới trần và mở ngày mới sớm; ngày đã nhảy tới thì không lùi lại được (`MaxDaySeen` giữ ngày tương lai).
-- Còn chỗ đọc giờ trực tiếp trong Game: `Sfx.cs` dòng 71, 156; `GardenScreen.cs` dòng 1285, 2170, 2335, 4329; `GameRunner.Offers.cs` dòng 17; `GameRunner.PlanReminders` (`GameRunner.cs` dòng 1283). `PlanReminders` là nguồn của #166, `GardenScreen.cs` là nguồn của #179; `Sfx.cs` chưa gắn với test chập chờn nào. Đưa mọi chỗ qua đồng hồ thay được là #253.
+- Đọc giờ trực tiếp trong Game đã hết (#253): mọi chỗ đi qua `GameRunner.WallClock`, chỉ `DeviceClock.cs` đọc đồng hồ máy; quy tắc `wall-clock` của `tools/conventions.py` cấm đọc lại ở `Game` và `Core`. Trước #253 chúng nằm ở `Sfx.cs`, `GardenScreen.cs`, `GameRunner.Offers.cs`, `GameRunner.Trunk.cs` và `GameRunner.cs` (`Now`, `Today`); #260 đã đưa `PlanReminders` (#166) và `ClockHours` (#179) qua `WallClock`.
 
 ### Neutral
 
@@ -169,7 +172,8 @@ Không cần cho phần đã đúng. Các chỗ đọc giờ trực tiếp ở m
 ## Validation Criteria
 
 - `SeasonTests`, `DaylightTests`, `WelcomeBackTests`, `CloudSaveTests` và test đi vắng xanh với giờ đặt qua tham số hoặc trường đồng hồ.
-- `git grep -n 'DateTime\(Offset\)\?\.\(Utc\)\?Now' -- Assets/VuonTra/Core` không ra dòng nào.
+- `git grep -nE 'DateTime(Offset)?\s*\.\s*(Now|UtcNow|Today)\b' -- Assets/VuonTra/Core Assets/VuonTra/Game` chỉ ra `Assets/VuonTra/Game/DeviceClock.cs`; `python3 -I tools/conventions.py` giữ điều đó (quy tắc `wall-clock`).
+- `WallClockScreenTests` mô phỏng đổi múi giờ và lùi đồng hồ không cần giờ thật.
 
 ## Related
 

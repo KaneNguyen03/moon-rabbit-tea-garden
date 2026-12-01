@@ -19,8 +19,10 @@ Mọi trạm vẽ lại, kể cả 5 trạm đã có ở `Art/Final`: hình cũ 
 Dương:
 
 ```text
-{STYLE}, <NỘI DUNG>, {VIEW34}
+<NỘI DUNG>, {VIEW34}, {STYLE}
 ```
+
+Nội dung đi trước `{STYLE}` (`_phong-cach.md`, "Thứ tự prompt"). Sau SDXL là bước Qwen thin trace và cổng `cong-cu/do_net.py` như mọi hình loại A.
 
 Âm:
 
@@ -29,6 +31,12 @@ Dương:
 ```
 
 Trạng thái lấy bằng Qwen từ ảnh trạm đã duyệt (câu bắt buộc ở `_phong-cach.md`), không sinh lại từ đầu, để hình giữ nguyên khung và pivot.
+
+Pha 1, TRAM-01 (`docs/anh/pha1/`): Qwen sửa trên ảnh trace 141003 (khung 1024), câu sửa + câu bắt buộc. 8/8 ảnh qua cổng ở 2,99 px.
+- nắp mở (76002): `Take the lid off the teapot and lay it down flat on the stone stove's top rim, leaning against the teapot on the viewer's right; the open round mouth of the teapot shows a dark empty inside. The teapot, the stove and the embers stay exactly where they are.`
+- đang ngâm (76003): `Set the teapot's lid slightly ajar, tilted a little up on one side, with a few fresh green tea leaves peeking out from the gap under the lid; the embers in the stove's opening glow a little brighter warm orange. No steam, no smoke. The teapot and the stove stay exactly where they are.`
+
+Ba trạng thái đặt vào một khung chung (`states.py`): cùng tỉ lệ theo ảnh nắp đóng, cùng pivot giữa đáy.
 
 ## Bảng trạm
 
@@ -55,7 +63,11 @@ Trạng thái lấy bằng Qwen từ ảnh trạm đã duyệt (câu bắt buộ
 
 Người thiết kế sửa trực tiếp các dòng dưới. Màu giữ trong bảng `_phong-cach.md`.
 
-- **TRAM-01:** `a round chubby celadon teapot #4FA79A with a tiny cream crescent moon painted on it, sitting on a small round clay charcoal stove of lilac-grey stone #A79FB0 #6E6680, a few glowing carrot coals #FF9B4A visible in the stove's front opening, lid closed, the whole object about as wide as tall, the stove mid value not black`
+- **TRAM-01** (pha 0 lượt 2; seed 141003 qua cổng và gate, `docs/anh/pha0/`). SDXL không đặt được ấm lên bếp: chữ "stove" ra lò sắt có lửa, chữ "brazier" ra cái bát. Nên SDXL vẽ ấm một mình, Qwen thêm bếp trong cùng bước trace.
+  - SDXL `<NỘI DUNG>`: `(a round chubby teapot with matte celadon teal glaze:1.35), soft unglazed-looking matte surface, a tiny cream crescent moon painted on its side, lid closed, short spout, small loop handle, standing alone`
+  - Âm thêm: `kettle, wire handle, metal handle, cup, saucer, tray, fruit, oranges, orange fruit, carrot, vase, jug, second teapot, chimney, brick oven, green stove, flowers, lilac flowers, bowls, (iron stove, oven, oven door, stove door, chimney pipe, flames, fire, metal:1.3)`
+  - Qwen: câu dưới đặt **trước** câu trace của `_phong-cach.md`. Đầu vào Qwen là ảnh SDXL đã cắt (BiRefNet), gỡ màu nền ở mép, co alpha 2 px, đặt trên nền phẳng `#2E5E49` 1024×1024: `Place the teapot on top of a small round clay charcoal stove of soft muted cool grey stone (a light grey with a barely visible mauve cast, mostly grey), a little wider than the teapot and about as tall as the teapot, mottled uneven watercolor washes with paper grain like the teapot, darker slate grey on the lower right, a small arched opening at the front with a few dim glowing red-orange embers and no flames; the stove is painted in exactly the same loose soft matte watercolor style as the teapot, not flat, not purple, not lavender; the teapot and stove together are about as wide as tall.`
+  - Chữ "lilac" làm bếp tím đậm như hoa oải hương; chữ "grey" một mình làm bếp xám xanh. "Grey with a barely visible mauve cast" cho trung bình (165, 150, 149): ấm hơn mục tiêu `#A79FB0` (167, 159, 176), kênh xanh dương thấp hơn 27; trên ảnh bếp đọc như kem có mảng mauve và xám.
 - **TRAM-02:** `a low row of three round tea bushes #6FBF8A #2E5E49 with fresh pale tips, a small woven straw basket #C9A26E in front of them, empty`
 - **TRAM-03:** `a chubby round clay cooking pot with a wooden lid on a small lilac-grey stone stove, a little bowl of strawberries beside it, red only on the berries, the pot mid value, no pink pot`
 - **TRAM-04:** `a round lilac-grey stone mortar #A79FB0 with a chunky wooden pestle #A8714F resting in it, a few soft lilac petals inside`

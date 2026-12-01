@@ -1,0 +1,5 @@
+DAT-05 lối thẳng 300x200 (1 m, lối rộng 172 px)
+1. Khối màu dải đất trên cỏ: ../buoc/blockout_loi.png
+2. SDXL img2img denoise 0,62, seed 156002: ../buoc/loi_156002.*
+3. Lệch nửa, inpaint mối: ../buoc/loi_156002_lap.* -> lặp trái-phải
+4. Alpha theo màu đất (xử lý có quấn biên), đưa màu đất về giữa #B98C66/#8A6352 (scripts/post_ground.py)

@@ -18,7 +18,7 @@ namespace VuonTra.Core.Tests
         static long D(int y, int m, int d) => GiftCodes.Day(y, m, d);
 
         [Test]
-        public void A_Save_That_Could_Not_Be_Read_Brings_A_Make_Up_Letter_That_Pays_Once()
+        public void A_Make_Up_Letter_Pays_Once()
         {
             long day = D(2026, 11, 23);
             Assert.IsTrue(Mailbox.Compensate(s, day));
@@ -27,7 +27,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(LetterKind.MakeUp, letter.Kind);
             Assert.AreEqual(Mailbox.MakeUpGolden, letter.Golden);
             Assert.AreEqual(Mailbox.MakeUpClovers, letter.Clovers);
-            Assert.IsFalse(Mailbox.Compensate(s, day), "one make-up letter a day, however often the load fails");
+            Assert.IsFalse(Mailbox.Compensate(s, day), "one make-up letter a day");
 
             Letter paid = Mailbox.Claim(s, letter.Id, day + 2);
             Assert.IsNotNull(paid);

@@ -1,0 +1,3 @@
+CN-02 bụi hoa (0,8 thỏ, 360 px)
+Qwen-Image-Edit-2511 sửa nội dung từ cây pha 0 đã trace (13-pha0-ab/r3/green/B/cay/cay_B_142109.png), seed 78005: ../buoc/bui_tu-cay_142109_78005.*
+Tán đổi màu bằng script về dải #6FBF8A -> #2E5E49, giữ nét và cánh hoa (scripts/recolour_script.py)

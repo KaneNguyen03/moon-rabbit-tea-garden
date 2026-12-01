@@ -246,6 +246,8 @@ namespace VuonTra.EditorTools
                 decor.Add(drawn != null ? drawn : PlaceholderArt.Load(name));
             }
             catalog.Decor = decor.ToArray();
+            var paper = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/VuonTra/Art/Final/" + PlaceholderArt.LanternPaper + ".png");
+            catalog.LanternPaper = paper != null ? paper : PlaceholderArt.Load(PlaceholderArt.LanternPaper);
 
             catalog.Shadow = PlaceholderArt.Load("shadow");
             catalog.IconUp = PlaceholderArt.Load("icon_up");

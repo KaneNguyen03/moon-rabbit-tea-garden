@@ -43,6 +43,77 @@ class Counting(unittest.TestCase):
     def test_game_only_rules_skip_core(self):
         self.assertEqual(self.counts("var a = Mathf.Sin(1);\n", "Assets/VuonTra/Core/Probe.cs"), {})
 
+    def test_reading_the_device_clock_in_game_or_core_counts(self):
+        text = "var a = DateTime.Now; var b = System.DateTimeOffset.UtcNow; var c = DateTime . Today; var d = DateTimeOffset.Now;\n"
+        self.assertEqual(self.counts(text).get("wall-clock"), 4)
+        self.assertEqual(self.counts(text, "Assets/VuonTra/Core/Probe.cs").get("wall-clock"), 4)
+
+    def test_the_wall_clock_seam_and_other_dates_do_not_count(self):
+        text = 'var a = runner.WallClock(); var b = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero); var s = "DateTime.Now"; var n = DateTime.NowAndThen;\n'
+        self.assertEqual(self.counts(text), {})
+
+    def test_a_clock_read_inside_an_interpolated_string_counts(self):
+        self.assertEqual(self.counts('var a = $"{DateTimeOffset.UtcNow:O}"; var b = $@"at {DateTime.Now.Hour}h";\n').get("wall-clock"), 2)
+        self.assertEqual(self.counts('var a = $"{{DateTime.Now}} {name}"; var b = "{DateTime.Now}";\n'), {})
+        self.assertEqual(self.counts("var a = $\"{amount:'DateTime.Now' 0.00}\";\n"), {})
+        self.assertEqual(self.counts('var a = $"{/* source: wall */ DateTimeOffset.UtcNow:O}";\n').get("wall-clock"), 1)
+        self.assertEqual(self.counts('var a = $"{amount:\'/*\'} {DateTimeOffset.UtcNow:O}";\n').get("wall-clock"), 1)
+        self.assertEqual(self.counts('var a = $"{amount:\'//\'} {DateTimeOffset.UtcNow:O}";\n').get("wall-clock"), 1)
+        self.assertEqual(self.counts('var s = $"{new Dictionary<int,int>{{1,2}}.ContainsKey(DateTime.Now.Day)}";\n').get("wall-clock"), 1)
+        self.assertEqual(self.counts('var s = $"{(int)\'\\\'\':0} {DateTimeOffset.UtcNow:O}";\n').get("wall-clock"), 1)
+
+    def test_only_the_device_clock_file_may_read_the_device_clock(self):
+        text = "public static DateTimeOffset Now() => DateTimeOffset.Now;\n"
+        self.assertEqual(self.counts(text, "Assets/VuonTra/Game/DeviceClock.cs"), {})
+        self.assertEqual(self.counts(text, "Assets/VuonTra/Game/UI/DeviceClock.cs").get("wall-clock"), 1)
+
+    def test_the_wall_clock_rule_leaves_tests_and_editor_tools_alone(self):
+        text = "long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();\n"
+        self.assertEqual(self.counts(text, "Assets/VuonTra/Editor/Probe.cs"), {})
+        self.assertEqual(self.counts(text, "Assets/Tests/EditMode/Probe.cs"), {})
+
+
+class SlowTests(unittest.TestCase):
+    def slow(self, text, path="Assets/Tests/EditMode/ProbeTests.cs"):
+        return conventions.count(path, text).get("slow-test-without-timeout", 0)
+
+    def test_a_slow_test_with_no_timeout_counts(self):
+        text = 'class T\n{\n    [Category("Slow")]\n    [Test]\n    public void Long() { }\n}\n'
+        self.assertEqual(self.slow(text), 1)
+
+    def test_a_timeout_in_the_same_section_or_a_separate_one_covers_it(self):
+        text = ('class T\n{\n    [Test, Category("Slow"), Timeout(3600000)]\n    public void A() { }\n\n'
+                '    [Category("Slow")]\n    [Timeout(600_000)]\n    [Test]\n    public void B() { }\n}\n')
+        self.assertEqual(self.slow(text), 0)
+
+    def test_a_timeout_under_ten_minutes_does_not_cover_it(self):
+        text = 'class T\n{\n    [Test, Category("Slow"), Timeout(300000)]\n    public void Long() { }\n}\n'
+        self.assertEqual(self.slow(text), 1)
+
+    def test_a_class_timeout_covers_its_methods_past_a_nested_class(self):
+        text = ('[Category("Slow")]\n[Timeout(600000)]\npublic partial class T\n{\n'
+                '    sealed class Run { int[] a = new int[2]; }\n\n'
+                '    [Test, Category("Slow")]\n    public void Long() { var s = "}"; }\n}\n')
+        self.assertEqual(self.slow(text), 0)
+
+    def test_a_class_timeout_does_not_reach_a_slow_test_after_the_class_ends(self):
+        text = ('[Timeout(600000)]\nclass Covered { }\n\n'
+                'class Other\n{\n    [Test, Category("Slow")]\n    public void Long() { }\n}\n')
+        self.assertEqual(self.slow(text), 1)
+
+    def test_a_slow_class_without_a_timeout_counts_once(self):
+        text = '[Category("Slow")]\npublic class T\n{\n    [Test]\n    public void Long() { }\n}\n'
+        self.assertEqual(self.slow(text), 1)
+
+    def test_other_categories_comments_and_strings_do_not_count(self):
+        text = ('class T\n{\n    [Test, Category("Graphics")]\n    public void A() { }\n\n'
+                '    // [Category("Slow")]\n    [Test]\n    public void B() { var s = "[Category(\\"Slow\\")]"; }\n}\n')
+        self.assertEqual(self.slow(text), 0)
+
+    def test_the_rule_reads_only_tests(self):
+        text = 'class T\n{\n    [Category("Slow")]\n    public void Long() { }\n}\n'
+        self.assertEqual(self.slow(text, "Assets/VuonTra/Core/Probe.cs"), 0)
+
 
 class Repository(unittest.TestCase):
     def setUp(self):

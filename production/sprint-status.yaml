@@ -14,7 +14,7 @@ goal: "Năm việc còn lại đều cần Unity hoặc trình duyệt: test Pla
 start: "2026-11-30"
 end: "2026-12-06"
 generated: "2026-11-28"
-updated: "2026-11-29"
+updated: "2026-12-01"
 
 stories:
   - id: "harness-191"
@@ -30,20 +30,20 @@ stories:
     name: "Lớp sáng ban ngày không làm vườn 2D trắng đục"
     file: "production/epics/do-hoa-va-giao-dien/story-212-lop-sang-ban-ngay.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "cần Unity cho tools/shot.sh và test màn hình; light mode"
-    completed: ""
+    completed: "2026-12-01"
   - id: "do-hoa-198"
     name: "Lớp mưa ban ngày không làm vườn 2D trắng đục"
     file: "production/epics/do-hoa-va-giao-dien/story-198-lop-mua-ban-ngay.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 0.5
     blocker: "sau do-hoa-212; cần Unity cho tools/shot.sh; light mode"
-    completed: ""
+    completed: "2026-12-01"
   - id: "gan-bo-173"
     name: "Gọi thỏ ưu tiên loài chưa gặp, đèn may mắn"
     file: "production/epics/gan-bo/story-173-goi-tho-loai-moi.md"
@@ -52,6 +52,24 @@ stories:
     owner: "builder eng-173, PR #180 mở"
     estimate_days: 1
     blocker: "QA cần Unity: test màn hình, mô phỏng Slow; light mode"
+    completed: ""
+  - id: "gan-bo-252"
+    name: "Save hỏng bắt đầu vườn mới, không gửi thư bù"
+    file: "production/epics/gan-bo/story-252-save-hong-khong-thu-bu.md"
+    priority: should-have
+    status: done
+    owner: "builder, PR #284 mở"
+    estimate_days: 0.5
+    blocker: ""
+    completed: "2026-12-01"
+  - id: "harness-253"
+    name: "Mọi lần đọc giờ trong Game đi qua đồng hồ thay được"
+    file: "production/epics/harness/story-253-dong-ho-thay-duoc.md"
+    priority: should-have
+    status: in-progress
+    owner: "builder, coordinator cho phép viết story ở commit đầu"
+    estimate_days: 0.5
+    blocker: "AC-2 cần 20 lượt Unity qua gate"
     completed: ""
   - id: "web-200"
     name: "Bản web sắc: canvas khớp pixel, DPR thật, UI không nhoè"
@@ -66,7 +84,7 @@ stories:
     name: "Trạm, đồ và thỏ dựng đứng có bóng, bảng tỉ lệ, vòng làm việc ba trạm mẫu"
     file: "production/epics/vuon-2-5d/story-146-dung-dung-billboard.md"
     priority: must-have
-    status: blocked
+    status: review
     owner: "B/agent-146"
     estimate_days: 2
     blocker: "chờ hình 2.5D theo docs/ke-hoach-ui-art.md và quyết định tách story của chủ project (comment #146 ngày 27/11)"

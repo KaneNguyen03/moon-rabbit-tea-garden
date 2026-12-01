@@ -1147,10 +1147,15 @@ namespace VuonTra.Core.Tests
             var fake = new FakeNotifier();
             Notifications.Notifier = fake;
             Notifications.SetOn(true);
-            runner.State.LastSeenUnixSeconds = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var midOctoberNoon = new System.DateTimeOffset(2026, 10, 14, 12, 0, 0, System.TimeSpan.FromHours(7));
+            long day = Reminders.LocalDay(midOctoberNoon.ToUnixTimeSeconds(), (int)midOctoberNoon.Offset.TotalSeconds);
+            runner.WallClock = () => midOctoberNoon;
+            runner.DayClock = () => day;
+            runner.State.FirstDaySeen = runner.State.MaxDaySeen = day;
+            runner.State.LastSeenUnixSeconds = midOctoberNoon.ToUnixTimeSeconds();
 
             AppPause(true);
-            Assert.That(fake.Scheduled.Count, Is.InRange(2, Reminders.MaxCount), "the list is handed over");
+            Assert.AreEqual(Reminders.MaxCount, fake.Scheduled.Count, "the tray, the gift, the miss-you and the season are handed over");
             var bodies = new List<string>();
             foreach (Notice n in fake.Scheduled)
             {
@@ -1159,6 +1164,7 @@ namespace VuonTra.Core.Tests
             }
             CollectionAssert.Contains(bodies, L10n.T("remind.gift"));
             CollectionAssert.Contains(bodies, L10n.T("remind.missyou"));
+            CollectionAssert.Contains(bodies, L10n.T("remind.season", L10n.Season(Season.Christmas)));
 
             int cancelled = fake.Cancelled;
             AppPause(false);
@@ -2993,7 +2999,7 @@ namespace VuonTra.Core.Tests
 
             screen.ClockHours = () => 13.0;
             screen.Refresh();
-            Assert.Greater(wash.color.a, 0.1f, "a pale warmth by day");
+            Assert.Greater(wash.color.a, 0f, "a pale warmth by day");
             Assert.AreEqual(Daylight.FirefliesAt(13, all), Out(), "only a few fireflies by day");
             Assert.AreEqual(before, runner.State.Coins.ToDouble(), 1e-9, "the hour changes the look, never the carrots");
 

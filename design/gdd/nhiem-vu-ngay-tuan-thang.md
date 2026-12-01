@@ -23,7 +23,7 @@ Hệ thống cho người chơi một lý do quay lại mỗi ngày, mỗi tuầ
 2. **Hộp quà ngày và rương điểm tuần** (`QuestChests.cs`, #103): nhận đủ 5 nhiệm vụ ngày thì mở hộp 3 ô; điểm nhiệm vụ ngày đổ vào thanh tuần với 3 rương.
 3. **Vé tháng** (`MonthPass.cs`, #107): cùng điểm đó đổ vào thanh tháng 30 nấc, hàng miễn phí và hàng trả tiền.
 4. **Vé trăng 30 ngày** (`MoonPass.cs`, #106): sản phẩm mua một lần, trả thư 15 cà rốt vàng mỗi ngày mở game. Việc bán nằm ở [tiem-va-ca-rot-vang.md](tiem-va-ca-rot-vang.md); ở đây chỉ ghi phần thư hằng ngày.
-5. **Hộp thư** (`Mailbox.cs`, #68): nơi quà sót (rương tuần, vé tháng), thư vé trăng, thư đền bù save hỏng, thư mùa bị lỡ.
+5. **Hộp thư** (`Mailbox.cs`, #68): nơi quà sót (rương tuần, vé tháng), thư vé trăng, thư mùa bị lỡ.
 6. **Nhắc tôi** (`Reminders.cs`, #65): lập tối đa 4 thông báo tại máy.
 
 `CardPacer.cs` **không** chặn nhiệm vụ: nó chỉ giãn cách các thẻ giữa màn (ưu đãi, giới thiệu, chào mừng...) 20 giây (`GardenScreen.Cards.cs`). Ghi ở đây cho đủ vì brief hỏi.
@@ -74,7 +74,7 @@ Trong hạn vé, mỗi ngày mở game (theo `MaxDaySeen`, `today > MoonPassMail
 - Hạn: 30 ngày mặc định; 7 ngày cho thư rương tuần và thư Vé tháng (`Letter.KeepDays`). Thư quá hạn bị xoá khi mở hộp, không trả.
 - Quà tính từ loại thư (không lưu số trong save, trừ `Coins`, `Gift*`, `Tiers`), nên sửa save không tăng được quà ([bao-cao-po.md](../../docs/bao-cao-po.md) mục "#68 — Mã quà và hộp thư").
 - `Check(s, today)`: chạy thư vé trăng; với mỗi mùa (mùa, năm) bị lỡ trọn trong khoảng từ `MailDay` tới hôm nay (nhìn lại tối đa 365 ngày), không phải mùa đang chạy, không được chào → thư `Season` 5 cà rốt vàng.
-- `Compensate`: save hỏng (`LoadStatus.Corrupt`) → thư `MakeUp` 10 cà rốt vàng + 3 cỏ.
+- `Compensate`: thư `MakeUp` 10 cà rốt vàng + 3 cỏ. Save hỏng không gửi thư này ([luu-vuon.md](luu-vuon.md) §5, #252).
 - `LetterKind` là số lưu trong save, cố định: `MakeUp 0, Season 1, WeekChest 2, Newcomer 3, MonthPass 4, MoonPassDay 5, MoonPassRenew 6, FairEnd 7`.
 
 ### 3.6 Nhắc tôi (`Reminders.Plan`)
