@@ -149,6 +149,7 @@ namespace VuonTra.Core.Tests
             purpleAt = goldAt = -1;
             ResetNights(seed);
             ResetStrokes();
+            ResetWishes(seed);
             snapshots.Clear();
             trace.Clear();
             if (tireless)
@@ -185,6 +186,7 @@ namespace VuonTra.Core.Tests
             if (everyAd) while (Ads.ClaimShopGolden(s, Today)) goldenAds += Ads.ShopGoldenReward;
             if (moonPass) ClaimPassLetters();
             MeetFrog();
+            DoWishes();
             GoFishing();
             if (newcomer) TryTheWeeksTasks();
         }

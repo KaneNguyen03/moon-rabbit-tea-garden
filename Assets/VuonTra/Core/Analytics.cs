@@ -141,6 +141,8 @@ namespace VuonTra.Core
         public const string WeekChestOpened = "week_chest";
         public const string AchievementTier = "achievement_tier";
         public const string FeatureFirstUse = "feature_first_use";
+        public const string WishShown = "wish_shown";
+        public const string WishDone = "wish_done";
 
         public static readonly string[] All =
         {
@@ -159,6 +161,7 @@ namespace VuonTra.Core
             FairStart, FairCoins, FairTrade, FairRabbit,
             DailySetDone, WeekChestOpened, AchievementTier,
             FeatureFirstUse,
+            WishShown, WishDone,
         };
 
         public static readonly string[] Monetization =
@@ -217,6 +220,9 @@ namespace VuonTra.Core
         public const string Chest = "chest";
         public const string Chain = "chain";
         public const string Feature = "feature";
+        public const string Temper = "temper";
+        public const string Hearts = "hearts";
+        public const string Story = "story";
 
         public const string ViaClover = "clover", ViaGolden = "golden", ViaTrunk = "trunk", ViaOvernight = "overnight";
         public const string FromShop = "shop";
@@ -244,6 +250,34 @@ namespace VuonTra.Core
                 case Intros.MonthPass: return FeatureMonthPass;
                 case Intros.WeekChest: return FeatureWeekChest;
                 default: return null;
+            }
+        }
+
+        public static string WishKindName(WishKind kind)
+        {
+            switch (kind)
+            {
+                case WishKind.Station: return "station";
+                case WishKind.Hat: return "hat";
+                case WishKind.Fish: return "fish";
+                case WishKind.Pets: return "pets";
+                case WishKind.RestBeside: return "rest_beside";
+                default: return "minigame";
+            }
+        }
+
+        public static string TemperName(Personality p)
+        {
+            switch (p)
+            {
+                case Personality.Sleepy: return "sleepy";
+                case Personality.Curious: return "curious";
+                case Personality.SweetTooth: return "sweet_tooth";
+                case Personality.Shy: return "shy";
+                case Personality.Singer: return "singer";
+                case Personality.Tidy: return "tidy";
+                case Personality.Dreamy: return "dreamy";
+                default: return "hungry";
             }
         }
 
@@ -387,6 +421,15 @@ namespace VuonTra.Core
 
     public static class FunnelLog
     {
+        public static void LogWishShown(this IAnalytics a, Wish wish, Personality temper, int hearts) =>
+            a.Log(AnalyticsEvents.WishShown, new AnalyticsParam(AnalyticsEvents.Kind, AnalyticsEvents.WishKindName(wish.Kind)),
+                new AnalyticsParam(AnalyticsEvents.Temper, AnalyticsEvents.TemperName(temper)), new AnalyticsParam(AnalyticsEvents.Hearts, hearts));
+
+        public static void LogWishDone(this IAnalytics a, WishGrant grant, Personality temper, long day) =>
+            a.Log(AnalyticsEvents.WishDone, new AnalyticsParam(AnalyticsEvents.Kind, AnalyticsEvents.WishKindName(grant.Wish.Kind)),
+                new AnalyticsParam(AnalyticsEvents.Temper, AnalyticsEvents.TemperName(temper)), new AnalyticsParam(AnalyticsEvents.Count, grant.Granted),
+                new AnalyticsParam(AnalyticsEvents.Story, grant.Story), new AnalyticsParam(AnalyticsEvents.Days, Math.Max(0L, day - grant.Wish.Day)));
+
         public static void LogIntroShown(this IAnalytics a, string id) =>
             a.Log(AnalyticsEvents.IntroShown, new AnalyticsParam(AnalyticsEvents.Id, id));
 

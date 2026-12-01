@@ -19,6 +19,7 @@ fishing	PondScreenTests|Fishing	Assets/VuonTra/Game/UI/FishingView.cs
 passes	MonthPassScreenTests|MoonPassScreenTests|NewcomerScreenTests|MonetizationFlagScreenTests	Assets/VuonTra/Game/UI/MonthPassView.cs Assets/VuonTra/Game/UI/NewcomerView.cs	
 quest-chests	QuestChestsScreenTests	Assets/VuonTra/Game/UI/QuestChestsView.cs	
 recipe-book	RecipeBookScreenTests	Assets/VuonTra/Game/UI/RecipeBookView.cs Assets/VuonTra/Game/UI/NewDishView.cs Assets/VuonTra/Game/UI/GardenScreen.RecipeBook.cs	
+wishes	WishScreenTests|WishesTests|AnalyticsTests	Assets/VuonTra/Game/UI/GardenScreen.Wishes.cs Assets/VuonTra/Game/UI/RabbitDetailView.Wishes.cs Assets/VuonTra/Game/GameRunner.Wishes.cs Assets/VuonTra/Core/Wishes.cs	The Slow wish simulation is in EconomySimulationTests: run tools/test.sh Granting_Every_Wish.
 review	ReviewScreenTests	Assets/VuonTra/Game/UI/ReviewView.cs	
 intros	IntrosScreenTests|FirstSessionScreenTests	Assets/VuonTra/Game/UI/IntroView.cs Assets/VuonTra/Game/UI/TutorialView.cs Assets/VuonTra/Game/UI/GardenScreen.Cards.cs	
 mail	GiftCodeScreenTests	Assets/VuonTra/Game/UI/MailView.cs	

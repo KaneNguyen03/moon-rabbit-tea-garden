@@ -496,6 +496,7 @@ namespace VuonTra.Core
             sb.Append(",\"cardSeen\":").Append(s.Aquarium == null || s.Aquarium.CardSeen ? "true" : "false");
             sb.Append('}');
             WriteOvernight(sb, s.Overnight);
+            Wishes.Write(sb, s);
             sb.Append(",\"intros\":{\"seen\":");
             WriteIntroIds(sb, s.IntrosSeen);
             sb.Append(",\"tried\":");
@@ -1097,6 +1098,8 @@ namespace VuonTra.Core
                 s.Aquarium.SetJarsGiven = s.Aquarium.SetGiven ? Small(ReadNumber(aquarium, "setJars"), Aquarium.SetJars) : 0;
                 s.Aquarium.CardSeen = !s.Aquarium.SetGiven || !(aquarium.TryGetValue("cardSeen", out object tankSeenObj) && tankSeenObj is bool tankSeen) || tankSeen;
             }
+
+            Wishes.Read(defs, s, root);
 
             if (root.TryGetValue("overnight", out object overnightObj) && overnightObj is Dictionary<string, object> overnight)
                 ReadOvernight(s, overnight);
