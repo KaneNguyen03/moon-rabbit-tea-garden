@@ -77,7 +77,7 @@ namespace VuonTra.Game.UI
                 }
             }
 
-            var chip = UiKit.Rect("Level", Root).Place(1f, 1f, -392, -52, 152, 46);
+            var chip = UiKit.Rect("Level", Root).Place(1f, 1f, -406, -52, 180, 52);
             _levelChip = chip.AddImage(catalog.Panel, Palette.Moss, true);
             _level = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _level.resizeTextForBestFit = true;

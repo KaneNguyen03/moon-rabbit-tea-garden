@@ -3787,9 +3787,9 @@ namespace VuonTra.Game.UI
 
             var modes = UiKit.Rect("Modes", bar).Stretch(0, 0, 1, 1);
             _modes = modes.gameObject;
-            BuildModeBar(modes, catalog, -140, -18, 76);
+            BuildModeBar(modes, catalog, -179, -18, 76);
 
-            var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -62, -18, UiKit.MinTouch, UiKit.MinTouch);
+            var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -95, -18, UiKit.MinTouch, UiKit.MinTouch);
             Image closeImage = close.AddImage(catalog.Round, Palette.Track);
             closeImage.raycastTarget = true;
             var closeButton = close.gameObject.AddComponent<Button>();
@@ -4356,6 +4356,7 @@ namespace VuonTra.Game.UI
             bool anyGolden = s.GoldenCarrots > 0;
             if (_goldenChip.gameObject.activeSelf != anyGolden) _goldenChip.gameObject.SetActive(anyGolden);
             _goldenShown.Number(_goldenText, s.GoldenCarrots);
+            _goldenChip.anchoredPosition = new Vector2(470f, HudChipY);
             RefreshJarChip(s);
             RefreshLeafChip(s);
             RefreshMoonPassPill();
