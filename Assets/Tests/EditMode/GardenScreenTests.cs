@@ -6031,11 +6031,11 @@ namespace VuonTra.Core.Tests
             screen.Advance(3f);
             Assert.IsFalse(screen.ChatShown);
             Assert.IsTrue(screen.ChatterNow());
-            Assert.AreEqual(1f, ChatLine.localScale.x, 1e-4, "it is simply there");
+            Assert.AreEqual(GardenScreen.WorldScale, ChatLine.localScale.x, 1e-4, "it is simply there at a legible size");
             for (int i = 0; i < 24; i++)
             {
                 screen.Advance(0.1f);
-                Assert.AreEqual(1f, ChatLine.localScale.x, 1e-4, "no pop and no shrink at " + (i + 1) * 0.1f + "s");
+                Assert.AreEqual(GardenScreen.WorldScale, ChatLine.localScale.x, 1e-4, "no pop or shrink at " + (i + 1) * 0.1f + "s");
             }
             screen.Advance(0.2f);
             Assert.IsFalse(screen.ChatShown, "it is simply gone");
