@@ -51,24 +51,16 @@ namespace VuonTra.Game
         public AwayReport LastAway { get; private set; }
         public bool LastAwayDoubled { get; private set; }
 
-        static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-
-        public Func<DateTimeOffset> WallClock = () => DateTimeOffset.Now;
+        public Func<DateTimeOffset> WallClock = DeviceClock.Now;
         long WallNow => WallClock().ToUnixTimeSeconds();
+        long WallLocalSeconds => Trunk.LocalClock(WallClock());
 
         public long TodayNumber => Seasons.Clamp(State, DayClock());
 
-        public Func<long> DayClock = () => Today;
+        public Func<long> DayClock { get => _dayClock ??= WallDay; set => _dayClock = value; }
+        Func<long> _dayClock;
+        long WallDay() => (long)Math.Floor(WallLocalSeconds / 86400d);
         public Season SeasonNow => Seasons.SeasonOf(TodayNumber);
-
-        static long Today
-        {
-            get
-            {
-                DateTimeOffset local = DateTimeOffset.Now;
-                return (long)Math.Floor((local.ToUnixTimeSeconds() + local.Offset.TotalSeconds) / 86400d);
-            }
-        }
 
         void Awake()
         {
@@ -125,7 +117,7 @@ namespace VuonTra.Game
                 }
                 else
                 {
-                    FreshGarden.Begin(State, PickName(), Now);
+                    FreshGarden.Begin(State, PickName(), WallNow);
                 }
                 Mods = Modifiers.From(UpgradeDefs, State);
             }
@@ -167,7 +159,7 @@ namespace VuonTra.Game
             float dt = Time.unscaledDeltaTime;
             if (Paused)
             {
-                State.LastSeenUnixSeconds = Now;
+                State.LastSeenUnixSeconds = WallNow;
             }
             else if (dt > LongFrameSeconds)
             {
@@ -598,7 +590,7 @@ namespace VuonTra.Game
         public event Action<SyncReport> SyncChoiceNeeded;
         public event Action<SyncReport> Synced;
 
-        public CloudSync Sync => _sync ?? (_sync = new CloudSync(Cloud, () => Now));
+        public CloudSync Sync => _sync ?? (_sync = new CloudSync(Cloud, () => WallNow));
 
         public CloudStatus CloudStatus => new CloudStatus
         {
@@ -882,7 +874,7 @@ namespace VuonTra.Game
             State.BuyMode = buyMode;
             State.HintSeen = true;
             State.IntrosKnown = true;
-            State.LastSeenUnixSeconds = Now;
+            State.LastSeenUnixSeconds = WallNow;
             Mods = Modifiers.From(UpgradeDefs, State);
             Quests.RollDaily(QuestDefs, Defs, State, TodayNumber, Mods);
             Changed();
@@ -1075,7 +1067,8 @@ namespace VuonTra.Game
             return AnalyticsInPlayerBuilds ? Platform.FirebaseAnalyticsAdapter.Create() ?? new NoAnalytics() : new NoAnalytics();
         }
 
-        public Func<long> SessionClock = () => Now;
+        public Func<long> SessionClock { get => _sessionClock ??= () => WallNow; set => _sessionClock = value; }
+        Func<long> _sessionClock;
         readonly AnalyticsWatch _watch = new AnalyticsWatch();
         long _sessionStart = -1;
 
@@ -1183,7 +1176,8 @@ namespace VuonTra.Game
             BuyGolden(Storefront.NoAdsPass, done);
         }
 
-        public Func<long> FishingClock = () => Now;
+        public Func<long> FishingClock { get => _fishingClock ??= () => WallNow; set => _fishingClock = value; }
+        Func<long> _fishingClock;
 
         public FishingCast Cast { get; private set; }
 

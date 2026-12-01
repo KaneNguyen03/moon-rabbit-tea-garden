@@ -62,6 +62,15 @@ stories:
     estimate_days: 0.5
     blocker: ""
     completed: "2026-12-01"
+  - id: "harness-253"
+    name: "Mọi lần đọc giờ trong Game đi qua đồng hồ thay được"
+    file: "production/epics/harness/story-253-dong-ho-thay-duoc.md"
+    priority: should-have
+    status: in-progress
+    owner: "builder, coordinator cho phép viết story ở commit đầu"
+    estimate_days: 0.5
+    blocker: "AC-2 cần 20 lượt Unity qua gate"
+    completed: ""
   - id: "web-200"
     name: "Bản web sắc: canvas khớp pixel, DPR thật, UI không nhoè"
     file: "production/epics/ban-web/story-200-ban-web-mo.md"

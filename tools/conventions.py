@@ -9,6 +9,7 @@ import sys
 ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 BASELINE = "tools/conventions.baseline"
 SCANNED = ("Assets/VuonTra/*.cs", "Assets/Tests/*.cs")
+WALL_CLOCK = r"\bDateTime(Offset)?\s*\.\s*(Now|UtcNow|Today)\b"
 
 RULES = [
     ("procedural-animation", "Assets/VuonTra/Game/*.cs",
@@ -20,15 +21,19 @@ RULES = [
     ("workaround", "Assets/*.cs",
      r"yield\s+return\s+null\b|WaitForEndOfFrame|(?<![.?\w])Invoke\(\s*(\"|nameof)|\bInvokeRepeating\b|\bSendMessage\(|DelayedCall\(\s*0(\.0*)?f?\s*,"
      r"|\bcatch\s*(\([^)]*\))?\s*\{\s*\}|#pragma\s+warning\s+disable|\bSuppressMessage\b"),
+    ("wall-clock", "Assets/VuonTra/Game/*.cs", WALL_CLOCK),
+    ("wall-clock", "Assets/VuonTra/Core/*.cs", WALL_CLOCK),
 ]
 
 SLOW_SCOPE = "Assets/Tests/*.cs"
 SLOW_TIMEOUT_MS = 600000
 MODIFIERS = r"(?:(?:public|internal|private|protected|sealed|static|partial|abstract|unsafe|new)\s+)*"
+EXEMPT = {("wall-clock", "Assets/VuonTra/Game/DeviceClock.cs")}
 
 HINT = ("Fix the cause instead of working around it: remove the comment, drive motion from an Animator or DOTween, "
         "wire references through [SerializeField] or events, replace the deferred or swallowed call with the real "
-        f"ordering, and give every [Category(\"Slow\")] test a [Timeout({SLOW_TIMEOUT_MS})] or longer on the test or "
+        "ordering, read the time through GameRunner.WallClock or another replaceable clock instead of DateTime.Now, "
+        f"and give every [Category(\"Slow\")] test a [Timeout({SLOW_TIMEOUT_MS})] or longer on the test or "
         "its class in the same file, since NUnit stops it at 180 s otherwise. The baseline only goes down (tools/conventions.py --lower); raising it needs the owner's review.")
 
 
@@ -77,8 +82,10 @@ def split_code(text, literal=blank_literal):
         elif c == '"' or (c in "@$" and nxt in '"@$'):
             j = i
             verbatim = False
+            interpolated = False
             while j < n and text[j] in "@$":
                 verbatim |= text[j] == "@"
+                interpolated |= text[j] == "$"
                 j += 1
             if j >= n or text[j] != '"':
                 code.append(c)
@@ -94,12 +101,103 @@ def split_code(text, literal=blank_literal):
                     break
                 else:
                     j += 1
-            code.append(literal(text[text.index('"', i) + 1:j]))
+            content = text[text.index('"', i) + 1:j]
+            code.append(literal(content))
+            if interpolated:
+                code.extend(" " + hole + " " for hole in interpolation_holes(content))
             i = j + 1
         else:
             code.append(c)
             i += 1
     return "".join(code), comments
+
+
+def interpolation_separator(expression):
+    depth = 0
+    quote = ""
+    escaped = False
+    i = 0
+    while i < len(expression):
+        char = expression[i]
+        if not quote and expression.startswith("/*", i):
+            end = expression.find("*/", i + 2)
+            if end < 0:
+                return -1
+            i = end + 2
+            continue
+        if not quote and expression.startswith("//", i):
+            end = expression.find("\n", i + 2)
+            if end < 0:
+                return -1
+            i = end
+            continue
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = ""
+        elif char in "'\"":
+            quote = char
+        elif char in "([{<":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+        elif char == ":" and depth == 0:
+            return i
+        i += 1
+    return -1
+
+
+def interpolation_holes(content):
+    holes = []
+    i, n = 0, len(content)
+    while i < n:
+        if content.startswith("{{", i):
+            i += 2
+        elif content[i] == "{":
+            depth, j = 1, i + 1
+            while j < n and depth:
+                if content.startswith("{{", j):
+                    depth += 2
+                    j += 2
+                elif content.startswith("/*", j):
+                    end = content.find("*/", j + 2)
+                    j = n if end < 0 else end + 2
+                elif content.startswith("//", j):
+                    end = content.find("\n", j + 2)
+                    j = n if end < 0 else end
+                elif content[j] == "\"":
+                    j += 1
+                    while j < n:
+                        if content[j] == "\\\\":
+                            j += 2
+                        elif content[j] == "\"":
+                            j += 1
+                            break
+                        else:
+                            j += 1
+                elif content[j] == "'":
+                    j += 1
+                    while j < n:
+                        if content[j] == "\\":
+                            j += 2
+                        elif content[j] == "'":
+                            j += 1
+                            break
+                        else:
+                            j += 1
+                else:
+                    depth += {"{": 1, "}": -1}.get(content[j], 0)
+                    j += 1
+            expression = content[i + 1:j - 1]
+            separator = interpolation_separator(expression)
+            holes.append(expression if separator < 0 else expression[:separator])
+            i = j
+        else:
+            i += 1
+    return holes
 
 
 def matching(code, i, opening, closing):
@@ -178,7 +276,7 @@ def count(path, text):
     if comments:
         counts["comment"] = comments
     for rule, scope, pattern in RULES:
-        if fnmatch.fnmatchcase(path, scope):
+        if fnmatch.fnmatchcase(path, scope) and (rule, path) not in EXEMPT:
             hits = len(re.findall(pattern, code))
             if hits:
                 counts[rule] = hits
