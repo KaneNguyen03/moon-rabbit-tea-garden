@@ -12,27 +12,29 @@ namespace VuonTra.Game.UI
         const int UiLayer = 5;
         public const float LipHeight = 10f;
 
-        static Font _font;
+        static Font _body, _title, _fallback;
 
         public const string BundledFontPath = "Fonts/DejaVuSans";
 
-        public static bool HasNoOSFonts =>
-#if UNITY_WEBGL && !UNITY_EDITOR
-            true;
-#else
-            false;
-#endif
+        public static void UseFonts(Font body, Font title)
+        {
+            _body = body;
+            _title = title;
+        }
 
-        public static Font Font
+        public static Font Font => _body != null ? _body : Fallback;
+
+        public static Font TitleFont => _title != null ? _title : Font;
+
+        public static Font FontFor(int size) => size >= TextTitle ? TitleFont : Font;
+
+        static Font Fallback
         {
             get
             {
-                if (_font != null) return _font;
-                if (HasNoOSFonts) _font = Resources.Load<Font>(BundledFontPath);
-                if (_font == null) _font = Font.CreateDynamicFontFromOSFont(
-                    new[] { "Avenir Next", "Helvetica Neue", "Arial", "Roboto", "Noto Sans", "Segoe UI" }, 32);
-                if (_font == null) _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                return _font;
+                if (_fallback == null) _fallback = Resources.Load<Font>(BundledFontPath);
+                if (_fallback == null) _fallback = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                return _fallback;
             }
         }
 
@@ -95,13 +97,13 @@ namespace VuonTra.Game.UI
         public static float TextScale => LargeText ? LargeScale : 1f;
         public static event Action TextChanged;
 
-        public static void LoadTextSize() => LargeText = PlayerPrefs.GetInt(LargeTextKey, 0) == 1;
+        public static void LoadTextSize() => LargeText = Prefs.GetInt(LargeTextKey, 0) == 1;
 
         public static void SetLargeText(bool on)
         {
             if (LargeText == on) return;
             LargeText = on;
-            PlayerPrefs.SetInt(LargeTextKey, on ? 1 : 0);
+            Prefs.SetInt(LargeTextKey, on ? 1 : 0);
             TextChanged?.Invoke();
         }
 
@@ -121,7 +123,7 @@ namespace VuonTra.Game.UI
             TextAnchor anchor = TextAnchor.MiddleCenter, FontStyle style = FontStyle.Normal)
         {
             var t = rt.gameObject.AddComponent<Text>();
-            t.font = Font;
+            t.font = FontFor(size);
             t.text = text;
             t.fontSize = Scaled(size);
             t.color = color;
@@ -138,6 +140,13 @@ namespace VuonTra.Game.UI
             text.resizeTextForBestFit = false;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             while (text.fontSize > least && text.preferredWidth > width) text.fontSize--;
+            return text;
+        }
+
+        public static Text FitOneLine(this Text text, Vector2 box, int least)
+        {
+            text.FitOneLine(box.x, least);
+            while (text.fontSize > least && text.preferredHeight > box.y) text.fontSize--;
             return text;
         }
 
@@ -232,13 +241,14 @@ namespace VuonTra.Game.UI
 
         public static Button Secondary(RectTransform root, Sprite panel, string label, Action onClick, int size = TextBody)
         {
-            Image edge = root.AddImage(panel, Palette.Mix(Palette.Ink, Palette.Paper, 0.25f), true);
+            bool painted = UiFrames.Painted(FrameKind.Slot);
+            Image edge = root.AddImage(panel, painted ? new Color(0, 0, 0, 0) : Palette.Mix(Palette.Ink, Palette.Paper, 0.25f), true);
             edge.raycastTarget = true;
             var button = root.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.targetGraphic = edge;
             button.onClick.AddListener(() => onClick());
-            Rect("Face", root).Stretch(0, 0, 1, 1, 3, 3, 3, 3).AddImage(panel, Palette.Card, true);
+            Rect("Face", root).Stretch(0, 0, 1, 1, 3, 3, 3, 3).AddFrame(FrameKind.Slot, panel, Palette.Card);
             Rect("Text", root).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText(label, size, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             return button;
         }
@@ -256,18 +266,32 @@ namespace VuonTra.Game.UI
             return button;
         }
 
+        public const float LockSize = 44f;
+
+        public static RectTransform LockBadge(RectTransform parent, Sprite panel)
+        {
+            var badge = Rect("Lock", parent).Place(0f, 1f, -12, 14, LockSize, LockSize);
+            badge.AddImage(panel, Palette.Ink, true);
+            Rect("Plate", badge).Stretch(0, 0, 1, 1, 3, 3, 3, 3).AddImage(panel, Palette.Paper, true);
+            Rect("Shackle", badge).Place(0.5f, 0.5f, 0, 6, 18, 22).AddImage(panel, Palette.Ink, true);
+            Rect("Gap", badge).Place(0.5f, 0.5f, 0, 5, 8, 14).AddImage(panel, Palette.Paper, true);
+            Rect("Body", badge).Place(0.5f, 0.5f, 0, -6, 26, 17).AddImage(null, Palette.Ink);
+            Rect("Keyhole", badge).Place(0.5f, 0.5f, 0, -6, 4, 8).AddImage(null, Palette.Paper);
+            return badge;
+        }
+
         public static ChunkyButton Chunky(RectTransform root, Sprite panel, Action onClick)
         {
-            var view = new ChunkyButton { Root = root };
-            view.Lip = root.AddImage(panel, Palette.CarrotLip, true);
+            var view = new ChunkyButton { Root = root, Painted = UiFrames.Painted(FrameKind.Button) };
+            view.Lip = root.AddImage(panel, view.Painted ? new Color(0, 0, 0, 0) : Palette.CarrotLip, true);
             view.Lip.raycastTarget = true;
             view.Button = root.gameObject.AddComponent<Button>();
             view.Button.transition = Selectable.Transition.None;
             view.Button.targetGraphic = view.Lip;
             view.FaceRect = Rect("Face", root).Stretch(0, 0, 1, 1, 0, LipHeight, 0, 0);
-            view.Face = view.FaceRect.AddImage(panel, Palette.Carrot, true);
+            view.Face = view.FaceRect.AddFrame(FrameKind.Button, panel, Palette.Carrot);
             view.Shine = Rect("Shine", view.FaceRect).Stretch(0, 0.5f, 1, 1, 5, 0, 5, 5)
-                .AddImage(panel, new Color(1f, 1f, 1f, 0.2f), true).gameObject;
+                .AddImage(panel, new Color(1f, 1f, 1f, view.Painted ? 0f : 0.2f), true).gameObject;
             view.Dip = root.gameObject.AddComponent<PressDip>();
             view.Dip.Face = view.FaceRect;
             view.Dip.Button = view.Button;
@@ -280,7 +304,7 @@ namespace VuonTra.Game.UI
         {
             var slider = root.gameObject.AddComponent<Slider>();
             var track = Rect("Track", root).Stretch(0, 0.5f, 1, 0.5f, 0, -9, 0, -9);
-            track.AddImage(panel, Palette.Track, true).raycastTarget = true;
+            track.AddFrame(FrameKind.Bar, panel, Palette.Track).raycastTarget = true;
 
             var fillArea = Rect("Fill Area", root).Stretch(0, 0.5f, 1, 0.5f, 0, -9, 0, -9);
             var fill = Rect("Fill", fillArea).Stretch(0, 0, 0, 1);
@@ -325,14 +349,23 @@ namespace VuonTra.Game.UI
         public Button Button;
         public GameObject Shine;
         public PressDip Dip;
+        public bool Painted;
+
+        GameObject _lock;
 
         public static Color InkFor(bool on) => on ? Palette.OnCarrot : Palette.Ink;
+
+        public void SetShort(bool on)
+        {
+            if (on && _lock == null) _lock = UiKit.LockBadge(Root, Lip.sprite).gameObject;
+            if (_lock != null && _lock.activeSelf != on) _lock.SetActive(on);
+        }
 
         public void SetEnabled(bool on)
         {
             Button.interactable = on;
-            Lip.color = on ? Palette.CarrotLip : new Color(0, 0, 0, 0);
-            Face.color = on ? Palette.Carrot : Palette.Track;
+            Lip.color = on && !Painted ? Palette.CarrotLip : new Color(0, 0, 0, 0);
+            Face.color = Painted ? (on ? Color.white : Palette.Track) : (on ? Palette.Carrot : Palette.Track);
             if (Shine != null && Shine.activeSelf != on) Shine.SetActive(on);
         }
 

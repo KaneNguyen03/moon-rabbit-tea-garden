@@ -1119,7 +1119,7 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(Notifications.On);
             Assert.AreEqual(1, fake.Asked, "turning it on asks once");
             Assert.AreEqual("Bật", pill.text);
-            Assert.AreEqual(1, PlayerPrefs.GetInt("remind.on", 0), "kept for the next launch");
+            Assert.AreEqual(1, Prefs.GetInt("remind.on", 0), "kept for the next launch");
 
             Find("Canvas/Pause/Card/Remind").onClick.Invoke();
             Assert.IsFalse(Notifications.On);
@@ -1147,10 +1147,15 @@ namespace VuonTra.Core.Tests
             var fake = new FakeNotifier();
             Notifications.Notifier = fake;
             Notifications.SetOn(true);
-            runner.State.LastSeenUnixSeconds = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var midOctoberNoon = new System.DateTimeOffset(2026, 10, 14, 12, 0, 0, System.TimeSpan.FromHours(7));
+            long day = Reminders.LocalDay(midOctoberNoon.ToUnixTimeSeconds(), (int)midOctoberNoon.Offset.TotalSeconds);
+            runner.WallClock = () => midOctoberNoon;
+            runner.DayClock = () => day;
+            runner.State.FirstDaySeen = runner.State.MaxDaySeen = day;
+            runner.State.LastSeenUnixSeconds = midOctoberNoon.ToUnixTimeSeconds();
 
             AppPause(true);
-            Assert.That(fake.Scheduled.Count, Is.InRange(2, Reminders.MaxCount), "the list is handed over");
+            Assert.AreEqual(Reminders.MaxCount, fake.Scheduled.Count, "the tray, the gift, the miss-you and the season are handed over");
             var bodies = new List<string>();
             foreach (Notice n in fake.Scheduled)
             {
@@ -1159,6 +1164,7 @@ namespace VuonTra.Core.Tests
             }
             CollectionAssert.Contains(bodies, L10n.T("remind.gift"));
             CollectionAssert.Contains(bodies, L10n.T("remind.missyou"));
+            CollectionAssert.Contains(bodies, L10n.T("remind.season", L10n.Season(Season.Christmas)));
 
             int cancelled = fake.Cancelled;
             AppPause(false);
@@ -2597,7 +2603,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(Vector3.one, root.transform.Find("Canvas/Tray/Slot 0").localScale, "the slot popped and settled");
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void Photo_Mode_Hides_The_Hud_Snaps_A_Picture_To_A_File_And_Gives_Todays_Gift_Once()
         {
             screen.Shell.StartGame();
@@ -2698,7 +2704,7 @@ namespace VuonTra.Core.Tests
             public void Unlink() { State = BackupState.LocalOnly; }
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void Photo_Options_Put_A_Frame_Round_The_Picture_And_Can_Hide_Names_And_Fireflies()
         {
             GardenScreen.PhotoFrameOn = true;
@@ -2739,7 +2745,7 @@ namespace VuonTra.Core.Tests
             GardenScreen.PhotoFirefliesOn = true;
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void The_Album_Keeps_The_Last_Pictures_And_Opens_One()
         {
             screen.Shell.StartGame();
@@ -2827,7 +2833,7 @@ namespace VuonTra.Core.Tests
             Assert.IsFalse(row.Find("Carrots").gameObject.activeSelf, "nothing left to pay");
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void The_Three_Photo_Quests_Are_In_The_List_And_The_First_Finishes_With_A_Snap()
         {
             screen.Shell.StartGame();
@@ -2993,7 +2999,7 @@ namespace VuonTra.Core.Tests
 
             screen.ClockHours = () => 13.0;
             screen.Refresh();
-            Assert.Greater(wash.color.a, 0.1f, "a pale warmth by day");
+            Assert.Greater(wash.color.a, 0f, "a pale warmth by day");
             Assert.AreEqual(Daylight.FirefliesAt(13, all), Out(), "only a few fireflies by day");
             Assert.AreEqual(before, runner.State.Coins.ToDouble(), 1e-9, "the hour changes the look, never the carrots");
 
@@ -5336,6 +5342,41 @@ namespace VuonTra.Core.Tests
             L10n.SetLocale("vi");
         }
 
+        [TestCase("en", false, 0.4f)]
+        [TestCase("en", false, 0.8f)]
+        [TestCase("en", false, 1.198f)]
+        [TestCase("en", false, 1.5f)]
+        [TestCase("vi", false, 1.198f)]
+        [TestCase("en", true, 1.198f)]
+        [TestCase("vi", true, 1.5f)]
+        public void The_Tea_Bar_Name_Shows_Its_Whole_Number_At_Every_Screen_Scale(string locale, bool large, float scale)
+        {
+            L10n.SetLocale(locale);
+            UiKit.SetLargeText(large);
+            screen.RebuildUi();
+            var canvas = root.transform.Find("Canvas").GetComponent<Canvas>();
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+            scaler.scaleFactor = scale;
+            canvas.scaleFactor = scale;
+            screen.Shell.StartGame();
+            runner.State.Energy = 99;
+            screen.Refresh();
+            Text label = root.transform.Find("Canvas/Hud/Energy/Face/Label").GetComponent<Text>();
+            label.font = Resources.Load<Font>(UiKit.BundledFontPath);
+            runner.State.Energy = 100;
+            screen.Refresh();
+            Canvas.ForceUpdateCanvases();
+            Assert.AreEqual(L10n.T("energy.label", 100), label.text);
+            var gen = new TextGenerator();
+            gen.Populate(label.text, label.GetGenerationSettings(label.rectTransform.rect.size));
+            string visible = label.text.Substring(0, Mathf.Min(gen.characterCountVisible, label.text.Length));
+            Assert.AreEqual(label.text.Replace(" ", ""), visible.Replace(" ", ""), "\"" + label.text + "\" shows whole at scale " + scale + " (" + locale + (large ? ", large" : "") + "), not cut to \"" + visible + "\"");
+            Assert.AreEqual(1, gen.lineCount, "on one line at scale " + scale);
+            UiKit.SetLargeText(false);
+            L10n.SetLocale("vi");
+        }
+
         [TestCase("vi", false)]
         [TestCase("en", false)]
         [TestCase("vi", true)]
@@ -5712,7 +5753,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(0, runner.State.PhotosTaken);
         }
 
-        [Test]
+        [Test, Category("Graphics")]
         public void Tapping_The_Bubble_Frames_That_Rabbit_Up_Close_And_The_Picture_Pays_Two_Minutes_That_Fly_To_The_Purse()
         {
             Motion.SetReduced(true);

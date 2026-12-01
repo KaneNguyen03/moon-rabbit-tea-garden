@@ -5,7 +5,8 @@ namespace VuonTra.Game
 {
     public sealed partial class GameRunner
     {
-        public Func<long> LocalClock = () => Trunk.LocalClock(DateTimeOffset.Now);
+        public Func<long> LocalClock { get => _localClock ??= () => WallLocalSeconds; set => _localClock = value; }
+        Func<long> _localClock;
 
         public TrunkShelf TrunkShelf
         {

@@ -176,7 +176,7 @@ CLAUDE.md yêu cầu dùng DOTween, nhưng `Packages/manifest.json` và `Assets/
 **Nên:**
 - Nền tối và lạnh (Night, Grass tối). Vật tương tác sáng và ấm hơn một bậc giá trị.
 - Một điểm sáng nhất mỗi màn hình: ấm trà hoặc thỏ đang làm việc.
-- Vân màu nước nằm *trong* hình. Bóng dáng ngoài sắc, viền Ink.
+- Vân màu nước nằm *trong* hình. Bóng dáng ngoài sắc, viền nâu mận `#7E3F3C` (Q1, 29/11).
 - Mỗi vật đứng trên đất có bóng tiếp đất Ink 25–30%.
 - Chữ trên thế giới chỉ hiện khi cần (có việc, vừa thay đổi, hoặc được chạm). Còn lại dùng biểu tượng.
 - Chuyển động: chuẩn bị, động tác, đi theo. Vào 250–400 ms ease-out, ra 150–200 ms ease-in.
@@ -296,7 +296,7 @@ Sau đó chụp lại 114-be-ca-vuon và 91c-6, ghép ảnh trước/sau và ch�
 - Chiếu cói hoặc vầng sáng cho ô trống (#7).
 - Rig PSB thỏ vào game với bộ clip Idle/Work/Hop/Doze/Cheer (#9).
 - Bóng dáng khoá cho các đạo cụ.
-- Bộ biểu tượng huy hiệu cho cối, giỏ, hũ, ao, cùng nét viền Ink.
+- Bộ biểu tượng huy hiệu cho cối, giỏ, hũ, ao, cùng nét viền nâu mận `#7E3F3C` (Q1).
 
 Mọi hình vẽ mới đi theo `docs/anh/VE-BANG-ANTIGRAVITY.md` và skill `cozy-watercolor-art`.
 

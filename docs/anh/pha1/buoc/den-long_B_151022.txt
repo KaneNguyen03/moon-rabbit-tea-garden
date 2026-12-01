@@ -1,0 +1,15 @@
+asset: den-long
+spec: DEN-01 (docs/anh/asset-spec/den-va-anh-sang.md)
+step: Qwen-Image-Edit-2511 fp8mixed + Lightning 4-step thin trace on the raw SDXL image (_phong-cach.md)
+source: A/den-long/den-long_A_151022.png
+sdxl_seed: 151022
+qwen_seed: 74001
+size: (896, 1536)
+steps: 4
+cfg: 1
+sampler: euler simple
+shift: 3
+prompt: Keep exactly this painting: same shapes, same soft watercolor texture and paper grain, same colours. Only make these changes: remove any paint puddle and any shadow under the object; trace the object with a very thin, delicate warm brown-plum ink line that is slightly broken in places, thinner than a pencil line, never a thick sticker outline. Do not add any other lines inside the shapes, no cracks. Plain flat muted dark green #2E5E49 background, nothing else.
+cut: BiRefNet General
+seconds: 28.3
+time: 2026-11-29 16:38:35

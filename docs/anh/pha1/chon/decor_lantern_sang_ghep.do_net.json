@@ -1,0 +1,12 @@
+{
+  "docs/anh/pha1/chon/decor_lantern_sang_ghep.png": {
+    "line_px_at_448": 4.01,
+    "line_px_measured": 4,
+    "coverage": 0.708,
+    "halo": 0.241,
+    "height": 671,
+    "target_height": 672,
+    "passed": true,
+    "reasons": []
+  }
+}

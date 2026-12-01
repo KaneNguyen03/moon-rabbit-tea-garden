@@ -21,7 +21,7 @@ namespace VuonTra.Core.Tests
         {
             L10n.SetLocale("vi");
             UiKit.SetLargeText(false);
-            PlayerPrefs.DeleteKey(GardenScreen.LayoutHintKey);
+            Prefs.DeleteKey(GardenScreen.LayoutHintKey);
             var catalog = AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/VuonTra/Content/GameCatalog.asset");
             root = new GameObject("Game");
             var cam = new GameObject("Cam", typeof(Camera));
@@ -49,8 +49,8 @@ namespace VuonTra.Core.Tests
             Object.DestroyImmediate(root);
             Motion.SetReduced(false);
             UiKit.SetLargeText(false);
-            PlayerPrefs.DeleteKey("text.large");
-            PlayerPrefs.DeleteKey(GardenScreen.LayoutHintKey);
+            Prefs.DeleteKey("text.large");
+            Prefs.DeleteKey(GardenScreen.LayoutHintKey);
             L10n.SetLocale("vi");
         }
 
@@ -452,7 +452,7 @@ namespace VuonTra.Core.Tests
             settings.horizontalOverflow = HorizontalWrapMode.Overflow;
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             float ppu = text.pixelsPerUnit;
-            float w = gen.GetPreferredWidth(text.text, settings) / ppu, h = gen.GetPreferredHeight(text.text, settings) / ppu;
+            float w = gen.GetPreferredWidth(text.text, settings) / ppu, h = TextFit.Height(gen, text.text, settings) / ppu;
             if (w <= size.x + 1f && h <= size.y + 1f && used / ppu >= 18f) return null;
             return text.name + " \"" + text.text + "\" at " + Mathf.RoundToInt(used / ppu) + "px is " + Mathf.RoundToInt(w) + "x" + Mathf.RoundToInt(h) + " in " + Mathf.RoundToInt(size.x) + "x" + Mathf.RoundToInt(size.y);
         }

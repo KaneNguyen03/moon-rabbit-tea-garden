@@ -1,54 +1,60 @@
 # Project Stage Analysis
 
-**Date**: 2026-11-26
+**Date**: 2026-11-28 (`/project-stage-detect`, issue #216; bản trước 2026-11-26 nằm trong lịch sử git của file này)
 **Stage**: Production
-**Stage Confidence**: PASS — `project.stage: Production` khớp heuristic (175 file C# trong `Assets/VuonTra`, phát triển đang diễn ra)
+**Stage Confidence**: CONCERNS — stage cấu hình (`Production`) khớp heuristic (65 file `.cs` trong `Assets/VuonTra/Core`, 108 trong `Game`, nhiều PR gộp mỗi ngày), nhưng stage được đặt bằng `set-stage.sh` chứ không qua gate, và gate vào Production chạy ngày 28/11 là FAIL ([báo cáo](gate-checks/2026-11-28-pre-production-to-production.md)). Tín hiệu vì thế không một chiều: code ở Production, hồ sơ kiến trúc còn ở Technical Setup.
+
+`workflow: standard` (từ `modes.rigor: standard`). Chỉ các tài liệu bắt buộc ở mức này được tính là thiếu.
 
 ## Completeness Overview
 
-- **Design**: 9 GDD hệ thống + game-concept + systems-index, tất cả `In Review` (viết ngược từ code 26/11); art bible studio 9 mục trên main (`design/art/art-bible.md`, AD sign-off CONCERNS). Chưa có UX spec, accessibility, entity registry.
-- **Code**: 175 file C#, khoảng 45 800 dòng — Core 62 file (thuần C#, `noEngineReferences`), Game 96, Editor 17.
-- **Architecture**: 5 ADR Accepted (Core thuần C#, ScriptableObject data, seam Storefront/Ads/Analytics, cờ Monetization, hướng 2.5D); thiếu `architecture.md`, `control-manifest.md`, `tr-registry.yaml`.
-- **Production**: 1 epic (`vuon-2-5d`), 5 story Ready (#145–#149), 0 Complete; chưa có sprint plan, `sprint-status.yaml`, milestone file. Việc vẫn theo GitHub issue (ánh xạ một issue = một story).
-- **Tests**: 112 file test EditMode; 963 test Core chạy không cần Unity, tất cả qua (26/11). Test cần Unity chưa chạy trong lần này.
+- **Design**: 9 GDD đủ 8 mục, viết ngược từ code 26/11, 0 đã `/design-review`. Ba hệ thống có code mà chưa có GDD: Chuyện đêm qua (`Core/Overnight.cs`, #174), Âm thanh và rung (`Game/Audio`, #178), Lưu vườn (`Core/SaveCodec.cs`, `Game/SaveStore.cs`, `Core/CloudSave.cs`) — issue #217. Art bible 9 mục, chủ project duyệt, AD sign-off CONCERNS. UX: 2 spec `Draft`.
+- **Code**: 196 file C# khoảng 48 400 dòng (Core 65 file / 12 300 dòng, Game 108 / 27 500, Editor 23 / 8 600). Thư mục lớn: `Game/UI`, `Game/Garden25D`, `Game/Rabbit25D`, `Game/Audio`, `Game/Store`, `Game/Platform`.
+- **Architecture**: 6 ADR Accepted (Core thuần C#, ScriptableObject, seam Storefront/Ads/Analytics, cờ Monetization, hướng 2.5D, camera và renderer 2.5D). Thiếu `architecture.md`, `control-manifest.md`, `tr-registry.yaml`.
+- **Production**: 1 epic (`vuon-2-5d`), 5 story (1 Complete, 1 dừng, 3 Ready). Sprint 1 (26/11–3/12) có 1/5 story xong. 61 issue mở; việc thật hai ngày qua (gắn bó #172–#178, lỗi hình #168–#212, bản web #200, harness PC #202–#213) chạy ngoài story và sprint — issue #218 đưa vào epic và sprint 2.
+- **Tests**: 128 file test EditMode (41 400 dòng). CI `checks` (conventions + Core tests) thành công trên main `efd7a87`. Test cần Unity: không chạy trong lần này (light mode).
 
 ## Stage Classification Rationale
 
-Code đã đủ mọi hệ thống của vòng chơi; các artefact giai đoạn trước (concept, GDD, ADR) được bổ sung ngược hôm nay. Không có dấu hiệu Polish: cảnh vườn đang được làm lại sang 2.5D, chưa có smoke report hay playtest ([gate check](gate-checks/2026-11-26-production-to-polish.md): FAIL).
+Mọi hệ thống của vòng chơi đã có code; vườn đang được làm lại sang 2.5D (epic `vuon-2-5d`) và đợt gắn bó đang gộp. Không có dấu hiệu Polish: chưa có smoke report, playtest, hay đo hiệu năng. Production là đúng; điều thiếu là bằng chứng gate cho Production, không phải code.
 
 ## Gaps Identified
 
-1. Chưa có sprint plan — việc đang theo dõi bằng GitHub issue và nhãn; `/sprint-plan` lấy issue mở làm đầu vào.
-2. 9 GDD còn câu `INTENT UNKNOWN` — cần chủ dự án trả lời trước `/design-review`.
-3. Thiếu tài liệu kiến trúc tổng và control manifest — `/create-architecture`, `/architecture-review`, `/create-control-manifest`.
-4. Chưa có UX spec cho màn vườn, HUD, Tiệm, Sổ thỏ, Nhiệm vụ — session design, `/ux-design`.
-5. Engine reference 6000.6 chưa tra nguồn — `/setup-engine refresh` trước story-145.
+1. **Việc không qua story.** Phần lớn PR từ 26/11 không có story file và không trong sprint. Hỏi: từ sprint 2 mọi issue nhận làm có story trước khi builder bắt đầu? (Đề xuất: có, issue #218 và #219.)
+2. **Ba hệ thống có code mà không có GDD** (Chuyện đêm qua, Âm thanh, Lưu vườn). Đề xuất `/reverse-document design` (issue #217).
+3. **Không có tài liệu kiến trúc tổng và control manifest** dù có 6 ADR. Hỏi: viết ngay để gate vào Production qua, hay chấp nhận rủi ro tới khi xong M1? Đề xuất `/create-architecture` rồi `/create-control-manifest`.
+4. **Chưa ai chơi thử có ghi lại.** Gate cần ít nhất một playtest. Hỏi chủ project: lần chơi tay gần nhất là bản nào, có ghi chú không?
+5. **Câu `INTENT UNKNOWN` trong GDD** chờ chủ project.
 
 ## Recommended Next Steps
 
-1. `/sprint-plan` — sprint 1 tuần đầu tiên: story-145 (B), mesh đảo và lối mòn (design), story-149 đo song song.
-2. B: `/story-readiness` rồi `/dev-story production/epics/vuon-2-5d/story-145-dat-va-camera.md`.
-3. Chủ dự án hoặc điều phối: trả lời câu hỏi mở trong GDD; `/design-review` từng GDD.
+1. Gộp bốn PR studio (#216–#219): kế hoạch di trú, GDD, epic + story + sprint 2, ánh xạ quy trình.
+2. Builder nhận việc theo sprint 2 qua `/story-readiness` → `/dev-story`; QA Opus theo mẫu brief (PR #210).
+3. Session kỹ thuật: `/create-architecture`, `/architecture-review`, `/create-control-manifest`, `/setup-engine refresh`.
+4. Khi PC rảnh: `/smoke-check sprint` theo `production/qa/smoke-tests.md` và một playtest.
 
 ## Role-Specific Recommendations
 
-- **B (code)**: `/setup-engine refresh`, story-145, `/code-review` trước gộp.
-- **Design**: AD sign-off art bible sang APPROVED, `/ux-design` HUD và màn vườn 2.5D.
-- **QA**: `/smoke-check`, `/qa-plan` sprint 1, `/playtest-report` sau story-147.
-- **Điều phối**: `/sprint-plan`, `/sprint-status`, milestone M1/M2.
+- **Builder (code)**: chỉ làm issue có story; `/dev-story`, `/story-done`; `tools/test.sh --changed` qua gate.
+- **QA Opus**: `/code-review` + kiểm AC theo `/qa-plan` + `visual-critic-gate` độc lập; comment theo mẫu `brief-qa.md`.
+- **Design**: #215 (art bible, asset spec cho UI 2.5D), rồi `/ux-design`, `/ux-review`.
+- **Điều phối**: `/sprint-plan`, `/sprint-status` giữa tuần, `/retrospective` cuối sprint 2.
 
 ## Follow-Up Skills to Run
 
-`/sprint-plan` · `/architecture-review` · `/create-control-manifest` · `/design-review` · `/ux-design` · `/smoke-check` · `/gate-check polish` (sau M1)
+`/reverse-document` · `/create-epics` · `/create-stories` · `/sprint-plan new` · `/qa-plan sprint` · `/create-architecture` · `/architecture-review` · `/create-control-manifest` · `/smoke-check sprint` · `/playtest-report` · `/gate-check production`
 
 ## Appendix: File Counts by Directory
 
 | Thư mục | File |
 |---|---|
-| `Assets/VuonTra/Core` | 62 `.cs` |
-| `Assets/VuonTra/Game` | 96 `.cs` |
-| `Assets/VuonTra/Editor` | 17 `.cs` |
-| `Assets/Tests/EditMode` | 112 `.cs` |
-| `design/gdd` | 11 `.md` |
-| `docs/architecture` | 5 ADR |
+| `Assets/VuonTra/Core` | 65 `.cs` |
+| `Assets/VuonTra/Game` | 108 `.cs` |
+| `Assets/VuonTra/Editor` | 23 `.cs` |
+| `Assets/Tests/EditMode` | 128 `.cs` |
+| `design/gdd` | 11 `.md` (9 GDD + concept + index) |
+| `design/ux` | 2 |
+| `docs/architecture` | 6 ADR |
 | `production/epics` | 1 epic, 5 story |
+| `production/sprints` | 1 |
+| `production/qa` | 1 QA plan, 0 smoke, 0 playtest |

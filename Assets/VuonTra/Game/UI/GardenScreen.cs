@@ -95,9 +95,9 @@ namespace VuonTra.Game.UI
         readonly Dictionary<string, Image> _photoToggles = new Dictionary<string, Image>();
         readonly Dictionary<string, Text> _photoToggleLabels = new Dictionary<string, Text>();
         /// <summary>What a picture includes: the paper frame, the rabbits' name plates, the fireflies. Remembered on the device.</summary>
-        public static bool PhotoFrameOn { get => PlayerPrefs.GetInt("photo.frame", 1) == 1; set => PlayerPrefs.SetInt("photo.frame", value ? 1 : 0); }
-        public static bool PhotoNamesOn { get => PlayerPrefs.GetInt("photo.names", 1) == 1; set => PlayerPrefs.SetInt("photo.names", value ? 1 : 0); }
-        public static bool PhotoFirefliesOn { get => PlayerPrefs.GetInt("photo.fireflies", 1) == 1; set => PlayerPrefs.SetInt("photo.fireflies", value ? 1 : 0); }
+        public static bool PhotoFrameOn { get => Prefs.GetInt("photo.frame", 1) == 1; set => Prefs.SetInt("photo.frame", value ? 1 : 0); }
+        public static bool PhotoNamesOn { get => Prefs.GetInt("photo.names", 1) == 1; set => Prefs.SetInt("photo.names", value ? 1 : 0); }
+        public static bool PhotoFirefliesOn { get => Prefs.GetInt("photo.fireflies", 1) == 1; set => Prefs.SetInt("photo.fireflies", value ? 1 : 0); }
         RectTransform _upgradeAllRow;
         readonly GameObject[] _lists = new GameObject[TabCount];
         readonly Text[] _openLabels = new Text[TabCount];
@@ -178,12 +178,12 @@ namespace VuonTra.Game.UI
         /// </summary>
         public Vector2 DecorSpotAt(int i) => CellToWorld(Grid != null && Grid.TryTileOf(GardenGrid.DecorId(i), out Hex tile) ? tile : GardenGrid.DefaultDecorTile(i));
 
-        /// <summary>The tint a paper lantern's picture takes for a lantern colour: none for paper, a wash of the colour for the rest.</summary>
-        public static Color LanternTint(int color)
-        {
-            if (color <= 0 || color >= Fairs.LanternIndex(Fairs.All.Count)) return Color.white;
-            return Palette.Mix(Color.white, Palette.Hex(MonthPass.LanternHex(color)), 0.7f);
-        }
+        public static bool LanternColoured(int color) => color > 0 && color < Fairs.LanternIndex(Fairs.All.Count);
+
+        public static Sprite LanternArt(GameCatalog catalog, int color) =>
+            LanternColoured(color) && catalog.LanternPaper != null ? catalog.LanternPaper : catalog.HangingLantern;
+
+        public static Color LanternTint(int color) => LanternColoured(color) ? Palette.Hex(MonthPass.LanternHex(color)) : Color.white;
         RectTransform _pondGlow;
         /// <summary>The wood around the clearing, on its own layer that slides a little slower than the ground.</summary>
         RectTransform _canopy;
@@ -249,6 +249,7 @@ namespace VuonTra.Game.UI
         /// <summary>The player's profile: avatar, garden name, player code, backup.</summary>
         public ProfileView Profile { get; private set; }
         public RabbitDetailView Detail { get; private set; }
+        public StationSceneView CardScene { get; private set; }
         /// <summary>The moon gate a newly called or merged rabbit steps out of.</summary>
         public SummonMomentView Arrival { get; private set; }
         /// <summary>The new moon (#1): the compare card and the moment that follows it.</summary>
@@ -445,11 +446,7 @@ namespace VuonTra.Game.UI
         /// sits between the stations it supplies.
         /// </summary>
         /// <summary>The worn paths: out from the teapot to the first ring, then on to the far corners.</summary>
-        static readonly Vector2Int[] Paths =
-        {
-            new Vector2Int(0, 4), new Vector2Int(0, 6), new Vector2Int(0, 2), new Vector2Int(0, 7),
-            new Vector2Int(4, 9), new Vector2Int(2, 11),
-        };
+        static readonly Vector2Int[] Paths = System.Array.ConvertAll(GardenStands.Paths, pair => new Vector2Int(pair.From, pair.To));
 
         /// <summary>The hex grid the garden stands on (#52): the player's own, or none before the runner is set.</summary>
         GardenGrid Grid => Runner != null && Runner.State != null ? Runner.State.Grid : null;
@@ -1229,6 +1226,7 @@ namespace VuonTra.Game.UI
             _cardPacer.Reset();
             GameCatalog catalog = Runner.Catalog;
             UiKit.ShadowSprite = catalog.Shadow;
+            UiKit.UseFonts(catalog.BodyFont, catalog.TitleFont);
 
             if (Application.isPlaying && FindAnyObjectByType<EventSystem>() == null)
             {
@@ -1250,6 +1248,7 @@ namespace VuonTra.Game.UI
             scaler.matchWidthOrHeight = 0.5f;
             _canvas = (RectTransform)canvasGo.transform;
 
+            UiFrames.Use(catalog);
             BuildBackdrop(catalog);
             Motion.Load();
             UiKit.LoadTextSize();
@@ -1286,7 +1285,7 @@ namespace VuonTra.Game.UI
             UpgradeAll = new UpgradeAllView(_canvas, catalog, Tweens, share => Runner.SetSpendShare(share), OnUpgradeAll);
             BuildAwayPopup(catalog);
             Guide = new TutorialView(_canvas, catalog, Feel, () => Runner.SkipTutorial());
-            Shop = new ShopView(_canvas, catalog, Tweens, () => Runner.TodayNumber, () => SecondsToNextDay(System.DateTimeOffset.Now) / 3600d, OnDailyGift, OnSummonGolden, OnBuyVisitor,
+            Shop = new ShopView(_canvas, catalog, Tweens, () => Runner.TodayNumber, () => SecondsToNextDay(Runner.WallClock()) / 3600d, OnDailyGift, OnSummonGolden, OnBuyVisitor,
                 Runner.ItemDefs, OnBuyHat, OnBuyDecor, OnLanternColor, () => { Runner.Analytics.LogGoldenPacksOpened(AnalyticsEvents.FromShop); GoldenPacks.Open(Runner.Store); }, OnBuyMoonJar);
             DecorCard = new DecorView(_canvas, catalog, Tweens, OnPlaceDecor, OnStoreDecor);
             BuildOrders(catalog);
@@ -1390,7 +1389,7 @@ namespace VuonTra.Game.UI
             BuildTankPanels(catalog);
             Rename.Root.SetAsLastSibling();
             Shell.Changed += OnShellChanged;
-            Sfx.Attach(gameObject, Runner.SeasonNow);
+            Sfx.Attach(gameObject, ClockHours(), Runner.SeasonNow);
 
             // Title state: the street runs behind it, the HUD and tab bar wait off screen.
             _hud.gameObject.SetActive(false);
@@ -1767,8 +1766,7 @@ namespace VuonTra.Game.UI
         {
             _card = UiKit.Rect("Card", _canvas).Place(0.5f, 0f, 0, TabCover + CardHeight / 2f, 1040, CardHeight);
             _card.AddShadow(18f, 10f, 0.4f);
-            UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
-            Image face = UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 10, 0, 0).AddImage(catalog.Panel, Palette.Paper, true);
+            Image face = UiFrames.AddCard(_card, FrameKind.Card, catalog.Panel, 10f);
             face.raycastTarget = true; // a tap on the card is not a tap on the ground behind it
             // A sideways swipe on the card walks to the neighbouring station, and the garden follows.
             face.gameObject.AddComponent<CardSwipe>().Stepped = StepStation;
@@ -1778,7 +1776,7 @@ namespace VuonTra.Game.UI
             _cardName.horizontalOverflow = HorizontalWrapMode.Overflow;
             var chip = UiKit.Rect("Level", _card).Place(1f, 1f, -104, -42, 160, 46);
             _cardLevelChip = chip.AddImage(catalog.Panel, Palette.Moss, true);
-            _cardLevel = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextBody, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _cardLevel = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             // "Cấp 500 ✦✦✦" is wider than the pill at full size: the words shrink to stay on one line (#73).
             _cardLevel.resizeTextForBestFit = true;
             _cardLevel.resizeTextMinSize = 14;
@@ -1789,6 +1787,7 @@ namespace VuonTra.Game.UI
             // The same buy modes as the Stations tab; one choice, remembered in both places.
             _cardModes = UiKit.Rect("Modes", _card).Stretch(0, 1, 1, 1, 0, -202, 0, 142);
             BuildModeBar(_cardModes, catalog, -32, 0, 60);
+            CardScene = new StationSceneView(_card, catalog, 32f, 140f, StationSceneView.WidthBeside(1040f - 64f));
 
             // Who works here: the rabbit's face, its name, and its kind and trade.
             _cardWorker = UiKit.Rect("Worker", _card).Place(0f, 0f, 262, 74, 460, 96);
@@ -1806,7 +1805,7 @@ namespace VuonTra.Game.UI
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
             _cardWorkerName.horizontalOverflow = HorizontalWrapMode.Overflow;
             _cardWorkerSub = UiKit.Rect("Sub", _cardWorker).Stretch(0, 0, 1, 0.5f, 104, 10, 12, 4)
-                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
+                .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.UpperLeft);
             _cardWorkerSub.resizeTextForBestFit = true;
             _cardWorkerSub.resizeTextMinSize = 13;
             _cardWorkerSub.resizeTextMaxSize = 20;
@@ -1974,7 +1973,6 @@ namespace VuonTra.Game.UI
                         _cardWorkerName.text = L10n.T("card.noworker");
                         _cardWorkerSub.text = L10n.T("card.noworker.sub", L10n.Trade(defs[i].Trade));
                     }
-                    _cardWorkerSub.color = Palette.InkSoft;
                 }
                 else
                 {
@@ -1986,11 +1984,11 @@ namespace VuonTra.Game.UI
                     if (_cardWorkerShown.Changes(_cardWorkerSub, worker.Id, inTrade ? 1L : 0L, Rabbits.KindOf(worker), (long)Rabbits.TradeOf(worker)))
                         _cardWorkerSub.text = L10n.T("card.worker", L10n.Kind(worker), L10n.Trade(Rabbits.TradeOf(worker)))
                             + (inTrade ? L10n.T("rabbits.intrade", UiKit.Times(Rabbits.TradeBonus)) : "");
-                    _cardWorkerSub.color = inTrade ? Palette.Mix(Palette.Moss, Palette.Ink, 0.45f) : Palette.InkSoft;
                 }
             }
 
             RefreshCardDish(defs, s, i, open);
+            CardScene.Show(Runner.Catalog.Stations[i], Recipes.CurrentDish(s, i), Rabbits.AtStation(s, i), open);
 
             BigNum cost;
             bool can, capped = false;
@@ -2042,6 +2040,7 @@ namespace VuonTra.Game.UI
             _cardBuyTop.color = ink;
             _cardBuyCost.color = ink;
             _cardBuy.SetEnabled(can);
+            _cardBuy.SetShort(shortOnly);
         }
 
         void BuildPhotoMode(GameCatalog catalog)
@@ -2084,7 +2083,7 @@ namespace VuonTra.Game.UI
             _frameName = UiKit.Rect("GardenName", photoFrame).Stretch(0, 0, 0.6f, 0, Edge + 16, 70, 0, -(Foot - 10)).AddText("", 40, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _frameName.horizontalOverflow = HorizontalWrapMode.Overflow;
             _frameDate = UiKit.Rect("Date", photoFrame).Stretch(0.5f, 0, 1, 0, 0, 70, Edge + 16, -(Foot - 10)).AddText("", UiKit.TextTitle, Palette.InkSoft, TextAnchor.MiddleRight);
-            UiKit.Rect("Logo", photoFrame).Stretch(0, 0, 1, 0, Edge + 16, 24, Edge + 16, -66).AddText(L10n.T("photo.logo"), UiKit.TextBody, Palette.CarrotLip, TextAnchor.MiddleLeft, FontStyle.Bold);
+            UiKit.Rect("Logo", photoFrame).Stretch(0, 0, 1, 0, Edge + 16, 24, Edge + 16, -66).AddText(L10n.T("photo.logo"), UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleLeft, FontStyle.Bold);
             photoFrame.SetSiblingIndex(bar.GetSiblingIndex()); // under the snap bar, over the garden
             _photoFrame = photoFrame.gameObject;
             _photoFrame.SetActive(false);
@@ -2121,7 +2120,7 @@ namespace VuonTra.Game.UI
             _photoPreview = UiKit.Rect("Picture", frame).Stretch(0, 0, 1, 1, 14, 14, 14, 14).AddImage(null, Color.white);
             _photoPreview.preserveAspect = true;
             _photoGift = UiKit.Rect("Gift", card).Stretch(0, 0, 1, 0, 40, 290, 40, -340)
-                .AddText("", UiKit.TextBody, Palette.Mix(Palette.Moss, Palette.Ink, 0.45f), TextAnchor.MiddleCenter, FontStyle.Bold);
+                .AddText("", UiKit.TextBody, Palette.MossInk, TextAnchor.MiddleCenter, FontStyle.Bold);
             _photoNote = UiKit.Rect("Note", card).Stretch(0, 0, 1, 0, 40, 236, 40, -286)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
             _photoNote.resizeTextForBestFit = true;
@@ -2129,7 +2128,7 @@ namespace VuonTra.Game.UI
             _photoNote.resizeTextMaxSize = UiKit.TextSmall;
             // #56: the thanks of the rabbit that asked for this picture, and what it paid.
             _photoAskLine = UiKit.Rect("Ask", card).Stretch(0, 0, 1, 0, 40, 344, 40, -396)
-                .AddText("", UiKit.TextBody, Palette.Mix(Palette.Carrot, Palette.Ink, 0.55f), TextAnchor.MiddleCenter, FontStyle.Bold);
+                .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold);
             _photoAskLine.resizeTextForBestFit = true;
             _photoAskLine.resizeTextMinSize = 16;
             _photoAskLine.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
@@ -2171,7 +2170,7 @@ namespace VuonTra.Game.UI
                 string frameHex = Fairs.FrameHex(month);
                 Color paper = frameHex != null ? Palette.Hex(frameHex) : Palette.Paper;
                 foreach (Image side in _framePaper) side.color = paper;
-                _frameDate.text = System.DateTime.Now.ToString("dd/MM/yyyy") + (Runner.State.Season > 0 ? " · " + L10n.T("hud.season", Runner.State.Season) : "");
+                _frameDate.text = Runner.WallClock().ToString("dd/MM/yyyy") + (Runner.State.Season > 0 ? " · " + L10n.T("hud.season", Runner.State.Season) : "");
             }
             bool fireflies = !PhotoMode || PhotoFirefliesOn;
             if (_fireflyLayer != null && _fireflyLayer.activeSelf != fireflies) _fireflyLayer.SetActive(fireflies);
@@ -2336,7 +2335,7 @@ namespace VuonTra.Game.UI
             {
                 System.IO.Directory.CreateDirectory(folder);
                 // One file per picture, even two in the same second.
-                string stamp = System.DateTime.Now.ToString("yyyyMMdd-HHmmss");
+                string stamp = Runner.WallClock().ToString("yyyyMMdd-HHmmss");
                 string path = System.IO.Path.Combine(folder, "vuon-" + stamp + ".png");
                 for (int n = 2; System.IO.File.Exists(path); n++) path = System.IO.Path.Combine(folder, "vuon-" + stamp + "-" + n + ".png");
                 return path;
@@ -2466,7 +2465,9 @@ namespace VuonTra.Game.UI
 
         /// <summary>Moonlight and darkened corners over the garden, under the HUD.</summary>
         /// <summary>The hour of the day the garden is lit for. Tests and previews set their own.</summary>
-        public System.Func<double> ClockHours = () => System.DateTime.Now.TimeOfDay.TotalHours;
+        public System.Func<double> ClockHours { get => _clockHours ??= GameHours; set => _clockHours = value; }
+        System.Func<double> _clockHours;
+        double GameHours() => Runner.WallClock().TimeOfDay.TotalHours;
         Image _daylight;
         /// <summary>The light round the edges of the screen while a speed burst runs, and how far it has come up.</summary>
         GameObject _boostEdge;
@@ -2526,16 +2527,7 @@ namespace VuonTra.Game.UI
         void UpdateDaylight()
         {
             double hour = ClockHours();
-            float night = (float)Daylight.NightAt(hour);
-            float lift = (1f - night) / (1f - (float)Daylight.DayFloor); // 0 at night, 1 at midday
-            Color wash;
-            switch (Daylight.PhaseAt(hour))
-            {
-                case DayPhase.Dusk: wash = Palette.Alpha(Palette.Carrot, 0.22f * lift); break;
-                case DayPhase.Dawn: wash = Palette.Alpha(Palette.Mix(Palette.Blush, new Color(0.62f, 0.77f, 1f), 0.5f), 0.22f * lift); break;
-                case DayPhase.Day: wash = Palette.Alpha(Palette.Mix(Palette.Lantern, Color.white, 0.55f), 0.2f); break;
-                default: wash = new Color(0, 0, 0, 0); break;
-            }
+            Color wash = SceneOverlays.LightAt(hour);
             if (_daylight != null)
             {
                 _daylight.color = wash;
@@ -2683,7 +2675,13 @@ namespace VuonTra.Game.UI
                 }
             }
             Color tint = LanternTint(s.LanternColor);
-            foreach (Image lantern in _lanternArt) if (lantern != null && lantern.color != tint) lantern.color = tint;
+            Sprite lanternArt = LanternArt(Runner.Catalog, s.LanternColor);
+            foreach (Image lantern in _lanternArt)
+            {
+                if (lantern == null) continue;
+                if (lantern.sprite != lanternArt) lantern.sprite = lanternArt;
+                if (lantern.color != tint) lantern.color = tint;
+            }
             _lanternGlowColor = s.LanternColor > 0 ? Palette.Mix(Palette.Lantern, Palette.Hex(MonthPass.LanternHex(s.LanternColor)), 0.5f) : Palette.Lantern;
             foreach (Image light in _lanternPools)
             {
@@ -3016,7 +3014,7 @@ namespace VuonTra.Game.UI
         {
             Sprite[] d = catalog.Decor;
             if (d == null || d.Length < 9) return;
-            const int Tree = 0, Bush = 1, Lantern = 2, Mushrooms = 4, Stones = 5, Pond = 6, TeaTable = 7, Stump = 8;
+            const int Tree = 0, Bush = 1, Lantern = GameCatalog.DecorLantern, Mushrooms = 4, Stones = 5, Pond = 6, TeaTable = 7, Stump = 8;
             Color soft = Palette.Mix(Color.white, Palette.Night, 0.12f);
 
             // The pond lies in the top corner, where the moonlight comes in.
@@ -3452,8 +3450,7 @@ namespace VuonTra.Game.UI
             BuildMoonPassPill(catalog);
             _purse = UiKit.Rect("Purse", _hud).Place(0f, 1f, 274, -76, 296, 100);
             _purse.AddShadow();
-            UiKit.Rect("Lip", _purse).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
-            Image purseFace = UiKit.Rect("Face", _purse).Stretch(0, 0, 1, 1, 0, 8, 0, 0).AddImage(catalog.Panel, Palette.Paper, true);
+            Image purseFace = UiFrames.AddCard(_purse, FrameKind.Hud, catalog.Panel, 8f);
             // A touch on the purse explains the number: which station earns what, and the factors on top.
             purseFace.raycastTarget = true;
             var purseButton = _purse.gameObject.AddComponent<Button>();
@@ -3493,9 +3490,7 @@ namespace VuonTra.Game.UI
             // "Trà lực 28" and "×2 · 30 giây" never run into each other (test).
             _energyLabel = UiKit.Rect("Label", _energyButton.FaceRect).Stretch(0, 0.56f, 0.5f, 1, 22, 0, 4, 8)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _energyLabel.resizeTextForBestFit = true; // "Tea power 100" stays on one line with large text
             _energyLabel.resizeTextMinSize = 16;
-            _energyLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _energyLabel.verticalOverflow = VerticalWrapMode.Truncate;
             _energyAction = UiKit.Rect("Action", _energyButton.FaceRect).Stretch(0.5f, 0.56f, 1, 1, 4, 0, 22, 8)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleRight, FontStyle.Bold);
@@ -3576,9 +3571,7 @@ namespace VuonTra.Game.UI
             _tabBar.pivot = new Vector2(0.5f, 0f);
             _tabBar.sizeDelta = new Vector2(_tabBar.sizeDelta.x, TabBarHeight);
             _tabBar.AddShadow(26f, 12f, 0.4f);
-            UiKit.Rect("Lip", _tabBar).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true).pixelsPerUnitMultiplier = 0.6f;
-            Image plate = UiKit.Rect("Plate", _tabBar).Stretch(0, 0, 1, 1, 0, 10, 0, 0).AddImage(catalog.Panel, Palette.Paper, true);
-            plate.pixelsPerUnitMultiplier = 0.6f;
+            Image plate = UiFrames.AddCard(_tabBar, FrameKind.Tab, catalog.Panel, 10f, "Plate", 0.6f);
             plate.raycastTarget = true; // a touch between two tabs must not reach the garden behind
 
             Sprite firstProp = catalog.Stations.Length > 0 ? catalog.Stations[0].Prop : null;
@@ -3858,7 +3851,7 @@ namespace VuonTra.Game.UI
             var buy = UiKit.Rect("Buy", _plotRow).Place(1f, 0.5f, -166, 4, 284, 120);
             _plotBuy = UiKit.Chunky(buy, catalog.Panel, OnBuyPlot);
             _plotBuy.Dip.Denied = () => Deny(_plotBuy, !Expansion.HasCarrots(Runner.Defs, Runner.State));
-            UiKit.Rect("Top", _plotBuy.FaceRect).Stretch(0, 0.62f, 1, 1, 8, 0, 8, 10)
+            UiKit.Rect("Top", _plotBuy.FaceRect).Stretch(0, 0.62f, 1, 1, 8, 0, 8, 7)
                 .AddText(L10n.T("plot.buy"), UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _plotCost = UiKit.Rect("Cost", _plotBuy.FaceRect).Stretch(0, 0, 1, 0.64f, 8, 10, 8, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -4333,7 +4326,7 @@ namespace VuonTra.Game.UI
             for (int i = 0; i < _questRows.Count; i++) _questRows[i].Refresh(Runner.QuestDefs, defs, s, m, dt);
             _questChests.Refresh(Runner.QuestDefs, s, Runner.TodayNumber, dt);
             _monthPass.Refresh(s, Runner.TodayNumber, Runner.PriceOf(MonthPass.ProductId));
-            double toNextDay = SecondsToNextDay(System.DateTimeOffset.Now);
+            double toNextDay = SecondsToNextDay(Runner.WallClock());
             if (_questTodayShown.Changes(_questToday, SpanMinutes(toNextDay), 0L, "quests.today.refresh"))
                 _questToday.text = L10n.T("quests.today.refresh", Span(toNextDay));
             _tiersShown.Line(_achievementTiers, "quests.tiers.total", Quests.TiersDone(Runner.QuestDefs, s));
@@ -4370,7 +4363,13 @@ namespace VuonTra.Game.UI
             RefreshForestRing(Runner.Defs, s); // #53
 
             _energyFill.anchorMax = new Vector2(Mathf.Clamp01((float)(s.Energy / Energy.Max)), 1f);
-            _energyLabelShown.Line(_energyLabel, "energy.label", Mathf.FloorToInt((float)s.Energy));
+            int energyShown = Mathf.FloorToInt((float)s.Energy);
+            if (_energyLabelShown.Changes(_energyLabel, energyShown, 0L, "energy.label"))
+            {
+                _energyLabel.fontSize = UiKit.Scaled(UiKit.TextBody);
+                _energyLabel.text = L10n.T("energy.label", energyShown);
+                _energyLabel.FitOneLine(_energyLabel.rectTransform.rect.size, _energyLabel.resizeTextMinSize);
+            }
             if (boosting) _energyActionShown.Line(_energyAction, "energy.boosting", Mathf.CeilToInt((float)s.BoostSecondsLeft));
             else if (can) _energyActionShown.Line(_energyAction, "energy.ready");
             else _energyActionShown.Line(_energyAction, "energy.need", (int)Energy.BoostCost);
@@ -4379,7 +4378,7 @@ namespace VuonTra.Game.UI
             // Cream like the purse, so it never outshines the garden; only the word lights up when it is ready.
             _energyButton.Lip.color = boosting ? Palette.Mix(Palette.Moss, Palette.Ink, 0.3f) : Palette.CardLip;
             _energyButton.Face.color = boosting ? Palette.Mix(Palette.Moss, Palette.Paper, 0.6f) : Palette.Paper;
-            _energyAction.color = boosting ? Palette.Ink : (can ? Palette.CarrotLip : Palette.InkSoft);
+            _energyAction.color = boosting ? Palette.Ink : (can ? Palette.CarrotInk : Palette.InkSoft);
         }
 
         /// <summary>Which stations stand in the garden, who works at each, and the open station card.</summary>
@@ -4387,9 +4386,12 @@ namespace VuonTra.Game.UI
         {
             // Stations with a plot, plus the one waiting for the next plot.
             // Open stations, plus the grey outline of the next two at most: the garden grows as you do.
-            int open = 0;
-            for (int i = 0; i < defs.Count; i++) if (s.Levels[i] > 0) open = i + 1;
-            int shown = Mathf.Min(defs.Count, Mathf.Min(s.Plots + 1, open + 2));
+            int shown = GardenStands.Shown(defs, s);
+            if (Runner.Garden25D != null && Runner.Garden25D.Stands != null)
+            {
+                Runner.Garden25D.Stands.Refresh(defs, s);
+                Runner.Garden25D.Fixtures.Refresh(s);
+            }
             if (shown != _shownStations)
             {
                 _shownStations = shown;
@@ -4734,6 +4736,26 @@ namespace VuonTra.Game.UI
             var home = (RectTransform)_home.transform;
             IslandMap = new GardenMapView(_canvas, catalog, island, HudCover + SafeInsets().y, TabCover + SafeBottom(), home.anchoredPosition, home.sizeDelta);
             IslandMap.Root.SetSiblingIndex(_hud.GetSiblingIndex());
+            island.Raise(catalog).StationTapped += OnTap;
+            island.Fixtures.Tapped += OnIslandFixture;
+            island.Ground.Touched += OnIslandGroundTap;
+        }
+
+        void OnIslandFixture(GardenFixture fixture)
+        {
+            if (fixture == GardenFixture.Mortar) OpenPounding();
+            else if (fixture == GardenFixture.Aquarium) OpenTank();
+            else
+            {
+                Sfx.Click();
+                OpenShop();
+            }
+        }
+
+        void OnIslandGroundTap()
+        {
+            if (SheetOpen) CloseSheet();
+            else SelectStation(-1);
         }
 
         RectTransform EdgePill(GameCatalog catalog, string name, float y, System.Action onTap, out Text text)
@@ -7177,9 +7199,16 @@ namespace VuonTra.Game.UI
 
         Color RainWash()
         {
-            float night = (float)Daylight.NightAt(ClockHours());
-            Color wash = Color.Lerp(new Color(0.46f, 0.56f, 0.68f), new Color(0.16f, 0.23f, 0.38f), night);
-            return Palette.Alpha(wash, Mathf.Lerp(0.13f, 0.22f, night) * RainLevel);
+            Color wash = SceneOverlays.RainAt(ClockHours());
+            return Palette.Alpha(wash, wash.a * RainLevel);
+        }
+
+        void WashIsland(Garden25DWorld island, Color day, Color rain)
+        {
+            if (_daylight != null) _daylight.canvasRenderer.SetAlpha(0f);
+            if (_rainTint != null) _rainTint.canvasRenderer.SetAlpha(0f);
+            float night = Mathf.InverseLerp((float)Daylight.DayFloor, 1f, (float)Daylight.NightAt(ClockHours()));
+            island.Wash(day, rain, night);
         }
 
         Image FlatGround(Image piece)
@@ -7194,6 +7223,7 @@ namespace VuonTra.Game.UI
             Color day = _daylight != null && _daylight.enabled ? _daylight.color : Color.clear;
             Color rain = _rainTint != null && _rainTint.gameObject.activeSelf ? _rainTint.color : Color.clear;
             Color dayShown = SceneOverlays.OnScreen(day), rainShown = SceneOverlays.OnScreen(rain);
+            if (Runner != null && Runner.Garden25D != null) WashIsland(Runner.Garden25D, dayShown, rainShown);
             if (dayShown == _flatDay && rainShown == _flatRain) return;
             _flatDay = dayShown;
             _flatRain = rainShown;
@@ -8153,9 +8183,9 @@ namespace VuonTra.Game.UI
             _layoutRings.gameObject.SetActive(true);
             _layoutRings.SetAsLastSibling(); // over the scenery, so every free tile reads
             RefreshRings();
-            bool first = PlayerPrefs.GetInt(LayoutHintKey, 0) == 0;
+            bool first = Prefs.GetInt(LayoutHintKey, 0) == 0;
             _layoutHint.SetActive(first);
-            if (first) PlayerPrefs.SetInt(LayoutHintKey, 1);
+            if (first) Prefs.SetInt(LayoutHintKey, 1);
             Refresh();
         }
 

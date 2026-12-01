@@ -33,10 +33,10 @@ namespace VuonTra.Game
         {
             if (_loaded && !again) return;
             _loaded = true;
-            _musicGain = PlayerPrefs.GetFloat(MusicKey, DefaultMusicGain);
-            _sfxGain = PlayerPrefs.GetFloat(SfxKey, DefaultSfxGain);
-            _stationGain = PlayerPrefs.GetFloat(StationKey, DefaultStationGain);
-            _tune = (Tune)Mathf.Clamp(PlayerPrefs.GetInt(TuneKey, 0), 0, TuneChoices - 1);
+            _musicGain = Prefs.GetFloat(MusicKey, DefaultMusicGain);
+            _sfxGain = Prefs.GetFloat(SfxKey, DefaultSfxGain);
+            _stationGain = Prefs.GetFloat(StationKey, DefaultStationGain);
+            _tune = (Tune)Mathf.Clamp(Prefs.GetInt(TuneKey, 0), 0, TuneChoices - 1);
         }
 
         static AudioSource _oneShots, _bed, _music, _market;
@@ -46,7 +46,7 @@ namespace VuonTra.Game
         public static string Last { get; private set; } = "";
         static float _lastTick;
 
-        public static void Attach(GameObject host, Season season = Season.None)
+        public static void Attach(GameObject host, double hour, Season season = Season.None)
         {
             Load(true);
             _season = season;
@@ -68,7 +68,7 @@ namespace VuonTra.Game
             _music.playOnAwake = false;
             _music.spatialBlend = 0f;
             _music.loop = true;
-            if (_lastHour < 0d) _lastHour = DateTime.Now.TimeOfDay.TotalHours;
+            _lastHour = hour;
             PlayingTune = TuneAt(CurrentTune, _lastHour, _season);
             _music.clip = TuneClip(PlayingTune);
             _tuneLevel = 1f;
@@ -88,7 +88,7 @@ namespace VuonTra.Game
         {
             Load();
             _musicGain = Mathf.Clamp01(gain);
-            PlayerPrefs.SetFloat(MusicKey, _musicGain);
+            Prefs.SetFloat(MusicKey, _musicGain);
             if (_bed != null) _bed.volume = BedGain;
             if (_music != null) _music.volume = MelodyGain;
         }
@@ -97,7 +97,7 @@ namespace VuonTra.Game
         {
             Load();
             _sfxGain = Mathf.Clamp01(gain);
-            PlayerPrefs.SetFloat(SfxKey, _sfxGain);
+            Prefs.SetFloat(SfxKey, _sfxGain);
             if (_bed != null) _bed.volume = BedGain;
             if (_market != null) _market.volume = MarketGain;
         }
@@ -106,7 +106,7 @@ namespace VuonTra.Game
         {
             Load();
             _stationGain = Mathf.Clamp01(gain);
-            PlayerPrefs.SetFloat(StationKey, _stationGain);
+            Prefs.SetFloat(StationKey, _stationGain);
         }
 
         public enum Tune { Auto, Moon, Dawn, Rain, MidAutumn, Tet, Christmas }
@@ -115,7 +115,7 @@ namespace VuonTra.Game
         public static Tune PlayingTune { get; private set; } = Tune.Moon;
         public static AudioClip MusicClip => _music != null ? _music.clip : null;
         public static float MusicVolume => _music != null ? _music.volume : 0f;
-        static double _lastHour = -1d;
+        static double _lastHour;
         static Season _season;
         static float _tuneLevel = 1f;
         static AudioClip _dawn, _rain, _midAutumn, _tet, _christmas;
@@ -139,7 +139,7 @@ namespace VuonTra.Game
         {
             Load();
             _tune = choice;
-            PlayerPrefs.SetInt(TuneKey, (int)choice);
+            Prefs.SetInt(TuneKey, (int)choice);
             Retune();
         }
 
@@ -153,7 +153,7 @@ namespace VuonTra.Game
 
         static void Retune()
         {
-            PlayingTune = TuneAt(CurrentTune, _lastHour < 0d ? DateTime.Now.TimeOfDay.TotalHours : _lastHour, _season);
+            PlayingTune = TuneAt(CurrentTune, _lastHour, _season);
         }
 
         static void FadeTune(float dt)
