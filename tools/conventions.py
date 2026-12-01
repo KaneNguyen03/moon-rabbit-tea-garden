@@ -116,7 +116,21 @@ def interpolation_separator(expression):
     depth = 0
     quote = ""
     escaped = False
-    for i, char in enumerate(expression):
+    i = 0
+    while i < len(expression):
+        char = expression[i]
+        if not quote and expression.startswith("/*", i):
+            end = expression.find("*/", i + 2)
+            if end < 0:
+                return -1
+            i = end + 2
+            continue
+        if not quote and expression.startswith("//", i):
+            end = expression.find("\n", i + 2)
+            if end < 0:
+                return -1
+            i = end
+            continue
         if quote:
             if escaped:
                 escaped = False
@@ -132,6 +146,7 @@ def interpolation_separator(expression):
             depth -= 1
         elif char == ":" and depth == 0:
             return i
+        i += 1
     return -1
 
 
@@ -144,8 +159,15 @@ def interpolation_holes(content):
         elif content[i] == "{":
             depth, j = 1, i + 1
             while j < n and depth:
-                depth += {"{": 1, "}": -1}.get(content[j], 0)
-                j += 1
+                if content.startswith("/*", j):
+                    end = content.find("*/", j + 2)
+                    j = n if end < 0 else end + 2
+                elif content.startswith("//", j):
+                    end = content.find("\n", j + 2)
+                    j = n if end < 0 else end
+                else:
+                    depth += {"{": 1, "}": -1}.get(content[j], 0)
+                    j += 1
             expression = content[i + 1:j - 1]
             separator = interpolation_separator(expression)
             holes.append(expression if separator < 0 else expression[:separator])
