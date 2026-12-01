@@ -299,7 +299,7 @@ namespace VuonTra.Game.UI
         /// <summary>How far either side of the teapot the opening view shows, at the usual zoom, less <see cref="ReadMargin"/>.</summary>
         const float OpeningReach = (ScreenW / 2f - ReadMargin) / ZoomDefault;
         /// <summary>A station's level plate is drawn at this size, whatever the station's own.</summary>
-        const float MoonPillLastGoldenX = 302f, CardWorkerWidth = 460f, CardWorkerNameWidth = CardWorkerWidth - 104f - 12f, TierChipWidth = 240f, TierChipHeight = 52f, TierTextWidth = TierChipWidth - 58f, PlateInset = 2f, PlateScale = WorldScale, NamePlateWidth = 200f, NamePlateHeight = 50f, ActivityPlateWidth = 300f, ActivityPlateHeight = 50f, JarPlateWidth = 220f, JarPlateHeight = 88f;
+        const float CardWorkerWidth = 460f, CardWorkerNameWidth = CardWorkerWidth - 104f - 12f, TierChipWidth = 240f, TierChipHeight = 52f, TierTextWidth = TierChipWidth - 58f, PlateInset = 2f, PlateScale = WorldScale, NamePlateWidth = 200f, NamePlateHeight = 50f, ActivityPlateWidth = 300f, ActivityPlateHeight = 50f, JarPlateWidth = 220f, JarPlateHeight = 88f;
         int _sheetRun, _glideRun;
         float _sheetDragSpeed;
 
@@ -4356,7 +4356,6 @@ namespace VuonTra.Game.UI
             bool anyGolden = s.GoldenCarrots > 0;
             if (_goldenChip.gameObject.activeSelf != anyGolden) _goldenChip.gameObject.SetActive(anyGolden);
             _goldenShown.Number(_goldenText, s.GoldenCarrots);
-            _goldenChip.anchoredPosition = new Vector2(anyGolden && _moonPill != null && _moonPill.gameObject.activeSelf ? MoonPillLastGoldenX : 240f, HudChipY);
             RefreshJarChip(s);
             RefreshLeafChip(s);
             RefreshMoonPassPill();
@@ -8649,7 +8648,7 @@ namespace VuonTra.Game.UI
             _pondPlate.resizeTextForBestFit = true;
             _pondPlate.resizeTextMinSize = UiKit.TextFloor;
             _pondPlate.resizeTextMaxSize = UiKit.TextSmall;
-            _pondLabel = AddGameLabel(catalog, plate, new Vector2(0.5f, 0.5f), new Vector2(120f, -55f));
+            _pondLabel = AddGameLabel(catalog, plate, new Vector2(0.5f, 0.5f), new Vector2(120f, -105f));
             _pondTap.SetSiblingIndex(_pondGlow != null ? _pondGlow.GetSiblingIndex() : 0);
             RefreshPond();
         }
