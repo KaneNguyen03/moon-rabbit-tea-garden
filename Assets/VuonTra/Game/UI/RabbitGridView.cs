@@ -84,7 +84,7 @@ namespace VuonTra.Game.UI
             Summon = UiKit.Chunky(button, _catalog.Panel, () => _onSummon());
             var odds = UiKit.Rect("Odds", _content);
             odds.gameObject.AddComponent<LayoutElement>().preferredHeight = ShopView.OddsHeight;
-            Text oddsText = odds.AddText(L10n.T("shop.odds.clover", ShopView.Odds(Rabbits.Odds)) + "\n" + L10n.T("shop.odds.golden", ShopView.Odds(Shop.GoldenOdds)), UiKit.TextSmall, Quiet, TextAnchor.MiddleLeft);
+            Text oddsText = odds.AddText(UiKit.KeepPhrases(L10n.T("shop.odds.clover", ShopView.Odds(Rabbits.Odds)) + "\n" + L10n.T("shop.odds.golden", ShopView.Odds(Shop.GoldenOdds))), UiKit.TextSmall, Quiet, TextAnchor.MiddleLeft);
             oddsText.resizeTextForBestFit = true;
             oddsText.resizeTextMinSize = UiKit.TextFloor;
             oddsText.resizeTextMaxSize = UiKit.TextSmall;

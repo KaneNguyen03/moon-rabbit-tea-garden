@@ -3163,7 +3163,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual("Silver 60% · Green 25% · Blue 10% · Purple 4% · Gold 0.9% · Red 0.1%", ShopView.Odds(Rabbits.Odds));
             Assert.AreEqual("Silver 25% · Green 35% · Blue 22% · Purple 12% · Gold 5% · Red 1%", ShopView.Odds(Shop.GoldenOdds));
             screen.RebuildUi();
-            StringAssert.Contains("Silver 60% · Green 25%", root.transform.Find("Canvas/Sheet/Panel/Rabbits/Content/Odds").GetComponent<Text>().text, "and so the Rabbits tab reads");
+            StringAssert.Contains("Silver 60% · Green 25%", root.transform.Find("Canvas/Sheet/Panel/Rabbits/Content/Odds").GetComponent<Text>().text.Replace('\u00A0', ' '), "and so the Rabbits tab reads");
         }
 
         [Test]

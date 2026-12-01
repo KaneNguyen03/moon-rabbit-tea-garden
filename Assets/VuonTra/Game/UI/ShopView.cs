@@ -486,7 +486,7 @@ namespace VuonTra.Game.UI
             return sb.ToString();
         }
 
-        static string OddsText() => L10n.T("shop.odds.clover", Odds(Rabbits.Odds)) + "\n" + L10n.T("shop.odds.golden", Odds(Shop.GoldenOdds));
+        static string OddsText() => UiKit.KeepPhrases(L10n.T("shop.odds.clover", Odds(Rabbits.Odds)) + "\n" + L10n.T("shop.odds.golden", Odds(Shop.GoldenOdds)));
 
         public void Open(GameState s)
         {
@@ -588,7 +588,7 @@ namespace VuonTra.Game.UI
             if (on && _fairShown.Changes(_fairText, 0L, 0L, nameKey)) _fairText.text = L10n.T(nameKey);
         }
 
-        public const float OfferWidth = 460f, OfferHeight = UiKit.MinTouch, OfferTop = 12f, OfferTagWidth = 214f;
+        public const float OfferWidth = 520f, OfferHeight = UiKit.MinTouch, OfferTop = 12f, OfferTagWidth = 214f;
         RectTransform _offerRow;
         Text _offerTitle, _offerLeft;
         readonly ShownText _offerTitleShown = new ShownText(), _offerLeftShown = new ShownText(), _fairShown = new ShownText();
