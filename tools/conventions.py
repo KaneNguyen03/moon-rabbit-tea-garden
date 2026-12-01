@@ -112,6 +112,29 @@ def split_code(text, literal=blank_literal):
     return "".join(code), comments
 
 
+def interpolation_separator(expression):
+    depth = 0
+    quote = ""
+    escaped = False
+    for i, char in enumerate(expression):
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = ""
+        elif char in "'\"":
+            quote = char
+        elif char in "([{<":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+        elif char == ":" and depth == 0:
+            return i
+    return -1
+
+
 def interpolation_holes(content):
     holes = []
     i, n = 0, len(content)
@@ -123,7 +146,9 @@ def interpolation_holes(content):
             while j < n and depth:
                 depth += {"{": 1, "}": -1}.get(content[j], 0)
                 j += 1
-            holes.append(content[i + 1:j - 1])
+            expression = content[i + 1:j - 1]
+            separator = interpolation_separator(expression)
+            holes.append(expression if separator < 0 else expression[:separator])
             i = j
         else:
             i += 1

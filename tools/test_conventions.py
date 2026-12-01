@@ -55,6 +55,7 @@ class Counting(unittest.TestCase):
     def test_a_clock_read_inside_an_interpolated_string_counts(self):
         self.assertEqual(self.counts('var a = $"{DateTimeOffset.UtcNow:O}"; var b = $@"at {DateTime.Now.Hour}h";\n').get("wall-clock"), 2)
         self.assertEqual(self.counts('var a = $"{{DateTime.Now}} {name}"; var b = "{DateTime.Now}";\n'), {})
+        self.assertEqual(self.counts("var a = $\"{amount:'DateTime.Now' 0.00}\";\n"), {})
 
     def test_only_the_device_clock_file_may_read_the_device_clock(self):
         text = "public static DateTimeOffset Now() => DateTimeOffset.Now;\n"
