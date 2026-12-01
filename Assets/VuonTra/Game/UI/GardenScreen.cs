@@ -1788,7 +1788,7 @@ namespace VuonTra.Game.UI
             // A sideways swipe on the card walks to the neighbouring station, and the garden follows.
             face.gameObject.AddComponent<CardSwipe>().Stepped = StepStation;
 
-            _cardName = UiKit.Rect("Name", _card).Stretch(0, 1, 1, 1, 32, -70, 200, 14)
+            _cardName = UiKit.Rect("Name", _card).Stretch(0, 1, 1, 1, 32, -78, 200, 8)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _cardName.horizontalOverflow = HorizontalWrapMode.Overflow;
             var chip = UiKit.Rect("Level", _card).Place(1f, 1f, -104, -42, 160, 46);
@@ -6640,7 +6640,7 @@ namespace VuonTra.Game.UI
                     _chatLine.anchoredPosition = at;
                     float age = Chatter.Seconds - _chatLeft, grow = age / Motion.Panel, shrink = _chatLeft / Motion.PanelOut;
                     float scale = Motion.Reduced ? 1f : grow < 1f ? Ease.OutBack(grow) : shrink < 1f ? Ease.OutCubic(shrink) : 1f;
-                    _chatLine.localScale = Vector3.one * scale;
+                    _chatLine.localScale = Vector3.one * (scale * WorldScale);
                 }
             }
             if (Shell.State != ShellState.Playing || PhotoMode) return;
@@ -6726,7 +6726,7 @@ namespace VuonTra.Game.UI
             _chatLeft = Chatter.Seconds;
             _chatLine.anchoredPosition = at;
             _chatLine.SetAsLastSibling();
-            _chatLine.localScale = Motion.Reduced ? Vector3.one : Vector3.zero; // reduced motion: it simply appears
+            _chatLine.localScale = Motion.Reduced ? Vector3.one * WorldScale : Vector3.zero; // reduced motion: it simply appears
             _chatLine.gameObject.SetActive(true);
             ChatKey = key;
             ChatLines++;

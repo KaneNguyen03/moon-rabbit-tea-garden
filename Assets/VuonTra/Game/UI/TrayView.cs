@@ -67,7 +67,7 @@ namespace VuonTra.Game.UI
                 _counts[i] = count.gameObject;
             }
 
-            var full = UiKit.Rect("Full", Root).Place(1f, 0.5f, -70, 4, 112, 44);
+            var full = UiKit.Rect("Full", Root).Place(1f, 1f, -70, 28, 112, 44);
             full.AddImage(catalog.Panel, Palette.Tiers[5], true);
             UiKit.Rect("Text", full).Stretch(0, 0, 1, 1).AddText(L10n.T("tray.full"), UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             _full = full.gameObject;

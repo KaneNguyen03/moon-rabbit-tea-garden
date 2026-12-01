@@ -29,7 +29,7 @@ namespace VuonTra.Game.UI
             _root = overlay.gameObject;
             overlay.AddImage(null, Palette.Scrim).raycastTarget = true;
 
-            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.56f, 0, 0, 860, 760);
+            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.56f, 0, 0, 860, 860);
             _card.AddShadow(26f, 16f, 0.45f);
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;

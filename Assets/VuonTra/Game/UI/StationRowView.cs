@@ -56,9 +56,9 @@ namespace VuonTra.Game.UI
             if (earns)
                 UiKit.Rect("Carrot", Root).Stretch(0, 0.44f, 0, 0.72f, left, 0, -left - IncomeCarrot, 0)
                     .AddImage(catalog.Currency, Color.white).preserveAspect = true;
-            _main = UiKit.Rect("PerSec", Root).Stretch(0, 0.44f, 1, 0.72f, earns ? left + IncomeCarrot + 8f : left, 0, right, 0)
+            _main = UiKit.Rect("PerSec", Root).Stretch(0, 0.44f, 1, 0.78f, earns ? left + IncomeCarrot + 8f : left, 0, right, 2)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _main.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _main.OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
 
             _sub = UiKit.Rect("Sub", Root).Stretch(0, 0.25f, 1, 0.47f, left, 0, right, 0)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);

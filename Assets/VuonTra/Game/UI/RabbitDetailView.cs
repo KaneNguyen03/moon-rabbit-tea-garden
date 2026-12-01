@@ -376,11 +376,11 @@ namespace VuonTra.Game.UI
             points.resizeTextMinSize = UiKit.TextFloor;
             points.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             string sub = leaf ? L10n.T("feed.leaf") : full ? L10n.T("feed.full") : best < 0 ? L10n.T("feed.empty") : L10n.T("feed.with", L10n.T("fish." + best), s.Fish[best]);
-            Text subText = UiKit.Rect("Sub", button.FaceRect).Stretch(0, 0, 1, 0, textLeft, 10, 12, -36)
+            Text subText = UiKit.Rect("Sub", button.FaceRect).Stretch(0, 0, 1, 0, textLeft, 6, 12, -62)
                 .AddText(sub, UiKit.TextSmall, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             subText.resizeTextForBestFit = true;
             subText.resizeTextMinSize = UiKit.TextFloor;
-            subText.resizeTextMaxSize = UiKit.Scaled(18);
+            subText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
         }
 
         void AddSlot(GameState s, Rabbit r, ItemSlot slot, float x)

@@ -37,7 +37,7 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Glyph", icon).Stretch(0, 0, 1, 1).AddText(data.Glyph, 54, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             }
 
-            Text name = UiKit.Rect("Name", root).Stretch(0, 0.62f, 1, 1, 190, 4, 480, 18)
+            Text name = UiKit.Rect("Name", root).Stretch(0, 0.74f, 1, 1, 190, 8, 480, 8)
                 .AddText(L10n.T("upgrade." + data.Id + ".name"), UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextBody, UiKit.TextTitle);
 
             var dots = UiKit.Rect("Dots", root).Place(1f, 1f, -392, -52, 190, 24);
