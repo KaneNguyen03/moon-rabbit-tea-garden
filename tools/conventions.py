@@ -159,12 +159,31 @@ def interpolation_holes(content):
         elif content[i] == "{":
             depth, j = 1, i + 1
             while j < n and depth:
-                if content.startswith("/*", j):
+                if content.startswith("{{", j):
+                    j += 2
+                elif content.startswith("/*", j):
                     end = content.find("*/", j + 2)
                     j = n if end < 0 else end + 2
                 elif content.startswith("//", j):
                     end = content.find("\n", j + 2)
                     j = n if end < 0 else end
+                elif content[j] == "\"":
+                    j += 1
+                    while j < n:
+                        if content[j] == "\\\\":
+                            j += 2
+                        elif content[j] == "\"":
+                            j += 1
+                            break
+                        else:
+                            j += 1
+                elif content[j] == "'":
+                    j += 1
+                    while j < n:
+                        if content[j] == "'":
+                            j += 1
+                            break
+                        j += 1
                 else:
                     depth += {"{": 1, "}": -1}.get(content[j], 0)
                     j += 1

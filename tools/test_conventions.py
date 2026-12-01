@@ -57,6 +57,8 @@ class Counting(unittest.TestCase):
         self.assertEqual(self.counts('var a = $"{{DateTime.Now}} {name}"; var b = "{DateTime.Now}";\n'), {})
         self.assertEqual(self.counts("var a = $\"{amount:'DateTime.Now' 0.00}\";\n"), {})
         self.assertEqual(self.counts('var a = $"{/* source: wall */ DateTimeOffset.UtcNow:O}";\n').get("wall-clock"), 1)
+        self.assertEqual(self.counts('var a = $"{amount:\'/*\'} {DateTimeOffset.UtcNow:O}";\n').get("wall-clock"), 1)
+        self.assertEqual(self.counts('var a = $"{amount:\'//\'} {DateTimeOffset.UtcNow:O}";\n').get("wall-clock"), 1)
 
     def test_only_the_device_clock_file_may_read_the_device_clock(self):
         text = "public static DateTimeOffset Now() => DateTimeOffset.Now;\n"
