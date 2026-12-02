@@ -1,0 +1,262 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+using VuonTra.Game;
+using VuonTra.Game.UI;
+using L10n = VuonTra.Game.L10n;
+
+namespace VuonTra.Core.Tests
+{
+    public class EarlyGardenLayoutScreenTests
+    {
+        const float ScreenW = 1080f, ScreenH = 1920f;
+        static readonly int[] EarlyLevels = { 2, 3, 4, 5, 6, 7 };
+        static readonly string[] StationParts = { "Floor", "Prop", "Rabbit", "Level", "Pad", "Tier", "Ground" };
+
+        GameObject root;
+        GameRunner runner;
+        GardenScreen screen;
+        GameCatalog catalog;
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (root != null) Object.DestroyImmediate(root);
+            L10n.SetLocale("vi");
+        }
+
+        void BuildAt(int level)
+        {
+            if (root != null) Object.DestroyImmediate(root);
+            L10n.SetLocale("vi");
+            catalog = AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/VuonTra/Content/GameCatalog.asset");
+            root = new GameObject("Game");
+            var cam = new GameObject("Cam", typeof(Camera));
+            cam.transform.SetParent(root.transform);
+            runner = root.AddComponent<GameRunner>();
+            runner.Catalog = catalog;
+            List<StationDef> defs = catalog.BuildDefs();
+            GameState s = GameState.NewGame(defs);
+            int segments = SegmentsAt(level);
+            s.GardenXp = Garden.XpForLevel(level);
+            s.Plots = Expansion.PlotsForSegments(defs, segments);
+            s.Grid = new GardenGrid(segments);
+            s.RestSpots = Mathf.Min(RestSpots.Max, RestSpots.Starting + segments);
+            for (int i = 0; i < s.Plots; i++) s.Levels[i] = Mathf.Max(1, 30 - 4 * i);
+            s.IntrosSeen.UnionWith(Intros.All);
+            s.IntrosTried.UnionWith(Intros.All);
+            s.HintSeen = true;
+            s.TutorialStep = Tutorial.Steps;
+            GardenGrid.Settle(defs, s);
+            runner.Init(s);
+            for (int k = 0; k < runner.State.Plots; k++) Rabbits.Assign(runner.State, Rabbits.Arrive(runner.State, k % 3, "Thỏ " + k, 0.1 * k).Id, k);
+            screen = root.AddComponent<GardenScreen>();
+            screen.Runner = runner;
+            screen.Cam = cam.GetComponent<Camera>();
+            screen.Raining = () => false;
+            screen.Build();
+            screen.Refresh();
+            screen.SetZoom(GardenScreen.ZoomLevel.Default, false);
+            screen.LookAt(screen.OpeningSpot);
+            screen.Advance(0f);
+        }
+
+        static int SegmentsAt(int level)
+        {
+            int open = 0;
+            while (Expansion.Segment(open + 1) != null && Expansion.Segment(open + 1).NeedLevel <= level) open++;
+            return open;
+        }
+
+        RectTransform Street => (RectTransform)root.transform.Find("Canvas/Garden/Content");
+
+        Rect InStreet(RectTransform rt)
+        {
+            var corners = new Vector3[4];
+            rt.GetWorldCorners(corners);
+            Vector2 a = Street.InverseTransformPoint(corners[0]), b = Street.InverseTransformPoint(corners[2]);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+
+        float ScreenY(float worldY) => worldY * screen.ZoomScale + Street.anchoredPosition.y;
+        float ScreenX(float worldX) => worldX * screen.ZoomScale + Street.anchoredPosition.x;
+
+        static float Apart(Rect a, Rect b) => Mathf.Max(Mathf.Max(a.xMin - b.xMax, b.xMin - a.xMax), Mathf.Max(a.yMin - b.yMax, b.yMin - a.yMax));
+
+        List<Image> StoneLanternPieces() =>
+            Street.Find("Stone Lanterns").GetComponentsInChildren<Image>(false).Where(i => i.name.StartsWith("StoneLantern")).ToList();
+
+        float TrayTop => screen.ProductTray.Root.anchoredPosition.y + TrayView.Height;
+
+        [Test]
+        public void The_Opening_Frame_Puts_The_Bought_Stations_Middle_At_45_Percent_And_Shows_At_Most_A_Quarter_Of_Locked_Land()
+        {
+            foreach (int level in EarlyLevels)
+            {
+                BuildAt(level);
+                Rect box = screen.BoughtStationsBox;
+                for (int i = 0; i < runner.State.Plots; i++) Assert.IsTrue(box.Contains(screen.StationSpot(i)), "level " + level + ": station " + i + " is in the box");
+                float middleFromTop = ScreenH - ScreenY(box.center.y);
+                Assert.AreEqual(ScreenH * (float)GardenDressing.OpeningShare, middleFromTop, 2f, "level " + level + ": the stations' middle at 45% of the height");
+                float edge = ScreenY(GardenScreen.LawnEdgeY(SegmentsAt(level), GardenSide.Down) + GardenScreen.LockedBandOverreach);
+                float band = Mathf.Max(0f, edge - TrayTop), play = ScreenH - GardenScreen.HudHeight - TrayTop;
+                Assert.LessOrEqual(band, (float)GardenDressing.LockedBandMost, "level " + level + ": locked land in view");
+                Assert.LessOrEqual(band, play * (float)GardenDressing.LockedBandShare, "level " + level + ": a quarter of the play area at most");
+            }
+        }
+
+        [Test]
+        public void The_Opening_Glide_Of_A_New_Game_Ends_On_The_Opening_Frame()
+        {
+            foreach (int level in new[] { 2, 4, 7 })
+            {
+                BuildAt(level);
+                Vector2 framed = Street.anchoredPosition;
+                screen.LookAt(GardenScreen.PondSpot);
+                screen.Shell.StartGame();
+                for (int f = 0; f < 120; f++) screen.Advance(1f / 30f);
+                Assert.AreEqual(framed.x, Street.anchoredPosition.x, 1f, "level " + level);
+                Assert.AreEqual(framed.y, Street.anchoredPosition.y, 1f, "level " + level);
+            }
+        }
+
+        [Test]
+        public void No_Stone_Lantern_Comes_Within_The_Safety_Margin_Of_A_Station_Pad_Label_Or_Rabbit_Spot()
+        {
+            float margin = GardenScreen.ReadMargin / GardenScreen.ZoomDefault;
+            foreach (int level in EarlyLevels)
+            {
+                BuildAt(level);
+                var keep = new List<KeyValuePair<string, Rect>>();
+                for (int i = 0; i < runner.Defs.Count; i++)
+                {
+                    bool bought = i < runner.State.Plots;
+                    foreach (Transform station in new[] { Street.Find("Station " + runner.Defs[i].Id), Street.Find("Station " + runner.Defs[i].Id + " Front") })
+                    {
+                        if (station == null || !station.gameObject.activeInHierarchy) continue;
+                        foreach (RectTransform part in station.GetComponentsInChildren<RectTransform>(true))
+                        {
+                            if (System.Array.IndexOf(StationParts, part.name) < 0) continue;
+                            bool spotOfItsRabbit = bought && part.name == "Rabbit";
+                            if (!part.gameObject.activeInHierarchy && !spotOfItsRabbit) continue;
+                            keep.Add(new KeyValuePair<string, Rect>("station " + i + " " + part.name, InStreet(part)));
+                        }
+                    }
+                }
+                for (int k = 0; k < RestSpots.Max; k++)
+                {
+                    Vector2 seat = screen.RestSpot(k);
+                    keep.Add(new KeyValuePair<string, Rect>("rabbit seat " + k, new Rect(seat.x - 80f, seat.y - 20f, 160f, 160f)));
+                }
+                foreach (RectTransform label in Street.GetComponentsInChildren<RectTransform>(false).Where(r => r.name == "Plate"))
+                    keep.Add(new KeyValuePair<string, Rect>("plate", InStreet(label)));
+                List<Image> pieces = StoneLanternPieces();
+                Assert.IsNotEmpty(pieces, "level " + level);
+                foreach (Image piece in pieces)
+                {
+                    Rect at = InStreet(piece.rectTransform);
+                    foreach (KeyValuePair<string, Rect> k in keep)
+                        Assert.GreaterOrEqual(Apart(at, k.Value), margin, "level " + level + ": " + piece.name + " at " + at + " and " + k.Key + " at " + k.Value);
+                }
+            }
+        }
+
+        [Test]
+        public void Every_Stone_Lantern_In_The_Garden_Stands_In_A_Cluster_At_The_Lawns_Lower_Edge_And_None_Is_Cut_By_The_Screen()
+        {
+            foreach (int level in EarlyLevels)
+            {
+                BuildAt(level);
+                int segments = SegmentsAt(level);
+                var standing = Street.GetComponentsInChildren<Image>(false)
+                    .Where(i => i.sprite == catalog.StoneLantern && i.name != "Rim Lantern" && i.transform.parent.name != "RankLanterns" && !i.transform.parent.name.StartsWith("Spot ")).ToList();
+                Assert.IsNotEmpty(standing, "level " + level);
+                float left = GardenScreen.LawnEdgeX(segments, GardenSide.Left) + (float)GardenDressing.SideInset;
+                float right = GardenScreen.LawnEdgeX(segments, GardenSide.Right) - (float)GardenDressing.SideInset;
+                float edge = GardenScreen.LawnEdgeY(segments, GardenSide.Down);
+                foreach (Image lantern in standing)
+                {
+                    Transform cluster = lantern.transform.parent;
+                    Assert.AreEqual("Stone Lanterns", cluster.parent.name, "level " + level + ": every stone lantern off the forest rim belongs to a cluster, none stands alone in the locked land");
+                    var pieces = cluster.GetComponentsInChildren<Image>(false).Where(i => i.name.StartsWith("StoneLantern")).ToList();
+                    Assert.That(pieces.Count, Is.InRange(2, 3), "level " + level);
+                    foreach (Image a in pieces)
+                    {
+                        Rect ra = InStreet(a.rectTransform);
+                        Assert.That(ra.center.x, Is.InRange(left, right), "level " + level + ": " + a.name + " keeps 120 inside the lawn's sides");
+                        Assert.LessOrEqual(Mathf.Abs(ra.yMin - edge), (float)GardenDressing.EdgeReach, "level " + level + ": " + a.name + " at the lawn's lower edge");
+                        Assert.LessOrEqual(edge - ra.yMin, (float)GardenDressing.MostPastEdge, "level " + level + ": " + a.name + " reaches no more than 100 into the land still to open");
+                        foreach (Image b in pieces)
+                            Assert.LessOrEqual(Vector2.Distance(new Vector2(ra.center.x, ra.yMin), new Vector2(InStreet(b.rectTransform).center.x, InStreet(b.rectTransform).yMin)), (float)GardenDressing.MostApart, "level " + level);
+                        float xMin = ScreenX(ra.xMin), xMax = ScreenX(ra.xMax);
+                        bool off = xMax <= 0f || xMin >= ScreenW;
+                        Assert.IsTrue(off || (xMin >= GardenScreen.ReadMargin && xMax <= ScreenW - GardenScreen.ReadMargin), "level " + level + ": " + a.name + " is cut by the screen's side (" + xMin + ".." + xMax + ")");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void Rim_Lanterns_The_Screen_Edge_Cuts_In_The_Opening_Frame_Are_Gone_And_Every_Other_Stays_With_Its_Pool()
+        {
+            int kept = 0, gone = 0;
+            foreach (int level in EarlyLevels)
+            {
+                BuildAt(level);
+                var rim = Street.GetComponentsInChildren<Image>(true).Where(i => i.name == "Rim Lantern" && i.transform.parent == Street).ToList();
+                Assert.IsNotEmpty(rim, "level " + level + ": the forest rim has its stone lanterns");
+                var pools = Street.GetComponentsInChildren<Image>(true).Where(i => i.name == "LanternPool" && i.transform.parent == Street).ToList();
+                foreach (Image lantern in rim)
+                {
+                    Rect at = InStreet(lantern.rectTransform);
+                    float xMin = ScreenX(at.xMin), xMax = ScreenX(at.xMax), yMin = ScreenY(at.yMin), yMax = ScreenY(at.yMax);
+                    bool onScreen = xMax > 0f && xMin < ScreenW && yMax > 0f && yMin < ScreenH;
+                    float m = GardenScreen.ReadMargin;
+                    bool whole = xMin >= m && xMax <= ScreenW - m && yMin >= m && yMax <= ScreenH - m;
+                    bool cut = onScreen && !whole;
+                    Assert.AreEqual(!cut, lantern.gameObject.activeSelf, "level " + level + ": rim lantern at " + at + " on screen " + xMin + ".." + xMax + ", " + yMin + ".." + yMax + (cut ? " is cut by the edge and goes" : " stays"));
+                    Image pool = pools.FirstOrDefault(p => Vector2.Distance(p.rectTransform.anchoredPosition, lantern.rectTransform.anchoredPosition) < 1f);
+                    Assert.IsNotNull(pool, "level " + level + ": the rim lantern's pool");
+                    Assert.AreEqual(lantern.gameObject.activeSelf, pool.gameObject.activeSelf, "level " + level + ": the pool goes and stays with its lantern");
+                    if (cut) gone++; else kept++;
+                }
+            }
+            Assert.Greater(kept, 0, "rim lanterns that are whole stay");
+            Assert.Greater(gone, 0, "the lanterns the screen edge cut are gone");
+        }
+
+        [Test]
+        public void Every_Station_Stands_On_One_Pad_Style_Whatever_Its_Kind_Or_Size()
+        {
+            foreach (int level in EarlyLevels)
+            {
+                BuildAt(level);
+                var floors = new List<Rect>();
+                var shadows = new List<Rect>();
+                for (int i = 0; i < runner.State.Plots; i++)
+                {
+                    Transform station = Street.Find("Station " + runner.Defs[i].Id);
+                    var floor = (RectTransform)station.Find("Floor");
+                    var shadow = (RectTransform)station.Find("Shadow");
+                    Assert.IsTrue(floor.gameObject.activeSelf, "level " + level + ": station " + i + " stands on its pad");
+                    Image art = floor.GetComponent<Image>();
+                    CollectionAssert.Contains(catalog.StationPads, art.sprite, "one family of pads");
+                    Assert.AreEqual(StationActorView.FloorTint, art.color, "one tint");
+                    Assert.AreEqual(Palette.Alpha(Palette.Ink, StationActorView.ShadowAlpha), shadow.GetComponent<Image>().color, "one shadow");
+                    floors.Add(InStreet(floor));
+                    shadows.Add(InStreet(shadow));
+                }
+                foreach (Rect f in floors)
+                {
+                    Assert.AreEqual(floors[0].width, f.width, 0.5f, "level " + level + ": every pad the same width");
+                    Assert.AreEqual(floors[0].height, f.height, 0.5f, "level " + level + ": every pad the same height");
+                }
+                foreach (Rect sh in shadows) Assert.AreEqual(shadows[0].size.x, sh.size.x, 0.5f, "level " + level + ": every pad's shadow the same size");
+                Assert.AreEqual(StationActorView.FloorSize.x * GardenScreen.PadScale, floors[0].width, 0.5f, "the size three of the four early pads had");
+            }
+        }
+    }
+}

@@ -67,6 +67,7 @@ namespace VuonTra.EditorTools
             new Group("juice", RenderJuice) { Standalone = true },
             new Group("intros", RenderIntros),
             new Group("first-session", RenderFirstSession) { Standalone = true },
+            new Group("early-garden", RenderEarlyGarden) { Standalone = true },
             new Group("round-two-large-text", RenderRoundTwoLargeText) { Standalone = true },
             new Group("qa-nits-2", RenderQaNits2),
             new Group("reserved-props", RenderReservedProps),

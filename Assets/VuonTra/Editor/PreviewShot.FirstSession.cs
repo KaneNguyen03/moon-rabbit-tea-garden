@@ -50,7 +50,7 @@ namespace VuonTra.EditorTools
                 if (screen.Shell.State == ShellState.Title) screen.Shell.StartGame();
                 if (screen.Shell.State != ShellState.Playing) screen.Shell.Resume();
                 screen.SelectStation(-1);
-                screen.LookAt(screen.StationSpot(0) + new Vector2(0f, -120f));
+                screen.LookAt(screen.OpeningSpot);
                 screen.Refresh();
                 Step(screen, 0.4f);
                 Capture(screen, "115-giay-0-" + locale);
