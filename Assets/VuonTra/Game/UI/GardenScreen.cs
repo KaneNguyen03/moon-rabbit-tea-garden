@@ -951,7 +951,11 @@ namespace VuonTra.Game.UI
             public Image Pool, Glow;
             public float Shown = 1f, Level = 1f;
 
-            public void PaintPool() => Pool.color = Palette.Alpha(Pool.color, SceneOverlays.LanternPoolAlpha * Shown * Level);
+            public void PaintPool()
+            {
+                Pool.color = Palette.Alpha(Pool.color, SceneOverlays.LanternPoolAlpha * Shown * Level);
+                Pool.rectTransform.localScale = Vector3.one * (float)Daylight.LampPoolScale(Level);
+            }
         }
 
         void LightLamps(double hour)
@@ -3063,6 +3067,7 @@ namespace VuonTra.Game.UI
                 Image light = pool.AddImage(catalog.Glow, Palette.Alpha(_lanternGlowColor, SceneOverlays.LanternPoolAlpha));
                 light.raycastTarget = false;
                 var lamp = new Lamp { Pool = light };
+                lamp.PaintPool();
                 _lamps.Add(lamp);
                 return lamp;
             }

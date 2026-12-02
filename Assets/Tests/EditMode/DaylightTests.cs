@@ -54,13 +54,13 @@ namespace VuonTra.Core.Tests
         [TestCase(12.0)]
         [TestCase(15.0)]
         [TestCase(16.0)]
-        public void By_Day_Every_Lamp_Burns_Low_At_A_Quarter(double hour)
+        public void By_Day_Every_Lamp_Burns_Low_At_A_Tenth(double hour)
         {
             for (int lamp = 0; lamp < Lamps; lamp++)
-                Assert.AreEqual(0.25, Daylight.LampAt(hour, lamp), 1e-9, "lamp " + lamp + " at " + hour);
+                Assert.AreEqual(0.10, Daylight.LampAt(hour, lamp), 1e-9, "lamp " + lamp + " at " + hour);
         }
 
-        [TestCase(18.84)]
+        [TestCase(17.84)]
         [TestCase(19.0)]
         [TestCase(22.0)]
         [TestCase(0.0)]
@@ -73,15 +73,15 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
-        public void The_First_Lamp_Rises_From_Four_To_Half_Past_Six_And_Falls_From_Half_Past_Five_To_Half_Past_Seven()
+        public void The_First_Lamp_Rises_From_Four_To_Half_Past_Five_And_Falls_From_Half_Past_Five_To_Half_Past_Seven()
         {
             Assert.AreEqual(0.0, Daylight.LampDelay(0), 1e-12);
-            Assert.AreEqual(0.25, Daylight.LampAt(16.0, 0), 1e-9);
-            Assert.AreEqual(0.625, Daylight.LampAt(17.25, 0), 1e-9, "halfway up at a quarter past five");
-            Assert.AreEqual(1.0, Daylight.LampAt(18.5, 0), 1e-9);
+            Assert.AreEqual(0.10, Daylight.LampAt(16.0, 0), 1e-9);
+            Assert.AreEqual(0.55, Daylight.LampAt(16.75, 0), 1e-9, "halfway up at a quarter to five");
+            Assert.AreEqual(1.0, Daylight.LampAt(17.5, 0), 1e-9);
             Assert.AreEqual(1.0, Daylight.LampAt(5.5, 0), 1e-9);
-            Assert.AreEqual(0.625, Daylight.LampAt(6.5, 0), 1e-9, "halfway down at half past six");
-            Assert.AreEqual(0.25, Daylight.LampAt(7.5, 0), 1e-9);
+            Assert.AreEqual(0.55, Daylight.LampAt(6.5, 0), 1e-9, "halfway down at half past six");
+            Assert.AreEqual(0.10, Daylight.LampAt(7.5, 0), 1e-9);
             Assert.AreEqual(Daylight.LampAt(17.0, 0), Daylight.LampAt(41.0, 0), 1e-12, "the same hour the next day");
         }
 
@@ -107,8 +107,8 @@ namespace VuonTra.Core.Tests
                     before = now;
                 }
             }
-            Assert.Less(Daylight.LampAt(16.0 + 1.0 / 60.0, 0) - 0.25, 0.002, "it comes on gently");
-            Assert.Less(1.0 - Daylight.LampAt(18.5 - 1.0 / 60.0, 0), 0.002, "and settles gently");
+            Assert.Less(Daylight.LampAt(16.0 + 1.0 / 60.0, 0) - 0.10, 0.002, "it comes on gently");
+            Assert.Less(1.0 - Daylight.LampAt(17.5 - 1.0 / 60.0, 0), 0.002, "and settles gently");
         }
 
         [Test]
@@ -130,6 +130,31 @@ namespace VuonTra.Core.Tests
                     Assert.AreEqual(Daylight.LampAt(h, 0), Daylight.LampAt(h + delay, lamp), 1e-9, "lamp " + lamp + " follows the first lamp, late, " + h);
             }
             Assert.GreaterOrEqual(most - least, 15.0 / 60.0, "even six lamps spread over at least a quarter of an hour");
+        }
+
+        [Test]
+        public void At_Five_In_The_Evening_The_Lamps_Burn_At_Least_A_Quarter_Brighter_Than_At_Seven_In_The_Morning()
+        {
+            for (int lamps = 4; lamps <= 16; lamps += 4)
+            {
+                double evening = 0, morning = 0;
+                for (int lamp = 0; lamp < lamps; lamp++)
+                {
+                    evening += Daylight.LampAt(17.0, lamp) / lamps;
+                    morning += Daylight.LampAt(7.0, lamp) / lamps;
+                }
+                Assert.GreaterOrEqual(evening - morning, 0.25, lamps + " lamps: " + evening + " at five against " + morning + " at seven");
+            }
+        }
+
+        [Test]
+        public void A_Lamps_Pool_Spreads_From_Seven_Eighths_Of_Its_Width_By_Day_To_A_Tenth_Wider_At_Night()
+        {
+            Assert.AreEqual(0.875, Daylight.LampPoolScale(Daylight.LampAt(12.0, 3)), 1e-9);
+            Assert.AreEqual(1.1, Daylight.LampPoolScale(Daylight.LampAt(22.0, 3)), 1e-9);
+            Assert.AreEqual(0.85 + 0.25 * 0.55, Daylight.LampPoolScale(0.55), 1e-9);
+            for (double h = 15.0; h < 19.0; h += 0.25)
+                Assert.GreaterOrEqual(Daylight.LampPoolScale(Daylight.LampAt(h + 0.25, 0)), Daylight.LampPoolScale(Daylight.LampAt(h, 0)), "it spreads as the lamp brightens, " + h);
         }
     }
 }
