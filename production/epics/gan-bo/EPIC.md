@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/tho-va-so-suu-tam.md, design/gdd/nhiem-vu-ngay-tuan-thang.md, design/gdd/chuyen-dem-qua.md, design/gdd/am-thanh-va-rung.md (hai GDD sau ở #217)
 > **Architecture Module**: Core (luật, mô phỏng) + Game (màn hình); mỗi tính năng có test Core và mô phỏng nhịp
 > **Status**: In Progress
-> **Stories**: 3; 1 trong sprint 2 (story-173), 2 đã gộp trước sprint, chờ `/story-done`
+> **Stories**: 4; 2 trong sprint 2 (story-173, story-252), 2 đã gộp trước sprint, chờ `/story-done`
 
 ## Overview
 
@@ -38,6 +38,7 @@ Chưa có TR-ID. Mỗi story phải giữ luật nhịp đã ghim trong mô ph�
 | [story-175](story-175-the-gioi-thieu.md) | #175 | Thẻ giới thiệu rời 10 phút đầu | Logic | In Review |
 | [story-176](story-176-tinh-cach-tho.md) | #176 | Mỗi loài một tính cách, món thích, 3 câu nói | Logic | In Review |
 | [story-173](story-173-goi-tho-loai-moi.md) | #173 | Gọi thỏ ưu tiên loài chưa gặp, đèn may mắn | Logic | In Review |
+| [story-252](story-252-save-hong-khong-thu-bu.md) | #252 | Save hỏng bắt đầu vườn mới, không gửi thư bù | Integration | Complete |
 
 #172 và #177 chưa có story file; tạo bằng `/create-stories gan-bo` khi vào sprint.
 

@@ -2,14 +2,14 @@
 
 > **GitHub**: KaneNguyen03/moon-rabbit-tea-garden#212
 > **Epic**: Đồ hoạ và giao diện
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S (1 ngày)
 > **Manifest Version**: none — `docs/architecture/control-manifest.md` chưa có
-> **Last Updated**: 2026-11-29
+> **Last Updated**: 2026-12-01
 
-Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Tạo bằng `/create-stories` cho sprint 2 (#218). PR: chưa có PR.
+Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Tạo bằng `/create-stories` cho sprint 2 (#218). PR: #262 (đã gộp 30/11).
 
 ## Context
 
@@ -95,7 +95,7 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 **Required evidence**:
 - Visual/Feel: ảnh builder ở `docs/anh/po-212/`, ảnh và sheet của QA ở `docs/anh/qa/212/`; `visual-critic-gate` APPROVED do QA chấm
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `GardenLightScreenTests` (day, dusk, dawn and hue cases), `GardenScreenTests`; builder frames `docs/anh/po-212/` and `docs/anh/po-212/pc/` (builder's PC run and gate); QA frames `docs/anh/qa/212/` (PR #262)
 
 ---
 
@@ -103,3 +103,13 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 
 - Depends on: Không
 - Unlocks: story-198 (cùng hàm lớp phủ; làm 212 trước hoặc cùng nhánh)
+
+## Completion Notes
+**Completed**: 2026-12-01
+**Criteria**: 7/7 passing for the 2D garden (Opus QA `## QA review @ 8bd97722`, Verdict APPROVED, pass with conditions, on PR #262; merged as `e0eb06eb` on 30 Nov 2026)
+**Deviations**: Advisory: QA condition 1: the 2.5D day sky stays nearly night-blue; it is out of this story's scope (2.5D epic) and tracked in #148, and #276 (2.5D on by default) must not merge before #148 colours the sky by hour. Gate item 3(e) (each hour reads differently) was moved to #270 by the art director's signature.
+**Test Evidence**: `Assets/Tests/EditMode/GardenLightScreenTests.cs`; `docs/anh/po-212/`, `docs/anh/po-212/pc/` (builder); `docs/anh/qa/212/` (QA: `261-vs-262-day.png`, `261-vs-262-tablet-night.png`, `262-hours.png`, `crop-200-quang-ngay.png`)
+**Reviewed by**: Opus QA (PR #262); closed by the coordinator's delegate following `/story-done`'s phases by hand
+
+## Calls beyond the design
+- none beyond the design

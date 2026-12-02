@@ -1,0 +1,12 @@
+{
+  "docs/anh/pha0/luot3/chon/den-da_B_143001_recolour_75003.png": {
+    "line_px_at_448": 2.98,
+    "line_px_measured": 3,
+    "coverage": 0.938,
+    "halo": 0.209,
+    "height": 360,
+    "target_height": 358,
+    "passed": true,
+    "reasons": []
+  }
+}

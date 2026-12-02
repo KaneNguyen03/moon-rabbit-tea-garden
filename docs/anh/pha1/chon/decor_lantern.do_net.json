@@ -1,0 +1,12 @@
+{
+  "docs/anh/pha1/chon/decor_lantern.png": {
+    "line_px_at_448": 3.0,
+    "line_px_measured": 3,
+    "coverage": 0.738,
+    "halo": 0.275,
+    "height": 671,
+    "target_height": 672,
+    "passed": true,
+    "reasons": []
+  }
+}

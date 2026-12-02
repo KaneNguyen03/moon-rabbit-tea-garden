@@ -1,0 +1,3 @@
+DEN-01 lớp giấy sáng (cộng màu), cùng khung 204x672 với decor_lantern.png
+Qwen-Image-Edit-2511 trên ảnh trace 151022, seed 77002: ../buoc/den-long_sang_151022_77002.*
+Ghép khớp giấy sáng vào giấy tắt (co giãn theo khung giấy), lấy riêng phần giấy co 3 px (scripts/layers.py)

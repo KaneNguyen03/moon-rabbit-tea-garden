@@ -1,0 +1,15 @@
+{
+  "docs/anh/pha0/luot2/chon/cay_B_142004.png": {
+    "line_px_at_448": 2.0,
+    "line_px_measured": 2,
+    "coverage": 0.935,
+    "halo": 0.992,
+    "height": 1342,
+    "target_height": 1344,
+    "passed": false,
+    "reasons": [
+      "line 2.00 px < 2.5",
+      "light band or second line beside the outline on 99% of it > 30% (sticker border)"
+    ]
+  }
+}

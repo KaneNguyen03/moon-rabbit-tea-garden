@@ -1,0 +1,14 @@
+asset: tram-am-tra
+spec: TRAM-01 state mo
+step: Qwen-Image-Edit-2511 content edit on the approved closed-lid station (pha 0 141003, full 1024 frame), edit sentence + the mandatory Qwen sentence of _phong-cach.md
+source: 13-pha0-ab/r2/B/tram-am-tra/tram-am-tra_B_141003.png
+qwen_seed: 76002
+size: (1024, 1024)
+steps: 4
+cfg: 1
+sampler: euler simple
+shift: 3
+prompt: Take the lid off the teapot and lay it down flat on the stone stove's top rim, leaning against the teapot on the viewer's right; the open round mouth of the teapot shows a dark empty inside. The teapot, the stove and the embers stay exactly where they are. Keep exactly this painting: same shapes, same soft watercolor texture and paper grain, same colours, same thin warm brown-plum ink line that is slightly broken in places, never a thick sticker outline, no white border. Plain flat muted dark green #2E5E49 background, nothing else, no shadow.
+cut: BiRefNet General
+seconds: 16.0
+time: 2026-11-29 16:44:54
