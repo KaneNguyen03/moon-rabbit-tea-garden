@@ -50,7 +50,7 @@ Lớp màu toàn màn (#212, xong); ánh sáng 2.5D (#147); quầng đèn màu (
 
 ## Test Evidence
 
-PENDING: chưa có số đo nào cho giá trị mới. Ảnh trong `docs/anh/po-270/` là của giá trị cũ (0,25 / 18:30) trên Mac, gate REJECTED; không dùng làm bằng chứng cho head mới. Lệnh khi Home nhả heavy slot: `tools/ci/core-tests.sh`, `UNITY_GATE_MAX_WAIT=1800 tools/test.sh --changed`, `UNITY_GATE_MAX_WAIT=1800 tools/shot.sh 270-den-1200 … 270-den-0700`, `UNITY_GATE_MAX_WAIT=1800 tools/verify.sh --fast`.
+PENDING: chưa có số đo nào cho giá trị mới. Ảnh trong `docs/anh/po-270/` là của giá trị cũ (0,25 / 18:30) trên Mac, gate REJECTED; không dùng làm bằng chứng cho head mới. Lệnh khi Home nhả heavy slot: `tools/ci/core-tests.sh`, `UNITY_GATE_MAX_WAIT=1800 tools/test.sh --changed`, `UNITY_GATE_MAX_WAIT=1800 tools/shot.sh '270-den-*'` (9 frame 12:00, 15:00, 17:00, 17:30, 18:00, 19:00, 05:30, 06:00, 07:00, nhóm `guidance`), `UNITY_GATE_MAX_WAIT=1800 tools/verify.sh --fast`.
 
 ## Dependencies
 
