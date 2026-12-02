@@ -1088,6 +1088,14 @@ namespace VuonTra.EditorTools
                 screen.ClockHours = () => 7.0 - 1e-6;
                 Step(screen, 0.5f);
                 Capture(screen, "62-binh-minh-7h");
+                VuonTra.Game.UI.Motion.Reduced = true;
+                foreach (double lampHour in new[] { 12.0, 15.0, 17.0, 17.5, 18.0, 19.0, 5.5, 6.0, 7.0 })
+                {
+                    screen.ClockHours = () => lampHour;
+                    Step(screen, 0.5f);
+                    Capture(screen, "270-den-" + ((int)lampHour).ToString("00") + ((int)System.Math.Round(lampHour % 1d * 60d)).ToString("00"));
+                }
+                VuonTra.Game.UI.Motion.Reduced = false;
                 screen.ClockHours = () => 10.5;
                 screen.Raining = () => true;
                 Step(screen, 2f);

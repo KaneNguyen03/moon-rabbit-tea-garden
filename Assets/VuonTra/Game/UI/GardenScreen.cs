@@ -152,7 +152,8 @@ namespace VuonTra.Game.UI
         public int SeatedCount => _seated;
         /// <summary>The scenery that moves: trees lean from the root, lanterns swing from the hook and flicker, the pond shimmers.</summary>
         readonly List<RectTransform> _swayTrees = new List<RectTransform>(), _swayLanterns = new List<RectTransform>();
-        readonly List<Image> _lanternGlows = new List<Image>(), _lanternPools = new List<Image>(), _ripples = new List<Image>();
+        readonly List<Image> _ripples = new List<Image>();
+        readonly List<Lamp> _lamps = new List<Lamp>(), _glowLamps = new List<Lamp>();
         readonly List<Image> _flatGround = new List<Image>();
         readonly List<Color> _flatGroundTones = new List<Color>();
         Color _flatDay, _flatRain;
@@ -930,7 +931,7 @@ namespace VuonTra.Game.UI
             {
                 _swayLanterns[i].localRotation = still ? Quaternion.identity : Quaternion.Euler(0, 0, Mathf.Sin(_clock * 1.4f + i * 2.3f) * 3f);
                 float flicker = still ? 1f : 0.86f + 0.14f * Mathf.Sin(_clock * 9f + i * 3.1f) * Mathf.Sin(_clock * 2.3f + i);
-                if (i < _lanternGlows.Count) _lanternGlows[i].color = Palette.Alpha(_lanternGlowColor, LanternGlowAlpha * flicker);
+                if (i < _glowLamps.Count) _glowLamps[i].Glow.color = Palette.Alpha(_lanternGlowColor, LanternGlowAlpha * _glowLamps[i].Level * flicker);
             }
             if (_moonbeam != null && _moonbeam.texture != null) _moonbeam.color = new Color(0.82f, 0.9f, 1f, MoonbeamAlpha + (still ? 0f : 0.04f * Mathf.Sin(_clock * 0.7f)));
             if (_moonPool != null) _moonPool.color = new Color(0.82f, 0.9f, 1f, MoonPoolAlpha + (still ? 0f : 0.02f * Mathf.Sin(_clock * 0.7f + 1f)));
@@ -943,7 +944,31 @@ namespace VuonTra.Game.UI
                 _ripples[i].color = new Color(0.85f, 0.93f, 1f, still ? 0f : 0.22f * (1f - k));
             }
         }
-        const float LanternGlowAlpha = 0.6f;
+        public const float LanternGlowAlpha = 0.6f;
+
+        sealed class Lamp
+        {
+            public Image Pool, Glow;
+            public float Shown = 1f, Level = 1f;
+
+            public void PaintPool()
+            {
+                Pool.color = Palette.Alpha(Pool.color, SceneOverlays.LanternPoolAlpha * Shown * Level);
+                Pool.rectTransform.localScale = Vector3.one * (float)Daylight.LampPoolScale(Level);
+            }
+        }
+
+        void LightLamps(double hour)
+        {
+            for (int i = 0; i < _lamps.Count; i++)
+            {
+                Lamp lamp = _lamps[i];
+                float level = (float)Daylight.LampAt(hour, i);
+                if (level == lamp.Level) continue;
+                lamp.Level = level;
+                if (lamp.Pool != null) lamp.PaintPool();
+            }
+        }
 
         /// <summary>Stands a piece of scenery on the ground at (x, y) so it can lean from there, and names it for what it is.</summary>
         static void Rooted(Image img, string name, float x, float y, List<RectTransform> into)
@@ -1186,7 +1211,7 @@ namespace VuonTra.Game.UI
             _decorSpots.Clear(); _lanternArt.Clear(); _lanternGlowColor = Palette.Lantern;
             PhotoMode = false;
             _tierChips.Clear(); _tierLabels.Clear(); _tierTradeBadges.Clear(); _tierTradeIcons.Clear();
-            _travelers.Clear(); _swayTrees.Clear(); _swayLanterns.Clear(); _lanternGlows.Clear(); _lanternPools.Clear(); _ripples.Clear(); _flatGround.Clear(); _flatGroundTones.Clear(); _flatDay = _flatRain = Color.clear; _pondGlow = null; _worldSeen = false;
+            _travelers.Clear(); _swayTrees.Clear(); _swayLanterns.Clear(); _lamps.Clear(); _glowLamps.Clear(); _ripples.Clear(); _flatGround.Clear(); _flatGroundTones.Clear(); _flatDay = _flatRain = Color.clear; _pondGlow = null; _worldSeen = false;
             _seatHats.Clear(); _seatNames.Clear();
             _worldLabels.Clear(); _labelsNear = false;
             _walkers.Clear(); _seats.Clear(); _seatArt.Clear(); _seatCushions.Clear(); _seatNaps.Clear(); _seated = 0; _couriers.Clear(); _idleCouriers.Clear(); _supplyRoutes.Clear(); _glowSpots.Clear();
@@ -2530,6 +2555,7 @@ namespace VuonTra.Game.UI
                 _daylight.enabled = wash.a > 0.002f;
             }
             WashFlatGround();
+            LightLamps(hour);
             int awake = Daylight.FirefliesAt(hour, _fireflies.Count);
             for (int i = 0; i < _fireflies.Count; i++)
                 if (_fireflies[i].gameObject.activeSelf != (i < awake)) _fireflies[i].gameObject.SetActive(i < awake);
@@ -2679,8 +2705,9 @@ namespace VuonTra.Game.UI
                 if (lantern.color != tint) lantern.color = tint;
             }
             _lanternGlowColor = s.LanternColor > 0 ? Palette.Mix(Palette.Lantern, Palette.Hex(MonthPass.LanternHex(s.LanternColor)), 0.5f) : Palette.Lantern;
-            foreach (Image light in _lanternPools)
+            foreach (Lamp lamp in _lamps)
             {
+                Image light = lamp.Pool;
                 if (light == null) continue;
                 Color pool = Palette.Alpha(_lanternGlowColor, light.color.a);
                 if (light.color != pool) light.color = pool;
@@ -2876,7 +2903,8 @@ namespace VuonTra.Game.UI
         sealed class RimPiece
         {
             public RectTransform Art, Shade, Pool;
-            public Image Image, ShadeImage, PoolImage;
+            public Image Image, ShadeImage;
+            public Lamp Lamp;
             /// <summary>Where its foot stands up the lawn, its size, which side (-1 left, +1 right), and how far behind the edge line its row stands.</summary>
             public float Y, Width, Height, Depth, ShadeAlpha;
             public int Side;
@@ -2987,7 +3015,8 @@ namespace VuonTra.Game.UI
             if (p.Pool != null)
             {
                 p.Pool.anchoredPosition = new Vector2(x, p.Y);
-                p.PoolImage.color = Palette.Alpha(p.PoolImage.color, SceneOverlays.LanternPoolAlpha * alpha);
+                p.Lamp.Shown = alpha;
+                p.Lamp.PaintPool();
             }
         }
 
@@ -3032,13 +3061,15 @@ namespace VuonTra.Game.UI
                 return true;
             }
             // Everything that stands casts a soft shadow on the grass, drawn just behind it.
-            Image LightPool(float x, float y, float width)
+            Lamp LightPool(float x, float y, float width)
             {
                 var pool = UiKit.Rect("LanternPool", _street).Place(0f, 0f, x, y, width, width * 0.45f);
                 Image light = pool.AddImage(catalog.Glow, Palette.Alpha(_lanternGlowColor, SceneOverlays.LanternPoolAlpha));
                 light.raycastTarget = false;
-                _lanternPools.Add(light);
-                return light;
+                var lamp = new Lamp { Pool = light };
+                lamp.PaintPool();
+                _lamps.Add(lamp);
+                return lamp;
             }
             void Shade(Transform parent, List<KeyValuePair<float, Transform>> into, float x, float y, float height)
             {
@@ -3081,10 +3112,11 @@ namespace VuonTra.Game.UI
                 }
                 if (kind == Lantern)
                 {
-                    LightPool(x + 14f * DecorScale, y, 380f);
+                    Lamp lamp = LightPool(x + 14f * DecorScale, y, 380f);
                     var at = new Vector2(x + 14f * DecorScale, y + 150f * DecorScale);
                     var glow = UiKit.Rect("LanternGlow", _street).Place(0f, 0f, at.x, at.y, 300f, 300f);
-                    _lanternGlows.Add(glow.AddImage(catalog.Glow, Palette.Alpha(Palette.Lantern, LanternGlowAlpha)));
+                    lamp.Glow = glow.AddImage(catalog.Glow, Palette.Alpha(Palette.Lantern, LanternGlowAlpha));
+                    _glowLamps.Add(lamp);
                     standing.Add(new KeyValuePair<float, Transform>(y + 0.5f, glow));
                     _glowSpots.Add(at);
                 }
@@ -3213,8 +3245,8 @@ namespace VuonTra.Game.UI
                 var piece = new RimPiece { Y = y, Width = width, Height = height, Depth = depth, Side = side };
                 if (template == RimLantern)
                 {
-                    piece.PoolImage = LightPool(0f, y, 300f);
-                    piece.Pool = piece.PoolImage.rectTransform;
+                    piece.Lamp = LightPool(0f, y, 300f);
+                    piece.Pool = piece.Lamp.Pool.rectTransform;
                 }
                 if (template != RimStones)
                 {
@@ -7277,8 +7309,8 @@ namespace VuonTra.Game.UI
             }
             // The lanterns burn brighter in the rain (their flicker is set just before, every frame).
             if (shown)
-                foreach (Image glow in _lanternGlows)
-                    if (glow != null) glow.color = Palette.Alpha(glow.color, glow.color.a * Mathf.Lerp(1f, RainLanternBoost, RainLevel));
+                foreach (Lamp lamp in _glowLamps)
+                    if (lamp.Glow != null) lamp.Glow.color = Palette.Alpha(lamp.Glow.color, lamp.Glow.color.a * Mathf.Lerp(1f, RainLanternBoost, RainLevel));
             ShelterSeats();
             UpdateFrog(dt);
         }
