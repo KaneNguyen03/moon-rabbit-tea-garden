@@ -191,7 +191,7 @@ namespace VuonTra.Core.Tests
                     Assert.IsTrue(screen.Mail.IsOpen);
                     Assert.AreEqual(LetterKind.MoonPassDay, runner.Letters[0].Kind);
                     Watch();
-                    Press("Canvas/Mail/Card/Letter 0/Claim");
+                    Press("Canvas/Mail/Card/List/Content/Letter 0/Claim");
                     return Small();
                 }
                 case "NewcomerTask":

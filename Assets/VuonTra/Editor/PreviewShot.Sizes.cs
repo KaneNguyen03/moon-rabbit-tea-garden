@@ -31,9 +31,12 @@ namespace VuonTra.EditorTools
                     {
                         foreach (string locale in BothLocales)
                         {
-                            if (locale == "en" && size.Key != "phone") continue;
                             L10n.SetLocale(locale);
-                            SizeScreens(runner, screen, day, "222-" + size.Key + "-" + locale + "-");
+                            foreach (bool large in new[] { false, true })
+                            {
+                                UiKit.SetLargeText(large);
+                                SizeScreens(runner, screen, day, "222-" + size.Key + "-" + locale + (large ? "-large-" : "-"));
+                            }
                         }
                     });
             }
@@ -41,6 +44,7 @@ namespace VuonTra.EditorTools
             {
                 runner.DayClock = clock;
                 Motion.Reduced = reduced;
+                UiKit.SetLargeText(false);
                 L10n.SetLocale("vi");
             }
         }
@@ -77,6 +81,30 @@ namespace VuonTra.EditorTools
             Capture(screen, name + "tam-dung");
             screen.Shell.Resume();
             Step(screen, 0.5f);
+            runner.State.Newcomer.Closed = false;
+            runner.State.FirstDaySeen = day - 6;
+            runner.State.PassMonth = MonthPass.MonthOf(day);
+            runner.State.PassPoints = 12 * MonthPass.PointsPerTier;
+            screen.Refresh();
+            screen.FirstWeek.Open();
+            Step(screen, 0.6f);
+            Capture(screen, name + "tuan-dau");
+            screen.FirstWeek.Close();
+            ShowMonthPass(screen);
+            Capture(screen, name + "ve-thang");
+            screen.CloseSheet();
+            Step(screen, 0.6f);
+            Mailbox.Compensate(runner.State, day);
+            Mailbox.Send(runner.State, new Letter { Id = "season-shot", Kind = LetterKind.Season, Season = Season.MidAutumn, Day = day - 29 });
+            screen.Mail.Open(runner.State.Letters, day);
+            Step(screen, 0.6f);
+            Capture(screen, name + "hop-thu");
+            screen.Mail.Close();
+            screen.Income.Open(runner.Defs, runner.State, runner.Mods);
+            Step(screen, 0.6f);
+            Capture(screen, name + "thu-nhap");
+            screen.Income.Close();
+            Step(screen, 0.6f);
             Motion.Reduced = false;
         }
     }

@@ -179,6 +179,24 @@ namespace VuonTra.Game.UI
             return text.text;
         }
 
+        public const float ScrollCueWidth = 10f;
+
+        public static Scrollbar AddScrollCue(ScrollRect scroll, RectTransform view, Sprite panel)
+        {
+            var bar = Rect("Scrollbar", view).Stretch(1, 0, 1, 1, -(ScrollCueWidth + 4f), 8, 4, 8);
+            bar.AddImage(panel, Palette.Alpha(Palette.Ink, 0.12f), true);
+            var handle = Rect("Handle", Rect("Sliding Area", bar).Stretch(0, 0, 1, 1)).Stretch(0, 0, 1, 1);
+            Image grip = handle.AddImage(panel, Palette.Alpha(Palette.Ink, 0.45f), true);
+            var cue = bar.gameObject.AddComponent<Scrollbar>();
+            cue.handleRect = handle;
+            cue.targetGraphic = grip;
+            cue.direction = Scrollbar.Direction.BottomToTop;
+            cue.interactable = false;
+            scroll.verticalScrollbar = cue;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+            return cue;
+        }
+
         public const string PhraseBreak = " · ";
         const char KeepTogether = '\u00A0';
 

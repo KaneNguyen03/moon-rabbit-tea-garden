@@ -68,10 +68,19 @@ namespace VuonTra.Core.Tests
             runner = root.AddComponent<GameRunner>();
             runner.Catalog = catalog;
             runner.Init(GameState.NewGame(catalog.BuildDefs()));
+            runner.State.TutorialStep = Tutorial.Steps;
+            runner.State.FirstDaySeen = runner.TodayNumber - 6;
+            runner.State.Newcomer.Closed = false;
             runner.State.Coins = new BigNum(123456789);
             runner.State.Clovers = 7;
             runner.State.GoldenCarrots = 12;
             Rabbits.Assign(runner.State, Rabbits.Arrive(runner.State, 3, "Thỏ Tím Rất Dài Tên", 0.5).Id, 0);
+            long today = runner.TodayNumber;
+            runner.State.PassMonth = MonthPass.MonthOf(today);
+            runner.State.PassPoints = 12 * MonthPass.PointsPerTier;
+            Mailbox.Compensate(runner.State, today);
+            Mailbox.Send(runner.State, new Letter { Id = "season-MidAutumn-2026", Kind = LetterKind.Season, Season = Season.MidAutumn, Day = today - 29 });
+            Mailbox.Send(runner.State, new Letter { Id = "makeup-old", Kind = LetterKind.MakeUp, Day = today - 2 });
             screen = root.AddComponent<GardenScreen>();
             screen.Runner = runner;
             screen.Cam = cam.GetComponent<Camera>();
@@ -174,9 +183,22 @@ namespace VuonTra.Core.Tests
             screen.ShowAway(new BigNum(4567), 3600d * 5d);
             Step(0.6f);
             measure("away");
+            screen.FirstWeek.Open();
+            Step(0.6f);
+            Assert.IsTrue(screen.FirstWeek.IsOpen);
+            measure("first week");
+            screen.FirstWeek.Close();
+            screen.Income.Open(runner.Defs, runner.State, runner.Mods);
+            Step(0.6f);
+            measure("income");
+            screen.Income.Close();
+            Step(0.4f);
             screen.Shell.OpenPause();
             Step(0.6f);
             measure("pause");
+            root.transform.Find("Canvas/Pause/Card/Mail").GetComponent<Button>().onClick.Invoke();
+            Step(0.6f);
+            measure("mail");
         }
 
         static string GiftTitle => L10n.T("moment.gift.title", L10n.T("item.chuong"));
@@ -199,12 +221,19 @@ namespace VuonTra.Core.Tests
             }
         }
 
+        static bool Visible(Text text)
+        {
+            float alpha = text.color.a;
+            foreach (CanvasGroup group in text.GetComponentsInParent<CanvasGroup>()) alpha *= group.alpha;
+            return alpha > 0.01f;
+        }
+
         void Cut(string where, SortedSet<string> cut)
         {
             foreach (Text text in root.GetComponentsInChildren<Text>(false))
             {
                 if (string.IsNullOrEmpty(text.text) || string.IsNullOrEmpty(text.text.Trim())) continue;
-                if (CanvasScale(text.transform) < 0.05f) continue;
+                if (!Visible(text) || CanvasScale(text.transform) < 0.05f) continue;
                 Rect r = text.rectTransform.rect;
                 if (r.width <= 0f || r.height <= 0f) continue;
                 string path = Path(text.transform);
@@ -213,7 +242,11 @@ namespace VuonTra.Core.Tests
                 {
                     if (text.preferredWidth > r.width + 1f && reported.Add(path)) cut.Add(where + ": " + path + " wide " + Mathf.RoundToInt(text.preferredWidth) + ">" + Mathf.RoundToInt(r.width) + " \"" + text.text.Replace("\n", "⏎") + "\"");
                 }
-                if (NothingShows(text))
+                if (LosesLines(text))
+                {
+                    if (reported.Add(path)) cut.Add(where + ": " + path + " truncates lines in " + Mathf.RoundToInt(r.width) + "x" + Mathf.RoundToInt(r.height) + " \"" + text.text.Replace("\n", "⏎") + "\"");
+                }
+                else if (NothingShows(text))
                 {
                     if (reported.Add(path)) cut.Add(where + ": " + path + " cut to nothing in " + Mathf.RoundToInt(r.width) + "x" + Mathf.RoundToInt(r.height) + " \"" + text.text.Replace("\n", "⏎") + "\"");
                 }
@@ -222,11 +255,145 @@ namespace VuonTra.Core.Tests
             }
         }
 
+        static bool LosesLines(Text text)
+        {
+            if (text.verticalOverflow != VerticalWrapMode.Truncate) return false;
+            var settings = text.GetGenerationSettings(text.rectTransform.rect.size);
+            var gen = new TextGenerator();
+            gen.Populate(text.text, settings);
+            if (settings.resizeTextForBestFit)
+            {
+                settings.fontSize = gen.fontSizeUsedForBestFit;
+                settings.resizeTextForBestFit = false;
+            }
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            gen.Populate(text.text, settings);
+            float height = 0f;
+            foreach (UILineInfo line in gen.lines) height += line.height;
+            return height > text.rectTransform.rect.height * text.pixelsPerUnit + 1f;
+        }
+
         static bool NothingShows(Text text)
         {
             var gen = new TextGenerator();
             gen.Populate(text.text, text.GetGenerationSettings(text.rectTransform.rect.size));
             return gen.characterCountVisible == 0;
+        }
+
+        static readonly Regex NumberedRow = new Regex(@"^(Letter|Task) \d+$");
+
+        Rect CanvasRect(RectTransform rt)
+        {
+            var corners = new Vector3[4];
+            rt.GetWorldCorners(corners);
+            Vector3 a = Frame.InverseTransformPoint(corners[0]), b = Frame.InverseTransformPoint(corners[2]);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+
+        bool Ink(Text text, out Rect ink)
+        {
+            var gen = new TextGenerator();
+            gen.Populate(text.text, text.GetGenerationSettings(text.rectTransform.rect.size));
+            float unit = 1f / Mathf.Max(0.0001f, text.pixelsPerUnit);
+            bool any = false;
+            float x0 = 0f, y0 = 0f, x1 = 0f, y1 = 0f;
+            IList<UIVertex> verts = gen.verts;
+            for (int i = 0; i < verts.Count; i++)
+            {
+                Vector3 local = Frame.InverseTransformPoint(text.transform.TransformPoint(verts[i].position * unit));
+                if (!any) { x0 = x1 = local.x; y0 = y1 = local.y; any = true; }
+                x0 = Mathf.Min(x0, local.x); x1 = Mathf.Max(x1, local.x);
+                y0 = Mathf.Min(y0, local.y); y1 = Mathf.Max(y1, local.y);
+            }
+            ink = any ? Rect.MinMaxRect(x0, y0, x1, y1) : Rect.zero;
+            return any;
+        }
+
+        static float Overlap(Rect a, Rect b) => Mathf.Min(Mathf.Max(0f, Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin)), Mathf.Max(0f, Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin)));
+
+        void Overlaps(string where, SortedSet<string> found)
+        {
+            foreach (RectTransform parent in root.GetComponentsInChildren<RectTransform>(false))
+            {
+                var rows = new List<RectTransform>();
+                foreach (Transform child in parent)
+                    if (child.gameObject.activeInHierarchy && NumberedRow.IsMatch(child.name)) rows.Add((RectTransform)child);
+                for (int i = 0; i < rows.Count; i++)
+                    for (int k = i + 1; k < rows.Count; k++)
+                    {
+                        if (NumberedRow.Match(rows[i].name).Groups[1].Value != NumberedRow.Match(rows[k].name).Groups[1].Value) continue;
+                        float o = Overlap(CanvasRect(rows[i]), CanvasRect(rows[k]));
+                        string path = Path(rows[i]) + " & " + rows[k].name;
+                        if (o > 2f && reported.Add(path)) found.Add(where + ": " + path + " overlap by " + Mathf.RoundToInt(o));
+                    }
+            }
+            foreach (Text text in root.GetComponentsInChildren<Text>(false))
+            {
+                if (string.IsNullOrEmpty(text.text) || string.IsNullOrEmpty(text.text.Trim())) continue;
+                if (!Visible(text) || CanvasScale(text.transform) < 0.05f) continue;
+                RectTransform row = null;
+                for (Transform p = text.transform.parent; p != null && p != Frame; p = p.parent)
+                {
+                    if (p.name.EndsWith("Badge")) { row = null; break; }
+                    if (row == null && NumberedRow.IsMatch(p.name)) row = (RectTransform)p;
+                }
+                if (row == null || !Ink(text, out Rect ink)) continue;
+                Rect box = CanvasRect(row);
+                float spill = Mathf.Max(Mathf.Max(box.xMin - ink.xMin, ink.xMax - box.xMax), Mathf.Max(box.yMin - ink.yMin, ink.yMax - box.yMax));
+                string path = Path(text.transform);
+                if (spill > 2f && reported.Add(path)) found.Add(where + ": " + path + " leaves its row by " + Mathf.RoundToInt(spill) + " \"" + text.text.Replace("\n", "⏎") + "\"");
+            }
+        }
+
+        void Badges(SortedSet<string> found)
+        {
+            foreach (Text text in root.GetComponentsInChildren<Text>(true))
+            {
+                Transform badge = text.transform.parent;
+                if (badge == null || !badge.name.EndsWith("Badge")) continue;
+                string before = text.text;
+                if (!string.IsNullOrEmpty(before) && !Regex.IsMatch(before, @"^\d*$")) continue;
+                text.text = "99";
+                var gen = new TextGenerator();
+                var settings = text.GetGenerationSettings(text.rectTransform.rect.size);
+                settings.verticalOverflow = VerticalWrapMode.Overflow;
+                gen.Populate(text.text, settings);
+                bool fits = Ink(text, out Rect ink);
+                Rect box = CanvasRect((RectTransform)badge);
+                text.text = before;
+                if (gen.lineCount > 1) found.Add(Path(text.transform) + " breaks \"99\" onto " + gen.lineCount + " lines");
+                else if (!fits || ink.width > box.width + 2f) found.Add(Path(text.transform) + " \"99\" is " + Mathf.RoundToInt(ink.width) + " wide in a " + Mathf.RoundToInt(box.width) + " badge");
+            }
+        }
+
+        void Folds(string where, SortedSet<string> found)
+        {
+            foreach (ScrollRect scroll in root.GetComponentsInChildren<ScrollRect>(false))
+            {
+                if (!scroll.vertical || scroll.content == null) continue;
+                if (!Path(scroll.transform).StartsWith("Canvas/Pause/") && !Path(scroll.transform).StartsWith("Canvas/Mail/")) continue;
+                if (CanvasScale(scroll.transform) < 0.05f) continue;
+                Rect view = CanvasRect(scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform);
+                if (view.height <= 1f) { if (reported.Add(Path(scroll.transform))) found.Add(where + ": " + Path(scroll.transform) + " has no room for any row"); continue; }
+                bool hidden = false, peeks = false;
+                foreach (Transform child in scroll.content)
+                {
+                    if (!child.gameObject.activeInHierarchy || child.GetComponent<Scrollbar>() != null) continue;
+                    Rect r = CanvasRect((RectTransform)child);
+                    if (r.height <= 1f) continue;
+                    if (r.yMax <= view.yMin + 1f) hidden = true;
+                    else if (r.yMin < view.yMin - 1f)
+                    {
+                        float shown = r.yMax - view.yMin, under = view.yMin - r.yMin;
+                        if (shown >= Mathf.Min(24f, 0.15f * r.height) && under >= Mathf.Min(24f, 0.15f * r.height)) peeks = true;
+                        else hidden = true;
+                    }
+                }
+                Scrollbar bar = scroll.verticalScrollbar;
+                bool cue = peeks || (bar != null && bar.gameObject.activeInHierarchy && bar.handleRect != null && bar.handleRect.gameObject.activeInHierarchy);
+                string path = Path(scroll.transform);
+                if (hidden && !cue && reported.Add(path)) found.Add(where + ": " + path + " hides rows below its fold with no scrollbar and no row cut by the edge");
+            }
         }
 
         static IEnumerable<Component> Tappables(GameObject root)
@@ -281,6 +448,10 @@ namespace VuonTra.Core.Tests
         [TestCase("en", false, 1536f, 2048f)]
         [TestCase("vi", false, 1200f, 1920f)]
         [TestCase("en", false, 1200f, 1920f)]
+        [TestCase("en", true, 1080f, 1920f)]
+        [TestCase("vi", true, 1536f, 2048f)]
+        [TestCase("en", true, 1536f, 2048f)]
+        [TestCase("en", true, 1200f, 1920f)]
         public void Every_Text_Reads_At_Least_The_Floor_Size(string locale, bool large, float pixelsW, float pixelsH)
         {
             Build(locale, large, pixelsW, pixelsH);
@@ -297,6 +468,10 @@ namespace VuonTra.Core.Tests
         [TestCase("en", false, 1536f, 2048f)]
         [TestCase("vi", false, 1200f, 1920f)]
         [TestCase("en", false, 1200f, 1920f)]
+        [TestCase("en", true, 1080f, 1920f)]
+        [TestCase("vi", true, 1536f, 2048f)]
+        [TestCase("en", true, 1536f, 2048f)]
+        [TestCase("en", true, 1200f, 1920f)]
         public void Every_Text_Fits_Its_Box_Without_Being_Cut(string locale, bool large, float pixelsW, float pixelsH)
         {
             Build(locale, large, pixelsW, pixelsH);
@@ -315,6 +490,30 @@ namespace VuonTra.Core.Tests
             States(where => SmallTouches(where, false, small));
             SmallTouches("built", true, small);
             Assert.IsEmpty(small, small.Count + " controls under " + UiKit.MinTouch + " at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + ":\n" + string.Join("\n", small));
+        }
+
+        [TestCase("vi", false, 1080f, 1920f)]
+        [TestCase("en", false, 1080f, 1920f)]
+        [TestCase("en", true, 1080f, 1920f)]
+        [TestCase("vi", false, 1536f, 2048f)]
+        [TestCase("en", true, 1536f, 2048f)]
+        [TestCase("vi", true, 1200f, 1920f)]
+        public void No_Rows_Overlap_Or_Spill_And_No_Fold_Hides_Rows_Without_A_Cue(string locale, bool large, float pixelsW, float pixelsH)
+        {
+            Build(locale, large, pixelsW, pixelsH);
+            var found = new SortedSet<string>();
+            States(where => { Overlaps(where, found); Folds(where, found); });
+            Assert.IsEmpty(found, found.Count + " overlaps or silent folds at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + " " + locale + (large ? " large" : "") + ":\n" + string.Join("\n", found));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Every_Count_Badge_Holds_Two_Digits_On_One_Line(bool large)
+        {
+            Build("vi", large, 1080f, 1920f);
+            var found = new SortedSet<string>();
+            Badges(found);
+            Assert.IsEmpty(found, found.Count + " badges wrap or spill" + (large ? " in large text" : "") + ":\n" + string.Join("\n", found));
         }
 
         [TestCase("vi", 1080f, 1920f)]

@@ -79,7 +79,7 @@ namespace VuonTra.Game.UI
             pillButton.onClick.AddListener(() => { Sfx.Click(); Open(); });
             UiKit.Rect("Icon", _pill).Place(0f, 0.5f, 36, 2, 44, 44).AddImage(catalog.GiftBox != null ? catalog.GiftBox : catalog.Round, catalog.GiftBox != null ? Color.white : Palette.Carrot).preserveAspect = true;
             _pillText = UiKit.Rect("Text", _pill).Stretch(0, 0, 1, 1, 64, 0, PillTextRight, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            var badge = UiKit.Rect("Badge", _pill).Place(1f, 1f, -6, -6, 44, 44);
+            var badge = UiKit.Rect("Badge", _pill).Place(1f, 1f, -6, -6, 56, 56);
             badge.AddImage(catalog.Round, Palette.CarrotLip);
             _pillBadgeText = UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             _pillBadge = badge.gameObject;
@@ -102,8 +102,9 @@ namespace VuonTra.Game.UI
             title.resizeTextForBestFit = true;
             title.resizeTextMinSize = UiKit.TextFloor;
             title.resizeTextMaxSize = UiKit.Scaled(52);
-            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -148, 900, 84)
+            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -148, 920, 92)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
+            _sub.lineSpacing = 0.88f;
 
             for (int d = 0; d < Newcomer.Days; d++) _days[d] = BuildDay(d + 1);
 
@@ -193,16 +194,16 @@ namespace VuonTra.Game.UI
             var row = new TaskRow { Go = plate.gameObject, Slot = slot };
             plate.AddImage(_catalog.Panel, Palette.CardLip, true);
             row.Face = UiKit.Rect("Face", plate).Stretch(0, 0, 1, 1, 0, 6, 0, 0).AddImage(_catalog.Panel, Palette.Card, true);
-            row.Title = Fit(UiKit.Rect("Title", plate).Stretch(0, 0.58f, 1, 1, 30, 0, 280, 4)
+            row.Title = Fit(UiKit.Rect("Title", plate).Stretch(0, 0.64f, 1, 1, 30, 0, 280, 4)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold), UiKit.TextBody, 14);
-            row.Sub = Fit(UiKit.Rect("Sub", plate).Stretch(0, 0.32f, 1, 0.58f, 30, 0, 280, 0)
+            row.Sub = Fit(UiKit.Rect("Sub", plate).Stretch(0, 0.33f, 1, 0.64f, 30, 0, 420, 0)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft), UiKit.TextSmall, 12);
             var track = UiKit.Rect("Track", plate).Band(30, 420, 26, 16);
             track.AddImage(_catalog.Panel, Palette.Track, true);
             row.Track = track.gameObject;
             row.Fill = UiKit.Rect("Fill", track).Stretch(0, 0, 0, 1);
             row.Fill.AddImage(_catalog.Panel, Palette.Moss, true);
-            row.Count = Fit(UiKit.Rect("Count", plate).Place(1f, 0f, -350, 34, 120, 40)
+            row.Count = Fit(UiKit.Rect("Count", plate).Place(1f, 0f, -340, 38, 140, 50)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft, FontStyle.Bold), UiKit.TextSmall, 12);
 
             var claim = UiKit.Rect("Claim", plate).Place(1f, 0.5f, -136, 3, 220, 104);

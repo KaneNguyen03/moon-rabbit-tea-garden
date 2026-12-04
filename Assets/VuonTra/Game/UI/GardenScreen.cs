@@ -1827,7 +1827,7 @@ namespace VuonTra.Game.UI
             _cardWorkerSub.resizeTextMinSize = UiKit.TextFloor;
             _cardWorkerSub.resizeTextMaxSize = UiKit.TextSmall;
 
-            var buy = UiKit.Rect("Buy", _card).Place(1f, 0f, -272, 74, 480, 96);
+            var buy = UiKit.Rect("Buy", _card).Place(1f, 0f, -272, 86, 480, 120);
             _cardBuy = UiKit.Chunky(buy, catalog.Panel, () => OnQuick(Selected));
             _cardBuy.Dip.Denied = () => Deny(_cardBuy, true);
             // Held down on an open station, the button keeps upgrading; land and opening are one press each.
@@ -3613,6 +3613,15 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Hub", gearButton.FaceRect).Place(0.5f, 0.5f, 0, 0, 22, 22).AddImage(catalog.Round, Palette.Paper);
         }
 
+        const float TabBadgeSize = 56f;
+
+        static Text BadgeNumber(RectTransform badge)
+        {
+            Text text = UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return text;
+        }
+
         /// <summary>
         /// One plate along the bottom edge with the four tabs on it. The chosen tab stands out (bigger icon on a
         /// raised disc, bold name); the others step back while one is chosen.
@@ -3664,19 +3673,19 @@ namespace VuonTra.Game.UI
             _tabFade = 1f;
 
             // The count of quest rewards waiting, on the corner of the quest tab's icon.
-            _barBadgeRect = UiKit.Rect("Badge", _tabBar).Place(TabX(2.5f), 0f, 46, 140, 48, 48);
+            _barBadgeRect = UiKit.Rect("Badge", _tabBar).Place(TabX(2.5f), 0f, 46, 140, TabBadgeSize, TabBadgeSize);
             _barBadgeRect.AddImage(catalog.Round, Palette.CarrotLip);
-            _barBadgeText = UiKit.Rect("Text", _barBadgeRect).Stretch(0, 0, 1, 1).AddText("", UiKit.TextBody, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _barBadgeText = BadgeNumber(_barBadgeRect);
             _barBadge = _barBadgeRect.gameObject;
             // How many open stations still have nobody working, on the corner of the rabbits tab.
-            _rabbitBadgeRect = UiKit.Rect("RabbitsBadge", _tabBar).Place(TabX(3.5f), 0f, 46, 140, 56, 56);
+            _rabbitBadgeRect = UiKit.Rect("RabbitsBadge", _tabBar).Place(TabX(3.5f), 0f, 46, 140, TabBadgeSize, TabBadgeSize);
             _rabbitBadgeRect.AddImage(catalog.Round, Palette.CarrotLip);
-            _rabbitBadgeText = UiKit.Rect("Text", _rabbitBadgeRect).Stretch(0, 0, 1, 1, 4, 0, 4, 0).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
+            _rabbitBadgeText = BadgeNumber(_rabbitBadgeRect);
             _rabbitBadgeRect.gameObject.SetActive(false);
             // How many stations could be opened right now, on the corner of the stations tab.
-            _stationBadgeRect = UiKit.Rect("StationsBadge", _tabBar).Place(TabX(0.5f), 0f, 46, 140, 48, 48);
+            _stationBadgeRect = UiKit.Rect("StationsBadge", _tabBar).Place(TabX(0.5f), 0f, 46, 140, TabBadgeSize, TabBadgeSize);
             _stationBadgeRect.AddImage(catalog.Round, Palette.CarrotLip);
-            _stationBadgeText = UiKit.Rect("Text", _stationBadgeRect).Stretch(0, 0, 1, 1).AddText("", UiKit.TextBody, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _stationBadgeText = BadgeNumber(_stationBadgeRect);
             _stationBadgeRect.gameObject.SetActive(false);
             BuildLayoutButton(catalog);
             _shownClaimable = -1;
@@ -3892,12 +3901,12 @@ namespace VuonTra.Game.UI
             _plotRow = UiKit.Rect("Plot", list);
             _plotRow.AddImage(catalog.Panel, Palette.Mix(Palette.Grass, Palette.Ink, 0.25f), true);
             var layout = _plotRow.gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight = 176;
-            layout.minHeight = 176;
+            layout.preferredHeight = 240;
+            layout.minHeight = 240;
             UiKit.Rect("Card", _plotRow).Stretch(0, 0, 1, 1, 0, 8, 0, 0).AddImage(catalog.Panel, Palette.Mix(Palette.Moss, Palette.Paper, 0.6f), true);
             _plotTitle = UiKit.Rect("Title", _plotRow).Stretch(0, 0.55f, 1, 1, 36, 4, 330, 14)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextBody, UiKit.TextTitle);
-            _plotSub = UiKit.Rect("Sub", _plotRow).Stretch(0, 0.14f, 1, 0.55f, 36, 0, 330, 6)
+            _plotSub = UiKit.Rect("Sub", _plotRow).Stretch(0, 0.06f, 1, 0.55f, 36, 0, 330, 6)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperLeft);
             var buy = UiKit.Rect("Buy", _plotRow).Place(1f, 0.5f, -166, 4, 284, 120);
             _plotBuy = UiKit.Chunky(buy, catalog.Panel, OnBuyPlot);

@@ -62,7 +62,7 @@ namespace VuonTra.Game.UI
             pillButton.onClick.AddListener(() => { Sfx.Click(); Open(); });
             UiKit.Rect("Icon", _pill).Place(0f, 0.5f, 36, 2, 44, 44).AddImage(catalog.GiftBox != null ? catalog.GiftBox : catalog.Round, catalog.GiftBox != null ? Color.white : Palette.Blush).preserveAspect = true;
             _pillText = UiKit.Rect("Text", _pill).Stretch(0, 0, 1, 1, 64, 0, PillTextRight, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            var badge = UiKit.Rect("Badge", _pill).Place(1f, 1f, -6, -6, 44, 44);
+            var badge = UiKit.Rect("Badge", _pill).Place(1f, 1f, -6, -6, 56, 56);
             badge.AddImage(catalog.Round, Palette.CarrotLip);
             _pillBadgeText = UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1).AddText("1", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             _pillBadge = badge.gameObject;

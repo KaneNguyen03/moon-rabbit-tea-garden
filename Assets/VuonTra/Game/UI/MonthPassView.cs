@@ -54,7 +54,7 @@ namespace VuonTra.Game.UI
             _title = UiKit.Rect("Title", Root).Stretch(0, 1, 1, 1, 36, -76, 236, 20)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             QuestChestsView.OneLine(_title, UiKit.TextTitle);
-            _sub = UiKit.Rect("Sub", Root).Stretch(0, 1, 1, 1, 36, -116, 236, 76)
+            _sub = UiKit.Rect("Sub", Root).Stretch(0, 1, 1, 1, 36, -122, 236, 74)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft);
             QuestChestsView.OneLine(_sub, UiKit.TextSmall);
 
@@ -62,7 +62,7 @@ namespace VuonTra.Game.UI
             _next = Arrow("Next", "›", -60, () => Turn(1));
             _prevGlyph = _prev.GetComponentInChildren<Text>();
             _nextGlyph = _next.GetComponentInChildren<Text>();
-            _page = UiKit.Rect("Page", Root).Place(1f, 1f, -118, -104, 150, 30)
+            _page = UiKit.Rect("Page", Root).Place(1f, 1f, -118, -100, 210, 46)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
             QuestChestsView.OneLine(_page, UiKit.TextSmall);
 
@@ -139,7 +139,7 @@ namespace VuonTra.Game.UI
             c.Frame = UiKit.Rect("Frame", c.Root).Place(0.5f, 1f, 0, -42, 52, 52);
             c.FrameOuter = c.Frame.AddImage(null, Color.white);
             c.FrameInner = UiKit.Rect("Inside", c.Frame).Stretch(0, 0, 1, 1, 9, 9, 9, 9).AddImage(null, Palette.Paper);
-            c.Amount = UiKit.Rect("Amount", c.Root).Stretch(0, 0, 1, 0, 2, 6, 2, -36)
+            c.Amount = UiKit.Rect("Amount", c.Root).Stretch(0, 0, 1, 0, 2, 2, 2, -48)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             QuestChestsView.OneLine(c.Amount, UiKit.TextSmall);
             var bonus = UiKit.Rect("Bonus", c.Root).Place(0f, 1f, 24, -18, 56, 44);

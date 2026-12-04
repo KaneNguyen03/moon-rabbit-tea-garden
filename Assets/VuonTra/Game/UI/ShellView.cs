@@ -24,9 +24,10 @@ namespace VuonTra.Game.UI
         readonly GameObject _title, _pause;
         readonly CanvasGroup _titleGroup, _pauseGroup;
         readonly RectTransform _pauseCard;
-        RectTransform _pauseRows;
+        RectTransform _pauseRows, _pauseRowsView;
         public const float PauseHeight = 1720f, PauseMargin = 40f, PauseRowsTop = 326f, PausePitch = 148f, PauseRowsFoot = PauseHeight - PauseRowsTop - 6f * PausePitch;
         public const int PauseRowCount = 9;
+        public const float PauseLeastRows = 1.5f;
 
         static float PauseRow(int index) => -(PausePitch / 2f + index * PausePitch);
         readonly Text _prompt, _resetLabel, _profileName, _profileCode, _newMoonLocked;
@@ -131,6 +132,8 @@ namespace VuonTra.Game.UI
             rowsScroll.viewport = rowsView;
             rowsScroll.horizontal = false;
             rowsScroll.movementType = ScrollRect.MovementType.Clamped;
+            UiKit.AddScrollCue(rowsScroll, rowsView, catalog.Panel);
+            _pauseRowsView = rowsView;
             AddVolumeRow(catalog, "Music", L10n.T("pause.music"), PauseRow(0), Sfx.MusicGain, Sfx.SetMusic);
             AddVolumeRow(catalog, "Effects", L10n.T("pause.sfx"), PauseRow(1), Sfx.SfxGain, v =>
             {
@@ -333,7 +336,12 @@ namespace VuonTra.Game.UI
             ShowNewMoon();
             RefreshMail();
             float room = ((RectTransform)_pause.transform).rect.height - 2f * PauseMargin;
-            _pauseCard.sizeDelta = new Vector2(_pauseCard.sizeDelta.x, room > 0f ? Mathf.Min(PauseHeight, room) : PauseHeight);
+            float least = PauseRowsTop + PauseRowsFoot + PauseLeastRows * PausePitch;
+            float card = room > 0f ? Mathf.Clamp(room, least, PauseHeight) : PauseHeight;
+            _pauseCard.sizeDelta = new Vector2(_pauseCard.sizeDelta.x, card);
+            float view = card - PauseRowsTop - PauseRowsFoot;
+            float peek = (Mathf.Floor(view / PausePitch - 0.5f) + 0.5f) * PausePitch;
+            _pauseRowsView.offsetMin = new Vector2(_pauseRowsView.offsetMin.x, card - PauseRowsTop - Mathf.Max(peek, PauseLeastRows * PausePitch));
             _pause.SetActive(true);
             _pauseGroup.alpha = 0f;
             _pauseGroup.blocksRaycasts = true;

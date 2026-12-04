@@ -1278,7 +1278,7 @@ namespace VuonTra.EditorTools
             Press(screen, "Canvas/Pause/Card/Mail");
             Step(screen, 0.4f);
             Capture(screen, "68-hop-thu");
-            Press(screen, "Canvas/Mail/Card/Letter 0/Claim");
+            Press(screen, "Canvas/Mail/Card/List/Content/Letter 0/Claim");
             Step(screen, 0.3f);
             Capture(screen, "68-hop-thu-da-nhan");
             screen.Mail.Close();

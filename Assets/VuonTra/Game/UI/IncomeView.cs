@@ -121,15 +121,15 @@ namespace VuonTra.Game.UI
                 shown++;
                 var row = UiKit.Rect("Station " + defs[i].Id, _content);
                 row.AddImage(_catalog.Panel, Palette.Card, true);
-                row.gameObject.AddComponent<LayoutElement>().preferredHeight = 118;
+                row.gameObject.AddComponent<LayoutElement>().preferredHeight = 184;
                 Sprite prop = _catalog.Stations[i].Prop;
                 if (prop != null) UiKit.Rect("Icon", row).Place(0f, 0.5f, 62, 0, 84, 84).AddImage(prop, Color.white).preserveAspect = true;
-                Text name = UiKit.Rect("Name", row).Stretch(0, 0.5f, 0.6f, 1, 120, 0, 0, 14)
+                Text name = UiKit.Rect("Name", row).Stretch(0, 1, 0.6f, 1, 120, -72, 0, 14)
                     .AddText(L10n.Station(defs[i].Id), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
                 name.resizeTextForBestFit = true;
                 name.resizeTextMinSize = UiKit.TextFloor;
                 name.resizeTextMaxSize = UiKit.TextBody;
-                Text factors = UiKit.Rect("Factors", row).Stretch(0, 0, 0.6f, 0.5f, 120, 12, 0, 0)
+                Text factors = UiKit.Rect("Factors", row).Stretch(0, 0, 0.6f, 1, 120, 12, 0, 76)
                     .AddText(L10n.T("income.factors", UiKit.Times(rabbit), UiKit.Times(ingredients)), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
                 factors.resizeTextForBestFit = true;
                 factors.resizeTextMinSize = UiKit.TextFloor;
@@ -191,7 +191,7 @@ namespace VuonTra.Game.UI
         void AddNote(string name, string text, Color color, bool big = false)
         {
             var note = UiKit.Rect(name, _content);
-            note.gameObject.AddComponent<LayoutElement>().preferredHeight = big ? 70 : 44;
+            note.gameObject.AddComponent<LayoutElement>().preferredHeight = big ? 70 : 60;
             note.AddText(text, big ? UiKit.TextTitle : UiKit.TextBody, color, TextAnchor.MiddleLeft, big ? FontStyle.Bold : FontStyle.Normal);
             _rows.Add(note.gameObject);
         }

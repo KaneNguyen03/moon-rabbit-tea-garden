@@ -159,7 +159,7 @@ namespace VuonTra.Core.Tests
             Find("Canvas/Pause/Card/Mail").onClick.Invoke();
             Assert.IsTrue(screen.Mail.IsOpen);
             Assert.IsTrue(root.transform.Find("Canvas/Mail/Card/Empty").gameObject.activeSelf);
-            Assert.IsFalse(root.transform.Find("Canvas/Mail/Card/Letter 0").gameObject.activeSelf);
+            Assert.IsFalse(root.transform.Find("Canvas/Mail/Card/List/Content/Letter 0").gameObject.activeSelf);
             Find("Canvas/Mail/Card/Close").onClick.Invoke();
             Assert.IsFalse(screen.Mail.IsOpen);
 
@@ -173,22 +173,22 @@ namespace VuonTra.Core.Tests
 
             Find("Canvas/Pause/Card/Mail").onClick.Invoke();
             Assert.IsFalse(root.transform.Find("Canvas/Mail/Card/Empty").gameObject.activeSelf);
-            Assert.AreEqual(L10n.T("mail.makeup"), T("Canvas/Mail/Card/Letter 0/Title").text);
+            Assert.AreEqual(L10n.T("mail.makeup"), T("Canvas/Mail/Card/List/Content/Letter 0/Title").text);
             Assert.AreEqual(L10n.T("mail.golden", Mailbox.MakeUpGolden) + " · " + L10n.T("mail.clovers", Mailbox.MakeUpClovers) + " · " + L10n.T("mail.days", 30),
-                T("Canvas/Mail/Card/Letter 0/Sub").text);
-            Assert.AreEqual(L10n.T("mail.season", L10n.Season(Season.MidAutumn)), T("Canvas/Mail/Card/Letter 1/Title").text);
-            StringAssert.EndsWith(L10n.T("mail.days", 1), T("Canvas/Mail/Card/Letter 1/Sub").text);
+                T("Canvas/Mail/Card/List/Content/Letter 0/Sub").text);
+            Assert.AreEqual(L10n.T("mail.season", L10n.Season(Season.MidAutumn)), T("Canvas/Mail/Card/List/Content/Letter 1/Title").text);
+            StringAssert.EndsWith(L10n.T("mail.days", 1), T("Canvas/Mail/Card/List/Content/Letter 1/Sub").text);
 
-            Find("Canvas/Mail/Card/Letter 0/Claim").onClick.Invoke();
+            Find("Canvas/Mail/Card/List/Content/Letter 0/Claim").onClick.Invoke();
             Assert.AreEqual(Mailbox.MakeUpGolden, runner.State.GoldenCarrots);
             Assert.AreEqual(Mailbox.MakeUpClovers, runner.State.Clovers);
             Assert.AreEqual(1, runner.State.Letters.Count);
             StringAssert.StartsWith(L10n.T("mail.claimed", ""), T("Canvas/Mail/Card/Note").text);
-            Assert.AreEqual(L10n.T("mail.season", L10n.Season(Season.MidAutumn)), T("Canvas/Mail/Card/Letter 0/Title").text, "the next letter moves up");
-            Assert.IsFalse(root.transform.Find("Canvas/Mail/Card/Letter 1").gameObject.activeSelf);
+            Assert.AreEqual(L10n.T("mail.season", L10n.Season(Season.MidAutumn)), T("Canvas/Mail/Card/List/Content/Letter 0/Title").text, "the next letter moves up");
+            Assert.IsFalse(root.transform.Find("Canvas/Mail/Card/List/Content/Letter 1").gameObject.activeSelf);
             Assert.AreEqual("1", T("Canvas/Pause/Card/Mail/Badge/Text").text, "the badge counts down");
 
-            Find("Canvas/Mail/Card/Letter 0/Claim").onClick.Invoke();
+            Find("Canvas/Mail/Card/List/Content/Letter 0/Claim").onClick.Invoke();
             Assert.AreEqual(Mailbox.MakeUpGolden + Mailbox.SeasonGolden, runner.State.GoldenCarrots);
             Assert.IsTrue(root.transform.Find("Canvas/Mail/Card/Empty").gameObject.activeSelf);
             Assert.IsFalse(badge.gameObject.activeSelf);
