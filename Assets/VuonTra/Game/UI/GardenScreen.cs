@@ -1714,7 +1714,7 @@ namespace VuonTra.Game.UI
             // Behind the title the garden shows its moon pond; starting the game glides down from there.
             _street.anchoredPosition = ClampView(new Vector2(ScreenW / 2f, ScreenH * 0.5f) - PondSpot * _zoom, _zoom);
 
-            var hint = UiKit.Rect("Hint", _canvas).Place(0.5f, 1f, 0, -196, 940, 60);
+            var hint = UiKit.Rect("Hint", _canvas).Place(0.5f, 1f, 0, -222, 940, 112);
             hint.AddShadow(14f, 8f, 0.28f);
             UiKit.Rect("Body", hint).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.Paper, true);
             UiKit.Rect("Text", hint).Stretch(0, 0, 1, 1).AddText(L10n.T("hint"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -9054,7 +9054,7 @@ namespace VuonTra.Game.UI
         {
             GameCatalog catalog = Runner.Catalog;
             var dot = UiKit.Rect("IntroDot " + id, host).Place(anchor.x, anchor.y, at.x, at.y, 50f, 50f);
-            UiKit.Touchable(dot, 50f, 50f);
+            UiKit.Touchable(dot, 50f, 50f, host.IsChildOf(_street) ? WorldTouch : UiKit.MinTouch);
             Image rim = dot.AddImage(catalog.Round, Palette.CarrotLip);
             rim.raycastTarget = true;
             UiKit.Rect("Gold", dot).Stretch(0, 0, 1, 1, 6, 6, 6, 6).AddImage(catalog.Round, Palette.Lantern);

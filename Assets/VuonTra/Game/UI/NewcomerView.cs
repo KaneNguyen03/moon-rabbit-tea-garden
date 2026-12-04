@@ -102,7 +102,7 @@ namespace VuonTra.Game.UI
             title.resizeTextForBestFit = true;
             title.resizeTextMinSize = UiKit.TextFloor;
             title.resizeTextMaxSize = UiKit.Scaled(52);
-            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -148, 920, 92)
+            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -152, 940, 104)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
             _sub.lineSpacing = 0.88f;
 
@@ -113,7 +113,7 @@ namespace VuonTra.Game.UI
 
             for (int i = 0; i < Newcomer.TasksPerDay; i++) _rows[i] = BuildRow(i);
 
-            var gift = UiKit.Rect("DayGift", _card).Place(0.5f, 1f, 0, -1220, 920, 96);
+            var gift = UiKit.Rect("DayGift", _card).Place(0.5f, 1f, 0, -1232, 920, 96);
             _dayGiftFace = gift.AddImage(catalog.Panel, Palette.Track, true);
             IncomeView.JarIcon(gift, catalog, "Jar", 64f, 0f, 0.5f, 52, 2);
             _dayGift = Fit(UiKit.Rect("Text", gift).Stretch(0, 0, 1, 1, 100, 0, 110, 0)
@@ -190,13 +190,13 @@ namespace VuonTra.Game.UI
 
         TaskRow BuildRow(int slot)
         {
-            var plate = UiKit.Rect("Task " + slot, _card).Place(0.5f, 1f, 0, -520 - slot * 172, 920, 160);
+            var plate = UiKit.Rect("Task " + slot, _card).Place(0.5f, 1f, 0, -526 - slot * 188, 920, 184);
             var row = new TaskRow { Go = plate.gameObject, Slot = slot };
             plate.AddImage(_catalog.Panel, Palette.CardLip, true);
             row.Face = UiKit.Rect("Face", plate).Stretch(0, 0, 1, 1, 0, 6, 0, 0).AddImage(_catalog.Panel, Palette.Card, true);
-            row.Title = Fit(UiKit.Rect("Title", plate).Stretch(0, 0.64f, 1, 1, 30, 0, 280, 4)
+            row.Title = Fit(UiKit.Rect("Title", plate).Stretch(0, 0.62f, 1, 1, 30, 0, 280, 4)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold), UiKit.TextBody, 14);
-            row.Sub = Fit(UiKit.Rect("Sub", plate).Stretch(0, 0.33f, 1, 0.64f, 30, 0, 420, 0)
+            row.Sub = Fit(UiKit.Rect("Sub", plate).Stretch(0, 0.33f, 1, 0.62f, 30, 0, 420, 0)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft), UiKit.TextSmall, 12);
             var track = UiKit.Rect("Track", plate).Band(30, 420, 26, 16);
             track.AddImage(_catalog.Panel, Palette.Track, true);

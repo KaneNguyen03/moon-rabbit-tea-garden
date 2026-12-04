@@ -115,6 +115,17 @@ namespace VuonTra.Core.Tests
             Step(0.5f);
         }
 
+        float WidthOnTallestPhone(RectTransform button)
+        {
+            var canvas = (RectTransform)root.transform.Find("Canvas");
+            var bar = (RectTransform)button.parent;
+            CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+            const float pixelsW = 1080f, pixelsH = 2340f;
+            float scale = Mathf.Pow(pixelsW / scaler.referenceResolution.x, 1f - scaler.matchWidthOrHeight) * Mathf.Pow(pixelsH / scaler.referenceResolution.y, scaler.matchWidthOrHeight);
+            float barThere = pixelsW / scale - (canvas.rect.width - bar.rect.width);
+            return (button.anchorMax.x - button.anchorMin.x) * barThere + button.sizeDelta.x;
+        }
+
         [Test]
         public void The_Button_Beside_The_Stations_Tab_Opens_The_Mode_And_Done_Closes_It()
         {
@@ -122,7 +133,7 @@ namespace VuonTra.Core.Tests
             var button = (RectTransform)bar.Find("Layout");
             var stations = (RectTransform)bar.Find("Open Trạm");
             Assert.IsNotNull(button.GetComponent<Button>());
-            Assert.GreaterOrEqual(button.rect.width, UiKit.MinTouch, "wide enough to press in canvas units");
+            Assert.GreaterOrEqual(WidthOnTallestPhone(button), UiKit.MinTouch, "wide enough to press on the narrowest canvas, a 1080x2340 phone");
             Assert.GreaterOrEqual(button.rect.height, UiKit.MinTouch);
             Assert.Less(button.anchorMax.x, stations.anchorMin.x + 0.001f, "it stands just left of the stations tab");
             Assert.AreEqual(L10n.T("layout.button"), button.Find("Label").GetComponent<Text>().text);
@@ -471,7 +482,7 @@ namespace VuonTra.Core.Tests
             Canvas.ForceUpdateCanvases();
             var wrong = new List<string>();
             var button = (RectTransform)root.transform.Find("Canvas/TabBar/Layout");
-            Assert.GreaterOrEqual(button.rect.width, UiKit.MinTouch, "wide enough to press in canvas units");
+            Assert.GreaterOrEqual(WidthOnTallestPhone(button), UiKit.MinTouch, "wide enough to press on the narrowest canvas, a 1080x2340 phone");
             Assert.GreaterOrEqual(button.rect.height, UiKit.MinTouch);
             Check(wrong, "Canvas/TabBar/Layout/Label");
             screen.EnterLayoutMode();
