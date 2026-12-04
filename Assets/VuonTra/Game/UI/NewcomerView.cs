@@ -102,7 +102,7 @@ namespace VuonTra.Game.UI
             title.resizeTextForBestFit = true;
             title.resizeTextMinSize = UiKit.TextFloor;
             title.resizeTextMaxSize = UiKit.Scaled(52);
-            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -152, 940, 104)
+            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, -60, -150, 790, 104)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
             _sub.lineSpacing = 0.88f;
 

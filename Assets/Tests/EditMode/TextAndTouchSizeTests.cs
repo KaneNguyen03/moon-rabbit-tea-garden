@@ -327,10 +327,21 @@ namespace VuonTra.Core.Tests
                         if (o > 2f && reported.Add(path)) found.Add(where + ": " + path + " overlap by " + Mathf.RoundToInt(o));
                     }
             }
+            var closes = new List<RectTransform>();
+            foreach (Button button in root.GetComponentsInChildren<Button>(false))
+                if (button.name == "Close" && CanvasScale(button.transform) >= 0.05f) closes.Add((RectTransform)button.transform);
             foreach (Text text in root.GetComponentsInChildren<Text>(false))
             {
                 if (string.IsNullOrEmpty(text.text) || string.IsNullOrEmpty(text.text.Trim())) continue;
                 if (!Visible(text) || CanvasScale(text.transform) < 0.05f) continue;
+                if (Ink(text, out Rect drawn))
+                    foreach (RectTransform close in closes)
+                    {
+                        if (text.transform.IsChildOf(close) || !text.transform.IsChildOf(close.parent)) continue;
+                        float under = Overlap(drawn, CanvasRect(close));
+                        string at = Path(text.transform) + " under " + Path(close);
+                        if (under > 4f && reported.Add(at)) found.Add(where + ": " + at + " by " + Mathf.RoundToInt(under) + " \"" + text.text.Replace("\n", "⏎") + "\"");
+                    }
                 RectTransform row = null;
                 for (Transform p = text.transform.parent; p != null && p != Frame; p = p.parent)
                 {

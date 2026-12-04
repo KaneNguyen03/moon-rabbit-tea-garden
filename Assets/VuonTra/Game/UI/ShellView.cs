@@ -337,11 +337,11 @@ namespace VuonTra.Game.UI
             RefreshMail();
             float room = ((RectTransform)_pause.transform).rect.height - 2f * PauseMargin;
             float least = PauseRowsTop + PauseRowsFoot + PauseLeastRows * PausePitch;
-            float card = room > 0f ? Mathf.Clamp(room, least, PauseHeight) : PauseHeight;
-            _pauseCard.sizeDelta = new Vector2(_pauseCard.sizeDelta.x, card);
-            float view = card - PauseRowsTop - PauseRowsFoot;
-            float peek = (Mathf.Floor(view / PausePitch - 0.5f) + 0.5f) * PausePitch;
-            _pauseRowsView.offsetMin = new Vector2(_pauseRowsView.offsetMin.x, card - PauseRowsTop - Mathf.Max(peek, PauseLeastRows * PausePitch));
+            float fits = room > 0f ? Mathf.Clamp(room, least, PauseHeight) : PauseHeight;
+            float view = fits - PauseRowsTop - PauseRowsFoot;
+            float peek = Mathf.Max((Mathf.Floor(view / PausePitch - 0.5f) + 0.5f) * PausePitch, PauseLeastRows * PausePitch);
+            _pauseCard.sizeDelta = new Vector2(_pauseCard.sizeDelta.x, PauseRowsTop + peek + PauseRowsFoot);
+            _pauseRowsView.offsetMin = new Vector2(_pauseRowsView.offsetMin.x, PauseRowsFoot);
             _pause.SetActive(true);
             _pauseGroup.alpha = 0f;
             _pauseGroup.blocksRaycasts = true;
