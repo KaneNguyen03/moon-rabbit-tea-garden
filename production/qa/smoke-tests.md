@@ -27,7 +27,7 @@ Kiểm trước khi bắt đầu: `tools/unity-gate.sh status` (ai đang giữ, 
 | A4 Trước khi gộp (Game/Editor/asset) | `tools/verify.sh --fast` | có, qua gate | seed nội dung, compile mọi assembly, EditMode không Slow xanh, save người chơi không đổi |
 | A5 Sau một đợt gộp trên main | `tools/verify.sh` | có, qua gate | như A4 + ảnh preview + test Slow |
 
-Sau mỗi bước Unity trên PC: `git status`, rồi `git checkout -- <file>` cho các file Unity tự ghi mà nhánh không cố ý đổi (`ProjectSettings/ProjectSettings.asset`, `Assets/Localization/LocalizationSettings.asset`, `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset`, `Assets/VuonTra/Scenes/Garden.unity`, `Assets/VuonTra/Art/Placeholder/bg_*.png.meta`).
+Sau mỗi bước Unity trên PC: `git status`, rồi `git checkout -- <file>` cho các file Unity tự ghi mà nhánh không cố ý đổi (`ProjectSettings/ProjectSettings.asset`, `Assets/Localization/LocalizationSettings.asset`, `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset`, `Assets/VuonTra/Scenes/Garden.unity`, `Assets/VuonTra/Art/Placeholder/bg_*.png.meta`, `Assets/VuonTra/Art/Garden25D/Stations/gio-la.prefab`, `Assets/VuonTra/Art/Rabbit25D/B/RabbitB.controller`).
 
 Lỗi đã biết, chỉ loại trừ khi tái hiện trên base cùng môi trường với đúng tên test: PlayerPrefs dùng chung (#191, PR #199), giờ thật (#166 `GardenScreenTests`, #179 `MapViewScreenTests(4,Default)`).
 
