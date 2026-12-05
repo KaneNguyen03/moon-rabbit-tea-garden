@@ -71,6 +71,8 @@ namespace VuonTra.Core.Tests
             runner.State.TutorialStep = Tutorial.Steps;
             runner.State.FirstDaySeen = runner.TodayNumber - 6;
             runner.State.Newcomer.Closed = false;
+            runner.State.GiftDay = runner.TodayNumber;
+            runner.State.GiftStreak = 1;
             runner.State.Coins = new BigNum(123456789);
             runner.State.Clovers = 7;
             runner.State.GoldenCarrots = 12;

@@ -92,12 +92,12 @@ namespace VuonTra.Game.UI
             var today_ = UiKit.Rect("Today", rows).Stretch(0, 1, 1, 1, 40, -606, 40, 256);
             today_.AddImage(catalog.Panel, Palette.Card, true);
             if (catalog.GiftBox != null) UiKit.Rect("Icon", today_).Place(0f, 1f, 74, -64, 96, 96).AddImage(catalog.GiftBox, Color.white).preserveAspect = true;
-            _giftTitle = UiKit.Rect("Heading", today_).Stretch(0, 1, 1, 1, 136, -64, 340, 12).AddText(L10n.T("shop.today"), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-            _giftSub = UiKit.Rect("Sub", today_).Stretch(0, 1, 1, 1, 136, -156, 340, 66).AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
+            _giftTitle = UiKit.Rect("Heading", today_).Stretch(0, 1, 1, 1, 136, -64, 380, 12).AddText(L10n.T("shop.today"), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
+            _giftSub = UiKit.Rect("Sub", today_).Stretch(0, 1, 1, 1, 136, -156, 380, 66).AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
             _giftSub.resizeTextForBestFit = true;
             _giftSub.resizeTextMinSize = UiKit.TextFloor;
             _giftSub.resizeTextMaxSize = UiKit.TextSmall;
-            var giftButton = UiKit.Rect("Gift", today_).Place(1f, 1f, -170, -66, ShopButtonWidth, 110);
+            var giftButton = UiKit.Rect("Gift", today_).Place(1f, 1f, -190, -76, ShopButtonWidth + 40f, 130);
             _gift = UiKit.Chunky(giftButton, catalog.Panel, () => { Sfx.Blip(); onGift(); });
             _giftLabel = UiKit.Rect("Text", _gift.FaceRect).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _giftLabel.FitBetween(UiKit.TextFloor, UiKit.TextBody);
