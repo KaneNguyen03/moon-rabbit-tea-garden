@@ -69,7 +69,7 @@ namespace VuonTra.Core.Tests
         public void The_Moon_Pass_Card_Sits_Below_The_Packs_And_Says_What_It_Gives()
         {
             screen.OpenShop();
-            Find("Canvas/Shop/Card/Have/BuyMore").onClick.Invoke();
+            Find("Canvas/Shop/Card/Body/Rows/Have/BuyMore").onClick.Invoke();
             Transform card = root.transform.Find("Canvas/GoldenPacks/Card");
             Assert.IsTrue(screen.GoldenPacks.MoonPassShown);
             Assert.AreEqual(L10n.T("moonpass.title"), screen.GoldenPacks.MoonPassLabel);
@@ -94,7 +94,7 @@ namespace VuonTra.Core.Tests
         public void Buying_Pays_A_Hundred_Shows_The_Pill_And_Mails_Day_One()
         {
             screen.OpenShop();
-            Find("Canvas/Shop/Card/Have/BuyMore").onClick.Invoke();
+            Find("Canvas/Shop/Card/Body/Rows/Have/BuyMore").onClick.Invoke();
             Find("Canvas/GoldenPacks/Card/MoonPass").onClick.Invoke();
             Assert.AreEqual(12 + MoonPass.GoldenNow, runner.State.GoldenCarrots);
             Assert.AreEqual(MoonPass.Days, runner.MoonPassDaysLeft);
@@ -106,7 +106,7 @@ namespace VuonTra.Core.Tests
             screen.Refresh();
 
             Assert.IsTrue(screen.MoonPassPill.gameObject.activeSelf);
-            Assert.AreEqual("Vé trăng · còn 30 ngày", screen.MoonPassPillText);
+            Assert.AreEqual("30 ngày", screen.MoonPassPillText);
 
             Letter day = runner.Letters[0];
             Assert.AreEqual(LetterKind.MoonPassDay, day.Kind);
@@ -142,7 +142,7 @@ namespace VuonTra.Core.Tests
 
             L10n.SetLocale("en");
             screen.Refresh();
-            Assert.AreEqual("Moon pass · 30 days left", screen.MoonPassPillText);
+            Assert.AreEqual("30 days", screen.MoonPassPillText);
         }
 
         [Test]

@@ -34,7 +34,7 @@ namespace VuonTra.Game.UI
             scrim.transition = Selectable.Transition.None;
             scrim.onClick.AddListener(Close);
 
-            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.56f, 0, 0, 980, 900);
+            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.56f, 0, 0, 980, 1000);
             _card.AddShadow(26f, 16f, 0.45f);
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
@@ -75,13 +75,13 @@ namespace VuonTra.Game.UI
             JarIcon(_jars, catalog, "Icon", 104f, 0f, 0.5f, 72f, 0f);
             _jarSub = UiKit.Rect("Sub", _jars).Stretch(0, 0, 1, 1, 136, 12, 420, 12).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _jarSub.resizeTextForBestFit = true;
-            _jarSub.resizeTextMinSize = 13;
+            _jarSub.resizeTextMinSize = UiKit.TextFloor;
             _jarSub.resizeTextMaxSize = UiKit.TextSmall;
             var open = UiKit.Rect("Open", _jars).Place(1f, 0.5f, -200, 4, 380, 110);
             _openJar = UiKit.Chunky(open, catalog.Panel, () => { _openJar.Press(tweens); onOpenJar?.Invoke(); });
             _jarLabel = UiKit.Rect("Text", _openJar.FaceRect).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _jarLabel.resizeTextForBestFit = true;
-            _jarLabel.resizeTextMinSize = 14;
+            _jarLabel.resizeTextMinSize = UiKit.TextFloor;
             _jarLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _jars.gameObject.SetActive(false);
 
@@ -121,18 +121,18 @@ namespace VuonTra.Game.UI
                 shown++;
                 var row = UiKit.Rect("Station " + defs[i].Id, _content);
                 row.AddImage(_catalog.Panel, Palette.Card, true);
-                row.gameObject.AddComponent<LayoutElement>().preferredHeight = 118;
+                row.gameObject.AddComponent<LayoutElement>().preferredHeight = 184;
                 Sprite prop = _catalog.Stations[i].Prop;
                 if (prop != null) UiKit.Rect("Icon", row).Place(0f, 0.5f, 62, 0, 84, 84).AddImage(prop, Color.white).preserveAspect = true;
-                Text name = UiKit.Rect("Name", row).Stretch(0, 0.5f, 0.6f, 1, 120, 0, 0, 14)
+                Text name = UiKit.Rect("Name", row).Stretch(0, 1, 0.6f, 1, 120, -72, 0, 14)
                     .AddText(L10n.Station(defs[i].Id), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
                 name.resizeTextForBestFit = true;
-                name.resizeTextMinSize = 16;
+                name.resizeTextMinSize = UiKit.TextFloor;
                 name.resizeTextMaxSize = UiKit.TextBody;
-                Text factors = UiKit.Rect("Factors", row).Stretch(0, 0, 0.6f, 0.5f, 120, 12, 0, 0)
+                Text factors = UiKit.Rect("Factors", row).Stretch(0, 0, 0.6f, 1, 120, 12, 0, 76)
                     .AddText(L10n.T("income.factors", UiKit.Times(rabbit), UiKit.Times(ingredients)), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
                 factors.resizeTextForBestFit = true;
-                factors.resizeTextMinSize = 14;
+                factors.resizeTextMinSize = UiKit.TextFloor;
                 factors.resizeTextMaxSize = UiKit.TextSmall;
                 UiKit.Rect("Amount", row).Stretch(0.6f, 0, 1, 1, 0, 0, 28 + AmountCarrot + 8, 0)
                     .AddText(L10n.T("income.row", perSecond.Short()), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleRight, FontStyle.Bold);
@@ -191,7 +191,7 @@ namespace VuonTra.Game.UI
         void AddNote(string name, string text, Color color, bool big = false)
         {
             var note = UiKit.Rect(name, _content);
-            note.gameObject.AddComponent<LayoutElement>().preferredHeight = big ? 70 : 44;
+            note.gameObject.AddComponent<LayoutElement>().preferredHeight = big ? 70 : 60;
             note.AddText(text, big ? UiKit.TextTitle : UiKit.TextBody, color, TextAnchor.MiddleLeft, big ? FontStyle.Bold : FontStyle.Normal);
             _rows.Add(note.gameObject);
         }

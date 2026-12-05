@@ -78,15 +78,15 @@ namespace VuonTra.Game.UI
             _clovers = UiKit.Rect("Clovers", root).Stretch(0, 0, 1, 1, 130, 8, 330, 0)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _clovers.resizeTextForBestFit = true;
-            _clovers.resizeTextMinSize = 18;
-            _clovers.resizeTextMaxSize = 26;
+            _clovers.resizeTextMinSize = UiKit.TextFloor;
+            _clovers.resizeTextMaxSize = UiKit.TextSmall;
             var button = UiKit.Rect("Button", root).Place(1f, 0.5f, -164, 4, 290, 92);
             Summon = UiKit.Chunky(button, _catalog.Panel, () => _onSummon());
             var odds = UiKit.Rect("Odds", _content);
-            odds.gameObject.AddComponent<LayoutElement>().preferredHeight = 60;
-            Text oddsText = odds.AddText(L10n.T("shop.odds.clover", ShopView.Odds(Rabbits.Odds)) + "\n" + L10n.T("shop.odds.golden", ShopView.Odds(Shop.GoldenOdds)), UiKit.TextSmall, Quiet, TextAnchor.MiddleLeft);
+            odds.gameObject.AddComponent<LayoutElement>().preferredHeight = ShopView.OddsHeight;
+            Text oddsText = odds.AddText(UiKit.KeepPhrases(L10n.T("shop.odds.clover", ShopView.Odds(Rabbits.Odds)) + "\n" + L10n.T("shop.odds.golden", ShopView.Odds(Shop.GoldenOdds))), UiKit.TextSmall, Quiet, TextAnchor.MiddleLeft);
             oddsText.resizeTextForBestFit = true;
-            oddsText.resizeTextMinSize = 12;
+            oddsText.resizeTextMinSize = UiKit.TextFloor;
             oddsText.resizeTextMaxSize = UiKit.TextSmall;
             _summonLabel = UiKit.Rect("Text", Summon.FaceRect).Stretch(0, 0, 1, 1)
                 .AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -203,8 +203,8 @@ namespace VuonTra.Game.UI
             Text text = UiKit.Rect("Text", root).Stretch(0, 0, 1, 1, 24, 0, 220, 0)
                 .AddText(L10n.T("rabbits.merge", L10n.Rarity(tier), L10n.Rarity(tier + 1), count), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 16;
-            text.resizeTextMaxSize = 24;
+            text.resizeTextMinSize = UiKit.TextFloor;
+            text.resizeTextMaxSize = UiKit.TextSmall;
             var button = UiKit.Rect("Button", root).Place(1f, 0.5f, -108, 2, 190, 60);
             UiKit.Secondary(button, _catalog.Panel, L10n.T("rabbits.merge.button"), () => _onMerge(tier));
             _dynamic.Add(root.gameObject);
@@ -222,8 +222,8 @@ namespace VuonTra.Game.UI
             Text text = UiKit.Rect("Text", root).Stretch(0, 0, 1, 1, 24, 0, 24, 0)
                 .AddText(line, UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 16;
-            text.resizeTextMaxSize = 24;
+            text.resizeTextMinSize = UiKit.TextFloor;
+            text.resizeTextMaxSize = UiKit.TextSmall;
             _dynamic.Add(root.gameObject);
         }
 
@@ -250,7 +250,7 @@ namespace VuonTra.Game.UI
             bool working = r.Station >= 0 && r.Station < defs.Count;
             bool seated = !working && RestSpots.IsSeated(s, r);
             var status = seated
-                ? UiKit.Rect("Status", cell).Place(1f, 1f, -84, -34, 150, 54)
+                ? UiKit.Rect("Status", cell).Place(1f, 1f, -114, -34, 210, 54)
                 : UiKit.Rect("Status", cell).Place(1f, 1f, -34, -34, 54, 54);
             if (seated) status.AddImage(_catalog.Panel, Palette.Paper, true);
             else status.AddImage(_catalog.Round, Palette.Paper);
@@ -258,22 +258,21 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Icon", status).Stretch(0, 0, 1, 1, 7, 7, 7, 7).AddImage(_catalog.Stations[r.Station].Prop, Color.white).preserveAspect = true;
             else if (seated)
             {
-                Text share = UiKit.Rect("Share", status).Stretch(0, 0, 1, 1, 10, 0, 10, 0)
-                    .AddText(L10n.T("rest.share.short", Percent(RestSpots.BonusOf(r))), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                Text share = UiKit.Rect("Share", status).Stretch(0, 0, 1, 1, 6, 0, 6, 0)
+                    .AddText(L10n.T("rest.share.short", Percent(RestSpots.BonusOf(r))), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
                 share.resizeTextForBestFit = true;
-                share.resizeTextMinSize = 14;
+                share.resizeTextMinSize = UiKit.TextFloor;
                 share.resizeTextMaxSize = UiKit.TextSmall;
             }
             else
                 UiKit.Rect("Nap", status).Stretch(0, 0, 1, 1).AddText("zz", UiKit.TextSmall, Quiet, TextAnchor.MiddleCenter, FontStyle.Bold);
 
-            Text name = UiKit.Rect("Name", cell).Place(0.5f, 0f, 0, 62, CellW - 24f, 38)
-                .AddText(r.Name, UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            name.resizeTextForBestFit = true;
-            name.resizeTextMinSize = 18;
-            name.resizeTextMaxSize = 28;
-            UiKit.Rect("Level", cell).Place(0.5f, 0f, 0, 27, CellW - 24f, 36)
-                .AddText(L10n.T("station.level", r.Level) + L10n.LevelStars(r) + L10n.Hearts(r), UiKit.TextSmall, Quiet, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Text name = UiKit.Rect("Name", cell).Place(0.5f, 0f, 0, 64, CellW - 24f, 44)
+                .AddText(r.Name, UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            name.horizontalOverflow = HorizontalWrapMode.Overflow;
+            UiKit.Shorten(name, r.Name, CellW - 24f);
+            UiKit.Rect("Level", cell).Place(0.5f, 0f, 0, 24, CellW - 24f, 42)
+                .AddText(L10n.T("station.level", r.Level) + L10n.LevelStars(r) + L10n.Hearts(r), UiKit.TextSmall, Quiet, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
         }
 
         public static RectTransform TenHeartBadge(RectTransform tile, GameCatalog catalog)
@@ -282,7 +281,7 @@ namespace VuonTra.Game.UI
             badge.AddImage(catalog.Panel, Palette.Blush, true);
             Text text = UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1, 4, 0, 4, 0).AddText("♥10", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 14;
+            text.resizeTextMinSize = UiKit.TextFloor;
             text.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             return badge;
         }
@@ -408,8 +407,7 @@ namespace VuonTra.Game.UI
             string percent = RabbitGridView.Percent(AlbumSets.BonusPerSet);
             Text line = UiKit.Rect("Line", group).Stretch(0, 1, 0, 1, 14, -SetLineH, -width + 14, 0)
                 .AddText(done ? L10n.T("album.set.done", L10n.Trade(set.Trade), percent) : L10n.T("album.set", L10n.Trade(set.Trade), met, set.Kinds.Count, percent),
-                    UiKit.TextBody, done ? Palette.Ink : InkFor(met), TextAnchor.MiddleLeft, FontStyle.Bold);
-            line.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    UiKit.TextBody, done ? Palette.Ink : InkFor(met), TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             for (int i = 0; i < set.Kinds.Count; i++)
                 AddKind(group, i % Columns, set.Kinds[i], s.SeenKinds.Contains(set.Kinds[i].Id), 1f, -(SetLineH + (i / Columns) * AlbumH + AlbumH / 2f));
         }
@@ -446,11 +444,11 @@ namespace VuonTra.Game.UI
             Image art = UiKit.Rect("Art", tile).Stretch(0, 0, 1, 1, 12, 10, 12, 10).AddImage(_catalog.KindSprite(kind.Id), met ? Color.white : Palette.Alpha(Color.black, 0.78f));
             art.preserveAspect = true;
             UiKit.Stars(tile, kind.Tier, 0.5f, 0f, 0, 18, 16);
-            Text name = UiKit.Rect("Name", cell).Place(0.5f, 0f, 0, 30, CellW - 20f, 40)
+            Text name = UiKit.Rect("Name", cell).Place(0.5f, 0f, 0, 50, CellW - 20f, 84)
                 .AddText(met ? L10n.T("kind." + kind.Id) : "???", UiKit.TextBody, met ? Palette.Ink : Quiet, TextAnchor.MiddleCenter, FontStyle.Bold);
             name.resizeTextForBestFit = true;
-            name.resizeTextMinSize = 15;
-            name.resizeTextMaxSize = 24;
+            name.resizeTextMinSize = UiKit.TextFloor;
+            name.resizeTextMaxSize = UiKit.TextSmall;
 
             if (met && _isFresh != null && _isFresh(kind.Id))
             {

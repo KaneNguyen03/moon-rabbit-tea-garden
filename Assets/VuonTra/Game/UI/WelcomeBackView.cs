@@ -62,7 +62,7 @@ namespace VuonTra.Game.UI
             pillButton.onClick.AddListener(() => { Sfx.Click(); Open(); });
             UiKit.Rect("Icon", _pill).Place(0f, 0.5f, 36, 2, 44, 44).AddImage(catalog.GiftBox != null ? catalog.GiftBox : catalog.Round, catalog.GiftBox != null ? Color.white : Palette.Blush).preserveAspect = true;
             _pillText = UiKit.Rect("Text", _pill).Stretch(0, 0, 1, 1, 64, 0, PillTextRight, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            var badge = UiKit.Rect("Badge", _pill).Place(1f, 1f, -6, -6, 44, 44);
+            var badge = UiKit.Rect("Badge", _pill).Place(1f, 1f, -6, -6, 56, 56);
             badge.AddImage(catalog.Round, Palette.CarrotLip);
             _pillBadgeText = UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1).AddText("1", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             _pillBadge = badge.gameObject;
@@ -135,8 +135,7 @@ namespace VuonTra.Game.UI
         {
             text.resizeTextForBestFit = true;
             text.verticalOverflow = VerticalWrapMode.Truncate;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(size);
+            text.FitBetween(least, size);
             return text;
         }
 
@@ -188,7 +187,7 @@ namespace VuonTra.Game.UI
                 .AddText(amount, UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextSmall, 12);
             var tick = UiKit.Rect("Tick", rt).Place(1f, 0.5f, -24, 24, 40, 40);
             tick.AddImage(_catalog.Round, Palette.Moss);
-            UiKit.Rect("Mark", tick).Stretch(0, 0, 1, 1).AddText("✓", 30, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Mark", tick).Stretch(0, 0, 1, 1).AddText("✓", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             cell.Tick = tick.gameObject;
             return cell;
         }
@@ -240,7 +239,7 @@ namespace VuonTra.Game.UI
             {
                 _pillText.fontSize = UiKit.Scaled(UiKit.TextBody);
                 _pillText.text = text;
-                _pillText.FitOneLine(NewcomerView.PillWidth - 64f - PillTextRight, 14);
+                _pillText.FitOneLine(NewcomerView.PillWidth - 64f - PillTextRight, UiKit.TextFloor);
             }
             bool waiting = _runner.WelcomeBackCanCheckIn;
             if (_pillBadge.activeSelf != waiting) _pillBadge.SetActive(waiting);

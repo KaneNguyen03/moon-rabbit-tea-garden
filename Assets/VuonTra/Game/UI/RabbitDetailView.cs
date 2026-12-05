@@ -139,9 +139,7 @@ namespace VuonTra.Game.UI
         {
             Text t = UiKit.Rect(name, _body).Stretch(0, 1, 1, 1, left, -(y + height), right, y)
                 .AddText(text, size, color, TextAnchor.MiddleLeft, style);
-            t.resizeTextForBestFit = true;
-            t.resizeTextMinSize = Mathf.Max(14, size - 12);
-            t.resizeTextMaxSize = size;
+            t.FitBetween(size - 12, size);
             return t;
         }
 
@@ -171,11 +169,11 @@ namespace VuonTra.Game.UI
             tip.localRotation = Quaternion.Euler(0, 0, 45);
             tip.AddImage(null, Palette.CarrotLip);
 
-            var plate = UiKit.Rect("Kind", _body).Place(0f, 1f, 420 + 210, -150, 420, 46);
+            var plate = UiKit.Rect("Kind", _body).Stretch(0f, 1f, 1f, 1f, 420, -176, 30, 124);
             plate.AddImage(_catalog.Panel, tier, true);
             UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 12, 0, 12, 0)
-                .AddText(L10n.T("detail.kind", L10n.Kind(r), L10n.Rarity(r.Tier)), 24, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold)
-                .FitOneLine(420 - 24, 14);
+                .AddText(L10n.T("detail.kind", L10n.Kind(r), L10n.Rarity(r.Tier)), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold)
+                .FitOneLine(_body.rect.width - 450 - 24, UiKit.TextFloor);
 
             Line("Worth", 186, 54, L10n.T("detail.worth", UiKit.Times(Rabbits.WorkMultiplier(defs, s, r))), 40, Palette.Ink, FontStyle.Bold);
 
@@ -234,8 +232,8 @@ namespace VuonTra.Game.UI
             Text maxSub = UiKit.Rect("Sub", maxButton.FaceRect).Stretch(0, 0, 1, 0.5f, 6, 8, 6, 0)
                 .AddText(many > 1 ? L10n.T("rabbits.levelmax", many, manyCost.Short()) : "", 18, maxInk, TextAnchor.MiddleCenter, FontStyle.Bold);
             maxSub.resizeTextForBestFit = true;
-            maxSub.resizeTextMinSize = 12;
-            maxSub.resizeTextMaxSize = 18;
+            maxSub.resizeTextMinSize = UiKit.TextFloor;
+            maxSub.resizeTextMaxSize = UiKit.TextSmall;
 
             bool working = r.Station >= 0 && r.Station < defs.Count;
             string where = working ? L10n.T("detail.working", L10n.Station(defs[r.Station].Id))
@@ -254,7 +252,7 @@ namespace VuonTra.Game.UI
             Text dyeLabel = UiKit.Rect("Label", dyeRow).Stretch(0, 0.62f, 0.72f, 1)
                 .AddText(canDye ? L10n.T("detail.dye", Shop.DyeCost) : L10n.T("detail.dye.need", Shop.DyeCost), UiKit.TextSmall, canDye ? Palette.Ink : RabbitGridView.Quiet, TextAnchor.MiddleLeft, FontStyle.Bold);
             dyeLabel.resizeTextForBestFit = true;
-            dyeLabel.resizeTextMinSize = 13;
+            dyeLabel.resizeTextMinSize = UiKit.TextFloor;
             dyeLabel.resizeTextMaxSize = UiKit.TextSmall;
             var dots = UiKit.Rect("Dots", dyeRow).Stretch(0, 0, 0.72f, 0.62f);
             for (int i = 0; i < Shop.Dyes.Length; i++)
@@ -321,16 +319,16 @@ namespace VuonTra.Game.UI
                 Text rowName = UiKit.Rect("Name", row).Stretch(0, 0, 0.56f, 1, 100, 0, 0, 0)
                     .AddText(L10n.Station(defs[station].Id), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
                 rowName.resizeTextForBestFit = true;
-                rowName.resizeTextMinSize = 16;
-                rowName.resizeTextMaxSize = 26;
+                rowName.resizeTextMinSize = UiKit.TextFloor;
+                rowName.resizeTextMaxSize = UiKit.TextSmall;
                 string note = here ? L10n.T("detail.here")
                     : (suits ? L10n.T("detail.suits", UiKit.Times(Rabbits.TradeBonus)) + (there != null ? " · " + there.Name : "")
                              : (there != null ? L10n.T("detail.taken", there.Name) : L10n.T("detail.free")));
                 Text rowNote = UiKit.Rect("Note", row).Stretch(0.56f, 0, 1, 1, 8, 0, 20, 0)
                     .AddText(note, UiKit.TextSmall, suits || here ? Palette.Ink : RabbitGridView.Quiet, TextAnchor.MiddleRight, suits ? FontStyle.Bold : FontStyle.Normal);
                 rowNote.resizeTextForBestFit = true;
-                rowNote.resizeTextMinSize = 14;
-                rowNote.resizeTextMaxSize = 22;
+                rowNote.resizeTextMinSize = UiKit.TextFloor;
+                rowNote.resizeTextMaxSize = UiKit.TextSmall;
             }
         }
 
@@ -355,7 +353,7 @@ namespace VuonTra.Game.UI
             bool full = Rabbits.FullHearts(r) || r.Affection >= Rabbits.AffectionMax;
             bool leaf = full && best >= 0 && Fishing.MakesLeaf(best);
             bool can = best >= 0 && Fishing.CanFeed(s, r, best);
-            var feed = UiKit.Rect("Feed", _body).Place(1f, 1f, -194, -394, 300, 100);
+            var feed = UiKit.Rect("Feed", _body).Place(1f, 1f, -194, -394, 300, UiKit.MinTouch);
             FeedButton = feed;
             ChunkyButton button = UiKit.Chunky(feed, _catalog.Panel, () => OnFeed?.Invoke(id));
             button.SetEnabled(can);
@@ -370,19 +368,19 @@ namespace VuonTra.Game.UI
             Text label = UiKit.Rect("Top", button.FaceRect).Stretch(0, 1, 1, 1, textLeft, -50, can ? 122 : 12, 8)
                 .AddText(L10n.T("feed.button"), UiKit.TextBody, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 16;
+            label.resizeTextMinSize = UiKit.TextFloor;
             label.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             Text points = UiKit.Rect("Points", button.FaceRect).Stretch(1, 1, 1, 1, -116, -42, 12, 16)
                 .AddText(can && !leaf ? L10n.T("feed.points", Fishing.Points[best]) : "", UiKit.TextSmall, ink, TextAnchor.MiddleRight, FontStyle.Bold);
             points.resizeTextForBestFit = true;
-            points.resizeTextMinSize = 13;
+            points.resizeTextMinSize = UiKit.TextFloor;
             points.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             string sub = leaf ? L10n.T("feed.leaf") : full ? L10n.T("feed.full") : best < 0 ? L10n.T("feed.empty") : L10n.T("feed.with", L10n.T("fish." + best), s.Fish[best]);
-            Text subText = UiKit.Rect("Sub", button.FaceRect).Stretch(0, 0, 1, 0, textLeft, 10, 12, -36)
-                .AddText(sub, 18, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            Text subText = UiKit.Rect("Sub", button.FaceRect).Stretch(0, 0, 1, 0, textLeft, 6, 12, -62)
+                .AddText(sub, UiKit.TextSmall, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             subText.resizeTextForBestFit = true;
-            subText.resizeTextMinSize = 13;
-            subText.resizeTextMaxSize = UiKit.Scaled(18);
+            subText.resizeTextMinSize = UiKit.TextFloor;
+            subText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
         }
 
         void AddSlot(GameState s, Rabbit r, ItemSlot slot, float x)
@@ -413,13 +411,13 @@ namespace VuonTra.Game.UI
             Text name = UiKit.Rect("Name", _body).Stretch(0, 1, 1, 1, 60, -650, 60, 580)
                 .AddText(L10n.T("kind." + kind.Id), 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             name.resizeTextForBestFit = true;
-            name.resizeTextMinSize = 28;
+            name.resizeTextMinSize = UiKit.TextFloor;
             name.resizeTextMaxSize = 48;
-            var plate = UiKit.Rect("Tier", _body).Place(0.5f, 1f, 0, -700, 360, 50);
+            var plate = UiKit.Rect("Tier", _body).Place(0.5f, 1f, 0, -700, TierPillWidth, 54);
             plate.AddImage(_catalog.Panel, Palette.Tiers[kind.Tier], true);
             UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 12, 0, 12, 0)
                 .AddText(L10n.T("album.kind.tier", L10n.Rarity(kind.Tier), UiKit.Times(Rabbits.Multipliers[kind.Tier])), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold)
-                .FitOneLine(360 - 24, 14);
+                .FitOneLine(TierPillWidth - 24, UiKit.TextFloor);
 
             var tradeChip = UiKit.Rect("Trade", _body).Place(0.5f, 1f, 0, -776, 360, 50);
             tradeChip.AddImage(_catalog.Panel, Palette.Lantern, true);
@@ -453,6 +451,7 @@ namespace VuonTra.Game.UI
             t.resizeTextMaxSize = UiKit.Scaled(TemperSize);
         }
 
-        public const int TemperSize = 24, TemperLeast = 16;
+        public const int TemperSize = UiKit.TextSmall, TemperLeast = UiKit.TextFloor;
+        const float TierPillWidth = 520f;
     }
 }

@@ -9,7 +9,7 @@ namespace VuonTra.Game.UI
     public sealed class TrayView
     {
         public RectTransform Root { get; private set; }
-        public const float Height = 112f;
+        public const float Height = UiKit.MinTouch + 8f;
         public const float SweepDistance = 120f;
 
         readonly RectTransform[] _slots = new RectTransform[Tray.MaxSlots];
@@ -45,7 +45,8 @@ namespace VuonTra.Game.UI
             for (int i = 0; i < Tray.MaxSlots; i++)
             {
                 int slot = i;
-                var rt = UiKit.Rect("Slot " + i, Root).Place(0f, 0.5f, 72 + i * 118f, 4, 96, 96);
+                var rt = UiKit.Rect("Slot " + i, Root).Place(0f, 0.5f, 72 + i * UiKit.MinTouch, 4, 96, 96);
+                UiKit.Touchable(rt, 96, 96);
                 _slots[i] = rt;
                 Image back = rt.AddImage(catalog.TrayWood != null ? catalog.TrayWood : catalog.Round, catalog.TrayWood != null ? Color.white : Palette.Track);
                 back.preserveAspect = true;
@@ -62,13 +63,13 @@ namespace VuonTra.Game.UI
                 _icons[i].preserveAspect = true;
                 var count = UiKit.Rect("Count", rt).Place(1f, 0f, -14, 14, 48, 34);
                 count.AddImage(catalog.Panel, Palette.CarrotLip, true);
-                _countTexts[i] = UiKit.Rect("Text", count).Stretch(0, 0, 1, 1).AddText("", 20, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _countTexts[i] = UiKit.Rect("Text", count).Stretch(0, 0, 1, 1).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _counts[i] = count.gameObject;
             }
 
-            var full = UiKit.Rect("Full", Root).Place(1f, 0.5f, -70, 4, 112, 44);
+            var full = UiKit.Rect("Full", Root).Place(1f, 1f, -70, 28, 112, 44);
             full.AddImage(catalog.Panel, Palette.Tiers[5], true);
-            UiKit.Rect("Text", full).Stretch(0, 0, 1, 1).AddText(L10n.T("tray.full"), 20, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", full).Stretch(0, 0, 1, 1).AddText(L10n.T("tray.full"), UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             _full = full.gameObject;
             _full.SetActive(false);
         }

@@ -32,12 +32,13 @@ namespace VuonTra.Game.UI
             button.transition = Selectable.Transition.None;
             button.targetGraphic = art;
             button.onClick.AddListener(() => { Sfx.Click(); OpenTrunk(); });
-            var tag = UiKit.Rect("Tag", _trunkProp).Place(0.5f, 0f, -20, -20, 200, 40);
+            UiKit.Touchable(_trunkProp, width, height, WorldTouch);
+            var tag = ReadsAtDefaultZoom(UiKit.Rect("Tag", _trunkProp).Place(0.5f, 0f, -20, -24, 290, 50));
             _trunkTagPlate = tag.AddImage(catalog.Panel, Palette.Paper, true);
-            _trunkTag = UiKit.Rect("Text", tag).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", 18, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _trunkTag = UiKit.Rect("Text", tag).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _trunkTag.resizeTextForBestFit = true;
-            _trunkTag.resizeTextMinSize = 12;
-            _trunkTag.resizeTextMaxSize = 18;
+            _trunkTag.resizeTextMinSize = UiKit.TextFloor;
+            _trunkTag.resizeTextMaxSize = UiKit.TextSmall;
             _trunkLabel = AddWorldLabel(tag);
             standing.Add(new KeyValuePair<float, Transform>(at.y, _trunkProp));
         }

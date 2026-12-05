@@ -241,7 +241,7 @@ namespace VuonTra.Core.Tests
             Open(OutOfSeasonDay);
             screen.Shell.SkipTitle();
             screen.Shell.OpenPause();
-            Text label = root.transform.Find("Canvas/Pause/Card/Tune/Text").GetComponent<Text>();
+            Text label = root.transform.Find("Canvas/Pause/Card/Rows/Content/Tune/Text").GetComponent<Text>();
             Assert.AreEqual("Tự động · Theo mùa", label.text);
             L10n.SetLocale("en");
             Assert.AreEqual("Auto · Seasonal", L10n.T("tune.auto"));

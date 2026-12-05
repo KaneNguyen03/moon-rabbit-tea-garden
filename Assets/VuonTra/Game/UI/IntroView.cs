@@ -8,7 +8,7 @@ namespace VuonTra.Game.UI
 {
     public sealed class IntroView
     {
-        public const float Width = 1000f, Height = 400f, Rest = 430f;
+        public const float Width = 1000f, Height = 540f, Rest = 430f;
 
         readonly RectTransform _card;
         readonly Tweens _tweens;
@@ -38,7 +38,7 @@ namespace VuonTra.Game.UI
             Text tagText = UiKit.Rect("Text", tag).Stretch(0, 0, 1, 1, 10, 0, 10, 0)
                 .AddText(L10n.T("intro.tag"), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             tagText.resizeTextForBestFit = true;
-            tagText.resizeTextMinSize = 12;
+            tagText.resizeTextMinSize = UiKit.TextFloor;
             tagText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
 
             var disc = UiKit.Rect("Disc", _card).Place(0f, 1f, 130, -168, 170, 170);
@@ -49,11 +49,11 @@ namespace VuonTra.Game.UI
             _title = UiKit.Rect("Title", _card).Stretch(0, 1, 1, 1, 250, -96, 36, 30)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             Fit(_title, 20, UiKit.TextTitle);
-            _body = UiKit.Rect("Body", _card).Stretch(0, 1, 1, 1, 250, -212, 36, 104)
+            _body = UiKit.Rect("Body", _card).Stretch(0, 1, 1, 1, 250, -300, 36, 104)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperLeft);
             Fit(_body, 14, UiKit.TextBody);
             _body.alignByGeometry = true;
-            _reward = UiKit.Rect("Reward", _card).Stretch(0, 1, 1, 1, 250, -262, 36, 218)
+            _reward = UiKit.Rect("Reward", _card).Stretch(0, 1, 1, 1, 250, -396, 36, 304)
                 .AddText("", UiKit.TextSmall, Palette.CarrotInk, TextAnchor.MiddleLeft, FontStyle.Bold);
             Fit(_reward, 12, UiKit.TextSmall);
 
@@ -80,8 +80,7 @@ namespace VuonTra.Game.UI
         static void Fit(Text text, int least, int most)
         {
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(most);
+            text.FitBetween(least, most);
             text.verticalOverflow = VerticalWrapMode.Truncate;
         }
 
@@ -128,7 +127,7 @@ namespace VuonTra.Game.UI
 
     public sealed class IntroListView
     {
-        public const float RowHeight = 136f, MaxHeight = 1560f;
+        public const float RowHeight = 270f, MaxHeight = 1560f;
 
         readonly GameObject _root;
         readonly RectTransform _card, _rows;
@@ -192,10 +191,10 @@ namespace VuonTra.Game.UI
             disc.AddImage(catalog.Round, Palette.Card);
             Image icon = UiKit.Rect("Icon", disc).Stretch(0, 0, 1, 1, 14, 14, 14, 14).AddImage(iconSprite, tint);
             icon.preserveAspect = true;
-            Text title = UiKit.Rect("Title", row).Stretch(0, 0.55f, 1, 1, 134, 0, 20, 8)
+            Text title = UiKit.Rect("Title", row).Stretch(0, 1, 1, 1, 134, -76, 20, 4)
                 .AddText(L10n.T("intro." + id + ".title"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             Fit(title, 14, UiKit.TextBody);
-            Text body = UiKit.Rect("Body", row).Stretch(0, 0, 1, 0.62f, 134, 0, 20, 0)
+            Text body = UiKit.Rect("Body", row).Stretch(0, 0, 1, 1, 134, 8, 20, 78)
                 .AddText(L10n.T("intro." + id + ".body").Replace('\n', ' '), UiKit.TextSmall, Palette.Ink, TextAnchor.UpperLeft);
             Fit(body, 11, UiKit.TextSmall);
             body.alignByGeometry = true;
@@ -206,8 +205,7 @@ namespace VuonTra.Game.UI
         static void Fit(Text text, int least, int most)
         {
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(most);
+            text.FitBetween(least, most);
             text.verticalOverflow = VerticalWrapMode.Truncate;
         }
 

@@ -46,6 +46,7 @@ namespace VuonTra.Game.UI
 
             var handle = UiKit.Rect("Handle", Card).Place(0.5f, 1f, 0, -24, 300, 48);
             handle.AddTapCatcher();
+            UiKit.Touchable(handle, 300, 48);
             UiKit.Rect("Bar", handle).Place(0.5f, 0.5f, 0, 0, 96, 12).AddImage(catalog.Round, Palette.Track);
             var grab = handle.gameObject.AddComponent<EventTrigger>();
             Add(grab, EventTriggerType.BeginDrag, _ => _dragSpeed = 0f);

@@ -20,6 +20,8 @@ namespace VuonTra.Game.UI
         readonly Tweens _tweens;
         readonly Text _empty, _note;
         readonly List<Row> _rows = new List<Row>();
+        readonly RectTransform _list;
+        const float ListTop = 200f, ListFoot = 110f, LetterTitle = 50f, LetterHeight = 210f, LetterPitch = 226f;
         readonly Action<string> _onClaim;
 
         public bool IsOpen => _root.activeSelf;
@@ -46,25 +48,32 @@ namespace VuonTra.Game.UI
             _note = UiKit.Rect("Note", _card).Place(0.5f, 1f, 0, -160, 740, 50)
                 .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold);
             _note.resizeTextForBestFit = true;
-            _note.resizeTextMinSize = 14;
+            _note.resizeTextMinSize = UiKit.TextFloor;
             _note.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
+
+            var listView = UiKit.Rect("List", _card).Stretch(0, 0, 1, 1, 50, ListFoot, 50, ListTop);
+            listView.AddImage(null, new Color(0, 0, 0, 0)).raycastTarget = true;
+            listView.gameObject.AddComponent<RectMask2D>();
+            _list = UiKit.Rect("Content", listView).Stretch(0, 1, 1, 1);
+            _list.pivot = new Vector2(0.5f, 1f);
+            var listScroll = listView.gameObject.AddComponent<ScrollRect>();
+            listScroll.content = _list;
+            listScroll.viewport = listView;
+            listScroll.horizontal = false;
+            listScroll.movementType = ScrollRect.MovementType.Clamped;
+            UiKit.AddScrollCue(listScroll, listView, catalog.Panel);
 
             for (int i = 0; i < Mailbox.MaxLetters; i++)
             {
-                var plate = UiKit.Rect("Letter " + i, _card).Place(0.5f, 1f, 0, -250 - i * 118, 760, 108);
+                var plate = UiKit.Rect("Letter " + i, _list).Stretch(0, 1, 1, 1, 0, -(i * LetterPitch + LetterHeight), UiKit.ScrollCueWidth + 12f, i * LetterPitch);
                 plate.AddImage(catalog.Panel, Palette.Track, true);
                 var row = new Row { Go = plate.gameObject };
-                row.Title = UiKit.Rect("Title", plate).Stretch(0, 0.5f, 1, 1, 28, 0, 236, 6)
-                    .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-                row.Title.resizeTextForBestFit = true;
-                row.Title.resizeTextMinSize = 14;
-                row.Title.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
-                row.Sub = UiKit.Rect("Sub", plate).Stretch(0, 0, 1, 0.5f, 28, 6, 236, 0)
-                    .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
-                row.Sub.resizeTextForBestFit = true;
-                row.Sub.resizeTextMinSize = 12;
-                row.Sub.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
-                var claim = UiKit.Rect("Claim", plate).Place(1f, 0.5f, -116, 0, 200, UiKit.MinTouch);
+                row.Title = UiKit.Rect("Title", plate).Stretch(0, 1, 1, 1, 28, -(LetterTitle + 10f), 24, 10)
+                    .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
+                row.Sub = UiKit.Rect("Sub", plate).Stretch(0, 0, 1, 1, 28, 12, 236, LetterTitle + 14f)
+                    .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft).FitBetween(UiKit.TextFloor, UiKit.TextSmall);
+                row.Sub.lineSpacing = 0.9f;
+                var claim = UiKit.Rect("Claim", plate).Place(1f, 0f, -116, 12f + UiKit.MinTouch / 2f, 200, UiKit.MinTouch);
                 ChunkyButton claimButton = null;
                 claimButton = UiKit.Chunky(claim, catalog.Panel, () =>
                 {
@@ -74,7 +83,7 @@ namespace VuonTra.Game.UI
                 Text claimLabel = UiKit.Rect("Text", claimButton.FaceRect).Stretch(0, 0, 1, 1, 8, 0, 8, 0)
                     .AddText(L10n.T("mail.claim"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
                 claimLabel.resizeTextForBestFit = true;
-                claimLabel.resizeTextMinSize = 14;
+                claimLabel.resizeTextMinSize = UiKit.TextFloor;
                 claimLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
                 plate.gameObject.SetActive(false);
                 _rows.Add(row);
@@ -83,12 +92,12 @@ namespace VuonTra.Game.UI
             _empty = UiKit.Rect("Empty", _card).Place(0.5f, 1f, 0, -420, 700, 220)
                 .AddText(L10n.T("mail.empty"), UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
             _empty.resizeTextForBestFit = true;
-            _empty.resizeTextMinSize = 14;
+            _empty.resizeTextMinSize = UiKit.TextFloor;
             _empty.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             Text rules = UiKit.Rect("Rules", _card).Place(0.5f, 0f, 0, 70, 740, 50)
                 .AddText(L10n.T("mail.rules", Mailbox.MaxLetters, Mailbox.KeepDays), UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
             rules.resizeTextForBestFit = true;
-            rules.resizeTextMinSize = 12;
+            rules.resizeTextMinSize = UiKit.TextFloor;
             rules.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
 
             var close = UiKit.Rect("Close", _card).Place(1f, 1f, -70, -70, UiKit.MinTouch, UiKit.MinTouch);
@@ -177,6 +186,7 @@ namespace VuonTra.Game.UI
                 row.Sub.text = SubOf(letters[i], today);
             }
             _empty.gameObject.SetActive(n == 0);
+            _list.sizeDelta = new Vector2(0f, n * LetterPitch);
         }
 
         public void ShowClaimed(string text) => _note.text = text;

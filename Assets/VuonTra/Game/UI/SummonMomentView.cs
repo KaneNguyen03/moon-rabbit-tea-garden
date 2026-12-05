@@ -78,11 +78,11 @@ namespace VuonTra.Game.UI
             _plate = plate.AddImage(catalog.Panel, Color.white, true);
             _kind = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 16, 0, 16, 0).AddText("", 34, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _kind.resizeTextForBestFit = true;
-            _kind.resizeTextMinSize = 20;
+            _kind.resizeTextMinSize = UiKit.TextFloor;
             _kind.resizeTextMaxSize = 34;
 
             var hint = UiKit.Rect("Hint", overlay).Place(0.5f, 0f, 0, 380, 900, 50);
-            _hintText = hint.AddText("", 28, Palette.Alpha(Palette.Paper, 0.75f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            _hintText = hint.AddText("", UiKit.TextSmall, Palette.Alpha(Palette.Paper, 0.75f), TextAnchor.MiddleCenter, FontStyle.Bold);
             _hint = hint.gameObject;
 
             _root.SetActive(false);

@@ -52,17 +52,17 @@ namespace VuonTra.Game.UI
             _faceRect = UiKit.Rect("Card", Root).Stretch(0, 0, 1, 1, 0, 8, 0, 0);
             _face = _faceRect.AddImage(catalog.Panel, Palette.Card, true);
 
-            _title = UiKit.Rect("Title", Root).Stretch(0, 0.58f, 1, 1, 36, 0, 290, 14)
+            _title = UiKit.Rect("Title", Root).Stretch(0, 0.58f, 1, 1, 36, 0, 290, 8)
                 .AddText(L10n.T("quest." + data.Id), UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-            _title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _title.OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
 
             var track = UiKit.Rect("Track", Root).Band(36, 300, 76, 16);
             track.AddImage(catalog.Panel, Palette.Track, true);
             _track = track.gameObject;
             _fill = UiKit.Rect("Fill", track).Stretch(0, 0, 0, 1);
             _fill.AddImage(catalog.Panel, Palette.Moss, true);
-            _count = UiKit.Rect("Count", Root).Place(1f, 0f, -156, 84, 252, 44)
-                .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleRight, FontStyle.Bold);
+            _count = UiKit.Rect("Count", Root).Place(1f, 0f, -166, 84, 292, 48)
+                .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleRight, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
 
             CarrotChip = Chip(Root, catalog, "Carrots", 36, 224, catalog.Currency, Color.white, out _carrots);
             CloverChip = Chip(Root, catalog, "Clovers", 272, 136, catalog.Clover != null ? catalog.Clover : catalog.Round, catalog.Clover != null ? Color.white : Palette.Moss, out _clovers);
@@ -88,7 +88,7 @@ namespace VuonTra.Game.UI
             chip.AddImage(catalog.Panel, Palette.Track, true);
             UiKit.Rect("Icon", chip).Place(0f, 0.5f, 28, 0, 36, 36).AddImage(icon, tint).preserveAspect = true;
             text = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 52, 0, 12, 0)
-                .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+                .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             return chip;
         }
 

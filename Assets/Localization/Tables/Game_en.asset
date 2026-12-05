@@ -616,12 +616,8 @@ MonoBehaviour:
     m_Localized: 'Best at: {0}'
     m_Metadata:
       m_Items: []
-  - m_Id: 36084741300224
-    m_Localized: "{0} \xB7 {1}"
-    m_Metadata:
-      m_Items: []
   - m_Id: 36084741300225
-    m_Localized: No rabbit works here yet
+    m_Localized: No rabbit yet
     m_Metadata:
       m_Items: []
   - m_Id: 36084741300226
@@ -1329,7 +1325,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 180083640754184
-    m_Localized: Take a photo with all 6 rest spots filled
+    m_Localized: Photo with all 6 rest spots full
     m_Metadata:
       m_Items: []
   - m_Id: 181326123622400
@@ -1645,7 +1641,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 211753022513164
-    m_Localized: "Catch leaves \xB7 {0} left"
+    m_Localized: "Leaves \xB7 {0} left"
     m_Metadata:
       m_Items: []
   - m_Id: 211753022513165
@@ -4036,7 +4032,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 874172900171784
-    m_Localized: "Welcome home \xB7 day {0}/{1}"
+    m_Localized: "Welcome \xB7 {0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 874172908560384
@@ -5415,6 +5411,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2288796746498137
     m_Localized: "\u2665 Favorite spot!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2910684793790464
+    m_Localized: '{0} days'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2910684915425280
+    m_Localized: '{0} day'
     m_Metadata:
       m_Items: []
   references:

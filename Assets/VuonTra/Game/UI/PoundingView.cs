@@ -86,7 +86,7 @@ namespace VuonTra.Game.UI
             _helper = helper.gameObject;
             _helper.SetActive(false);
 
-            var quit = UiKit.Rect("Quit", overlay).Place(0.5f, 0f, 0, 390, 300, 90);
+            var quit = UiKit.Rect("Quit", overlay).Place(0.5f, 0f, 0, 390, 300, UiKit.MinTouch);
             Image quitImage = quit.AddImage(catalog.Panel, Palette.Alpha(Palette.Paper, 0.2f), true);
             quitImage.raycastTarget = true;
             var quitButton = quit.gameObject.AddComponent<Button>();

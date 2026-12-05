@@ -8,9 +8,9 @@ namespace VuonTra.Game.UI
 {
     public sealed class QuestChestsView
     {
-        public const float TodayHeight = 132f, WeekHeight = 232f;
+        public const float TodayHeight = 240f, WeekHeight = 272f;
         const float ShakeEvery = 1.6f;
-        const float TrackLeft = 36f, TrackRight = 60f, TrackY = 96f;
+        const float TrackLeft = 36f, TrackRight = 60f, TrackY = 136f;
 
         public static readonly Color[] ChestTints =
         {
@@ -53,10 +53,11 @@ namespace VuonTra.Game.UI
             _todaySub = UiKit.Rect("Sub", TodayRow).Stretch(0, 0, 1, 0.5f, 36, 14, 200, 4)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.UpperLeft);
             _todaySub.resizeTextForBestFit = true;
-            _todaySub.resizeTextMinSize = 12;
+            _todaySub.resizeTextMinSize = UiKit.TextFloor;
             _todaySub.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
 
             _box = UiKit.Rect("Box", TodayRow).Place(1f, 0.5f, -100, 4, 120, 108);
+            UiKit.Touchable(_box, 120, 108);
             _boxLip = _box.AddImage(catalog.Round, Palette.Alpha(Palette.Lantern, 0f));
             _boxLip.raycastTarget = true;
             var boxButton = _box.gameObject.AddComponent<Button>();
@@ -75,10 +76,10 @@ namespace VuonTra.Game.UI
             _weekLabel = UiKit.Rect("Title", WeekRow).Stretch(0, 1, 1, 1, 36, -70, 36, 18)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             OneLine(_weekLabel, UiKit.TextTitle);
-            _weekSub = UiKit.Rect("Sub", WeekRow).Stretch(0, 0, 1, 0, TrackLeft, 16, TrackRight, -52)
-                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft);
+            _weekSub = UiKit.Rect("Sub", WeekRow).Stretch(0, 0, 1, 0, TrackLeft, 10, TrackRight, -58)
+                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             _weekSub.resizeTextForBestFit = true;
-            _weekSub.resizeTextMinSize = 12;
+            _weekSub.resizeTextMinSize = UiKit.TextFloor;
             _weekSub.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
 
             var track = UiKit.Rect("Track", WeekRow).Band(TrackLeft, TrackRight, TrackY - 9, 18);
@@ -91,6 +92,7 @@ namespace VuonTra.Game.UI
                 int index = i;
                 float at = QuestChests.Chests[i].Points / (float)QuestChests.MaxPoints;
                 var chest = UiKit.Rect("Chest " + i, track).Place(at, 0.5f, 0, 8, 92, 92);
+                UiKit.Touchable(chest, 92, 92);
                 Image hit = chest.AddImage(null, new Color(0, 0, 0, 0));
                 hit.raycastTarget = true;
                 var button = chest.gameObject.AddComponent<Button>();
@@ -99,7 +101,7 @@ namespace VuonTra.Game.UI
                 button.onClick.AddListener(() => onChest?.Invoke(index));
                 _chestArt[i] = UiKit.Rect("Art", chest).Place(0.5f, 0.5f, 0, 0, 76, 76);
                 _chestArt[i].AddImage(gift, ChestTints[i]).preserveAspect = true;
-                UiKit.Rect("Points", chest).Place(0.5f, 0f, 0, -4, 120, 30)
+                UiKit.Rect("Points", chest).Place(0.5f, 0f, 0, -8, 120, 40)
                     .AddText(QuestChests.Chests[i].Points.ToString(), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).AddShadow(0.35f, 2f);
                 var tick = UiKit.Rect("Tick", chest).Place(1f, 1f, -14, -14, 40, 40);
                 tick.AddImage(catalog.Round, Palette.Moss);
@@ -115,7 +117,7 @@ namespace VuonTra.Game.UI
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 12;
+            text.resizeTextMinSize = UiKit.TextFloor;
             text.resizeTextMaxSize = UiKit.Scaled(size);
         }
 
@@ -239,10 +241,10 @@ namespace VuonTra.Game.UI
             _title = UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -84, 740, 70)
                 .AddText("", 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             QuestChestsView.OneLine(_title, 48);
-            _sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -150, 740, 48)
+            _sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -152, 740, 58)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
             _sub.resizeTextForBestFit = true;
-            _sub.resizeTextMinSize = 14;
+            _sub.resizeTextMinSize = UiKit.TextFloor;
             _sub.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
 
             for (int i = 0; i < MaxTiles; i++)
@@ -260,14 +262,12 @@ namespace VuonTra.Game.UI
                 _icons[i] = UiKit.Rect("Icon", front).Place(0.5f, 1f, 0, -94, 128, 128).AddImage(null, Color.white);
                 _icons[i].preserveAspect = true;
                 _jars[i] = IncomeView.JarIcon(front, catalog, "Jar", 116f, 0.5f, 1f, 0, -94);
-                _amounts[i] = UiKit.Rect("Amount", front).Place(0.5f, 0f, 0, 92, TileWidth - 16, 56)
+                _amounts[i] = UiKit.Rect("Amount", front).Place(0.5f, 0f, 0, 110, TileWidth - 16, 56)
                     .AddText("", 40, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 QuestChestsView.OneLine(_amounts[i], 40);
-                _names[i] = UiKit.Rect("Name", front).Place(0.5f, 0f, 0, 40, TileWidth - 20, 66)
-                    .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
-                _names[i].resizeTextForBestFit = true;
-                _names[i].resizeTextMinSize = 12;
-                _names[i].resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
+                _names[i] = UiKit.Rect("Name", front).Place(0.5f, 0f, 0, 42, TileWidth - 12, 88)
+                    .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter).FitBetween(UiKit.TextFloor, UiKit.TextSmall);
+                _names[i].lineSpacing = 0.9f;
                 _fronts[i] = front;
             }
 
@@ -276,7 +276,7 @@ namespace VuonTra.Game.UI
             closeButton = UiKit.Chunky(close, catalog.Panel, () => { closeButton.Press(_tweens); Close(); });
             Text label = UiKit.Rect("Text", closeButton.FaceRect).Stretch(0, 0, 1, 1, 8, 0, 8, 0)
                 .AddText(L10n.T("quests.prize.ok"), UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
-            label.FitOneLine(280f, 16);
+            label.FitOneLine(280f, UiKit.TextFloor);
             _root.SetActive(false);
         }
 

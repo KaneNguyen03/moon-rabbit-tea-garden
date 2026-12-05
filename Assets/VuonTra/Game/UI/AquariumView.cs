@@ -6,7 +6,7 @@ namespace VuonTra.Game.UI
 {
     public sealed class AquariumView
     {
-        public const float Height = 1330f;
+        public const float Height = 1380f;
         const float SlotWidth = 316f, SlotHeight = 300f, SlotStep = 330f;
         const float TankWidth = 900f, TankHeight = 250f;
 
@@ -64,7 +64,7 @@ namespace VuonTra.Game.UI
 
             for (int k = 0; k < Aquarium.Kinds; k++) _slots[k] = BuildSlot(card, k);
 
-            Fit(UiKit.Rect("Rule", card).Place(0.5f, 0f, 0, 176, 960, 44)
+            Fit(UiKit.Rect("Rule", card).Place(0.5f, 0f, 0, 200, 960, 92)
                 .AddText(L10n.T("tank.rule", string.Join("·", Aquarium.Milestones), string.Join("·", System.Array.ConvertAll(Aquarium.MilestoneBonus, Percent))), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
             Fit(UiKit.Rect("Keep", card).Place(0.5f, 0f, 0, 128, 960, 40)
                 .AddText(L10n.T("tank.keep"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
@@ -109,8 +109,7 @@ namespace VuonTra.Game.UI
         {
             text.resizeTextForBestFit = true;
             text.verticalOverflow = VerticalWrapMode.Truncate;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(size);
+            text.FitBetween(least, size);
             return text;
         }
 

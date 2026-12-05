@@ -46,7 +46,7 @@ namespace VuonTra.Game.UI
             rabbit.preserveAspect = true;
             Text title = UiKit.Rect("Title", ask).Place(0.5f, 1f, 0, -290, 780, 80)
                 .AddText(L10n.T("review.title"), 46, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            title.FitOneLine(780, 28);
+            title.FitOneLine(780, UiKit.TextFloor);
             Button(ask, "No", -200, false, L10n.T("review.no"), ShowFeedback);
             Button(ask, "Yes", 200, true, L10n.T("review.yes"), Like);
 
@@ -54,8 +54,8 @@ namespace VuonTra.Game.UI
             _feedback = feedback.gameObject;
             Text question = UiKit.Rect("Title", feedback).Place(0.5f, 1f, 0, -90, 780, 80)
                 .AddText(L10n.T("review.feedback.title"), 40, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            question.FitOneLine(780, 24);
-            var field = UiKit.Rect("Input", feedback).Place(0.5f, 1f, 0, -220, 760, 110);
+            question.FitOneLine(780, UiKit.TextFloor);
+            var field = UiKit.Rect("Input", feedback).Place(0.5f, 1f, 0, -220, 760, UiKit.MinTouch);
             Image fieldImage = field.AddImage(catalog.Panel, Palette.Card, true);
             fieldImage.raycastTarget = true;
             Text text = UiKit.Rect("Text", field).Stretch(0, 0, 1, 1, 32, 0, 32, 0)
@@ -64,17 +64,17 @@ namespace VuonTra.Game.UI
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             Text hint = UiKit.Rect("Hint", field).Stretch(0, 0, 1, 1, 32, 0, 32, 0)
                 .AddText(L10n.T("review.feedback.hint"), UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleLeft);
-            hint.FitOneLine(696, 14);
+            hint.FitOneLine(696, UiKit.TextFloor);
             _input = field.gameObject.AddComponent<InputField>();
             _input.targetGraphic = fieldImage;
             _input.textComponent = text;
             _input.placeholder = hint;
             _input.lineType = InputField.LineType.SingleLine;
             _input.characterLimit = FeedbackChars;
-            _note = UiKit.Rect("Note", feedback).Place(0.5f, 1f, 0, -310, 760, 44)
+            _note = UiKit.Rect("Note", feedback).Place(0.5f, 1f, 0, -330, 800, 88)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
             _note.resizeTextForBestFit = true;
-            _note.resizeTextMinSize = 12;
+            _note.resizeTextMinSize = UiKit.TextFloor;
             _note.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _note.verticalOverflow = VerticalWrapMode.Truncate;
             Button(feedback, "Cancel", -200, false, L10n.T("review.cancel"), () => Answer(""));
@@ -99,7 +99,7 @@ namespace VuonTra.Game.UI
             }
             UiKit.Rect("Text", button.FaceRect).Stretch(0, 0, 1, 1, 12, 0, 12, 0)
                 .AddText(label, UiKit.TextTitle, main ? Palette.OnCarrot : Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold)
-                .FitOneLine(316, 20);
+                .FitOneLine(316, UiKit.TextFloor);
         }
 
         public void Open(string playerCode)

@@ -8,7 +8,7 @@ namespace VuonTra.Game.UI
 {
     public sealed class FairView
     {
-        public const float CardWidth = 1010f, CardHeight = 1450f;
+        public const float CardWidth = 1010f, CardHeight = 1530f;
         public const float ChipX = 671f, ChipY = -154f, ChipWidth = 118f, ChipHeight = 52f;
         public const float TileWidth = 290f, TileHeight = 300f, TileStep = 310f;
         public const float ConfirmSeconds = 2f;
@@ -83,11 +83,11 @@ namespace VuonTra.Game.UI
             CoinIcon(_chip, "Icon", 38f, 0f, 0.5f, 28f, 0f);
             _chipText = UiKit.Rect("Text", _chip).Stretch(0, 0, 1, 1, 52, 0, 8, 0).AddText("0", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _chipText.resizeTextForBestFit = true;
-            _chipText.resizeTextMinSize = 14;
+            _chipText.resizeTextMinSize = UiKit.TextFloor;
             _chipText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
-            var twice = UiKit.Rect("Double", _chip).Place(1f, 1f, -4, 2, 44, 30);
+            var twice = UiKit.Rect("Double", _chip).Place(1f, 1f, -4, 2, 56, 40);
             twice.AddImage(catalog.Panel, Palette.Carrot, true);
-            UiKit.Rect("Text", twice).Stretch(0, 0, 1, 1).AddText("×" + Fairs.WeekendTimes, 18, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", twice).Stretch(0, 0, 1, 1).AddText("×" + Fairs.WeekendTimes, UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _chipDouble = twice.gameObject;
             _chip.gameObject.SetActive(false);
 
@@ -125,10 +125,10 @@ namespace VuonTra.Game.UI
 
             for (int i = 0; i < _tiles.Length; i++) _tiles[i] = BuildTile(i);
 
-            _sources = Fit(UiKit.Rect("Sources", _card).Place(0.5f, 0f, 0, 200, 900, 76)
+            _sources = Fit(UiKit.Rect("Sources", _card).Place(0.5f, 0f, 0, 236, 940, 136)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
             _sources.horizontalOverflow = HorizontalWrapMode.Wrap;
-            _end = Fit(UiKit.Rect("End", _card).Place(0.5f, 0f, 0, 118, 900, 70)
+            _end = Fit(UiKit.Rect("End", _card).Place(0.5f, 0f, 0, 118, 940, 92)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
             _end.horizontalOverflow = HorizontalWrapMode.Wrap;
 
@@ -148,8 +148,7 @@ namespace VuonTra.Game.UI
         {
             text.resizeTextForBestFit = true;
             text.verticalOverflow = VerticalWrapMode.Truncate;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(size);
+            text.FitBetween(least, size);
             return text;
         }
 
@@ -161,7 +160,7 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Rim", rt).Stretch(0, 0, 1, 1).AddImage(_catalog.Round, Palette.Mix(Palette.Ink, Palette.Paper, 0.25f));
             var coin = new Coin { Disc = UiKit.Rect("Disc", rt).Stretch(0, 0, 1, 1, 3, 3, 3, 3).AddImage(_catalog.Round, Palette.Lantern) };
             UiKit.Rect("Shine", rt).Stretch(0.18f, 0.5f, 0.62f, 0.86f).AddImage(_catalog.Round, Palette.Alpha(Color.white, 0.35f));
-            coin.Letter = UiKit.Rect("Letter", rt).Stretch(0, 0, 1, 1).AddText("", Mathf.RoundToInt(size * 0.55f), Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            coin.Letter = UiKit.Rect("Letter", rt).Stretch(0, 0, 1, 1, -6, -6, -6, -6).AddText("", Mathf.RoundToInt(size * 0.55f), Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _coins.Add(coin);
             return rt;
         }
@@ -195,7 +194,7 @@ namespace VuonTra.Game.UI
             tile.Name = Fit(UiKit.Rect("Name", tile.Root).Place(0.5f, 1f, 0, -178, TileWidth - 20f, 40)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextSmall, 12);
             tile.Left = Fit(UiKit.Rect("Left", tile.Root).Place(0.5f, 1f, 0, -214, TileWidth - 20f, 32)
-                .AddText("", 18, Palette.InkSoft, TextAnchor.MiddleCenter), 18, 11);
+                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), 18, 11);
             var price = UiKit.Rect("Price", tile.Root).Place(0.5f, 0f, 0, 36, TileWidth - 40f, 50);
             tile.PriceChip = price.AddImage(_catalog.Panel, Palette.Lantern, true);
             CoinIcon(price, "Coin", 34f, 0f, 0.5f, 26f, 0f);

@@ -95,7 +95,7 @@ namespace VuonTra.Game.UI
             _total = UiKit.Rect("Total", _card).Stretch(0, 0, 1, 0, 40, 160, 40, -60)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _total.resizeTextForBestFit = true;
-            _total.resizeTextMinSize = 20;
+            _total.resizeTextMinSize = UiKit.TextFloor;
             _total.resizeTextMaxSize = UiKit.TextTitle;
 
             var cancel = UiKit.Rect("Cancel", _card).Place(0f, 0f, 190, 86, 260, UiKit.MinTouch);
@@ -174,7 +174,7 @@ namespace VuonTra.Game.UI
             Text name = UiKit.Rect("Name", root).Stretch(0, 0, 0.5f, 1, 100, 0, 0, 0)
                 .AddText(L10n.Station(defs[step.Station].Id), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             name.resizeTextForBestFit = true;
-            name.resizeTextMinSize = 16;
+            name.resizeTextMinSize = UiKit.TextFloor;
             name.resizeTextMaxSize = UiKit.TextBody;
             UiKit.Rect("Levels", root).Stretch(0.5f, 0, 0.75f, 1, 0, 0, 0, 0)
                 .AddText(L10n.T("upgradeall.levels", step.Levels), UiKit.TextBody, Palette.MossInk, TextAnchor.MiddleRight, FontStyle.Bold);

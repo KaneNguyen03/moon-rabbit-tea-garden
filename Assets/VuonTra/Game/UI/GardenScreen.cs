@@ -120,7 +120,7 @@ namespace VuonTra.Game.UI
         int _shownClaimable = -1;
         RectTransform _barBadgeRect, _rabbitBadgeRect, _stationBadgeRect;
         Text _rabbitBadgeText, _stationBadgeText;
-        const float TabBarHeight = 170f, TabBarGap = 16f, TabLabelSize = 26f, TabLiftY = 112f, TabLiftSize = 136f;
+        const float TabBarHeight = 170f, TabBarGap = 16f, TabLabelSize = UiKit.TextSmall, TabLiftY = 112f, TabLiftSize = 136f;
         readonly List<Image> _tierChips = new List<Image>();
         readonly List<Text> _tierLabels = new List<Text>();
         readonly List<Image> _tierTradeBadges = new List<Image>();
@@ -202,6 +202,7 @@ namespace VuonTra.Game.UI
         static readonly Vector2[] SeatPropLift = { default, default, new Vector2(0, 26), new Vector2(-38, 56), new Vector2(-4, 46), new Vector2(2, 60) };
         /// <summary>The rabbit on the swing is drawn a little smaller so it fits between the posts.</summary>
         static readonly float[] SeatScale = { 1f, 1f, 1f, 1f, 1f, 0.82f };
+        const float SeatSquash = 0.86f;
         readonly List<GameObject> _seatNaps = new List<GameObject>();
         /// <summary>A seated rabbit's hat and its name plate (#3).</summary>
         readonly List<Image> _seatHats = new List<Image>();
@@ -298,7 +299,7 @@ namespace VuonTra.Game.UI
         /// <summary>How far either side of the teapot the opening view shows, at the usual zoom, less <see cref="ReadMargin"/>.</summary>
         const float OpeningReach = (ScreenW / 2f - ReadMargin) / ZoomDefault;
         /// <summary>A station's level plate is drawn at this size, whatever the station's own.</summary>
-        const float PlateScale = 0.78f;
+        const float CardWorkerWidth = 460f, CardWorkerNameWidth = CardWorkerWidth - 104f - 12f, TierChipWidth = 240f, TierChipHeight = 52f, TierTextWidth = TierChipWidth - 58f, PlateInset = 2f, PlateScale = WorldScale, NamePlateWidth = 200f, NamePlateHeight = 50f, ActivityPlateWidth = 300f, ActivityPlateHeight = 50f, JarPlateWidth = 220f, JarPlateHeight = 88f;
         int _sheetRun, _glideRun;
         float _sheetDragSpeed;
 
@@ -476,7 +477,7 @@ namespace VuonTra.Game.UI
         /// <summary>The strip at the top of the sheet: the page name, the buy modes, the close button.</summary>
         const float HeaderHeight = 148f;
         /// <summary>The station card stands right on the tab bar: the bar's gap and height, plus a thin seam.</summary>
-        const float HudCover = 160f, TabCover = TabBarGap + TabBarHeight + 10f, CardHeight = 440f;
+        const float HudCover = 160f, TabCover = TabBarGap + TabBarHeight + 10f, CardHeight = 480f;
 
         public enum ZoomLevel { Far, Default, Near }
 
@@ -1486,10 +1487,12 @@ namespace VuonTra.Game.UI
                 standing.Add(new KeyValuePair<float, Transform>(spot.y - 112f * StationSize(i), actor.Root));
 
                 // Every name plate is the same size on screen and floats the same distance above its rabbit.
-                var chip = UiKit.Rect("Tier", actor.Root).Place(0.5f, 0.5f, -72, 122 + 40f / StationSize(i), 200, 44);
-                chip.localScale = Vector3.one * (0.78f / StationSize(i));
+                var chip = UiKit.Rect("Tier", actor.Root).Place(0.5f, 0.5f, -72, 122 + 40f / StationSize(i), TierChipWidth, TierChipHeight);
+                chip.localScale = Vector3.one * (WorldScale / StationSize(i));
                 _tierChips.Add(chip.AddImage(catalog.Panel, Palette.Paper, true));
-                _tierLabels.Add(UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 34, 0, 6, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold));
+                Text tierText = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 50, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                tierText.horizontalOverflow = HorizontalWrapMode.Overflow;
+                _tierLabels.Add(tierText);
                 // The rabbit's trade, at the head of its name: gold when this is a station of that trade, grey when not.
                 var badge = UiKit.Rect("Trade", chip).Place(0f, 0.5f, 4, 0, 50, 50);
                 _tierTradeBadges.Add(badge.AddImage(catalog.Round, Palette.Lantern));
@@ -1536,6 +1539,7 @@ namespace VuonTra.Game.UI
                 rt.pivot = new Vector2(0.5f, 0f);
                 Image hit = rt.AddImage(null, new Color(0, 0, 0, 0));
                 hit.raycastTarget = true;
+                UiKit.Touchable(rt, 124, 132, WorldTouch / SeatScale[k]);
                 var seatButton = rt.gameObject.AddComponent<Button>();
                 seatButton.transition = Selectable.Transition.None;
                 seatButton.onClick.AddListener(() => OnSeat(seat));
@@ -1543,6 +1547,7 @@ namespace VuonTra.Game.UI
                 Image art = UiKit.Rect("Art", rt).Stretch(0, 0, 1, 1).AddImage(catalog.Rabbit, Color.white);
                 art.preserveAspect = true;
                 UiKit.Strokable(art.rectTransform, _scroll, () => StrokeSeat(seat), () => OnSeat(seat)); // #19: stroked where it sits
+                UiKit.Touchable(art.rectTransform, 124, 132, WorldTouch / SeatScale[k] / SeatSquash);
                 rt.localScale = Vector3.one * SeatScale[k];
                 // The hat hangs from the picture, so it lies down with it in the hammock; the name sits under the seat.
                 var hatOn = UiKit.Rect("HatOn", art.rectTransform);
@@ -1550,16 +1555,13 @@ namespace VuonTra.Game.UI
                 hatImage.preserveAspect = true;
                 hatOn.gameObject.SetActive(false);
                 _seatHats.Add(hatImage);
-                var namePlate = UiKit.Rect("Name", rt).Place(0.5f, 0f, 0, -16, 150, 34);
+                var namePlate = ReadsAtDefaultZoom(UiKit.Rect("Name", rt).Place(0.5f, 0f, 0, -20, NamePlateWidth, NamePlateHeight), SeatScale[k]);
                 namePlate.AddImage(catalog.Panel, Palette.Paper, true);
                 Text nameText = UiKit.Rect("Text", namePlate).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-                nameText.resizeTextForBestFit = true;
-                nameText.resizeTextMinSize = 12;
-                nameText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
-                nameText.verticalOverflow = VerticalWrapMode.Truncate;
+                nameText.horizontalOverflow = HorizontalWrapMode.Overflow;
                 _seatNames.Add(nameText);
                 // Resting looks different from working: a slow sway, and now and then a doze.
-                var nap = UiKit.Rect("Nap", rt).Place(1f, 1f, 6, -6, 60, 34);
+                var nap = ReadsAtDefaultZoom(UiKit.Rect("Nap", rt).Place(1f, 1f, 6, -6, 70, 48), SeatScale[k]);
                 nap.AddImage(catalog.Panel, Palette.Paper, true);
                 UiKit.Rect("Text", nap).Stretch(0, 0, 1, 1).AddText("z z", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 nap.gameObject.SetActive(false);
@@ -1586,7 +1588,7 @@ namespace VuonTra.Game.UI
                 shopButton.transition = Selectable.Transition.None;
                 shopButton.targetGraphic = shopImage;
                 shopButton.onClick.AddListener(() => { Sfx.Click(); OpenShop(); });
-                var shopBadge = UiKit.Rect("Badge", _shopProp).Place(1f, 1f, -30, -20, 52, 52);
+                var shopBadge = ReadsAtDefaultZoom(UiKit.Rect("Badge", _shopProp).Place(1f, 1f, -30, -20, 52, 52));
                 shopBadge.AddImage(catalog.Round, Palette.CarrotLip);
                 UiKit.Rect("Text", shopBadge).Stretch(0, 0, 1, 1).AddText("!", UiKit.TextBody, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _shopBadge = shopBadge.gameObject;
@@ -1605,12 +1607,12 @@ namespace VuonTra.Game.UI
                 mortarButton.transition = Selectable.Transition.None;
                 mortarButton.targetGraphic = mortarImage;
                 mortarButton.onClick.AddListener(OpenPounding);
-                var plate = UiKit.Rect("Plate", _mortarProp).Place(0.5f, 1f, -80, 26, 250, 44); // a little to the left: the "▲ N" pill at the top edge stays clear of it (#71)
+                var plate = ReadsAtDefaultZoom(UiKit.Rect("Plate", _mortarProp).Place(0.5f, 1f, -125, 30, ActivityPlateWidth, ActivityPlateHeight)); // a little to the left: the "▲ N" pill at the top edge stays clear of it (#71)
                 plate.AddImage(catalog.Panel, ActivityPlate, true);
-                _mortarPlate = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", 20, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _mortarPlate = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _mortarPlate.resizeTextForBestFit = true;
-                _mortarPlate.resizeTextMinSize = 14;
-                _mortarPlate.resizeTextMaxSize = 20;
+                _mortarPlate.resizeTextMinSize = UiKit.TextFloor;
+                _mortarPlate.resizeTextMaxSize = UiKit.TextSmall;
                 _mortarLabel = AddGameLabel(catalog, plate, new Vector2(0.5f, 1f), new Vector2(-55f, -30f));
                 _mortarProp.gameObject.SetActive(false);
                 standing.Add(new KeyValuePair<float, Transform>(mortarAt.y, _mortarProp));
@@ -1634,16 +1636,17 @@ namespace VuonTra.Game.UI
                 Image basketImage = _basketProp.AddImage(basketSprite != null ? basketSprite : catalog.Round, basketSprite != null ? Color.white : Palette.Mix(Palette.Carrot, Palette.Ink, 0.35f));
                 basketImage.preserveAspect = true;
                 basketImage.raycastTarget = true;
+                UiKit.Touchable(_basketProp, 110, 95, WorldTouch);
                 var basketButton = _basketProp.gameObject.AddComponent<Button>();
                 basketButton.transition = Selectable.Transition.None;
                 basketButton.targetGraphic = basketImage;
                 basketButton.onClick.AddListener(OpenLeaves);
-                var basketPlate = UiKit.Rect("Plate", _basketProp).Place(0f, 0.5f, -120, 0, 240, 40); // wide enough for "Hứng lá · còn 3 lượt" on one line
+                var basketPlate = ReadsAtDefaultZoom(UiKit.Rect("Plate", _basketProp).Place(0f, 0.5f, -ActivityPlateWidth * WorldScale / 2f, 0, ActivityPlateWidth, ActivityPlateHeight)); // wide enough for "Hứng lá · còn 3 lượt" on one line
                 basketPlate.AddImage(catalog.Panel, ActivityPlate, true);
-                _basketPlate = UiKit.Rect("Text", basketPlate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", 20, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _basketPlate = UiKit.Rect("Text", basketPlate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _basketPlate.resizeTextForBestFit = true;
-                _basketPlate.resizeTextMinSize = 14;
-                _basketPlate.resizeTextMaxSize = 20;
+                _basketPlate.resizeTextMinSize = UiKit.TextFloor;
+                _basketPlate.resizeTextMaxSize = UiKit.TextSmall;
                 _basketLabel = AddGameLabel(catalog, basketPlate, new Vector2(0f, 0.5f), new Vector2(-34f, 0f));
                 _basketProp.gameObject.SetActive(false);
                 standing.Add(new KeyValuePair<float, Transform>(basketAt.y, _basketProp));
@@ -1663,6 +1666,7 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Glow", jarGlass).Place(0.5f, 0.5f, 0, 0, 170, 170).AddImage(catalog.Glow, Palette.Alpha(Palette.Lantern, 0.55f));
                 Image jarImage = jarGlass.AddImage(catalog.Panel, Palette.Alpha(Palette.Mix(Palette.Paper, Palette.Night, 0.2f), 0.5f), true);
                 jarImage.raycastTarget = true;
+                UiKit.Touchable(_jarProp, 150, 150, WorldTouch);
                 for (int k = 0; k < 3; k++)
                     UiKit.Rect("Dot", jarGlass).Place(0.5f, 0.5f, -22f + 22f * k, -24f + 18f * (k % 2), 10, 10).AddImage(catalog.Round, Palette.Mix(Palette.Lantern, Color.white, 0.5f));
                 UiKit.Rect("Cork", _jarProp).Place(0.5f, 0.5f, 0, 48, 56, 24).AddImage(catalog.Panel, Palette.Mix(Palette.Carrot, Palette.Ink, 0.45f), true);
@@ -1670,12 +1674,13 @@ namespace VuonTra.Game.UI
                 jarButton.transition = Selectable.Transition.None;
                 jarButton.targetGraphic = jarImage;
                 jarButton.onClick.AddListener(OpenFireflies);
-                var jarPlate = UiKit.Rect("Plate", _jarProp).Place(0.5f, 0f, 0, -26, 270, 44);
+                var jarPlate = ReadsAtDefaultZoom(UiKit.Rect("Plate", _jarProp).Place(0.5f, 0f, 0, -40, JarPlateWidth, JarPlateHeight));
                 jarPlate.AddImage(catalog.Panel, ActivityPlate, true);
-                _jarPlate = UiKit.Rect("Text", jarPlate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", 20, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _jarPlate = UiKit.Rect("Text", jarPlate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _jarPlate.resizeTextForBestFit = true;
-                _jarPlate.resizeTextMinSize = 14;
-                _jarPlate.resizeTextMaxSize = 20;
+                _jarPlate.resizeTextMinSize = UiKit.TextFloor;
+                _jarPlate.resizeTextMaxSize = UiKit.TextSmall;
+                _jarPlate.lineSpacing = 0.85f;
                 _jarLabel = AddGameLabel(catalog, jarPlate, new Vector2(0.5f, 0f), new Vector2(0f, -26f));
                 _jarProp.gameObject.SetActive(false);
                 standing.Add(new KeyValuePair<float, Transform>(jarAt.y, _jarProp));
@@ -1709,7 +1714,7 @@ namespace VuonTra.Game.UI
             // Behind the title the garden shows its moon pond; starting the game glides down from there.
             _street.anchoredPosition = ClampView(new Vector2(ScreenW / 2f, ScreenH * 0.5f) - PondSpot * _zoom, _zoom);
 
-            var hint = UiKit.Rect("Hint", _canvas).Place(0.5f, 1f, 0, -196, 940, 60);
+            var hint = UiKit.Rect("Hint", _canvas).Place(0.5f, 1f, 0, -222, 940, 112);
             hint.AddShadow(14f, 8f, 0.28f);
             UiKit.Rect("Body", hint).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.Paper, true);
             UiKit.Rect("Text", hint).Stretch(0, 0, 1, 1).AddText(L10n.T("hint"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -1730,7 +1735,7 @@ namespace VuonTra.Game.UI
         /// </summary>
         float PlateNudge(Vector2 spot, float size)
         {
-            float teapot = StationSpot(0).x, reach = OpeningReach - StationActorView.PlateW * PlateScale / 2f;
+            float teapot = StationSpot(0).x, reach = OpeningReach - StationActorView.PlateW * PlateScale / 2f - PlateInset;
             if (Mathf.Abs(spot.x - teapot) > OpeningReach) return 0f;
             float middle = spot.x + StationActorView.PlateX * size - teapot;
             return Mathf.Clamp(middle, -reach, reach) - middle;
@@ -1742,6 +1747,22 @@ namespace VuonTra.Game.UI
             float size = StationSize(i);
             Vector2 spot = StationSpot(i);
             return Rect.MinMaxRect(spot.x - 160f * size, spot.y - 215f * size, spot.x + 178f * size, spot.y + 196f * size);
+        }
+
+        Rect PlateBox(int i)
+        {
+            float size = StationSize(i);
+            Vector2 spot = StationSpot(i);
+            float x = spot.x + StationActorView.PlateX * size + PlateNudge(spot, size), y = spot.y + (StationActorView.PlateY - 26f) * size;
+            float halfW = StationActorView.PlateW * PlateScale / 2f, halfH = StationActorView.PlateH * PlateScale / 2f;
+            return Rect.MinMaxRect(x - halfW, y - halfH, x + halfW, y + halfH);
+        }
+
+        bool OnAPlate(Vector2 foot, int stations)
+        {
+            var tuft = new Rect(foot.x - TuftW / 2f, foot.y, TuftW, TuftH);
+            for (int i = 0; i < stations; i++) if (PlateBox(i).Overlaps(tuft)) return true;
+            return false;
         }
 
         /// <summary>The hint is for the very first moments only: it fades at the first tap or drag and never returns.</summary>
@@ -1767,7 +1788,7 @@ namespace VuonTra.Game.UI
             // A sideways swipe on the card walks to the neighbouring station, and the garden follows.
             face.gameObject.AddComponent<CardSwipe>().Stepped = StepStation;
 
-            _cardName = UiKit.Rect("Name", _card).Stretch(0, 1, 1, 1, 32, -70, 200, 14)
+            _cardName = UiKit.Rect("Name", _card).Stretch(0, 1, 1, 1, 32, -78, 200, 8)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _cardName.horizontalOverflow = HorizontalWrapMode.Overflow;
             var chip = UiKit.Rect("Level", _card).Place(1f, 1f, -104, -42, 160, 46);
@@ -1775,7 +1796,7 @@ namespace VuonTra.Game.UI
             _cardLevel = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             // "Cấp 500 ✦✦✦" is wider than the pill at full size: the words shrink to stay on one line (#73).
             _cardLevel.resizeTextForBestFit = true;
-            _cardLevel.resizeTextMinSize = 14;
+            _cardLevel.resizeTextMinSize = UiKit.TextFloor;
             _cardLevel.resizeTextMaxSize = _cardLevel.fontSize;
             _cardLevel.verticalOverflow = VerticalWrapMode.Truncate;
             _cardInfo = UiKit.Rect("Info", _card).Stretch(0, 1, 1, 1, 32, -138, 32, 74)
@@ -1786,7 +1807,7 @@ namespace VuonTra.Game.UI
             CardScene = new StationSceneView(_card, catalog, 32f, 140f, StationSceneView.WidthBeside(1040f - 64f));
 
             // Who works here: the rabbit's face, its name, and its kind and trade.
-            _cardWorker = UiKit.Rect("Worker", _card).Place(0f, 0f, 262, 74, 460, 96);
+            _cardWorker = UiKit.Rect("Worker", _card).Place(0f, 0f, 262, 74, CardWorkerWidth, UiKit.MinTouch);
             Image workerBack = _cardWorker.AddImage(catalog.Panel, Palette.Track, true);
             workerBack.raycastTarget = true; // the second place to put a rabbit to work
             var workerButton = _cardWorker.gameObject.AddComponent<Button>();
@@ -1803,8 +1824,8 @@ namespace VuonTra.Game.UI
             _cardWorkerSub = UiKit.Rect("Sub", _cardWorker).Stretch(0, 0, 1, 0.5f, 104, 10, 12, 4)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.UpperLeft);
             _cardWorkerSub.resizeTextForBestFit = true;
-            _cardWorkerSub.resizeTextMinSize = 13;
-            _cardWorkerSub.resizeTextMaxSize = 20;
+            _cardWorkerSub.resizeTextMinSize = UiKit.TextFloor;
+            _cardWorkerSub.resizeTextMaxSize = UiKit.TextSmall;
 
             var buy = UiKit.Rect("Buy", _card).Place(1f, 0f, -272, 74, 480, 96);
             _cardBuy = UiKit.Chunky(buy, catalog.Panel, () => OnQuick(Selected));
@@ -1816,7 +1837,7 @@ namespace VuonTra.Game.UI
                 if (Selected >= 0 && Selected < s.Plots && s.Levels[Selected] > 0) OnBuy(Selected);
             };
             _cardBuyTop = UiKit.Rect("Top", _cardBuy.FaceRect).Stretch(0, 0, 0.5f, 1, 24, 0, 0, 0)
-                .AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleLeft, FontStyle.Bold);
+                .AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             _cardBuyCost = UiKit.Rect("Cost", _cardBuy.FaceRect).Stretch(0.4f, 0, 1, 1, 0, 0, 64, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleRight, FontStyle.Bold);
             var carrot = UiKit.Rect("Carrot", _cardBuy.FaceRect).Place(1f, 0.5f, -36, 0, 42, 42);
@@ -1833,11 +1854,11 @@ namespace VuonTra.Game.UI
 
         void BuildCardDish(GameCatalog catalog)
         {
-            _cardDish = UiKit.Rect("Dish", _card).Stretch(0, 0, 1, 0, 32, 136, 32, -224);
+            _cardDish = UiKit.Rect("Dish", _card).Stretch(0, 0, 1, 0, 32, 141, 32, -(141f + UiKit.MinTouch));
             _cardDishLine = UiKit.Rect("Line", _cardDish).Stretch(0, 0, 1, 1, 0, 0, 500, 0)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _cardDishLine.resizeTextForBestFit = true;
-            _cardDishLine.resizeTextMinSize = 16;
+            _cardDishLine.resizeTextMinSize = UiKit.TextFloor;
             _cardDishLine.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             var raise = UiKit.Rect("Raise", _cardDish).Place(1f, 0.5f, -240, 0, 480, UiKit.MinTouch);
             _cardDishButton = UiKit.Chunky(raise, catalog.Panel, () => OnRaiseDish(Selected));
@@ -1845,7 +1866,7 @@ namespace VuonTra.Game.UI
             _cardDishRaise = UiKit.Rect("Text", _cardDishButton.FaceRect).Stretch(0, 0, 1, 1, 24, 0, 72, 0)
                 .AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleLeft, FontStyle.Bold);
             _cardDishRaise.resizeTextForBestFit = true;
-            _cardDishRaise.resizeTextMinSize = 16;
+            _cardDishRaise.resizeTextMinSize = UiKit.TextFloor;
             _cardDishRaise.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _cardDishLeaf = UiKit.Rect("Leaf", _cardDishButton.FaceRect).Place(1f, 0.5f, -38, 0, 40, 40).AddImage(LeafIcon(catalog), LeafGold);
             _cardDishLeaf.preserveAspect = true;
@@ -1976,9 +1997,12 @@ namespace VuonTra.Game.UI
                     _cardWorkerArt.sprite = Runner.Catalog.RabbitArt(worker);
                     _cardWorkerArt.color = RabbitGridView.Fur(worker);
                     _cardWorkerFrame.color = Palette.Tiers[worker.Tier];
+                    _cardWorkerName.fontSize = UiKit.Scaled(UiKit.TextBody);
                     _cardWorkerName.text = worker.Name;
+                    _cardWorkerName.FitOneLine(CardWorkerNameWidth, UiKit.TextFloor);
+                    UiKit.Shorten(_cardWorkerName, worker.Name, CardWorkerNameWidth);
                     if (_cardWorkerShown.Changes(_cardWorkerSub, worker.Id, inTrade ? 1L : 0L, Rabbits.KindOf(worker), (long)Rabbits.TradeOf(worker)))
-                        _cardWorkerSub.text = L10n.T("card.worker", L10n.Kind(worker), L10n.Trade(Rabbits.TradeOf(worker)))
+                        _cardWorkerSub.text = L10n.Trade(Rabbits.TradeOf(worker))
                             + (inTrade ? L10n.T("rabbits.intrade", UiKit.Times(Rabbits.TradeBonus)) : "");
                 }
             }
@@ -2120,13 +2144,13 @@ namespace VuonTra.Game.UI
             _photoNote = UiKit.Rect("Note", card).Stretch(0, 0, 1, 0, 40, 236, 40, -286)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
             _photoNote.resizeTextForBestFit = true;
-            _photoNote.resizeTextMinSize = 12;
+            _photoNote.resizeTextMinSize = UiKit.TextFloor;
             _photoNote.resizeTextMaxSize = UiKit.TextSmall;
             // #56: the thanks of the rabbit that asked for this picture, and what it paid.
             _photoAskLine = UiKit.Rect("Ask", card).Stretch(0, 0, 1, 0, 40, 344, 40, -396)
                 .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold);
             _photoAskLine.resizeTextForBestFit = true;
-            _photoAskLine.resizeTextMinSize = 16;
+            _photoAskLine.resizeTextMinSize = UiKit.TextFloor;
             _photoAskLine.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _photoAskLine.gameObject.SetActive(false);
             var save = UiKit.Rect("Save", card).Place(0f, 0f, 190, 150, 280, UiKit.MinTouch);
@@ -2617,8 +2641,9 @@ namespace VuonTra.Game.UI
                 button.transition = Selectable.Transition.None;
                 button.targetGraphic = hit;
                 button.onClick.AddListener(() => OpenDecorSpot(spot));
+                UiKit.Touchable(root, 140, 140, WorldTouch);
                 // The "+": a faint paper oval on the grass with a soft cross, the size of a small prop's foot.
-                var plate = UiKit.Rect("Plate", root).Place(0.5f, 0f, 0, 14, 96, 44);
+                var plate = ReadsAtDefaultZoom(UiKit.Rect("Plate", root).Place(0.5f, 0f, 0, 14, 96, 50));
                 plate.AddImage(catalog.Glow, Palette.Alpha(Palette.Paper, 0.55f));
                 UiKit.Rect("Oval", plate).Stretch(0, 0, 1, 1, 14, 6, 14, 6).AddImage(catalog.Round, Palette.Alpha(Palette.Paper, 0.5f));
                 UiKit.Rect("Text", plate).Place(0.5f, 0.5f, 0, 1, 60, 44).AddText("+", 32, Palette.Alpha(Palette.Ink, 0.55f), TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -2852,7 +2877,18 @@ namespace VuonTra.Game.UI
         {
             Vector2 spot = StationSpot(i);
             float s = StationSize(i);
-            return Rect.MinMaxRect(spot.x - 210f * s, spot.y - 243f * s, spot.x + 250f * s, spot.y + 205f * s);
+            Rect reach = Rect.MinMaxRect(spot.x - 210f * s, spot.y - 243f * s, spot.x + 250f * s, spot.y + 205f * s);
+            Rect plate = PlateBox(i), tier = TierBox(i);
+            return Rect.MinMaxRect(Mathf.Min(reach.xMin, plate.xMin, tier.xMin), Mathf.Min(reach.yMin, plate.yMin, tier.yMin),
+                Mathf.Max(reach.xMax, plate.xMax, tier.xMax), Mathf.Max(reach.yMax, plate.yMax, tier.yMax));
+        }
+
+        Rect TierBox(int i)
+        {
+            Vector2 spot = StationSpot(i);
+            float s = StationSize(i), x = spot.x - 72f * s, y = spot.y + 122f * s + 40f;
+            float halfW = TierChipWidth * WorldScale / 2f, halfH = TierChipHeight * WorldScale / 2f;
+            return Rect.MinMaxRect(x - halfW, y - halfH, x + halfW, y + halfH);
         }
 
         /// <summary>How far apart two rectangles stand: negative when they overlap.</summary>
@@ -3380,6 +3416,12 @@ namespace VuonTra.Game.UI
             foreach (KeyValuePair<float, Transform> item in canopyStanding) item.Value.SetAsLastSibling();
         }
 
+        public const float HudRowY = -76f, HudRound = 96f, HudGap = 12f, HudLevelX = 79f;
+        public const float HudPurseLeft = HudLevelX + UiKit.MinTouch / 2f + 8f, HudPurseWidth = 246f, HudPurseHeight = 122f;
+        public const float HudEnergyLeft = HudPurseLeft + HudPurseWidth + HudGap;
+        public const float HudCornerRight = 16f, HudCornerWidth = UiKit.MinTouch * 3f, HudCornerX = -(HudCornerRight + HudCornerWidth / 2f);
+        public const float HudChipY = -172f, HudChipHeight = 56f, HudUnderRowY = HudRowY - UiKit.MinTouch - UiKit.TouchGap - 2f;
+
         void BuildHud(GameCatalog catalog)
         {
             _hud = UiKit.Rect("Hud", _canvas).Stretch(0, 1, 1, 1);
@@ -3388,7 +3430,8 @@ namespace VuonTra.Game.UI
 
             // One row: carrots, tea power, zoom, settings. Everything below it is garden.
             // The garden's level: a number in a ring that fills towards the next one.
-            var badge = UiKit.Rect("Level", _hud).Place(0f, 1f, 70, -76, 96, 96);
+            var badge = UiKit.Rect("Level", _hud).Place(0f, 1f, HudLevelX, HudRowY, HudRound, HudRound);
+            UiKit.Touchable(badge, HudRound, HudRound);
             badge.AddShadow(14f, 10f, 0.3f);
             Image badgeBack = badge.AddImage(catalog.Round, Palette.CardLip);
             badgeBack.raycastTarget = true;
@@ -3416,7 +3459,7 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Rim", badge).Stretch(0, 0, 1, 1, 1, 1, 1, 1).AddImage(catalog.Round, Palette.Mix(Palette.Night, Palette.Ink, 0.5f));
                 UiKit.Rect("Art", badge).Stretch(0, 0, 1, 1, -4, -4, -4, -4).AddImage(catalog.LevelBadge, Color.white).preserveAspect = true;
                 // The number sits in the lower half, which the picture leaves clear for it.
-                _levelText = UiKit.Rect("Text", badge).Place(0.5f, 0.5f, 0, -15, 70, 44).AddText("1", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _levelText = UiKit.Rect("Text", badge).Place(0.5f, 0.5f, 0, -15, 70, 48).AddText("1", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
             }
             else
             {
@@ -3425,17 +3468,17 @@ namespace VuonTra.Game.UI
             }
             _levelBadge = badge;
             // The season's chip under the level, only once a new moon has been begun (#1).
-            _seasonChip = UiKit.Rect("Season", _hud).Place(0f, 1f, 70, -140, 120, 40);
+            _seasonChip = UiKit.Rect("Season", _hud).Place(0f, 1f, HudLevelX, HudChipY, 132, HudChipHeight);
             _seasonChip.AddShadow(10f, 6f, 0.25f);
             _seasonChip.AddImage(catalog.Panel, Palette.Lantern, true);
             _seasonText = UiKit.Rect("Text", _seasonChip).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _seasonText.resizeTextForBestFit = true;
-            _seasonText.resizeTextMinSize = 14;
+            _seasonText.resizeTextMinSize = UiKit.TextFloor;
             _seasonText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _seasonChip.gameObject.SetActive(false);
 
             // Golden carrots, under the purse, only once there is at least one: nothing strange for a new player.
-            _goldenChip = UiKit.Rect("Golden", _hud).Place(0f, 1f, 240, -154, 170, 52); // clear of the season chip (#1) on its left
+            _goldenChip = UiKit.Rect("Golden", _hud).Place(0f, 1f, 240, HudChipY, 170, HudChipHeight); // clear of the season chip (#1) on its left
             _goldenChip.AddShadow(10f, 6f, 0.25f);
             _goldenChip.AddImage(catalog.Panel, Palette.Paper, true);
             if (catalog.GoldenCarrot != null) UiKit.Rect("Icon", _goldenChip).Place(0f, 0.5f, 28, 0, 38, 38).AddImage(catalog.GoldenCarrot, Color.white).preserveAspect = true;
@@ -3444,7 +3487,8 @@ namespace VuonTra.Game.UI
             BuildJarChip(catalog); // the moon jars on the shelf, beside the golden carrots (#64)
             BuildLeafChip(catalog);
             BuildMoonPassPill(catalog);
-            _purse = UiKit.Rect("Purse", _hud).Place(0f, 1f, 274, -76, 296, 100);
+            _purse = UiKit.Rect("Purse", _hud).Place(0f, 1f, HudPurseLeft + HudPurseWidth / 2f, HudRowY, HudPurseWidth, HudPurseHeight);
+            UiKit.Touchable(_purse, HudPurseWidth, HudPurseHeight);
             _purse.AddShadow();
             Image purseFace = UiFrames.AddCard(_purse, FrameKind.Hud, catalog.Panel, 8f);
             // A touch on the purse explains the number: which station earns what, and the factors on top.
@@ -3463,16 +3507,18 @@ namespace VuonTra.Game.UI
             AddDrag(purseTrigger, EventTriggerType.PointerDown, _ => PursePointer(true));
             AddDrag(purseTrigger, EventTriggerType.PointerUp, _ => PursePointer(false));
             AddDrag(purseTrigger, EventTriggerType.PointerExit, _ => PursePointer(false));
-            _currency = UiKit.Rect("Currency", _purse).Place(0f, 0.5f, 44, 4, 60, 60);
+            _currency = UiKit.Rect("Currency", _purse).Place(0f, 0.5f, 30, 6, 44, 44);
             _currency.AddImage(catalog.Currency, Color.white).preserveAspect = true;
-            _coins = UiKit.Rect("Coins", _purse).Stretch(0, 0.42f, 1, 1, 78, 0, 10, 6)
-                .AddText("0", 38, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _perSecond = UiKit.Rect("PerSecond", _purse).Stretch(0, 0, 1, 0.46f, 78, 14, 10, 0)
+            _coins = UiKit.Rect("Coins", _purse).Stretch(0, 0.44f, 1, 1, 56, 0, 8, 2)
+                .AddText("0", UiKit.TextHud, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            _perSecond = UiKit.Rect("PerSecond", _purse).Stretch(0, 0, 1, 0.46f, 56, 8, 8, 0)
                 .AddText(L10n.T("persec", "0"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft, FontStyle.Bold);
+            _coins.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _perSecond.horizontalOverflow = HorizontalWrapMode.Overflow;
 
             // "Trà lực": the bar and the boost button are one control.
             // Ends before the corner plate (which starts 354 from the right edge), so "Tăng tốc" is never under it.
-            var energy = UiKit.Rect("Energy", _hud).Place(0f, 1f, 578, -76, 288, 100);
+            var energy = UiKit.Rect("Energy", _hud).Stretch(0f, 1f, 1f, 1f, HudEnergyLeft, HudRowY - UiKit.MinTouch / 2f, HudCornerRight + HudCornerWidth + HudGap, -(HudRowY + UiKit.MinTouch / 2f));
             energy.AddShadow();
             _energyButton = UiKit.Chunky(energy, catalog.Panel, OnBoost);
             // Short of power: the bar says how long until a burst can be paid for, instead of doing nothing.
@@ -3484,25 +3530,26 @@ namespace VuonTra.Game.UI
             };
             // The name and the action each get their own half of the top row, one line tall, and shrink to fit it:
             // "Trà lực 28" and "×2 · 30 giây" never run into each other (test).
-            _energyLabel = UiKit.Rect("Label", _energyButton.FaceRect).Stretch(0, 0.56f, 0.5f, 1, 22, 0, 4, 8)
+            _energyLabel = UiKit.Rect("Label", _energyButton.FaceRect).Stretch(0, 1, 1, 1, 14, -(4 + 44), 14, 4)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _energyLabel.resizeTextMinSize = 16;
+            _energyLabel.resizeTextMinSize = UiKit.TextFloor;
             _energyLabel.verticalOverflow = VerticalWrapMode.Truncate;
-            _energyAction = UiKit.Rect("Action", _energyButton.FaceRect).Stretch(0.5f, 0.56f, 1, 1, 4, 0, 22, 8)
-                .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleRight, FontStyle.Bold);
+            _energyAction = UiKit.Rect("Action", _energyButton.FaceRect).Stretch(0, 1, 1, 1, 14, -(4 + 44 + 46), 14, 4 + 44)
+                .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _energyAction.resizeTextForBestFit = true;
-            _energyAction.resizeTextMinSize = 14;
+            _energyAction.resizeTextMinSize = UiKit.TextFloor;
             _energyAction.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _energyAction.verticalOverflow = VerticalWrapMode.Truncate;
-            var track = UiKit.Rect("Track", _energyButton.FaceRect).Band(22, 22, 16, 18);
+            var track = UiKit.Rect("Track", _energyButton.FaceRect).Band(20, 20, 8, 12);
             track.AddImage(catalog.Panel, Palette.Track, true);
             _energyFill = UiKit.Rect("Fill", track).Stretch(0, 0, 0, 1);
             _energyFill.AddImage(catalog.Panel, Palette.Moss, true);
 
             // The three round buttons in the corner stand on one plate, so they read as one cluster and a fourth has a place to go.
-            UiKit.Rect("Corner", _hud).Place(1f, 1f, -184, -76, 340, 112).AddImage(catalog.Panel, Palette.Card, true);
+            UiKit.Rect("Corner", _hud).Place(1f, 1f, HudCornerX, HudRowY, HudCornerWidth, 112).AddImage(catalog.Panel, Palette.Card, true);
             // A visible way to zoom, for players who would never guess at pinching or double-tapping.
-            var camera = UiKit.Rect("Camera", _hud).Place(1f, 1f, -292, -76, 96, 96);
+            var camera = UiKit.Rect("Camera", _hud).Place(1f, 1f, HudCornerX - UiKit.MinTouch, HudRowY, HudRound, HudRound);
+            UiKit.Touchable(camera, HudRound, HudRound);
             camera.AddShadow(14f, 10f, 0.3f);
             Image cameraBack = camera.AddImage(catalog.Round, Palette.Paper);
             cameraBack.raycastTarget = true;
@@ -3515,7 +3562,8 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Bump", camera).Place(0.5f, 0.5f, -8, 16, 20, 12).AddImage(catalog.Panel, Palette.Ink, true);
             UiKit.Rect("Lens", camera).Place(0.5f, 0.5f, 0, -4, 22, 22).AddImage(catalog.Round, Palette.Paper);
             UiKit.Rect("Glint", camera).Place(0.5f, 0.5f, -3, -1, 7, 7).AddImage(catalog.Round, Palette.Ink);
-            var zoom = UiKit.Rect("Zoom", _hud).Place(1f, 1f, -184, -76, 96, 96);
+            var zoom = UiKit.Rect("Zoom", _hud).Place(1f, 1f, HudCornerX, HudRowY, HudRound, HudRound);
+            UiKit.Touchable(zoom, HudRound, HudRound);
             zoom.AddShadow(14f, 10f, 0.3f);
             ChunkyButton zoomButton = null;
             zoomButton = UiKit.Chunky(zoom, catalog.Round, () =>
@@ -3539,7 +3587,8 @@ namespace VuonTra.Game.UI
             _zoomMark = UiKit.Rect("Mark", zoomButton.FaceRect).Place(0.5f, 0.5f, -6, 7, 32, 32)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
 
-            var gear = UiKit.Rect("Settings", _hud).Place(1f, 1f, -76, -76, 96, 96);
+            var gear = UiKit.Rect("Settings", _hud).Place(1f, 1f, HudCornerX + UiKit.MinTouch, HudRowY, HudRound, HudRound);
+            UiKit.Touchable(gear, HudRound, HudRound);
             _gear = gear;
             gear.AddShadow(14f, 10f, 0.3f);
             ChunkyButton gearButton = null;
@@ -3555,6 +3604,15 @@ namespace VuonTra.Game.UI
             gearButton.Face.color = Palette.Paper;
             UiKit.Rect("Icon", gearButton.FaceRect).Stretch(0, 0, 1, 1, 20, 20, 20, 20).AddImage(catalog.Gear, Palette.Ink).preserveAspect = true;
             UiKit.Rect("Hub", gearButton.FaceRect).Place(0.5f, 0.5f, 0, 0, 22, 22).AddImage(catalog.Round, Palette.Paper);
+        }
+
+        const float TabBadgeSize = 56f;
+
+        static Text BadgeNumber(RectTransform badge)
+        {
+            Text text = UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return text;
         }
 
         /// <summary>
@@ -3601,26 +3659,26 @@ namespace VuonTra.Game.UI
                 _tabIcons[i].preserveAspect = true;
                 _tabIcons[i].enabled = icons[i] != null;
                 _openLabels[i] = UiKit.Rect("Label", rt).Stretch(0, 0, 1, 0, 4, 18, 4, -62)
-                    .AddText(L10n.T("tab." + i), (int)TabLabelSize, Palette.InkSoft, TextAnchor.MiddleCenter);
+                    .AddText(L10n.T("tab." + i), (int)TabLabelSize, Palette.InkSoft, TextAnchor.MiddleCenter).OneLineBetween(UiKit.TextFloor, (int)TabLabelSize);
                 _tabShown[i] = 0f;
                 _tabPop[i] = 0f;
             }
             _tabFade = 1f;
 
             // The count of quest rewards waiting, on the corner of the quest tab's icon.
-            _barBadgeRect = UiKit.Rect("Badge", _tabBar).Place(TabX(2.5f), 0f, 46, 140, 48, 48);
+            _barBadgeRect = UiKit.Rect("Badge", _tabBar).Place(TabX(2.5f), 0f, 46, 140, TabBadgeSize, TabBadgeSize);
             _barBadgeRect.AddImage(catalog.Round, Palette.CarrotLip);
-            _barBadgeText = UiKit.Rect("Text", _barBadgeRect).Stretch(0, 0, 1, 1).AddText("", UiKit.TextBody, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _barBadgeText = BadgeNumber(_barBadgeRect);
             _barBadge = _barBadgeRect.gameObject;
             // How many open stations still have nobody working, on the corner of the rabbits tab.
-            _rabbitBadgeRect = UiKit.Rect("RabbitsBadge", _tabBar).Place(TabX(3.5f), 0f, 46, 140, 48, 48);
+            _rabbitBadgeRect = UiKit.Rect("RabbitsBadge", _tabBar).Place(TabX(3.5f), 0f, 46, 140, TabBadgeSize, TabBadgeSize);
             _rabbitBadgeRect.AddImage(catalog.Round, Palette.CarrotLip);
-            _rabbitBadgeText = UiKit.Rect("Text", _rabbitBadgeRect).Stretch(0, 0, 1, 1).AddText("", UiKit.TextBody, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _rabbitBadgeText = BadgeNumber(_rabbitBadgeRect);
             _rabbitBadgeRect.gameObject.SetActive(false);
             // How many stations could be opened right now, on the corner of the stations tab.
-            _stationBadgeRect = UiKit.Rect("StationsBadge", _tabBar).Place(TabX(0.5f), 0f, 46, 140, 48, 48);
+            _stationBadgeRect = UiKit.Rect("StationsBadge", _tabBar).Place(TabX(0.5f), 0f, 46, 140, TabBadgeSize, TabBadgeSize);
             _stationBadgeRect.AddImage(catalog.Round, Palette.CarrotLip);
-            _stationBadgeText = UiKit.Rect("Text", _stationBadgeRect).Stretch(0, 0, 1, 1).AddText("", UiKit.TextBody, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _stationBadgeText = BadgeNumber(_stationBadgeRect);
             _stationBadgeRect.gameObject.SetActive(false);
             BuildLayoutButton(catalog);
             _shownClaimable = -1;
@@ -3731,9 +3789,9 @@ namespace VuonTra.Game.UI
 
             var modes = UiKit.Rect("Modes", bar).Stretch(0, 0, 1, 1);
             _modes = modes.gameObject;
-            BuildModeBar(modes, catalog, -110, -18, 76);
+            BuildModeBar(modes, catalog, -179, -18, 76);
 
-            var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -62, -18, UiKit.MinTouch, UiKit.MinTouch);
+            var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -95, -18, UiKit.MinTouch, UiKit.MinTouch);
             Image closeImage = close.AddImage(catalog.Round, Palette.Track);
             closeImage.raycastTarget = true;
             var closeButton = close.gameObject.AddComponent<Button>();
@@ -3750,7 +3808,7 @@ namespace VuonTra.Game.UI
             Text upgradeAllNote = UiKit.Rect("Sub", _upgradeAllRow).Stretch(0, 0, 1, 1, 36, 8, 330, 0)
                 .AddText(L10n.T("upgradeall.row"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft);
             upgradeAllNote.resizeTextForBestFit = true;
-            upgradeAllNote.resizeTextMinSize = 16;
+            upgradeAllNote.resizeTextMinSize = UiKit.TextFloor;
             upgradeAllNote.resizeTextMaxSize = UiKit.TextBody;
             var upgradeAllButton = UiKit.Rect("Button", _upgradeAllRow).Place(1f, 0.5f, -166, 4, 284, UiKit.MinTouch);
             ChunkyButton upgradeAllChunky = UiKit.Chunky(upgradeAllButton, catalog.Panel, () => { Sfx.Click(); UpgradeAll.Open(Runner.Defs, Runner.State); });
@@ -3836,17 +3894,17 @@ namespace VuonTra.Game.UI
             _plotRow = UiKit.Rect("Plot", list);
             _plotRow.AddImage(catalog.Panel, Palette.Mix(Palette.Grass, Palette.Ink, 0.25f), true);
             var layout = _plotRow.gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight = 176;
-            layout.minHeight = 176;
+            layout.preferredHeight = 240;
+            layout.minHeight = 240;
             UiKit.Rect("Card", _plotRow).Stretch(0, 0, 1, 1, 0, 8, 0, 0).AddImage(catalog.Panel, Palette.Mix(Palette.Moss, Palette.Paper, 0.6f), true);
-            _plotTitle = UiKit.Rect("Title", _plotRow).Stretch(0, 0.55f, 1, 1, 36, 4, 330, 20)
-                .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-            _plotSub = UiKit.Rect("Sub", _plotRow).Stretch(0, 0.14f, 1, 0.55f, 36, 0, 330, 6)
+            _plotTitle = UiKit.Rect("Title", _plotRow).Stretch(0, 0.55f, 1, 1, 36, 4, 330, 14)
+                .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextBody, UiKit.TextTitle);
+            _plotSub = UiKit.Rect("Sub", _plotRow).Stretch(0, 0.06f, 1, 0.55f, 36, 0, 330, 6)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperLeft);
             var buy = UiKit.Rect("Buy", _plotRow).Place(1f, 0.5f, -166, 4, 284, 120);
             _plotBuy = UiKit.Chunky(buy, catalog.Panel, OnBuyPlot);
             _plotBuy.Dip.Denied = () => Deny(_plotBuy, !Expansion.HasCarrots(Runner.Defs, Runner.State));
-            UiKit.Rect("Top", _plotBuy.FaceRect).Stretch(0, 0.62f, 1, 1, 8, 0, 8, 7)
+            UiKit.Rect("Top", _plotBuy.FaceRect).Stretch(0, 0.58f, 1, 1, 8, 0, 8, 0)
                 .AddText(L10n.T("plot.buy"), UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _plotCost = UiKit.Rect("Cost", _plotBuy.FaceRect).Stretch(0, 0, 1, 0.64f, 8, 10, 8, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -3890,9 +3948,10 @@ namespace VuonTra.Game.UI
         {
             var rt = UiKit.Rect(heading ? "Heading" : "Note", list);
             var layout = rt.gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight = heading ? 52 : 44;
-            return rt.AddText(text, heading ? 30 : 25, heading ? Palette.Ink : Palette.InkSoft,
-                TextAnchor.MiddleLeft, heading ? FontStyle.Bold : FontStyle.Normal);
+            layout.preferredHeight = heading ? 56 : 48;
+            int size = heading ? UiKit.TextBody : UiKit.TextSmall;
+            return rt.AddText(text, size, heading ? Palette.Ink : Palette.InkSoft,
+                TextAnchor.MiddleLeft, heading ? FontStyle.Bold : FontStyle.Normal).OneLineBetween(UiKit.TextFloor, size);
         }
 
         /// <summary>
@@ -3904,7 +3963,7 @@ namespace VuonTra.Game.UI
             const float Pad = 8f, Gap = 6f;
             int[] modes = { Simulation.BuyOne, Simulation.BuyTen, Simulation.BuyToMilestone, Simulation.BuyMax };
             string[] labels = { "×1", "×10", L10n.T("mode.milestone"), L10n.T("mode.max") };
-            float[] widths = { 84f, 92f, 118f, 140f };
+            float[] widths = { 86f, 98f, 138f, 122f };
             for (int i = 0; i < widths.Length; i++) widths[i] *= UiKit.TextScale; // large text: wider pills, never a second line
             float width = Pad * 2f + Gap * (modes.Length - 1);
             foreach (float w in widths) width += w;
@@ -4441,7 +4500,7 @@ namespace VuonTra.Game.UI
                 if (!named) continue;
                 _tierChips[i].color = Palette.Tiers[worker.Tier];
                 while (_tierShown.Count <= i) _tierShown.Add(new ShownText());
-                if (_tierShown[i].Changes(_tierLabels[i], worker.Id, Rabbits.Stars(worker), worker.Name)) _tierLabels[i].text = worker.Name + L10n.LevelStars(worker);
+                if (_tierShown[i].Changes(_tierLabels[i], worker.Id, Rabbits.Stars(worker), worker.Name)) UiKit.Shorten(_tierLabels[i], worker.Name + L10n.LevelStars(worker), TierTextWidth);
                 bool inTrade = Rabbits.InTrade(defs, worker);
                 _tierTradeIcons[i].sprite = catalog.TradeIcon(Rabbits.TradeOf(worker));
                 _tierTradeBadges[i].color = inTrade ? Palette.Lantern : Palette.Mix(Palette.Ink, Palette.Paper, 0.6f);
@@ -4594,7 +4653,7 @@ namespace VuonTra.Game.UI
             RectTransform art = _seatArt[k].rectTransform;
             bool lies = k < SeatLies.Length && SeatLies[k];
             art.localRotation = Quaternion.Euler(0, 0, lies ? -72f : 0f);
-            art.localScale = lies ? new Vector3(0.92f, 0.92f, 1f) : new Vector3(1.06f, 0.86f, 1f);
+            art.localScale = lies ? new Vector3(0.92f, 0.92f, 1f) : new Vector3(1.06f, SeatSquash, 1f);
             art.anchoredPosition = lies ? new Vector2(12f, 26f) : new Vector2(0f, -6f);
 
             const float Box = 124f;
@@ -4609,7 +4668,7 @@ namespace VuonTra.Game.UI
                 hatImage.sprite = icon;
             }
             if (hatImage.gameObject.activeSelf != (icon != null)) hatImage.gameObject.SetActive(icon != null);
-            _seatNames[k].text = r.Name;
+            UiKit.Shorten(_seatNames[k], r.Name, NamePlateWidth - 16f);
         }
 
         /// <summary>True when the one thing the station's card offers (land, opening, or levels) can be paid for.</summary>
@@ -4688,15 +4747,16 @@ namespace VuonTra.Game.UI
             // On the strip most of what waits out of view waits to the side (the horizontal garden): a pill at each side's middle.
             _edgeLeft = EdgePill(catalog, "EdgeLeft", SideEdgeY, () => FlyTo(_edgeLeftTarget), out _edgeLeftText);
             _edgeLeft.anchorMin = _edgeLeft.anchorMax = new Vector2(0f, 0f);
-            _edgeLeft.sizeDelta = new Vector2(120f, 56f);
+            _edgeLeft.sizeDelta = new Vector2(UiKit.MinTouch, 56f);
             _edgeLeft.anchoredPosition = new Vector2(70f, SideEdgeY);
             _edgeRight = EdgePill(catalog, "EdgeRight", SideEdgeY, () => FlyTo(_edgeRightTarget), out _edgeRightText);
             _edgeRight.anchorMin = _edgeRight.anchorMax = new Vector2(1f, 0f);
-            _edgeRight.sizeDelta = new Vector2(120f, 56f);
+            _edgeRight.sizeDelta = new Vector2(UiKit.MinTouch, 56f);
             _edgeRight.anchoredPosition = new Vector2(-70f, SideEdgeY);
 
             // The way home: a paper pill at the bottom right, just over the tray, with the teapot and the words for where it goes (#16).
-            var home = UiKit.Rect("Home", _canvas).Place(1f, 0f, -(ReadMargin + HomeW / 2f), bottom + 32f, HomeW, HomeH);
+            var home = UiKit.Rect("Home", _canvas).Place(1f, 0f, -(ReadMargin + HomeW / 2f), bottom - 20f + HomeH / 2f, HomeW, HomeH);
+            UiKit.Touchable(home, HomeW, HomeH);
             home.AddShadow(14f, 10f, 0.3f);
             Image homeBack = home.AddImage(catalog.Panel, Palette.Paper, true);
             homeBack.raycastTarget = true;
@@ -4716,7 +4776,7 @@ namespace VuonTra.Game.UI
             homeText.raycastTarget = false;
             homeText.horizontalOverflow = HorizontalWrapMode.Wrap;
             homeText.resizeTextForBestFit = true; // "Back to the tea shop" takes two lines, and at large text a smaller size
-            homeText.resizeTextMinSize = 18;
+            homeText.resizeTextMinSize = UiKit.TextFloor;
             homeText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _home = home.gameObject;
             _home.SetActive(false);
@@ -5804,7 +5864,7 @@ namespace VuonTra.Game.UI
                 _bondText = UiKit.Rect("Text", _bondLine).Stretch(0, 0, 1, 1, 18, 6, 18, 6)
                     .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _bondText.resizeTextForBestFit = true; // the longest line in either language stays on its plate
-                _bondText.resizeTextMinSize = 16;
+                _bondText.resizeTextMinSize = UiKit.TextFloor;
                 _bondText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
                 _bondText.horizontalOverflow = HorizontalWrapMode.Wrap;
             }
@@ -5870,6 +5930,7 @@ namespace VuonTra.Game.UI
             guestButton.transition = Selectable.Transition.None;
             guestButton.targetGraphic = _guestImage;
             guestButton.onClick.AddListener(OpenOrder);
+            UiKit.Touchable(_guest, 104, 110, WorldTouch);
             // The speech bubble above its head: the products it wants, each with its count. It grows to the right from its tail,
             // which stays over the guest, so the moon pond's "Câu cá" plate on the bank to its upper left stays in view (#84).
             _bubble = UiKit.Rect("Bubble", _guest).Place(0.5f, 1f, 4, 64, 120, 100);
@@ -5886,7 +5947,7 @@ namespace VuonTra.Game.UI
                 _bubbleIcons[i].raycastTarget = false;
                 var count = UiKit.Rect("Count", item).Place(1f, 0f, -10, 10, 46, 32);
                 count.AddImage(catalog.Panel, Palette.CarrotLip, true).raycastTarget = false;
-                _bubbleCounts[i] = UiKit.Rect("Text", count).Stretch(0, 0, 1, 1).AddText("", 20, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _bubbleCounts[i] = UiKit.Rect("Text", count).Stretch(0, 0, 1, 1).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             }
             _bubble.gameObject.SetActive(false);
             _guest.SetAsLastSibling();
@@ -5894,8 +5955,8 @@ namespace VuonTra.Game.UI
 
             // The HUD pill that says a guest waits, wherever the player has scrolled: a touch goes to the guest and opens the card.
             // It sits just under the HUD row, where it covers none of the garden's plates as the view rests on the teapot (#71, re-checked after #50 moved the jar).
-            var badge = UiKit.Rect("Order", _hud).Place(1f, 1f, -184, -176, 230, 56); // just under the HUD row, clear of the jar plate since #50 moved it (#71)
-            UiKit.Touchable(badge, 230, 56);
+            var badge = UiKit.Rect("Order", _hud).Place(1f, 1f, HudCornerX, HudUnderRowY, 230, 64); // just under the HUD row, clear of the jar plate since #50 moved it (#71)
+            UiKit.Touchable(badge, 230, 64);
             badge.AddShadow(12f, 8f, 0.3f);
             Image badgeBack = badge.AddImage(catalog.Panel, Palette.Lantern, true);
             badgeBack.raycastTarget = true;
@@ -6142,6 +6203,7 @@ namespace VuonTra.Game.UI
                 art.preserveAspect = true;
                 int walker = i;
                 UiKit.Strokable(art.rectTransform, _scroll, () => StrokeSeat(walker), () => OnSeat(walker)); // #19: the walker is seat i's rabbit
+                UiKit.Touchable(art.rectTransform, 104, 110, WorldTouch);
                 var w = new Walker { Rect = rt, Art = art.rectTransform, ArtImage = art, Phase = i * 900f };
                 // A small cup in its paws, with a wisp of steam.
                 w.Cup = UiKit.Rect("Cup", rt).Place(0.5f, 0f, 34, 14, 36, 36);
@@ -6155,11 +6217,11 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Halo", w.Fly).Place(0.5f, 0.5f, 0, 0, 22, 22).AddImage(catalog.Round, Palette.Alpha(Palette.Lantern, 0.45f));
                 UiKit.Rect("Core", w.Fly).Place(0.5f, 0.5f, 0, 0, 11, 11).AddImage(catalog.Round, Palette.Mix(Palette.Lantern, Color.white, 0.7f));
                 // The bubble over its head: a note, a heart or a snore.
-                w.Bubble = UiKit.Rect("Bubble", rt).Place(0.5f, 1f, 40, 14, 64, 40);
+                w.Bubble = ReadsAtDefaultZoom(UiKit.Rect("Bubble", rt).Place(0.5f, 1f, 40, 18, 64, 50));
                 w.Bubble.AddImage(catalog.Panel, Palette.Paper, true);
                 w.BubbleText = UiKit.Rect("Text", w.Bubble).Stretch(0, 0, 1, 1, 4, 2, 4, 2).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 w.BubbleText.resizeTextForBestFit = true;
-                w.BubbleText.resizeTextMinSize = 12;
+                w.BubbleText.resizeTextMinSize = UiKit.TextFloor;
                 w.BubbleText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
                 w.Cup.gameObject.SetActive(false); w.Fly.gameObject.SetActive(false); w.Bubble.gameObject.SetActive(false);
                 _walkers.Add(w);
@@ -6361,7 +6423,7 @@ namespace VuonTra.Game.UI
                 SortWalker(w, at);
                 float face = facingRight ? 1f : -1f;
                 w.Rect.localScale = new Vector3(face, 1f, 1f);
-                w.Bubble.localScale = new Vector3(face, 1f, 1f); // the words read the right way round whichever way it faces
+                w.Bubble.localScale = new Vector3(face * WorldScale, WorldScale, 1f); // the words read the right way round whichever way it faces
                 if (w.Fly.gameObject.activeSelf) w.Fly.localScale = Vector3.one * (0.8f + 0.3f * (0.5f + 0.5f * Mathf.Sin(since * 5f)));
             }
         }
@@ -6407,6 +6469,7 @@ namespace VuonTra.Game.UI
             button.transition = Selectable.Transition.None;
             button.targetGraphic = plate;
             button.onClick.AddListener(OnPhotoAskTap);
+            UiKit.Touchable(_askBubble, 120, 120, WorldTouch);
             RectTransform cam = plate.rectTransform;
             UiKit.Rect("Body", cam).Place(0.5f, 0.5f, 0, -4, 60, 42).AddImage(catalog.Panel, Palette.Ink, true);
             UiKit.Rect("Bump", cam).Place(0.5f, 0.5f, -10, 20, 22, 14).AddImage(catalog.Panel, Palette.Ink, true);
@@ -6579,7 +6642,7 @@ namespace VuonTra.Game.UI
                     _chatLine.anchoredPosition = at;
                     float age = Chatter.Seconds - _chatLeft, grow = age / Motion.Panel, shrink = _chatLeft / Motion.PanelOut;
                     float scale = Motion.Reduced ? 1f : grow < 1f ? Ease.OutBack(grow) : shrink < 1f ? Ease.OutCubic(shrink) : 1f;
-                    _chatLine.localScale = Vector3.one * scale;
+                    _chatLine.localScale = Vector3.one * (scale * WorldScale);
                 }
             }
             if (Shell.State != ShellState.Playing || PhotoMode) return;
@@ -6665,7 +6728,7 @@ namespace VuonTra.Game.UI
             _chatLeft = Chatter.Seconds;
             _chatLine.anchoredPosition = at;
             _chatLine.SetAsLastSibling();
-            _chatLine.localScale = Motion.Reduced ? Vector3.one : Vector3.zero; // reduced motion: it simply appears
+            _chatLine.localScale = Motion.Reduced ? Vector3.one * WorldScale : Vector3.zero; // reduced motion: it simply appears
             _chatLine.gameObject.SetActive(true);
             ChatKey = key;
             ChatLines++;
@@ -6675,13 +6738,14 @@ namespace VuonTra.Game.UI
         /// <summary>Where the line stands from the rabbit's head: straight over it, unless that covers a plate (#16).</summary>
         Vector2 _chatShift;
         /// <summary>The line's paper, as <see cref="BuildChatLine"/> makes it; it stands on its foot.</summary>
-        static readonly Vector2 ChatSize = new Vector2(560f, 84f);
+        static readonly Vector2 ChatSize = new Vector2(620f, 104f);
         /// <summary>The places a line tries from the rabbit's head: over it, a little higher, then to either side, then higher still.</summary>
         static readonly Vector2[] ChatShifts =
         {
             new Vector2(0f, 0f), new Vector2(0f, 60f), new Vector2(-150f, 0f), new Vector2(150f, 0f), new Vector2(0f, 120f),
             new Vector2(-150f, 60f), new Vector2(150f, 60f), new Vector2(-240f, 0f), new Vector2(240f, 0f),
             new Vector2(-240f, 90f), new Vector2(240f, 90f), new Vector2(0f, 180f),
+            new Vector2(-240f, 180f), new Vector2(240f, 180f), new Vector2(0f, 240f),
         };
         /// <summary>
         /// The plates of the garden a line must not cover (#16): every station's level plate, the mortar's "Giã bánh", the
@@ -6750,7 +6814,7 @@ namespace VuonTra.Game.UI
         /// <summary>A paper bubble like the bond line's, standing on the garden; it never takes a touch.</summary>
         void BuildChatLine()
         {
-            _chatLine = UiKit.Rect("ChatLine", _street).Place(0f, 0f, 0, 0, ChatSize.x, ChatSize.y);
+            _chatLine = ReadsAtDefaultZoom(UiKit.Rect("ChatLine", _street).Place(0f, 0f, 0, 0, ChatSize.x / WorldScale, ChatSize.y / WorldScale));
             _chatLine.pivot = new Vector2(0.5f, 0f);
             _chatLine.AddShadow(10f, 6f, 0.25f);
             _chatLine.AddImage(Runner.Catalog.Panel, Palette.Paper, true).raycastTarget = false;
@@ -6758,7 +6822,7 @@ namespace VuonTra.Game.UI
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _chatText.raycastTarget = false;
             _chatText.resizeTextForBestFit = true; // the longest line in either language stays on its plate
-            _chatText.resizeTextMinSize = 18;
+            _chatText.resizeTextMinSize = UiKit.TextFloor;
             _chatText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _chatText.horizontalOverflow = HorizontalWrapMode.Wrap;
             _chatLine.gameObject.SetActive(false);
@@ -6774,7 +6838,7 @@ namespace VuonTra.Game.UI
         /// <summary>The jars on the shelf, as a chip beside the golden carrots under the purse: only from garden level 3 and while there is one.</summary>
         void BuildJarChip(GameCatalog catalog)
         {
-            _jarChip = UiKit.Rect("Jars", _hud).Place(0f, 1f, 392, -154, 118, 52);
+            _jarChip = UiKit.Rect("Jars", _hud).Place(0f, 1f, 392, HudChipY, 118, HudChipHeight);
             _jarChip.AddShadow(10f, 6f, 0.25f);
             _jarChip.AddImage(catalog.Panel, Palette.Paper, true);
             IncomeView.JarIcon(_jarChip, catalog, "Icon", 42f, 0f, 0.5f, 30, 2);
@@ -6788,7 +6852,7 @@ namespace VuonTra.Game.UI
 
         void BuildLeafChip(GameCatalog catalog)
         {
-            _leafChip = UiKit.Rect("RecipeLeaves", _hud).Place(0f, 1f, 535, -154, 150, 52);
+            _leafChip = UiKit.Rect("RecipeLeaves", _hud).Place(0f, 1f, 535, HudChipY, 150, HudChipHeight);
             _leafChip.AddShadow(10f, 6f, 0.25f);
             _leafChip.AddImage(catalog.Panel, Palette.Paper, true);
             UiKit.Rect("Icon", _leafChip).Place(0f, 0.5f, 30, 0, 38, 38).AddImage(LeafIcon(catalog), LeafGold).preserveAspect = true;
@@ -7078,8 +7142,8 @@ namespace VuonTra.Game.UI
 
         RectTransform _moonPill;
         Text _moonPillText;
-        public const float MoonPillWidth = 260f, MoonPillGap = 8f;
-        const float MoonPillRowY = -154f;
+        public const float MoonPillWidth = 200f, MoonPillGap = 8f;
+        const float MoonPillRowY = HudChipY;
         const float MoonPillRowStep = 58f;
 
         public RectTransform MoonPassPill => _moonPill;
@@ -7087,7 +7151,7 @@ namespace VuonTra.Game.UI
 
         void BuildMoonPassPill(GameCatalog catalog)
         {
-            _moonPill = UiKit.Rect("MoonPass", _hud).Place(0f, 1f, 0f, MoonPillRowY, MoonPillWidth, 44);
+            _moonPill = UiKit.Rect("MoonPass", _hud).Place(0f, 1f, 0f, MoonPillRowY, MoonPillWidth, HudChipHeight);
             _moonPill.AddShadow(10f, 6f, 0.25f);
             _moonPill.AddImage(catalog.Panel, Palette.Mix(Palette.Night, Palette.Paper, 0.25f), true);
             UiKit.Rect("Moon", _moonPill).Place(0f, 0.5f, 24, 0, 24, 24).AddImage(catalog.Round, Palette.Lantern);
@@ -7101,11 +7165,11 @@ namespace VuonTra.Game.UI
             bool show = days > 0;
             if (_moonPill.gameObject.activeSelf != show) _moonPill.gameObject.SetActive(show);
             if (!show) return;
-            if (_moonPillShown.Changes(_moonPillText, days, 0L, "moonpass.active"))
+            if (_moonPillShown.Changes(_moonPillText, days, 0L, "moonpass.pill"))
             {
                 _moonPillText.fontSize = UiKit.Scaled(UiKit.TextSmall);
-                _moonPillText.text = L10n.T("moonpass.active", days);
-                _moonPillText.FitOneLine(MoonPillWidth - 54f, 12);
+                _moonPillText.text = L10n.T("moonpass.pill", days);
+                _moonPillText.FitOneLine(MoonPillWidth - 54f, UiKit.TextFloor);
             }
             RectTransform after = _jarChip.gameObject.activeSelf ? _jarChip : _goldenChip.gameObject.activeSelf ? _goldenChip : null;
             float left = after != null ? after.anchoredPosition.x + after.sizeDelta.x / 2f + MoonPillGap : _goldenChip.anchoredPosition.x - _goldenChip.sizeDelta.x / 2f;
@@ -7358,6 +7422,7 @@ namespace VuonTra.Game.UI
             Image art = _frogArt.AddImage(catalog.KindSprite(FrogKind) ?? catalog.Rabbit, Color.white);
             art.preserveAspect = true;
             art.raycastTarget = true;
+            UiKit.Touchable(_frog, Box, 132f, WorldTouch);
             var button = _frog.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.targetGraphic = art;
@@ -7379,11 +7444,11 @@ namespace VuonTra.Game.UI
                     UiKit.Rect("Pupil", eye).Place(0.5f, 0.5f, side * 1.5f, -1f, 9f, 9f).AddImage(catalog.Round, Palette.Ink);
                 }
             }
-            var plate = UiKit.Rect("Name", _frog).Place(0.5f, 0f, 0, -16, 150, 34);
+            var plate = ReadsAtDefaultZoom(UiKit.Rect("Name", _frog).Place(0.5f, 0f, 0, -20, NamePlateWidth, NamePlateHeight));
             plate.AddImage(catalog.Panel, Palette.Mix(Palette.Paper, FrogGreen, 0.25f), true);
             _frogName = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText(L10n.T("frog.name"), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _frogName.resizeTextForBestFit = true;
-            _frogName.resizeTextMinSize = 12;
+            _frogName.resizeTextMinSize = UiKit.TextFloor;
             _frogName.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _frog.gameObject.SetActive(false);
         }
@@ -7490,7 +7555,7 @@ namespace VuonTra.Game.UI
         readonly List<CanvasGroup> _ringGrass = new List<CanvasGroup>();
         /// <summary>The lawn's open segments as last drawn, and the plots the sign was last placed for.</summary>
         int _ringShown = -1, _signPlots = -1;
-        const float ForestSignW = 230f, ForestSignH = 104f, ForestPostH = 80f;
+        public const float ForestSignW = 230f, ForestSignH = 106f, ForestPostH = 80f, SignW = ForestSignW * WorldScale, SignTall = (ForestSignH + ForestPostH) * WorldScale;
         /// <summary>The sign's middle stands this far in from the garden's side, on the edge line where the wood begins, so all of its board is in view.</summary>
         const float ForestSignOut = 50f;
         const float SignInk = 4f;
@@ -7506,6 +7571,8 @@ namespace VuonTra.Game.UI
         /// prop, and at the lawn's edge where a piece of the rim stood before it stepped back for this segment. Only rows the view
         /// can bring clear of the tab bar and the HUD at every zoom; the wood closes over the rest.
         /// </summary>
+        const float TuftW = 80f, TuftH = 50f;
+
         List<Vector2> RingGrassSpots(int segment, int stations)
         {
             var spots = new List<Vector2>();
@@ -7514,6 +7581,7 @@ namespace VuonTra.Game.UI
             void Add(Vector2 at)
             {
                 if (aside ? Mathf.Abs(at.y - Heart.y) > StripHalfH - RingGrassBand : at.y < RingGrassBand || at.y > WorldH - RingGrassBand) return;
+                if (OnAPlate(at, stations)) return;
                 foreach (Vector2 other in spots) if (Vector2.Distance(other, at) < 60f) return;
                 spots.Add(at);
             }
@@ -7567,19 +7635,19 @@ namespace VuonTra.Game.UI
             // Just inside the lawn's end, so the whole board is in view when the garden looks at that end.
             GardenSide side = GardenGrid.SideOf(segments + 1);
             if (side == GardenSide.Up || side == GardenSide.Down) return BandSignSpot(Heart.x, segments, side);
-            float x = LawnEdgeX(segments, side) - (side == GardenSide.Left ? -1f : 1f) * (ForestSignW / 2f + 10f);
+            float x = LawnEdgeX(segments, side) - (side == GardenSide.Left ? -1f : 1f) * (SignW / 2f + 10f);
             // Whole in the opening view when it stands in it, and short of the trees at the garden's ends (#16).
-            float teapot = StationSpot(0).x, reach = OpeningReach - ForestSignW / 2f;
+            float teapot = StationSpot(0).x, reach = OpeningReach - SignW / 2f;
             if (Mathf.Abs(x - teapot) < OpeningReach) x = Mathf.Clamp(x, teapot - reach, teapot + reach);
-            x = Mathf.Clamp(x, WorldW - ReadableRight + ForestSignW / 2f, ReadableRight - ForestSignW / 2f);
+            x = Mathf.Clamp(x, WorldW - ReadableRight + SignW / 2f, ReadableRight - SignW / 2f);
             var plates = new List<Rect>();
             foreach (RectTransform rt in _street.GetComponentsInChildren<RectTransform>(true))
                 if (rt.name == "Level" || rt.name == "Plate") plates.Add(StreetRect(rt));
-            float low = RingGrassBand, high = WorldH - RingGrassBand - ForestSignH - ForestPostH, start = Mathf.Clamp(plot.y - 150f, low, high);
+            float low = RingGrassBand, high = WorldH - RingGrassBand - SignTall, start = Mathf.Clamp(plot.y - 150f, low, high);
             for (int n = 0; n < 60; n++)
             {
                 float y = Mathf.Clamp(start + (n % 2 == 0 ? -1f : 1f) * ((n + 1) / 2) * 30f, low, high);
-                var sign = new Rect(x - ForestSignW / 2f - 8f, y - 8f, ForestSignW + 16f, ForestSignH + ForestPostH + 16f);
+                var sign = new Rect(x - SignW / 2f - 8f, y - 8f, SignW + 16f, SignTall + 16f);
                 bool clear = true;
                 foreach (Rect plate in plates) if (plate.Overlaps(sign)) { clear = false; break; }
                 if (clear) return new Vector2(x, y);
@@ -7590,17 +7658,17 @@ namespace VuonTra.Game.UI
         /// <summary>The x of the open lawn's edge on one side with this many segments open: half a tile past the last tile of its rows.</summary>
         Vector2 BandSignSpot(float near, int segments, GardenSide side)
         {
-            float edge = LawnEdgeY(segments, side), tall = ForestSignH + ForestPostH;
+            float edge = LawnEdgeY(segments, side), tall = SignTall;
             float y = side == GardenSide.Up ? edge - tall - 40f : edge + 40f;
             Vector2 span = SegmentSpan(segments + 1);
-            float low = span.x + 200f + ForestSignW / 2f, high = span.y - 200f - ForestSignW / 2f, start = Mathf.Clamp(near, low, high);
+            float low = span.x + 200f + SignW / 2f, high = span.y - 200f - SignW / 2f, start = Mathf.Clamp(near, low, high);
             var plates = new List<Rect>();
             foreach (RectTransform rt in _street.GetComponentsInChildren<RectTransform>(true))
                 if (rt.name == "Level" || rt.name == "Plate") plates.Add(StreetRect(rt));
             for (int n = 0; n < 80; n++)
             {
                 float x = Mathf.Clamp(start + (n % 2 == 0 ? -1f : 1f) * ((n + 1) / 2) * 30f, low, high);
-                var sign = new Rect(x - ForestSignW / 2f - 160f, y - 60f, ForestSignW + 320f, tall + 120f);
+                var sign = new Rect(x - SignW / 2f - 160f, y - 60f, SignW + 320f, tall + 120f);
                 bool clear = true;
                 foreach (Rect plate in plates) if (plate.Overlaps(sign)) { clear = false; break; }
                 if (clear) return new Vector2(x, y);
@@ -7627,7 +7695,7 @@ namespace VuonTra.Game.UI
 
             // On the ground, where it can be read (it does not drift with the far wood); brought to the front when it shows, so nothing covers it.
             Transform parent = _street;
-            _forestSign = UiKit.Rect("Forest Sign", parent).Place(0f, 0f, 0f, 0f, ForestSignW, ForestSignH + ForestPostH);
+            _forestSign = ReadsAtDefaultZoom(UiKit.Rect("Forest Sign", parent).Place(0f, 0f, 0f, 0f, ForestSignW, ForestSignH + ForestPostH));
             _forestSign.pivot = new Vector2(0.5f, 0f);
             UiKit.Rect("Shadow", _forestSign).Place(0.5f, 0f, 4f, 6f, 120f, 34f)
                 .AddImage(catalog.Glow, Palette.Alpha(Palette.Night, 0.35f)).raycastTarget = false;
@@ -7639,10 +7707,11 @@ namespace VuonTra.Game.UI
                 .AddImage(catalog.Panel, Palette.Alpha(Palette.Ink, 0.85f), true).raycastTarget = false;
             var board = UiKit.Rect("Board", _forestSign).Place(0.5f, 1f, 0f, -ForestSignH / 2f, ForestSignW, ForestSignH);
             _forestSignButton = UiKit.Chunky(board, catalog.Panel, OnForestSign);
+            UiKit.Touchable(board, ForestSignW, ForestSignH, UiKit.MinTouch + 4f);
             _forestSignText = UiKit.Rect("Text", _forestSignButton.FaceRect).Stretch(0, 0, 1, 1, 14, 6, 14, 6)
                 .AddText(L10n.T("garden.expand"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _forestSignText.resizeTextForBestFit = true;
-            _forestSignText.resizeTextMinSize = 16;
+            _forestSignText.resizeTextMinSize = UiKit.TextFloor;
             _forestSignText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             _forestSign.gameObject.SetActive(false);
         }
@@ -7777,7 +7846,7 @@ namespace VuonTra.Game.UI
             for (int n = 0; n < spots.Count; n++)
             {
                 Vector2 at = spots[n];
-                var tuft = UiKit.Rect("Tuft " + n, ring).Place(0f, 0f, at.x, at.y, 80f, 50f);
+                var tuft = UiKit.Rect("Tuft " + n, ring).Place(0f, 0f, at.x, at.y, TuftW, TuftH);
                 tuft.pivot = new Vector2(0.5f, 0f);
                 float seed = at.x * 0.13f + at.y * 0.077f + segment;
                 for (int k = 0; k < 5; k++)
@@ -7845,12 +7914,12 @@ namespace VuonTra.Game.UI
             if (can) _forestSign.SetAsLastSibling();
             if (_forestSignText != null) _forestSignText.text = L10n.T("garden.expand");
             if (can && !Motion.Reduced) GrowForestSign(_forestSign);
-            else _forestSign.localScale = Vector3.one;
+            else _forestSign.localScale = Vector3.one * WorldScale;
         }
 
         void GrowForestSign(RectTransform sign)
         {
-            Tweens.Add(Motion.Panel, t => { if (sign != null) sign.localScale = Vector3.one * Mathf.Max(0f, t); }, Ease.OutBack, 0f, () => { if (sign != null) sign.localScale = Vector3.one; });
+            Tweens.Add(Motion.Panel, t => { if (sign != null) sign.localScale = Vector3.one * (WorldScale * Mathf.Max(0f, t)); }, Ease.OutBack, 0f, () => { if (sign != null) sign.localScale = Vector3.one * WorldScale; });
         }
 
         /// <summary>Shows a segment's mist while it is shut; when it opens the mist thins and drifts out, or simply goes under reduced motion.</summary>
@@ -7966,7 +8035,7 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Tile", icon).Place(0.5f, 0.5f, at.x, at.y, 22, 22).AddImage(catalog.Round, k == 0 ? Palette.Lantern : tile);
             }
             UiKit.Rect("Label", rt).Stretch(0, 0, 1, 0, 4, 18, 4, -62)
-                .AddText(L10n.T("layout.button"), (int)TabLabelSize, Palette.Mix(Palette.Ink, Palette.Paper, 0.22f), TextAnchor.MiddleCenter);
+                .AddText(L10n.T("layout.button"), (int)TabLabelSize, Palette.Mix(Palette.Ink, Palette.Paper, 0.22f), TextAnchor.MiddleCenter).OneLineBetween(UiKit.TextFloor, (int)TabLabelSize);
             UiKit.Rect("Rule", rt).Stretch(1, 0.2f, 1, 0.8f, -2, 0, 0, 0).AddImage(null, Palette.Alpha(Palette.Ink, 0.12f));
         }
 
@@ -8040,7 +8109,7 @@ namespace VuonTra.Game.UI
             _layoutStoreCount = UiKit.Rect("Count", _layoutStore).Stretch(0, 0, 1, 0.46f, 116, 12, 14, 0)
                 .AddText(L10n.T("layout.store.count", 0), UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft);
             BestFit(_layoutStoreCount, 18, UiKit.TextSmall);
-            var done = UiKit.Rect("Done", bar).Place(1f, 0.5f, -150, 9, 260, 112);
+            var done = UiKit.Rect("Done", bar).Place(1f, 0.5f, -150, 9, 260, UiKit.MinTouch);
             ChunkyButton doneButton = UiKit.Chunky(done, catalog.Panel, () => { Sfx.Click(); ExitLayoutMode(); });
             Text doneText = UiKit.Rect("Text", doneButton.FaceRect).Stretch(0, 0, 1, 1, 12, 0, 12, 0)
                 .AddText(L10n.T("layout.done"), UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -8063,8 +8132,7 @@ namespace VuonTra.Game.UI
         static void BestFit(Text text, int least, int most)
         {
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(most);
+            text.FitBetween(least, most);
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
         }
@@ -8575,19 +8643,19 @@ namespace VuonTra.Game.UI
             // garden): clear of the jar's plate below, the mortar's plate and the teapot's pad, and of the order bubble of a guest at
             // the counter, which grows to the right from over the guest's head (#84). Far enough right that it keeps 24 from the
             // screen's left edge when the view stands as far right as the lawn lets it, at the sign of the first segment (#16).
-            var plate = UiKit.Rect("Plate", _pondTap).Place(0.5f, 0.5f, PondPlateX, -150f, 180f, 44f);
+            var plate = ReadsAtDefaultZoom(UiKit.Rect("Plate", _pondTap).Place(0.5f, 0.5f, PondPlateX, -150f, 210f, ActivityPlateHeight));
             plate.AddImage(catalog.Panel, ActivityPlate, true).raycastTarget = true;
-            _pondPlate = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", 20, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _pondPlate = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
             _pondPlate.resizeTextForBestFit = true;
-            _pondPlate.resizeTextMinSize = 14;
-            _pondPlate.resizeTextMaxSize = 20;
-            _pondLabel = AddGameLabel(catalog, plate, new Vector2(0.5f, 0.5f), new Vector2(120f, -55f));
+            _pondPlate.resizeTextMinSize = UiKit.TextFloor;
+            _pondPlate.resizeTextMaxSize = UiKit.TextSmall;
+            _pondLabel = AddGameLabel(catalog, plate, new Vector2(0.5f, 0.5f), new Vector2(120f, -105f));
             _pondTap.SetSiblingIndex(_pondGlow != null ? _pondGlow.GetSiblingIndex() : 0);
             RefreshPond();
         }
 
         /// <summary>How far right of the pond's middle its plate stands; the tiles it reaches are kept clear (GardenGrid's reserved tiles).</summary>
-        const float PondPlateX = 240f;
+        const float PondPlateX = 264f;
 
         /// <summary>The pond shows while it can be fished, its plate counting the baits on hand.</summary>
         void RefreshPond()
@@ -8978,7 +9046,7 @@ namespace VuonTra.Game.UI
         {
             GameCatalog catalog = Runner.Catalog;
             var dot = UiKit.Rect("IntroDot " + id, host).Place(anchor.x, anchor.y, at.x, at.y, 50f, 50f);
-            UiKit.Touchable(dot, 50f, 50f);
+            UiKit.Touchable(dot, 50f, 50f, host.IsChildOf(_street) ? WorldTouch : UiKit.MinTouch);
             Image rim = dot.AddImage(catalog.Round, Palette.CarrotLip);
             rim.raycastTarget = true;
             UiKit.Rect("Gold", dot).Stretch(0, 0, 1, 1, 6, 6, 6, 6).AddImage(catalog.Round, Palette.Lantern);

@@ -76,7 +76,7 @@ namespace VuonTra.Game.UI
             label.raycastTarget = false;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 18;
+            label.resizeTextMinSize = UiKit.TextFloor;
             label.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
         }
 
@@ -117,9 +117,7 @@ namespace VuonTra.Game.UI
 
         static void Reach(RectTransform button, float width, float height)
         {
-            float dx = Mathf.Max(0f, (WideTouch - width) / 2f), dy = Mathf.Max(0f, (WideTouch - height) / 2f);
-            Image hit = UiKit.Rect("Hit", button).Stretch(0, 0, 1, 1, -dx, -dy, -dx, -dy).AddImage(null, new Color(0, 0, 0, 0));
-            hit.raycastTarget = true;
+            UiKit.Touchable(button, width, height, WideTouch);
         }
 
         void OnTap(BaseEventData data)

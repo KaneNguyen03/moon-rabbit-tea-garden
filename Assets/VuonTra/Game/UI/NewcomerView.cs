@@ -8,8 +8,8 @@ namespace VuonTra.Game.UI
 {
     public sealed class NewcomerView
     {
-        public const float PillWidth = 330f, PillHeight = 64f;
-        public const float PillX = -184f, PillY = -176f, PillYUnderOrder = -244f;
+        public const float PillWidth = 370f, PillHeight = 72f;
+        public const float PillX = GardenScreen.HudCornerX, PillY = GardenScreen.HudUnderRowY, PillYUnderOrder = PillY - UiKit.MinTouch - UiKit.TouchGap;
         const float PillTextRight = 36f;
 
         sealed class DayCell
@@ -79,7 +79,7 @@ namespace VuonTra.Game.UI
             pillButton.onClick.AddListener(() => { Sfx.Click(); Open(); });
             UiKit.Rect("Icon", _pill).Place(0f, 0.5f, 36, 2, 44, 44).AddImage(catalog.GiftBox != null ? catalog.GiftBox : catalog.Round, catalog.GiftBox != null ? Color.white : Palette.Carrot).preserveAspect = true;
             _pillText = UiKit.Rect("Text", _pill).Stretch(0, 0, 1, 1, 64, 0, PillTextRight, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            var badge = UiKit.Rect("Badge", _pill).Place(1f, 1f, -6, -6, 44, 44);
+            var badge = UiKit.Rect("Badge", _pill).Place(1f, 1f, -6, -6, 56, 56);
             badge.AddImage(catalog.Round, Palette.CarrotLip);
             _pillBadgeText = UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             _pillBadge = badge.gameObject;
@@ -100,19 +100,20 @@ namespace VuonTra.Game.UI
             Text title = UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -74, 700, 70)
                 .AddText(L10n.T("newcomer.title"), 52, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             title.resizeTextForBestFit = true;
-            title.resizeTextMinSize = 28;
+            title.resizeTextMinSize = UiKit.TextFloor;
             title.resizeTextMaxSize = UiKit.Scaled(52);
-            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -138, 860, 46)
+            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, -60, -150, 790, 104)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
+            _sub.lineSpacing = 0.88f;
 
             for (int d = 0; d < Newcomer.Days; d++) _days[d] = BuildDay(d + 1);
 
-            _head = Fit(UiKit.Rect("Head", _card).Place(0.5f, 1f, 0, -400, 900, 56)
+            _head = Fit(UiKit.Rect("Head", _card).Place(0.5f, 1f, 0, -405, 900, 66)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold), UiKit.TextTitle, 16);
 
             for (int i = 0; i < Newcomer.TasksPerDay; i++) _rows[i] = BuildRow(i);
 
-            var gift = UiKit.Rect("DayGift", _card).Place(0.5f, 1f, 0, -1220, 920, 96);
+            var gift = UiKit.Rect("DayGift", _card).Place(0.5f, 1f, 0, -1232, 920, 96);
             _dayGiftFace = gift.AddImage(catalog.Panel, Palette.Track, true);
             IncomeView.JarIcon(gift, catalog, "Jar", 64f, 0f, 0.5f, 52, 2);
             _dayGift = Fit(UiKit.Rect("Text", gift).Stretch(0, 0, 1, 1, 100, 0, 110, 0)
@@ -128,9 +129,9 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Halo", big).Place(0f, 0.5f, 120, 0, 210, 210).AddImage(catalog.Glow, Palette.Alpha(Palette.Tiers[Newcomer.PurpleTier], 0.6f));
             _bigPortrait = UiKit.Rect("Portrait", big).Place(0f, 0.5f, 120, 0, 180, 180).AddImage(catalog.RabbitFor(Newcomer.PurpleTier), Color.white);
             _bigPortrait.preserveAspect = true;
-            UiKit.Rect("Head", big).Stretch(0, 0.62f, 1, 1, 240, 0, 30, 18)
+            UiKit.Rect("Head", big).Stretch(0, 0.66f, 1, 1, 220, 0, 24, 12)
                 .AddText(L10n.T("newcomer.big"), UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-            _bigText = Fit(UiKit.Rect("Text", big).Stretch(0, 0, 1, 0.62f, 240, 18, 30, 4)
+            _bigText = Fit(UiKit.Rect("Text", big).Stretch(0, 0, 1, 0.66f, 220, 12, 24, 2)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.UpperLeft), UiKit.TextBody, 14);
 
             _note = Fit(UiKit.Rect("Note", _card).Place(0.5f, 0f, 0, 62, 900, 50)
@@ -151,15 +152,14 @@ namespace VuonTra.Game.UI
         static Text Fit(Text text, int size, int least)
         {
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(size);
+            text.FitBetween(least, size);
             return text;
         }
 
         DayCell BuildDay(int day)
         {
             const float width = 128f, step = 134f;
-            var rt = UiKit.Rect("Day " + day, _card).Place(0.5f, 1f, (day - 4) * step, -260, width, 170);
+            var rt = UiKit.Rect("Day " + day, _card).Place(0.5f, 1f, (day - 4) * step, -278, width, 170);
             var cell = new DayCell { Rect = rt };
             UiKit.Rect("Lip", rt).Stretch(0, 0, 1, 1).AddImage(_catalog.Panel, Palette.CardLip, true);
             cell.Face = UiKit.Rect("Face", rt).Stretch(0, 0, 1, 1, 0, 6, 0, 0).AddImage(_catalog.Panel, Palette.Card, true);
@@ -179,7 +179,7 @@ namespace VuonTra.Game.UI
             else IncomeView.JarIcon(rt, _catalog, "Jar", 70f, 0.5f, 0.5f, 0, -18);
             var tick = UiKit.Rect("Tick", rt).Place(1f, 0f, -24, 26, 42, 42);
             tick.AddImage(_catalog.Round, Palette.Moss);
-            UiKit.Rect("Mark", tick).Stretch(0, 0, 1, 1).AddText("✓", 30, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Mark", tick).Stretch(0, 0, 1, 1).AddText("✓", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             cell.Tick = tick.gameObject;
             var dot = UiKit.Rect("Dot", rt).Place(0f, 0f, 24, 26, 42, 42);
             dot.AddImage(_catalog.Round, Palette.CarrotLip);
@@ -190,20 +190,20 @@ namespace VuonTra.Game.UI
 
         TaskRow BuildRow(int slot)
         {
-            var plate = UiKit.Rect("Task " + slot, _card).Place(0.5f, 1f, 0, -520 - slot * 172, 920, 160);
+            var plate = UiKit.Rect("Task " + slot, _card).Place(0.5f, 1f, 0, -526 - slot * 188, 920, 184);
             var row = new TaskRow { Go = plate.gameObject, Slot = slot };
             plate.AddImage(_catalog.Panel, Palette.CardLip, true);
             row.Face = UiKit.Rect("Face", plate).Stretch(0, 0, 1, 1, 0, 6, 0, 0).AddImage(_catalog.Panel, Palette.Card, true);
-            row.Title = Fit(UiKit.Rect("Title", plate).Stretch(0, 0.6f, 1, 1, 30, 0, 280, 10)
+            row.Title = Fit(UiKit.Rect("Title", plate).Stretch(0, 0.62f, 1, 1, 30, 0, 280, 4)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold), UiKit.TextBody, 14);
-            row.Sub = Fit(UiKit.Rect("Sub", plate).Stretch(0, 0.36f, 1, 0.6f, 30, 0, 280, 0)
+            row.Sub = Fit(UiKit.Rect("Sub", plate).Stretch(0, 0.33f, 1, 0.62f, 30, 0, 420, 0)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft), UiKit.TextSmall, 12);
             var track = UiKit.Rect("Track", plate).Band(30, 420, 26, 16);
             track.AddImage(_catalog.Panel, Palette.Track, true);
             row.Track = track.gameObject;
             row.Fill = UiKit.Rect("Fill", track).Stretch(0, 0, 0, 1);
             row.Fill.AddImage(_catalog.Panel, Palette.Moss, true);
-            row.Count = Fit(UiKit.Rect("Count", plate).Place(1f, 0f, -350, 34, 120, 40)
+            row.Count = Fit(UiKit.Rect("Count", plate).Place(1f, 0f, -340, 38, 140, 50)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft, FontStyle.Bold), UiKit.TextSmall, 12);
 
             var claim = UiKit.Rect("Claim", plate).Place(1f, 0.5f, -136, 3, 220, 104);
@@ -284,7 +284,7 @@ namespace VuonTra.Game.UI
             {
                 _pillText.fontSize = UiKit.Scaled(UiKit.TextBody);
                 _pillText.text = pill;
-                _pillText.FitOneLine(PillWidth - 64f - PillTextRight, 14);
+                _pillText.FitOneLine(PillWidth - 64f - PillTextRight, UiKit.TextFloor);
             }
             PillBadge = Newcomer.Claimable(_defs, _state);
             if (_pillBadge.activeSelf != PillBadge > 0) _pillBadge.SetActive(PillBadge > 0);

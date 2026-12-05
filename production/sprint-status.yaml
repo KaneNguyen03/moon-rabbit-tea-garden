@@ -80,6 +80,15 @@ stories:
     estimate_days: 1.5
     blocker: "cần build web qua gate và trình duyệt; light mode"
     completed: ""
+  - id: "do-hoa-222"
+    name: "Cỡ chữ và vùng chạm theo pt thật (Q6: sàn 32, thân 36, số HUD 48, chạm 126)"
+    file: "production/epics/do-hoa-va-giao-dien/story-222-co-chu-vung-cham.md"
+    priority: should-have
+    status: in-progress
+    owner: "builder issue-222-sizes"
+    estimate_days: 3
+    blocker: "cần Unity cho test màn hình và tools/shot.sh; light mode"
+    completed: ""
   - id: "2.5d-146"
     name: "Trạm, đồ và thỏ dựng đứng có bóng, bảng tỉ lệ, vòng làm việc ba trạm mẫu"
     file: "production/epics/vuon-2-5d/story-146-dung-dung-billboard.md"

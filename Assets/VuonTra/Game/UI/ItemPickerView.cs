@@ -161,7 +161,7 @@ namespace VuonTra.Game.UI
                 .AddText(L10n.T("picker.name", L10n.Rarity(item.Tier), Describe(item)) + where, UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperLeft);
             sub.resizeTextForBestFit = true;
             sub.verticalOverflow = VerticalWrapMode.Truncate;
-            sub.resizeTextMinSize = 16;
+            sub.resizeTextMinSize = UiKit.TextFloor;
             sub.resizeTextMaxSize = UiKit.TextBody;
 
             long itemId = item.Id;

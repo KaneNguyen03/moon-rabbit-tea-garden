@@ -182,7 +182,7 @@ namespace VuonTra.Core.Tests
             screen.Refresh();
             var store = (FakeStorefront)runner.Store;
             Find("Canvas/Garden/Content/Shop").onClick.Invoke();
-            Find("Canvas/Shop/Card/Have/BuyMore").onClick.Invoke();
+            Find("Canvas/Shop/Card/Body/Rows/Have/BuyMore").onClick.Invoke();
             Assert.IsTrue(screen.GoldenPacks.IsOpen);
             Transform card = root.transform.Find("Canvas/GoldenPacks/Card");
             StringAssert.Contains("150", card.Find("Pack 1/Face/Text").GetComponent<Text>().text);
@@ -955,9 +955,9 @@ namespace VuonTra.Core.Tests
             screen.Shell.StartGame();
             for (int i = 0; i < 40; i++) screen.Advance(1f / 30f);
             screen.Shell.OpenPause();
-            Text label = root.transform.Find("Canvas/Pause/Card/Motion/Text").GetComponent<Text>();
+            Text label = root.transform.Find("Canvas/Pause/Card/Rows/Content/Motion/Text").GetComponent<Text>();
             Assert.AreEqual("Tắt", label.text);
-            Find("Canvas/Pause/Card/Motion").onClick.Invoke();
+            Find("Canvas/Pause/Card/Rows/Content/Motion").onClick.Invoke();
             Assert.IsTrue(Motion.Reduced);
             Assert.AreEqual("Bật", label.text);
             Find("Canvas/Pause/Card/Resume").onClick.Invoke();
@@ -1078,8 +1078,8 @@ namespace VuonTra.Core.Tests
             Assert.Greater(Haptics.LastMilliseconds, light, "a milestone is felt more than a plain upgrade");
 
             screen.Shell.OpenPause();
-            Assert.AreEqual("Bật", root.transform.Find("Canvas/Pause/Card/Haptics/Text").GetComponent<Text>().text);
-            Find("Canvas/Pause/Card/Haptics").onClick.Invoke();
+            Assert.AreEqual("Bật", root.transform.Find("Canvas/Pause/Card/Rows/Content/Haptics/Text").GetComponent<Text>().text);
+            Find("Canvas/Pause/Card/Rows/Content/Haptics").onClick.Invoke();
             Assert.IsFalse(Haptics.On);
             Find("Canvas/Pause/Card/Resume").onClick.Invoke();
             int quiet = Haptics.Count;
@@ -1110,18 +1110,18 @@ namespace VuonTra.Core.Tests
             fake.Asked = 0;
             screen.Shell.StartGame();
             screen.Shell.OpenPause();
-            Assert.AreEqual("Nhắc tôi", root.transform.Find("Canvas/Pause/Card/Remind Label").GetComponent<Text>().text);
-            Text pill = root.transform.Find("Canvas/Pause/Card/Remind/Text").GetComponent<Text>();
+            Assert.AreEqual("Nhắc tôi", root.transform.Find("Canvas/Pause/Card/Rows/Content/Remind Label").GetComponent<Text>().text);
+            Text pill = root.transform.Find("Canvas/Pause/Card/Rows/Content/Remind/Text").GetComponent<Text>();
             Assert.AreEqual("Tắt", pill.text, "off until the player turns it on");
             Assert.AreEqual(0, fake.Asked, "opening the game and the card asks nothing");
 
-            Find("Canvas/Pause/Card/Remind").onClick.Invoke();
+            Find("Canvas/Pause/Card/Rows/Content/Remind").onClick.Invoke();
             Assert.IsTrue(Notifications.On);
             Assert.AreEqual(1, fake.Asked, "turning it on asks once");
             Assert.AreEqual("Bật", pill.text);
             Assert.AreEqual(1, Prefs.GetInt("remind.on", 0), "kept for the next launch");
 
-            Find("Canvas/Pause/Card/Remind").onClick.Invoke();
+            Find("Canvas/Pause/Card/Rows/Content/Remind").onClick.Invoke();
             Assert.IsFalse(Notifications.On);
             Assert.AreEqual(1, fake.Asked, "turning it off asks nothing");
             Assert.AreEqual("Tắt", pill.text);
@@ -1135,10 +1135,10 @@ namespace VuonTra.Core.Tests
             Notifications.SetOn(false);
             screen.Shell.StartGame();
             screen.Shell.OpenPause();
-            Find("Canvas/Pause/Card/Remind").onClick.Invoke();
+            Find("Canvas/Pause/Card/Rows/Content/Remind").onClick.Invoke();
             Assert.AreEqual(1, fake.Asked);
             Assert.IsFalse(Notifications.On, "refused: the switch is off again");
-            Assert.AreEqual("Tắt", root.transform.Find("Canvas/Pause/Card/Remind/Text").GetComponent<Text>().text);
+            Assert.AreEqual("Tắt", root.transform.Find("Canvas/Pause/Card/Rows/Content/Remind/Text").GetComponent<Text>().text);
         }
 
         [Test]
@@ -1911,7 +1911,7 @@ namespace VuonTra.Core.Tests
         {
             screen.Shell.StartGame();
             screen.Shell.OpenPause();
-            Find("Canvas/Pause/Card/Language en").onClick.Invoke();
+            Find("Canvas/Pause/Card/Rows/Content/Language en").onClick.Invoke();
             Assert.AreEqual("en", L10n.Code);
         }
 
@@ -3049,25 +3049,25 @@ namespace VuonTra.Core.Tests
             Find("Canvas/Garden/Content/Shop").onClick.Invoke();
             Assert.IsTrue(screen.Shop.IsOpen);
             Transform card = root.transform.Find("Canvas/Shop/Card");
-            StringAssert.Contains("60%", card.Find("Golden/Odds").GetComponent<Text>().text, "the clover odds");
-            StringAssert.Contains("35%", card.Find("Golden/Odds").GetComponent<Text>().text, "and the golden odds, side by side");
-            Assert.IsTrue(Find("Canvas/Shop/Card/Today/Gift").interactable);
-            Assert.IsFalse(Find("Canvas/Shop/Card/Golden/Call").interactable, "ten golden carrots are needed");
-            Find("Canvas/Shop/Card/Today/Gift").onClick.Invoke();
+            StringAssert.Contains("60%", card.Find("Body/Rows/Golden/Odds").GetComponent<Text>().text, "the clover odds");
+            StringAssert.Contains("35%", card.Find("Body/Rows/Golden/Odds").GetComponent<Text>().text, "and the golden odds, side by side");
+            Assert.IsTrue(Find("Canvas/Shop/Card/Body/Rows/Today/Gift").interactable);
+            Assert.IsFalse(Find("Canvas/Shop/Card/Body/Rows/Golden/Call").interactable, "ten golden carrots are needed");
+            Find("Canvas/Shop/Card/Body/Rows/Today/Gift").onClick.Invoke();
             Assert.AreEqual(1, runner.State.GoldenCarrots);
             Assert.AreEqual(1, runner.State.GiftStreak);
             Assert.Greater(screen.Feel.Flying, 0, "the gift flies to its chip");
             screen.Refresh();
-            Assert.IsFalse(Find("Canvas/Shop/Card/Today/Gift").interactable, "once a day");
+            Assert.IsFalse(Find("Canvas/Shop/Card/Body/Rows/Today/Gift").interactable, "once a day");
             Assert.IsFalse(shop.Find("Badge").gameObject.activeSelf);
             Assert.IsTrue(root.transform.Find("Canvas/Hud/Golden").gameObject.activeSelf);
             Assert.AreEqual("1", root.transform.Find("Canvas/Hud/Golden/Text").GetComponent<Text>().text);
 
             runner.State.GoldenCarrots = Shop.GoldenSummonCost;
             screen.Refresh();
-            Assert.IsTrue(Find("Canvas/Shop/Card/Golden/Call").interactable);
+            Assert.IsTrue(Find("Canvas/Shop/Card/Body/Rows/Golden/Call").interactable);
             int before = runner.State.Rabbits.Count;
-            Find("Canvas/Shop/Card/Golden/Call").onClick.Invoke();
+            Find("Canvas/Shop/Card/Body/Rows/Golden/Call").onClick.Invoke();
             Assert.AreEqual(before + 1, runner.State.Rabbits.Count);
             Assert.AreEqual(0, runner.State.GoldenCarrots);
             StringAssert.StartsWith("summon-", Sfx.Last);
@@ -3080,7 +3080,7 @@ namespace VuonTra.Core.Tests
             screen.Shell.StartGame();
             screen.OpenShop();
             screen.Refresh();
-            Transform days = root.transform.Find("Canvas/Shop/Card/Today/Days");
+            Transform days = root.transform.Find("Canvas/Shop/Card/Body/Rows/Today/Days");
             Assert.IsNotNull(days, "the calendar sits under today's gift");
             Assert.AreEqual(Shop.WeekDays, days.childCount);
             Transform d1 = days.Find("Day 1"), d4 = days.Find("Day 4"), d5 = days.Find("Day 5"), d7 = days.Find("Day 7");
@@ -3113,21 +3113,21 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(Palette.InkSoft, d5.Find("Amount").GetComponent<Text>().color, "faded, still readable");
             Assert.Less(d5.Find("Golden").GetComponent<Image>().color.a, 1f);
             Assert.AreEqual("+3", d5.Find("Amount").GetComponent<Text>().text);
-            Assert.AreEqual(L10n.T("shop.gift.claim", 4), root.transform.Find("Canvas/Shop/Card/Today/Heading").GetComponent<Text>().text);
+            Assert.AreEqual(L10n.T("shop.gift.claim", 4), root.transform.Find("Canvas/Shop/Card/Body/Rows/Today/Heading").GetComponent<Text>().text);
 
             runner.State.GiftDay = today - 2;
             runner.State.GiftStreak = 5;
             screen.Refresh();
-            Assert.AreEqual(L10n.T("shop.gift.claim", 4), root.transform.Find("Canvas/Shop/Card/Today/Heading").GetComponent<Text>().text);
+            Assert.AreEqual(L10n.T("shop.gift.claim", 4), root.transform.Find("Canvas/Shop/Card/Body/Rows/Today/Heading").GetComponent<Text>().text);
             Assert.IsTrue(d4.Find("Ring").gameObject.activeSelf);
 
             runner.State.GiftDay = today - 1;
             runner.State.GiftStreak = 6;
             screen.Refresh();
-            Text sub = root.transform.Find("Canvas/Shop/Card/Today/Sub").GetComponent<Text>();
+            Text sub = root.transform.Find("Canvas/Shop/Card/Body/Rows/Today/Sub").GetComponent<Text>();
             Assert.AreEqual(L10n.T("shop.gift.big.sub", "Nón lá", 1), sub.text);
             int golden = runner.State.GoldenCarrots, clovers = runner.State.Clovers;
-            Find("Canvas/Shop/Card/Today/Gift").onClick.Invoke();
+            Find("Canvas/Shop/Card/Body/Rows/Today/Gift").onClick.Invoke();
             Assert.AreEqual(golden + 5, runner.State.GoldenCarrots);
             Assert.AreEqual(clovers + 1, runner.State.Clovers);
             Assert.IsTrue(Items.Owns(runner.State, "hat-non-la"), "the hat is given");
@@ -3136,7 +3136,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(L10n.T("shop.gift.big.hat", "Nón lá", 1), sub.text, "and the shop says so");
             Assert.IsTrue(d7.Find("Tick").gameObject.activeSelf);
             Assert.IsTrue(d7.Find("Hat").gameObject.activeSelf, "today's big gift still shows what it was");
-            Assert.IsFalse(Find("Canvas/Shop/Card/Today/Gift").interactable);
+            Assert.IsFalse(Find("Canvas/Shop/Card/Body/Rows/Today/Gift").interactable);
             Assert.AreEqual(0, runner.ClaimDailyGift(), "once");
             Assert.AreEqual(clovers + 1, runner.State.Clovers);
         }
@@ -3151,13 +3151,13 @@ namespace VuonTra.Core.Tests
             runner.State.GiftStreak = 6;
             screen.OpenShop();
             screen.Refresh();
-            Find("Canvas/Shop/Card/Today/Gift").onClick.Invoke();
+            Find("Canvas/Shop/Card/Body/Rows/Today/Gift").onClick.Invoke();
             Assert.AreEqual(5 + 20, runner.State.GoldenCarrots, "five, and twenty in the hat's place");
             int hats = 0;
             foreach (Item item in runner.State.Items) if (item.DefId == "hat-non-la") hats++;
             Assert.AreEqual(1, hats, "no second hat");
             screen.Refresh();
-            Assert.AreEqual(L10n.T("shop.gift.big.golden", "Nón lá", 20, 1), root.transform.Find("Canvas/Shop/Card/Today/Sub").GetComponent<Text>().text);
+            Assert.AreEqual(L10n.T("shop.gift.big.golden", "Nón lá", 20, 1), root.transform.Find("Canvas/Shop/Card/Body/Rows/Today/Sub").GetComponent<Text>().text);
         }
 
         [Test]
@@ -3169,7 +3169,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual("Silver 60% · Green 25% · Blue 10% · Purple 4% · Gold 0.9% · Red 0.1%", ShopView.Odds(Rabbits.Odds));
             Assert.AreEqual("Silver 25% · Green 35% · Blue 22% · Purple 12% · Gold 5% · Red 1%", ShopView.Odds(Shop.GoldenOdds));
             screen.RebuildUi();
-            StringAssert.Contains("Silver 60% · Green 25%", root.transform.Find("Canvas/Sheet/Panel/Rabbits/Content/Odds").GetComponent<Text>().text, "and so the Rabbits tab reads");
+            StringAssert.Contains("Silver 60% · Green 25%", root.transform.Find("Canvas/Sheet/Panel/Rabbits/Content/Odds").GetComponent<Text>().text.Replace('\u00A0', ' '), "and so the Rabbits tab reads");
         }
 
         [Test]
@@ -3197,23 +3197,23 @@ namespace VuonTra.Core.Tests
             screen.OpenShop();
             screen.Refresh();
             Assert.IsFalse(badge.gameObject.activeSelf, "looked at now");
-            Transform visitor = root.transform.Find("Canvas/Shop/Card/Visitor");
+            Transform visitor = root.transform.Find("Canvas/Shop/Card/Body/Rows/Visitor");
             Shop.Visitor v = runner.VisitorToday;
             Assert.AreEqual(L10n.T("kind." + v.Kind), visitor.Find("Name").GetComponent<Text>().text);
             Assert.IsNotNull(visitor.Find("PortraitHolder/Tile"));
-            Assert.IsFalse(Find("Canvas/Shop/Card/Visitor/Buy").interactable, "no golden carrots");
+            Assert.IsFalse(Find("Canvas/Shop/Card/Body/Rows/Visitor/Buy").interactable, "no golden carrots");
             runner.State.GoldenCarrots = v.Price;
             screen.Refresh();
-            Assert.IsTrue(Find("Canvas/Shop/Card/Visitor/Buy").interactable);
+            Assert.IsTrue(Find("Canvas/Shop/Card/Body/Rows/Visitor/Buy").interactable);
             int before = runner.State.Rabbits.Count;
-            Find("Canvas/Shop/Card/Visitor/Buy").onClick.Invoke();
+            Find("Canvas/Shop/Card/Body/Rows/Visitor/Buy").onClick.Invoke();
             Assert.AreEqual(before + 1, runner.State.Rabbits.Count);
             Assert.AreEqual(v.Kind, runner.State.Rabbits[before].Kind);
             Assert.AreEqual(0, runner.State.GoldenCarrots);
             screen.Arrival.Close();
             screen.OpenShop();
             screen.Refresh();
-            Assert.IsFalse(Find("Canvas/Shop/Card/Visitor/Buy").interactable, "gone home already");
+            Assert.IsFalse(Find("Canvas/Shop/Card/Body/Rows/Visitor/Buy").interactable, "gone home already");
             Assert.AreEqual(L10n.T("shop.visitor.bought"), visitor.Find("Buy/Face/Text").GetComponent<Text>().text);
         }
 
@@ -3225,7 +3225,7 @@ namespace VuonTra.Core.Tests
             runner.State.NextRabbitId = 1;
             screen.OpenShop();
             screen.Refresh();
-            Transform hats = root.transform.Find("Canvas/Shop/Card/Hats");
+            Transform hats = root.transform.Find("Canvas/Shop/Card/Body/Rows/Hats");
             Assert.IsNotNull(hats, "a section of things for rabbits");
             var sold = new System.Collections.Generic.List<ItemDef>();
             foreach (ItemDef def in runner.ItemDefs) if (def.Price > 0) sold.Add(def);
@@ -3245,7 +3245,7 @@ namespace VuonTra.Core.Tests
             ItemDef first = sold[0];
             runner.State.GoldenCarrots = first.Price + 5;
             screen.Refresh();
-            string path = "Canvas/Shop/Card/Hats/Row/Hat " + first.Id;
+            string path = "Canvas/Shop/Card/Body/Rows/Hats/Row/Hat " + first.Id;
             Button buy = Find(path);
             Assert.IsTrue(buy.interactable);
             buy.onClick.Invoke();
@@ -3357,9 +3357,9 @@ namespace VuonTra.Core.Tests
             screen.Refresh();
             screen.OpenShop();
             screen.Refresh();
-            Find("Canvas/Shop/Card/Today/Gift").onClick.Invoke();
+            Find("Canvas/Shop/Card/Body/Rows/Today/Gift").onClick.Invoke();
             Assert.IsTrue(screen.Feel.BannerVisible, "the big gift is a moment");
-            StringAssert.Contains(L10n.T("item." + Shop.BigGiftHat), root.transform.Find("Canvas/Feel/Banner/Sub").GetComponent<Text>().text);
+            StringAssert.Contains(L10n.T("item." + Shop.BigGiftHat), root.transform.Find("Canvas/Feel/Banner/Sub").GetComponent<Text>().text.Replace('\u00A0', ' '));
         }
 
         [Test]
@@ -3685,7 +3685,7 @@ namespace VuonTra.Core.Tests
 
             Assert.AreEqual("+0,2 giây mỗi chạm → +0,4 giây mỗi chạm", T(list + "Upgrade tay-am/Effect").text);
             Assert.AreEqual("×1 cà rốt → ×2 cà rốt", T(list + "Upgrade trang-ram/Effect").text, "not learnt yet: the base game first");
-            Assert.AreEqual("+10 giờ vắng mặt · đã đầy", T(list + "Upgrade giac-ngu/Effect").text);
+            Assert.AreEqual("+10 giờ vắng · đã đầy", T(list + "Upgrade giac-ngu/Effect").text);
             Assert.IsNull(root.transform.Find(list + "Upgrade tay-am/Level"), "the level chip is gone");
 
             Transform dots = root.transform.Find(list + "Upgrade tay-am/Dots");
@@ -5315,7 +5315,7 @@ namespace VuonTra.Core.Tests
         [TestCase("en", false)]
         [TestCase("vi", true)]
         [TestCase("en", true)]
-        public void While_A_Boost_Runs_The_Tea_Bar_Name_And_Its_Countdown_Keep_To_Their_Own_Halves(string locale, bool large)
+        public void While_A_Boost_Runs_The_Tea_Bar_Name_And_Its_Countdown_Keep_To_Their_Own_Rows(string locale, bool large)
         {
             L10n.SetLocale(locale);
             UiKit.SetLargeText(large);
@@ -5329,13 +5329,13 @@ namespace VuonTra.Core.Tests
             Text label = root.transform.Find("Canvas/Hud/Energy/Face/Label").GetComponent<Text>();
             Text action = root.transform.Find("Canvas/Hud/Energy/Face/Action").GetComponent<Text>();
             Assert.AreEqual(L10n.T("energy.boosting", 30), action.text);
-            Assert.LessOrEqual(label.rectTransform.anchorMax.x, action.rectTransform.anchorMin.x, "the name's box ends where the countdown's begins");
+            Assert.GreaterOrEqual(label.rectTransform.offsetMin.y, action.rectTransform.offsetMax.y, "the name's row ends where the countdown's begins");
             foreach (Text text in new[] { label, action })
             {
                 int size = text.fontSize; bool fit = text.resizeTextForBestFit;
                 text.resizeTextForBestFit = false;
                 text.fontSize = text.resizeTextMinSize;
-                Assert.LessOrEqual(text.preferredWidth, text.rectTransform.rect.width + 1f, text.name + " \"" + text.text + "\" fits its half at " + text.resizeTextMinSize + "px (" + locale + (large ? ", large" : "") + ")");
+                Assert.LessOrEqual(text.preferredWidth, text.rectTransform.rect.width + 1f, text.name + " \"" + text.text + "\" fits its row at " + text.resizeTextMinSize + "px (" + locale + (large ? ", large" : "") + ")");
                 text.fontSize = size; text.resizeTextForBestFit = fit;
             }
             UiKit.SetLargeText(false);
@@ -5394,7 +5394,7 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(jar.gameObject.activeSelf, "the jar is out from its garden level");
             var plate = (RectTransform)jar.Find("Plate");
             float centre = jar.anchoredPosition.x + plate.anchoredPosition.x;
-            float left = centre - plate.rect.width / 2f, right = centre + plate.rect.width / 2f;
+            float half = plate.rect.width * plate.localScale.x / 2f, left = centre - half, right = centre + half;
             Assert.GreaterOrEqual(left, 24f, "inside the left edge");
             Assert.LessOrEqual(right, street.sizeDelta.x - 24f, "inside the right edge");
             Assert.LessOrEqual(right, GardenScreen.ReadableRight, "and short of the trees at the edge, which are drawn over it");
@@ -5403,7 +5403,7 @@ namespace VuonTra.Core.Tests
             int size = text.fontSize; bool fit = text.resizeTextForBestFit;
             text.resizeTextForBestFit = false;
             text.fontSize = text.resizeTextMinSize;
-            Assert.LessOrEqual(text.preferredWidth, text.rectTransform.rect.width + 1f, "\"" + text.text + "\" fits the plate on one line at " + text.resizeTextMinSize + "px (" + locale + (large ? ", large" : "") + ")");
+            Assert.LessOrEqual(TextFit.Height(text), text.rectTransform.rect.height + 1f, "\"" + text.text + "\" fits the plate in its two lines at " + text.resizeTextMinSize + "px (" + locale + (large ? ", large" : "") + ")");
             text.fontSize = size; text.resizeTextForBestFit = fit;
             UiKit.SetLargeText(false);
             L10n.SetLocale("vi");
@@ -5538,20 +5538,20 @@ namespace VuonTra.Core.Tests
             runner.State.GoldenCarrots = 15;
             screen.OpenShop();
             screen.Refresh();
-            Button tile = Find("Canvas/Shop/Card/Decor/Row/Decor den-da");
+            Button tile = Find("Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da");
             Assert.IsTrue(tile.interactable);
-            Assert.IsFalse(Find("Canvas/Shop/Card/Decor/Row/Decor bon-hoa").interactable, "twenty are needed");
-            Assert.IsFalse(root.transform.Find("Canvas/Shop/Card/Decor/Row/Decor den-da/Owned").gameObject.activeSelf);
+            Assert.IsFalse(Find("Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa").interactable, "twenty are needed");
+            Assert.IsFalse(root.transform.Find("Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Owned").gameObject.activeSelf);
             tile.onClick.Invoke();
             Assert.AreEqual(0, Decor.TotalOwned(runner.State), "the first tap only asks");
-            Assert.AreEqual(L10n.T("shop.hats.confirm"), root.transform.Find("Canvas/Shop/Card/Decor/Row/Decor den-da/Price/Text").GetComponent<Text>().text);
+            Assert.AreEqual(L10n.T("shop.hats.confirm"), root.transform.Find("Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text").GetComponent<Text>().text);
             tile.onClick.Invoke();
             Assert.AreEqual(1, Decor.Owned(runner.State, "den-da"));
             Assert.AreEqual(0, runner.State.GoldenCarrots);
             screen.Refresh();
-            Assert.IsTrue(root.transform.Find("Canvas/Shop/Card/Decor/Row/Decor den-da/Owned").gameObject.activeSelf);
-            Assert.AreEqual(L10n.T("shop.decor.owned", 1), root.transform.Find("Canvas/Shop/Card/Decor/Row/Decor den-da/Owned/Text").GetComponent<Text>().text);
-            Assert.AreEqual("15", root.transform.Find("Canvas/Shop/Card/Decor/Row/Decor den-da/Price/Text").GetComponent<Text>().text, "the price stays: it can be bought again");
+            Assert.IsTrue(root.transform.Find("Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Owned").gameObject.activeSelf);
+            Assert.AreEqual(L10n.T("shop.decor.owned", 1), root.transform.Find("Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Owned/Text").GetComponent<Text>().text);
+            Assert.AreEqual("15", root.transform.Find("Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text").GetComponent<Text>().text, "the price stays: it can be bought again");
             screen.Shop.Close();
             for (int i = 0; i < Decor.Spots; i++)
             {
@@ -5564,8 +5564,8 @@ namespace VuonTra.Core.Tests
             for (int n = 1; n < Decor.Spots; n++) Decor.Buy(runner.State, "bon-hoa");
             screen.OpenShop();
             screen.Refresh();
-            Assert.IsFalse(Find("Canvas/Shop/Card/Decor/Row/Decor den-da").interactable);
-            Assert.AreEqual(L10n.T("shop.decor.full"), root.transform.Find("Canvas/Shop/Card/Decor/Row/Decor den-da/Price/Text").GetComponent<Text>().text);
+            Assert.IsFalse(Find("Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da").interactable);
+            Assert.AreEqual(L10n.T("shop.decor.full"), root.transform.Find("Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text").GetComponent<Text>().text);
         }
 
         [Test]
@@ -5639,20 +5639,20 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(Color.white, lantern.color, "paper to begin with");
             screen.OpenShop();
             screen.Refresh();
-            Assert.AreEqual(Decor.LanternColors.Length, root.transform.Find("Canvas/Shop/Card/Decor/Lanterns").childCount, "one dot per colour");
-            Assert.IsTrue(root.transform.Find("Canvas/Shop/Card/Decor/Lanterns/Dot 0/Ring").gameObject.activeSelf, "paper is ringed as the colour hung");
-            Assert.IsFalse(Find("Canvas/Shop/Card/Decor/Lanterns/Dot 2").interactable, "ten golden carrots are needed");
+            Assert.AreEqual(Decor.LanternColors.Length, root.transform.Find("Canvas/Shop/Card/Body/Rows/Decor/Lanterns").childCount, "one dot per colour");
+            Assert.IsTrue(root.transform.Find("Canvas/Shop/Card/Body/Rows/Decor/Lanterns/Dot 0/Ring").gameObject.activeSelf, "paper is ringed as the colour hung");
+            Assert.IsFalse(Find("Canvas/Shop/Card/Body/Rows/Decor/Lanterns/Dot 2").interactable, "ten golden carrots are needed");
             runner.State.GoldenCarrots = Decor.LanternColorCost;
             screen.Refresh();
-            Assert.IsFalse(Find("Canvas/Shop/Card/Decor/Lanterns/Dot 0").interactable, "the colour already hung is not sold");
-            Button mint = Find("Canvas/Shop/Card/Decor/Lanterns/Dot 2");
+            Assert.IsFalse(Find("Canvas/Shop/Card/Body/Rows/Decor/Lanterns/Dot 0").interactable, "the colour already hung is not sold");
+            Button mint = Find("Canvas/Shop/Card/Body/Rows/Decor/Lanterns/Dot 2");
             Assert.IsTrue(mint.interactable);
             mint.onClick.Invoke();
             Assert.AreEqual(2, runner.State.LanternColor);
             Assert.AreEqual(0, runner.State.GoldenCarrots);
             screen.Refresh();
-            Assert.IsTrue(root.transform.Find("Canvas/Shop/Card/Decor/Lanterns/Dot 2/Ring").gameObject.activeSelf);
-            Assert.IsFalse(root.transform.Find("Canvas/Shop/Card/Decor/Lanterns/Dot 0/Ring").gameObject.activeSelf);
+            Assert.IsTrue(root.transform.Find("Canvas/Shop/Card/Body/Rows/Decor/Lanterns/Dot 2/Ring").gameObject.activeSelf);
+            Assert.IsFalse(root.transform.Find("Canvas/Shop/Card/Body/Rows/Decor/Lanterns/Dot 0/Ring").gameObject.activeSelf);
             Color tint = GardenScreen.LanternTint(2);
             Assert.AreNotEqual(Color.white, tint);
             int lanterns = 0;
@@ -6037,11 +6037,11 @@ namespace VuonTra.Core.Tests
             screen.Advance(3f);
             Assert.IsFalse(screen.ChatShown);
             Assert.IsTrue(screen.ChatterNow());
-            Assert.AreEqual(1f, ChatLine.localScale.x, 1e-4, "it is simply there");
+            Assert.AreEqual(GardenScreen.WorldScale, ChatLine.localScale.x, 1e-4, "it is simply there at a legible size");
             for (int i = 0; i < 24; i++)
             {
                 screen.Advance(0.1f);
-                Assert.AreEqual(1f, ChatLine.localScale.x, 1e-4, "no pop and no shrink at " + (i + 1) * 0.1f + "s");
+                Assert.AreEqual(GardenScreen.WorldScale, ChatLine.localScale.x, 1e-4, "no pop or shrink at " + (i + 1) * 0.1f + "s");
             }
             screen.Advance(0.2f);
             Assert.IsFalse(screen.ChatShown, "it is simply gone");
@@ -6197,13 +6197,13 @@ namespace VuonTra.Core.Tests
             runner.State.GoldenCarrots = 100;
             screen.OpenShop();
             screen.Refresh();
-            Assert.IsFalse(root.transform.Find("Canvas/Shop/Card/Decor/Row/Jar").gameObject.activeSelf, "not before garden level 3");
+            Assert.IsFalse(root.transform.Find("Canvas/Shop/Card/Body/Rows/Decor/Row/Jar").gameObject.activeSelf, "not before garden level 3");
             screen.Shop.Close();
 
             GrowToLevel(MoonJars.ShowLevel);
             screen.OpenShop();
             screen.Refresh();
-            string jar = "Canvas/Shop/Card/Decor/Row/Jar";
+            string jar = "Canvas/Shop/Card/Body/Rows/Decor/Row/Jar";
             Text price = root.transform.Find(jar + "/Price/Text").GetComponent<Text>();
             Text left = root.transform.Find(jar + "/Left/Text").GetComponent<Text>();
             Assert.IsTrue(root.transform.Find(jar).gameObject.activeSelf);

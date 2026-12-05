@@ -48,24 +48,23 @@ namespace VuonTra.Game.UI
             icon.AddImage(catalog.Panel, Palette.Mix(data.Accent, Palette.Paper, 0.62f), true);
             UiKit.Rect("Prop", icon).Stretch(0, 0, 1, 1, 12, 12, 12, 12).AddImage(data.Prop, Color.white).preserveAspect = true;
 
-            const float left = 212f, right = 330f;
-            Text name = UiKit.Rect("Name", Root).Stretch(0, 0.70f, 1, 1, left, 0, 480, 16)
-                .AddText(L10n.Station(data.Id), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-            name.horizontalOverflow = HorizontalWrapMode.Overflow;
+            const float left = 212f, right = 330f, FeedsAfterWords = 224f;
+            Text name = UiKit.Rect("Name", Root).Stretch(0, 0.68f, 1, 1, left, 0, 480, 6)
+                .AddText(L10n.Station(data.Id), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
 
             bool earns = data.Kind == StationKind.Brew;
             if (earns)
                 UiKit.Rect("Carrot", Root).Stretch(0, 0.44f, 0, 0.72f, left, 0, -left - IncomeCarrot, 0)
                     .AddImage(catalog.Currency, Color.white).preserveAspect = true;
-            _main = UiKit.Rect("PerSec", Root).Stretch(0, 0.44f, 1, 0.72f, earns ? left + IncomeCarrot + 8f : left, 0, right, 0)
+            _main = UiKit.Rect("PerSec", Root).Stretch(0, 0.44f, 1, 0.78f, earns ? left + IncomeCarrot + 8f : left, 0, right, 2)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _main.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _main.OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
 
-            _sub = UiKit.Rect("Sub", Root).Stretch(0, 0.26f, 1, 0.46f, left, 0, right, 0)
-                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft);
+            _sub = UiKit.Rect("Sub", Root).Stretch(0, 0.25f, 1, 0.47f, left, 0, right, 0)
+                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             if (data.Kind == StationKind.Ingredient)
             {
-                var feeds = UiKit.Rect("Feeds", Root).Stretch(0, 0.26f, 1, 0.46f, left + 150f, 0, right, 0);
+                var feeds = UiKit.Rect("Feeds", Root).Stretch(0, 0.26f, 1, 0.46f, left + FeedsAfterWords, 0, right, 0);
                 _feeds = feeds.gameObject;
                 int n = 0;
                 foreach (StationData fed in data.Boosts)
@@ -78,25 +77,25 @@ namespace VuonTra.Game.UI
                 }
             }
 
-            var chip = UiKit.Rect("Level", Root).Place(1f, 1f, -392, -52, 152, 46);
+            var chip = UiKit.Rect("Level", Root).Place(1f, 1f, -406, -52, 180, 52);
             _levelChip = chip.AddImage(catalog.Panel, Palette.Moss, true);
             _level = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _level.resizeTextForBestFit = true;
-            _level.resizeTextMinSize = 14;
+            _level.resizeTextMinSize = UiKit.TextFloor;
             _level.resizeTextMaxSize = _level.fontSize;
             _level.verticalOverflow = VerticalWrapMode.Truncate;
 
-            var track = UiKit.Rect("Milestone", Root).Band(left, right, 21, 36);
+            var track = UiKit.Rect("Milestone", Root).Band(left, right, 17, 44);
             track.AddImage(catalog.Panel, Palette.Track, true);
             _milestone = track.gameObject;
             _milestoneFill = UiKit.Rect("Fill", track).Stretch(0, 0, 0, 1);
             _milestoneFill.AddImage(catalog.Panel, Palette.Mix(Palette.Moss, Palette.Paper, 0.35f), true);
             _milestoneText = UiKit.Rect("Text", track).Stretch(0, 0, 1, 1, 14, 0, 14, 0)
-                .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+                .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
 
             var buy = UiKit.Rect("Buy", Root).Place(1f, 0.5f, -166, 4, 284, 132);
             Buy = UiKit.Chunky(buy, catalog.Panel, () => onBuy(_index));
-            _buyTop = UiKit.Rect("Top", Buy.FaceRect).Stretch(0, 0.62f, 1, 1, 8, 0, 8, 9)
+            _buyTop = UiKit.Rect("Top", Buy.FaceRect).Stretch(0, 0.58f, 1, 1, 16, 0, 16, 3)
                 .AddText("", UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _buyCost = UiKit.Rect("Cost", Buy.FaceRect).Stretch(0, 0, 1, 0.64f, 8, 12, 8, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);

@@ -136,6 +136,7 @@ namespace VuonTra.Game.UI
             padButton.transition = Selectable.Transition.None;
             padButton.targetGraphic = padImage;
             padButton.onClick.AddListener(() => onPad(_index));
+            UiKit.Touchable(_pad, PadW, 156, PadTouch);
             _padTag = UiKit.Rect("Tag", _pad).Place(0.5f, 0.5f, PadTagX, PadTagY, PadTagMinW, PadTagPad);
             _padTag.AddImage(catalog.Panel, Palette.Mix(Palette.Ink, Palette.Night, 0.35f), true);
             _padText = UiKit.Rect("Text", _padTag).Stretch(0, 0, 1, 1, PadTagPad / 2f, 0, PadTagPad / 2f, 0).AddText(L10n.T("pad.hint") + " +", PadHintSize, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -176,11 +177,11 @@ namespace VuonTra.Game.UI
 
             var doze = UiKit.Rect("Doze", Root).Place(0.5f, 0.5f, -150, 120, 110, 54);
             doze.AddImage(catalog.Panel, Palette.Paper, true);
-            UiKit.Rect("Text", doze).Stretch(0, 0, 1, 1).AddText("z z z", 26, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", doze).Stretch(0, 0, 1, 1).AddText("z z z", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _dozeBubble = doze.gameObject;
             _dozeBubble.SetActive(false);
 
-            _chipRect = UiKit.Rect("Level", Front).Place(0.5f, 0.5f, PlateX, -152, PlateW, PlateH);
+            _chipRect = UiKit.Rect("Level", Front).Place(0.5f, 0.5f, PlateX, PlateY, PlateW, PlateH);
             _chipHome = _chipRect.anchoredPosition;
             _chip = _chipRect.AddImage(catalog.Panel, Palette.Paper, true);
             _plateGroup = _chipRect.gameObject.AddComponent<CanvasGroup>();
@@ -189,18 +190,18 @@ namespace VuonTra.Game.UI
             _bar = barBg.gameObject;
             _fill = UiKit.Rect("Fill", barBg).Stretch(0, 0, 0, 1);
             _fill.AddImage(catalog.Panel, Palette.Carrot, true);
-            _label = UiKit.Rect("Text", _chipRect).Stretch(0, 0, 1, 1, 0, 19, 0, 0)
-                .AddText("", 27, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _label = UiKit.Rect("Text", _chipRect).Stretch(0, 0, 1, 1, 0, 17, 0, 0)
+                .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _label.resizeTextForBestFit = true;
-            _label.resizeTextMinSize = 16;
-            _label.resizeTextMaxSize = 27;
+            _label.resizeTextMinSize = UiKit.TextFloor;
+            _label.resizeTextMaxSize = UiKit.TextSmall;
             _label.verticalOverflow = VerticalWrapMode.Truncate;
             _wordsGroup = _label.gameObject.AddComponent<CanvasGroup>();
         }
 
-        public const float PlateX = 16f, PlateW = 236f, PlateH = 58f, BarPlateH = 28f;
-        public const int PadHintSize = 38;
-        const float PadW = 250f, PadTagMinW = 150f, PadTagPad = 24f, PadTagX = -14f, PadTagY = 6f, PadTagLines = 0.9f, PadTagTrim = 6f;
+        public const float PlateX = 16f, PlateY = -152f, PlateW = 224f, PlateH = 68f, BarPlateH = 28f;
+        public const int PadHintSize = UiKit.TextSmall;
+        const float PadW = 250f, PadTouch = 260f, PadTagMinW = 150f, PadTagPad = 24f, PadTagX = -14f, PadTagY = 6f, PadTagLines = 0.9f, PadTagTrim = 6f;
 
         public void ShowWords(bool near, Tweens tweens)
         {
@@ -263,6 +264,7 @@ namespace VuonTra.Game.UI
         {
             _chipRect.localScale = Vector3.one * scale;
             _padTag.localScale = Vector3.one * scale;
+            _dozeBubble.transform.localScale = Vector3.one * scale;
             FitPadTag(scale);
             _chipHome += shift;
             _chipRect.anchoredPosition = _chipHome;

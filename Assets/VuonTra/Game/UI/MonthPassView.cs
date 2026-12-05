@@ -7,12 +7,12 @@ namespace VuonTra.Game.UI
 {
     public sealed class MonthPassView
     {
-        public const float Height = 576f;
+        public const float Height = 592f;
         public const float FreeOnlyHeight = FreeTop + RowHeight + 44f;
-        public const int PerPage = 10;
+        public const int PerPage = 6;
         public const int Pages = MonthPass.Tiers / PerPage;
         const float LabelWidth = 156f, CellsRight = 24f;
-        const float NumbersTop = 128f, TrackTop = 166f, FreeTop = 186f, RowHeight = 118f, RowGap = 14f;
+        const float NumbersTop = 128f, TrackTop = 166f, FreeTop = 186f, RowHeight = UiKit.MinTouch, RowGap = 14f;
 
         sealed class Cell
         {
@@ -54,7 +54,7 @@ namespace VuonTra.Game.UI
             _title = UiKit.Rect("Title", Root).Stretch(0, 1, 1, 1, 36, -76, 236, 20)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             QuestChestsView.OneLine(_title, UiKit.TextTitle);
-            _sub = UiKit.Rect("Sub", Root).Stretch(0, 1, 1, 1, 36, -116, 236, 76)
+            _sub = UiKit.Rect("Sub", Root).Stretch(0, 1, 1, 1, 36, -122, 236, 74)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft);
             QuestChestsView.OneLine(_sub, UiKit.TextSmall);
 
@@ -62,15 +62,15 @@ namespace VuonTra.Game.UI
             _next = Arrow("Next", "›", -60, () => Turn(1));
             _prevGlyph = _prev.GetComponentInChildren<Text>();
             _nextGlyph = _next.GetComponentInChildren<Text>();
-            _page = UiKit.Rect("Page", Root).Place(1f, 1f, -118, -104, 150, 30)
+            _page = UiKit.Rect("Page", Root).Place(1f, 1f, -118, -100, 210, 46)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
             QuestChestsView.OneLine(_page, UiKit.TextSmall);
 
-            var numbers = UiKit.Rect("Numbers", Root).Stretch(0, 1, 1, 1, LabelWidth, -(NumbersTop + 34), CellsRight, NumbersTop);
+            var numbers = UiKit.Rect("Numbers", Root).Stretch(0, 1, 1, 1, LabelWidth, -(NumbersTop + 44), CellsRight, NumbersTop - 8);
             for (int i = 0; i < PerPage; i++)
             {
                 _numbers[i] = UiKit.Rect("N" + i, numbers).Stretch(i / (float)PerPage, 0, (i + 1) / (float)PerPage, 1)
-                    .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter, FontStyle.Bold);
+                    .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             }
             var track = UiKit.Rect("Track", Root).Stretch(0, 1, 1, 1, LabelWidth + 8, -(TrackTop + 14), CellsRight + 8, TrackTop);
             track.AddImage(catalog.Panel, Palette.Track, true);
@@ -118,7 +118,7 @@ namespace VuonTra.Game.UI
             Text label = UiKit.Rect(name, Root).Stretch(0, 1, 0, 1, 28, -(top + RowHeight), -LabelWidth + 8, top)
                 .AddText(text, UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 12;
+            label.resizeTextMinSize = UiKit.TextFloor;
             label.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             return label;
         }
@@ -139,20 +139,20 @@ namespace VuonTra.Game.UI
             c.Frame = UiKit.Rect("Frame", c.Root).Place(0.5f, 1f, 0, -42, 52, 52);
             c.FrameOuter = c.Frame.AddImage(null, Color.white);
             c.FrameInner = UiKit.Rect("Inside", c.Frame).Stretch(0, 0, 1, 1, 9, 9, 9, 9).AddImage(null, Palette.Paper);
-            c.Amount = UiKit.Rect("Amount", c.Root).Stretch(0, 0, 1, 0, 2, 6, 2, -36)
+            c.Amount = UiKit.Rect("Amount", c.Root).Stretch(0, 0, 1, 0, 2, 2, 2, -48)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             QuestChestsView.OneLine(c.Amount, UiKit.TextSmall);
-            var bonus = UiKit.Rect("Bonus", c.Root).Place(0f, 1f, 18, -14, 44, 30);
+            var bonus = UiKit.Rect("Bonus", c.Root).Place(0f, 1f, 24, -18, 56, 44);
             bonus.AddImage(_catalog.Round, Palette.Lantern);
-            UiKit.Rect("Text", bonus).Stretch(0, 0, 1, 1).AddText("+" + MonthPass.BonusGolden, 18, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", bonus).Stretch(0, 0, 1, 1).AddText("+" + MonthPass.BonusGolden, UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             c.Bonus = bonus.gameObject;
-            var badge = UiKit.Rect("Badge", c.Root).Place(1f, 1f, -10, -10, 34, 34);
+            var badge = UiKit.Rect("Badge", c.Root).Place(1f, 1f, -12, -12, 42, 42);
             badge.AddImage(_catalog.Round, Palette.CarrotLip);
-            UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1).AddText("!", 22, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1).AddText("!", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             c.Badge = badge.gameObject;
             var tick = UiKit.Rect("Tick", c.Root).Place(1f, 1f, -10, -10, 34, 34);
             tick.AddImage(_catalog.Round, Palette.Moss);
-            UiKit.Rect("Text", tick).Stretch(0, 0, 1, 1).AddText("✓", 22, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", tick).Stretch(0, 0, 1, 1).AddText("✓", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             c.Tick = tick.gameObject;
             return c;
         }
@@ -353,7 +353,7 @@ namespace VuonTra.Game.UI
                 button.onClick.AddListener(() => Pick(index));
                 _art[i] = UiKit.Rect("Art", tile).Place(0.5f, 1f, 0, -120, 190, 190).AddImage(null, Color.white);
                 _art[i].preserveAspect = true;
-                _names[i] = UiKit.Rect("Name", tile).Place(0.5f, 0f, 0, 70, tileW - 16, 56).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _names[i] = UiKit.Rect("Name", tile).Place(0.5f, 0f, 0, 64, tileW - 12, 88).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextBody);
                 QuestChestsView.OneLine(_names[i], UiKit.TextBody);
                 UiKit.Stars(tile, MonthPass.RabbitRarity, 0.5f, 0f, 0, 30, 22);
             }

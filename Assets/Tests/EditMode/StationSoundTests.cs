@@ -226,9 +226,9 @@ namespace VuonTra.Core.Tests
             float effects = Sfx.SfxGain;
 
             screen.Shell.OpenPause();
-            Slider slider = root.transform.Find("Canvas/Pause/Card/Station").GetComponent<Slider>();
+            Slider slider = root.transform.Find("Canvas/Pause/Card/Rows/Content/Station").GetComponent<Slider>();
             Assert.AreEqual(0.7f, slider.value, 1e-4f, "the slider shows the saved level, not the 0.5 default");
-            Assert.AreEqual("Tiếng trạm", root.transform.Find("Canvas/Pause/Card/Station Label").GetComponent<Text>().text);
+            Assert.AreEqual("Tiếng trạm", root.transform.Find("Canvas/Pause/Card/Rows/Content/Station Label").GetComponent<Text>().text);
             slider.value = 0f;
             Step(Frame);
             Assert.AreEqual(0f, Sfx.StationGain);
@@ -303,11 +303,11 @@ namespace VuonTra.Core.Tests
             Sfx.SetTune(Sfx.Tune.Auto);
             screen.Shell.SkipTitle();
             screen.Shell.OpenPause();
-            Transform pill = root.transform.Find("Canvas/Pause/Card/Tune");
+            Transform pill = root.transform.Find("Canvas/Pause/Card/Rows/Content/Tune");
             Assert.IsNotNull(pill);
             Text label = pill.Find("Text").GetComponent<Text>();
             Assert.AreEqual("Tự động · Theo mùa", label.text);
-            Assert.AreEqual("Nhạc", root.transform.Find("Canvas/Pause/Card/Tune Label").GetComponent<Text>().text);
+            Assert.AreEqual("Nhạc", root.transform.Find("Canvas/Pause/Card/Rows/Content/Tune Label").GetComponent<Text>().text);
             string[] next = { "Đêm trăng", "Rạng sáng", "Mưa", "Tự động · Theo mùa" };
             for (int i = 0; i < next.Length; i++)
             {
@@ -325,15 +325,16 @@ namespace VuonTra.Core.Tests
             screen.Shell.OpenPause();
             screen.Advance(0.5f);
             var card = (RectTransform)root.transform.Find("Canvas/Pause/Card");
-            var tune = (RectTransform)card.Find("Tune");
+            var rows = (RectTransform)card.Find("Rows");
+            var tune = (RectTransform)card.Find("Rows/Content/Tune");
             var newMoon = (RectTransform)card.Find("NewMoonLocked");
-            var remind = (RectTransform)card.Find("Remind");
-            var station = (RectTransform)card.Find("Station");
+            var remind = (RectTransform)card.Find("Rows/Content/Remind");
+            var station = (RectTransform)card.Find("Rows/Content/Station");
             float Bottom(RectTransform rt) => card.InverseTransformPoint(rt.TransformPoint(rt.rect.min)).y;
             float Top(RectTransform rt) => card.InverseTransformPoint(rt.TransformPoint(rt.rect.max)).y;
             Assert.Less(Top(station), Bottom(remind), "the station slider under the last row");
             Assert.Less(Top(tune), Bottom(station));
-            Assert.Greater(Bottom(tune), Top(newMoon) + 4f, "and clear of the new-moon line");
+            Assert.Greater(Bottom(rows), Top(newMoon) + 4f, "the scrolling rows stop clear of the new-moon line");
             Assert.AreEqual(0.5f, card.anchorMin.y, 1e-4f);
             Assert.AreEqual(0f, card.anchoredPosition.y, 0.5f);
             Assert.LessOrEqual(card.rect.height, 1920f - 2f * 80f, "the card stays on the screen");

@@ -26,7 +26,7 @@ namespace VuonTra.Game.UI
 
         public static Font TitleFont => _title != null ? _title : Font;
 
-        public static Font FontFor(int size) => size >= TextTitle ? TitleFont : Font;
+        public static Font FontFor(int size) => size >= TextPrimary ? TitleFont : Font;
 
         static Font Fallback
         {
@@ -109,11 +109,18 @@ namespace VuonTra.Game.UI
 
         public static int Scaled(int size) => Mathf.RoundToInt(size * TextScale);
 
-        public const float MinTouch = 88f;
+        public const float MinTouch = 126f, TouchGap = 21f;
 
-        public static void Touchable(RectTransform rt, float width, float height)
+        public static void Touchable(RectTransform rt) => Touchable(rt, rt.rect.width, rt.rect.height);
+
+        public static void Touchable(RectTransform rt, float width, float height, float least = MinTouch)
         {
-            float dx = Mathf.Max(0f, (MinTouch - width) / 2f), dy = Mathf.Max(0f, (MinTouch - height) / 2f);
+            float dx = Mathf.Max(0f, (least - width) / 2f), dy = Mathf.Max(0f, (least - height) / 2f);
+            if (rt.Find("Hit") is RectTransform made)
+            {
+                made.Stretch(0, 0, 1, 1, Mathf.Min(-dx, made.offsetMin.x), Mathf.Min(-dy, made.offsetMin.y), Mathf.Min(-dx, -made.offsetMax.x), Mathf.Min(-dy, -made.offsetMax.y));
+                return;
+            }
             if (dx <= 0f && dy <= 0f) return;
             Image hit = Rect("Hit", rt).Stretch(0, 0, 1, 1, -dx, -dy, -dx, -dy).AddImage(null, new Color(0, 0, 0, 0));
             hit.raycastTarget = true;
@@ -125,7 +132,7 @@ namespace VuonTra.Game.UI
             var t = rt.gameObject.AddComponent<Text>();
             t.font = FontFor(size);
             t.text = text;
-            t.fontSize = Scaled(size);
+            t.fontSize = Scaled(Mathf.Max(size, TextFloor));
             t.color = color;
             t.alignment = anchor;
             t.fontStyle = style;
@@ -139,14 +146,74 @@ namespace VuonTra.Game.UI
         {
             text.resizeTextForBestFit = false;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            least = Mathf.Max(least, TextFloor);
             while (text.fontSize > least && text.preferredWidth > width) text.fontSize--;
             return text;
         }
 
         public static Text FitOneLine(this Text text, Vector2 box, int least)
         {
+            least = Mathf.Max(least, TextFloor);
             text.FitOneLine(box.x, least);
             while (text.fontSize > least && text.preferredHeight > box.y) text.fontSize--;
+            return text;
+        }
+
+        public static Text OneLineBetween(this Text text, int least, int most)
+        {
+            text.FitBetween(least, most);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            return text;
+        }
+
+        public static string Shorten(Text text, string value, float width)
+        {
+            text.text = value;
+            if (string.IsNullOrEmpty(value) || text.preferredWidth <= width) return value;
+            for (int keep = value.Length - 1; keep > 0; keep--)
+            {
+                text.text = value.Substring(0, keep).TrimEnd() + "…";
+                if (text.preferredWidth <= width) return text.text;
+            }
+            return text.text;
+        }
+
+        public const float ScrollCueWidth = 10f;
+
+        public static Scrollbar AddScrollCue(ScrollRect scroll, RectTransform view, Sprite panel)
+        {
+            var bar = Rect("Scrollbar", view).Stretch(1, 0, 1, 1, -(ScrollCueWidth + 4f), 8, 4, 8);
+            bar.AddImage(panel, Palette.Alpha(Palette.Ink, 0.12f), true);
+            var handle = Rect("Handle", Rect("Sliding Area", bar).Stretch(0, 0, 1, 1)).Stretch(0, 0, 1, 1);
+            Image grip = handle.AddImage(panel, Palette.Alpha(Palette.Ink, 0.45f), true);
+            var cue = bar.gameObject.AddComponent<Scrollbar>();
+            cue.handleRect = handle;
+            cue.targetGraphic = grip;
+            cue.direction = Scrollbar.Direction.BottomToTop;
+            cue.interactable = false;
+            scroll.verticalScrollbar = cue;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+            return cue;
+        }
+
+        public const string PhraseBreak = " · ";
+        const char KeepTogether = '\u00A0';
+
+        public static string KeepPhrases(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf(PhraseBreak, StringComparison.Ordinal) < 0) return text;
+            string[] phrases = text.Split(new[] { PhraseBreak }, StringSplitOptions.None);
+            for (int i = 0; i < phrases.Length; i++) phrases[i] = phrases[i].Replace(' ', KeepTogether);
+            return string.Join(KeepTogether + "· ", phrases);
+        }
+
+        public static Text FitBetween(this Text text, int least, int most)
+        {
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = Mathf.Max(least, TextFloor);
+            text.resizeTextMaxSize = Mathf.Max(Scaled(most), text.resizeTextMinSize);
+            text.verticalOverflow = VerticalWrapMode.Truncate;
             return text;
         }
 
@@ -192,6 +259,7 @@ namespace VuonTra.Game.UI
         public static Text Stars(RectTransform parent, int tier, float anchorX, float anchorY, float x, float y, int size = 18)
         {
             int stars = Rarity.Stars(tier);
+            size = Mathf.Max(size, TextFloor);
             var pill = Rect("Stars", parent).Place(anchorX, anchorY, x, y, stars * size * 0.95f + 16f, size + 10f);
             pill.AddImage(null, Palette.Alpha(Palette.Paper, 0.92f));
             return Rect("Text", pill).Stretch(0, 0, 1, 1).AddText(Rarity.Marks(tier), size, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -234,9 +302,13 @@ namespace VuonTra.Game.UI
             shadow.SetAsFirstSibling();
         }
 
-        public const int TextSmall = 22;
-        public const int TextBody = 26;
-        public const int TextTitle = 36;
+        public const int TextFloor = 32;
+        public const int TextSmall = TextFloor;
+        public const int TextBody = 36;
+        public const int TextPrimary = 40;
+        public const int TextHud = 48;
+        public const int TextTitle = 48;
+        public const int TextMoment = 56;
         public const float CardGap = 18f, CardPad = 28f;
 
         public static Button Secondary(RectTransform root, Sprite panel, string label, Action onClick, int size = TextBody)
@@ -248,6 +320,7 @@ namespace VuonTra.Game.UI
             button.transition = Selectable.Transition.None;
             button.targetGraphic = edge;
             button.onClick.AddListener(() => onClick());
+            Touchable(root);
             Rect("Face", root).Stretch(0, 0, 1, 1, 3, 3, 3, 3).AddFrame(FrameKind.Slot, panel, Palette.Card);
             Rect("Text", root).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText(label, size, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             return button;
@@ -261,6 +334,7 @@ namespace VuonTra.Game.UI
             button.transition = Selectable.Transition.None;
             button.targetGraphic = hit;
             button.onClick.AddListener(() => onClick());
+            Touchable(root);
             Rect("Text", root).Stretch(0, 0, 1, 1).AddText(label, size, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             Rect("Rule", root).Band(10, 10, 4, 2).AddImage(null, Palette.Alpha(Palette.Ink, 0.55f));
             return button;
@@ -288,6 +362,7 @@ namespace VuonTra.Game.UI
             view.Button = root.gameObject.AddComponent<Button>();
             view.Button.transition = Selectable.Transition.None;
             view.Button.targetGraphic = view.Lip;
+            Touchable(root);
             view.FaceRect = Rect("Face", root).Stretch(0, 0, 1, 1, 0, LipHeight, 0, 0);
             view.Face = view.FaceRect.AddFrame(FrameKind.Button, panel, Palette.Carrot);
             view.Shine = Rect("Shine", view.FaceRect).Stretch(0, 0.5f, 1, 1, 5, 0, 5, 5)
@@ -303,6 +378,7 @@ namespace VuonTra.Game.UI
         public static Slider AddSlider(RectTransform root, Sprite panel, Sprite round, float value, Action<float> onChange)
         {
             var slider = root.gameObject.AddComponent<Slider>();
+            Touchable(root);
             var track = Rect("Track", root).Stretch(0, 0.5f, 1, 0.5f, 0, -9, 0, -9);
             track.AddFrame(FrameKind.Bar, panel, Palette.Track).raycastTarget = true;
 
