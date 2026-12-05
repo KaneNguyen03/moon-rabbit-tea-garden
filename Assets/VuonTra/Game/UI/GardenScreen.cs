@@ -1827,7 +1827,7 @@ namespace VuonTra.Game.UI
             _cardWorkerSub.resizeTextMinSize = UiKit.TextFloor;
             _cardWorkerSub.resizeTextMaxSize = UiKit.TextSmall;
 
-            var buy = UiKit.Rect("Buy", _card).Place(1f, 0f, -272, 86, 480, 120);
+            var buy = UiKit.Rect("Buy", _card).Place(1f, 0f, -272, 74, 480, 96);
             _cardBuy = UiKit.Chunky(buy, catalog.Panel, () => OnQuick(Selected));
             _cardBuy.Dip.Denied = () => Deny(_cardBuy, true);
             // Held down on an open station, the button keeps upgrading; land and opening are one press each.
@@ -1837,7 +1837,7 @@ namespace VuonTra.Game.UI
                 if (Selected >= 0 && Selected < s.Plots && s.Levels[Selected] > 0) OnBuy(Selected);
             };
             _cardBuyTop = UiKit.Rect("Top", _cardBuy.FaceRect).Stretch(0, 0, 0.5f, 1, 24, 0, 0, 0)
-                .AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleLeft, FontStyle.Bold);
+                .AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             _cardBuyCost = UiKit.Rect("Cost", _cardBuy.FaceRect).Stretch(0.4f, 0, 1, 1, 0, 0, 64, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleRight, FontStyle.Bold);
             var carrot = UiKit.Rect("Carrot", _cardBuy.FaceRect).Place(1f, 0.5f, -36, 0, 42, 42);
