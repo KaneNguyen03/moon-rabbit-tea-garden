@@ -53,7 +53,7 @@ Nhãn 2.5D #280; HUD/sheet #192/#195; thay art hoặc đổi tint toàn đèn (#
 
 ## Test Evidence
 
-PENDING: Core, Unity, before/after mới, smoke và QA. Ảnh Mac cũ không chứng minh head mới. Lệnh sau khi Home nhả heavy slot: `tools/ci/core-tests.sh`, `UNITY_GATE_MAX_WAIT=1800 tools/test.sh --changed`, `UNITY_GATE_MAX_WAIT=1800 tools/shot.sh early-garden 115-phut-15-vi 115-phut-15-en` (group `early-garden` = `169-cap-2..7` vi/en; `tools/shot.sh --list early-garden` kiểm tên không cần Unity), `UNITY_GATE_MAX_WAIT=1800 tools/verify.sh --fast`. Ảnh 2.5D và ngày/chiều/đêm chưa có frame riêng: chốt tên frame/seed/giờ với QA trước khi chụp.
+PENDING: Unity, ảnh trước/sau mới, smoke và QA (Core: CI xanh trên head). Ảnh Mac cũ không chứng minh head mới. Lệnh chạy nặng (test, `verify --fast`, ảnh trước/sau cùng seed 2D và 2.5D) ghi đủ ở [docs/anh/po-169/HEAVY-RUN.md](../../../docs/anh/po-169/HEAVY-RUN.md); chỉ chạy khi Home nhả heavy slot. Chưa có frame 2.5D buổi chiều và frame đêm của vườn đầu game: cần chủ project hoặc QA quyết trước lượt chạy.
 
 ## Dependencies
 
