@@ -1,5 +1,7 @@
 # #270 — Đèn bật dần lúc chiều, tắt dần lúc sáng (vườn 2D)
 
+> **Bản ghi cũ, đã bị thay (02/12).** Gate dưới đây chấm giá trị cũ (0,25 / 18:30) theo tiêu chí cũ "+25 % lúc 17:30". Tiêu chí hiện hành là [comment design trên #270 ngày 29/11](https://github.com/KaneNguyen03/moon-rabbit-tea-garden/issues/270#issuecomment-7252055642): mức ban ngày 0,10; vũng 18:00 ≥ +25 % so với 15:00; 17:00 ≥ +12 %; mức đèn 17:00 và 07:00 lệch ≥ 0,25. Số đo cho giá trị mới: PENDING (xem `production/epics/do-hoa-va-giao-dien/story-270-den-theo-gio.md`).
+
 Ngày 29/11. Ảnh `tools/shot.sh 270-den-1200 270-den-1500 270-den-1700 270-den-1730 270-den-1800 270-den-1900 270-den-0530 270-den-0600 270-den-0700`, 1080×1920, cùng chỗ nhìn với bộ `62-*` của #212, chụp ở chế độ giảm chuyển động (không nhấp nháy) để đo ổn định. `truoc-*` là nhánh agent-270 với hệ số đèn chưa nối vào vườn (đèn sáng như nhau mọi giờ, như `0c3e169`); `sau-*` là bản sửa. Bảng ghép `sau-gio.png` (9 giờ), `truoc-sau-den.png` (cắt quanh hai đèn lồng, trên trước, dưới sau).
 
 Giá trị: `Daylight.LampAt(giờ, đèn)` ở Core. Ban ngày 0,25; 16:00 → 18:30 tăng mượt (smoothstep) lên 1,0; đêm 1,0; 05:30 → 07:30 giảm mượt về 0,25. Mỗi đèn trễ cố định 0–20 phút (`LampDelay`, phần lẻ của `đèn × 0,618…` nhân 20 phút) nên đèn bật và tắt lần lượt. Hệ số nhân vào alpha quầng (`GardenScreen.LanternGlowAlpha` 0,6) và vũng sáng (`SceneOverlays.LanternPoolAlpha` 0,45) của mọi đèn lồng và đèn đá, tính lại ở `UpdateDaylight`; giảm chuyển động chỉ bỏ nhấp nháy.
