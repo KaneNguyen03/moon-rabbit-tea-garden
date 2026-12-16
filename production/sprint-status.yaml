@@ -116,3 +116,12 @@ stories:
     estimate_days: 1.5
     blocker: ""
     completed: ""
+  - id: "do-hoa-270"
+    name: "Đèn bật dần lúc chiều, tắt dần lúc sáng"
+    file: "production/epics/do-hoa-va-giao-dien/story-270-den-theo-gio.md"
+    priority: should-have
+    status: in-progress
+    owner: "builder adoption PR #271"
+    estimate_days: 0.5
+    blocker: "Home chưa nhả heavy slot; số đo vũng sáng PENDING"
+    completed: ""

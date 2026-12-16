@@ -59,6 +59,8 @@ namespace VuonTra.Core.Tests
         [Test]
         public void Rain_Lays_Its_Colour_And_Streaks_Over_The_Garden_And_Lights_The_Lanterns_A_Fifth_Brighter()
         {
+            screen.ClockHours = () => 22.0;
+            screen.Refresh();
             Motion.SetReduced(true);
             screen.Advance(0.1f);
             Assert.AreEqual(0f, screen.RainLevel);
