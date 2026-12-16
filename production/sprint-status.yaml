@@ -116,3 +116,12 @@ stories:
     estimate_days: 1.5
     blocker: ""
     completed: ""
+  - id: "do-hoa-169"
+    name: "Bố cục vườn đầu game"
+    file: "production/epics/do-hoa-va-giao-dien/story-169-bo-cuc-vuon-dau.md"
+    priority: should-have
+    status: in-progress
+    owner: "builder adoption PR #266"
+    estimate_days: 1
+    blocker: "Home chưa nhả heavy slot; visual PENDING"
+    completed: ""

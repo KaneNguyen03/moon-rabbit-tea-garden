@@ -34,6 +34,12 @@ namespace VuonTra.Game.UI
         RectTransform _glowRect;
 
         public float BaseScale = 1f;
+
+        public void ShareFloor(float scale)
+        {
+            _floor.transform.localScale = Vector3.one * scale;
+            _shadow.transform.localScale = Vector3.one * scale;
+        }
         StationLook _look = StationLook.Open;
         Vector2 _rabbitHome, _chipHome;
         GameObject _upArrow, _dozeBubble, _halo, _rabbitShade;
