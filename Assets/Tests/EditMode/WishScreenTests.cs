@@ -122,7 +122,7 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(screen.Detail.IsOpen, "the touch opens the rabbit's card");
             Assert.AreEqual(r.Id, screen.Detail.RabbitId);
             Assert.IsNotNull(screen.Detail.WishRow, "with the wish on it");
-            StringAssert.Contains(L10n.T("wish.ask.MiniGame"), screen.Detail.WishRow.GetComponentInChildren<Text>().text);
+            StringAssert.Contains(L10n.T("wish.ask.MiniGame"), screen.Detail.WishRow.Find("Text").GetComponent<Text>().text);
             Assert.IsNotNull(screen.Detail.Rows);
             Assert.AreEqual(1f, screen.Detail.Rows.verticalNormalizedPosition, 1e-3f, "scrolled to the top, where the wish row is");
             Assert.AreEqual(0, screen.Detail.WishRow.GetSiblingIndex(), "the wish is the first row of the list");
