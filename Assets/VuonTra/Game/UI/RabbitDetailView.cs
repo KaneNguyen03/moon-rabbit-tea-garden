@@ -7,7 +7,7 @@ using VuonTra.Core;
 
 namespace VuonTra.Game.UI
 {
-    public sealed class RabbitDetailView
+    public sealed partial class RabbitDetailView
     {
         readonly GameObject _root;
         readonly RectTransform _card, _body;
@@ -89,6 +89,7 @@ namespace VuonTra.Game.UI
             _rabbitId = 0;
             _kindId = null;
             FeedButton = BondChip = null;
+            WishRow = null;
         }
 
         public void Refresh(IReadOnlyList<StationDef> defs, GameState s)
@@ -113,6 +114,7 @@ namespace VuonTra.Game.UI
                 else UnityEngine.Object.DestroyImmediate(child);
             }
             FeedButton = BondChip = null;
+            WishRow = null;
             if (_kindId != null) BuildKind(defs, RabbitKinds.Find(_kindId));
             else BuildRabbit(defs, s, r);
         }
@@ -127,6 +129,7 @@ namespace VuonTra.Game.UI
             int best = Fishing.BestInBasket(s);
             sb.Append(":f").Append(best).Append('x').Append(best >= 0 ? s.Fish[best] : 0);
             foreach (Item item in s.Items) sb.Append(item.Id).Append('>').Append(item.WornBy).Append(';');
+            WishSignature(sb, s, r);
             for (int i = 0; i < defs.Count; i++)
             {
                 Rabbit there = Rabbits.AtStation(s, i);
@@ -300,13 +303,16 @@ namespace VuonTra.Game.UI
                 return sa != sb ? (sa ? -1 : 1) : a.CompareTo(b);
             });
             const float rowH = 92f;
-            content.sizeDelta = new Vector2(0, open.Count * rowH + 10f);
+            float top = AddWish(content, defs, s, r);
+            float bottom = top + open.Count * rowH;
+            bottom = AddMemories(content, s, r, bottom);
+            content.sizeDelta = new Vector2(0, bottom + 10f);
             for (int n = 0; n < open.Count; n++)
             {
                 int station = open[n];
                 bool suits = Rabbits.Suits(defs, r, station), here = r.Station == station;
                 Rabbit there = Rabbits.AtStation(s, station);
-                var row = UiKit.Rect("Station " + defs[station].Id, content).Stretch(0, 1, 1, 1, 30, -(n * rowH + rowH - 6f), 30, n * rowH);
+                var row = UiKit.Rect("Station " + defs[station].Id, content).Stretch(0, 1, 1, 1, 30, -(top + n * rowH + rowH - 6f), 30, top + n * rowH);
                 Image rowImage = row.AddImage(_catalog.Panel, here ? Palette.Mix(Palette.Moss, Palette.Paper, 0.45f) : (suits ? Palette.Mix(Palette.Lantern, Palette.Paper, 0.55f) : Palette.Card), true);
                 rowImage.raycastTarget = true;
                 if (!here)

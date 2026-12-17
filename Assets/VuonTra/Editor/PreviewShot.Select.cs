@@ -42,6 +42,7 @@ namespace VuonTra.EditorTools
             new Group("land-waves", RenderLandWaves),
             new Group("photo-ask", RenderPhotoAsk),
             new Group("rest-share", RenderRestShare),
+            new Group("wishes", RenderWishes),
             new Group("chatter", RenderChatter),
             new Group("album-sets", RenderAlbumSets),
             new Group("moon-jars", RenderMoonJars),
