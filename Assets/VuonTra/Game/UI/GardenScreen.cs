@@ -5586,8 +5586,8 @@ namespace VuonTra.Game.UI
             if (_questReady.gameObject.activeSelf != any) _questReady.gameObject.SetActive(any);
             order.Add(_questReady);
             foreach (QuestRowView row in _questRows) if (row.CanClaim) order.Add(row.Root);
-            order.Add(_wishNote.rectTransform);
             order.Add(_monthPass.Root);
+            order.Add(_wishNote.rectTransform);
             order.Add(_clovers.rectTransform);
             order.Add(_recipeLeaves.rectTransform);
             order.Add(_questToday.rectTransform);

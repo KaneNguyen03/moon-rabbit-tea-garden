@@ -47,8 +47,8 @@ namespace VuonTra.Game.UI
             if (_wishNote == null) return;
             GameState s = Runner.State;
             IReadOnlyList<Wish> open = Wishes.Open(s);
-            int k = 17 + L10n.Code.GetHashCode();
-            foreach (Wish w in open) k = ((k * 31 + w.Rabbit.GetHashCode()) * 31 + (int)w.Kind) * 31 + w.Count;
+            int k = 17;
+            for (int i = 0; i < open.Count; i++) k = ((k * 31 + open[i].Rabbit.GetHashCode()) * 31 + (int)open[i].Kind) * 31 + open[i].Count;
             if (k == _wishNoteKey) return;
             _wishNoteKey = k;
             var lines = new System.Text.StringBuilder();
@@ -159,14 +159,26 @@ namespace VuonTra.Game.UI
 
         public void BlockedByFronts(List<Rect> into)
         {
+            if (_frontPartsOf != _actors.Count || (_frontParts.Count > 0 && _frontParts[0] == null)) CollectFrontParts();
+            for (int i = 0; i < _frontParts.Count; i++)
+            {
+                RectTransform rt = _frontParts[i];
+                if (rt != null && rt.gameObject.activeInHierarchy) into.Add(StreetRect(rt));
+            }
+        }
+
+        readonly List<RectTransform> _frontParts = new List<RectTransform>();
+        int _frontPartsOf = -1;
+
+        void CollectFrontParts()
+        {
+            _frontParts.Clear();
+            _frontPartsOf = _actors.Count;
             foreach (StationActorView actor in _actors)
             {
-                if (actor.Front == null || !actor.Front.gameObject.activeInHierarchy) continue;
+                if (actor.Front == null) continue;
                 foreach (string part in FrontParts)
-                {
-                    Transform t = actor.Front.Find(part);
-                    if (t is RectTransform rt && rt.gameObject.activeInHierarchy) into.Add(StreetRect(rt));
-                }
+                    if (actor.Front.Find(part) is RectTransform rt) _frontParts.Add(rt);
             }
         }
 
