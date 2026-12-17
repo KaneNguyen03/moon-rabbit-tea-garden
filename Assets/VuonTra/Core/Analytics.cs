@@ -141,6 +141,9 @@ namespace VuonTra.Core
         public const string WeekChestOpened = "week_chest";
         public const string AchievementTier = "achievement_tier";
         public const string FeatureFirstUse = "feature_first_use";
+        public const string GoalShown = "goal_shown";
+        public const string GoalTapped = "goal_tapped";
+        public const string GoalDone = "goal_done";
 
         public static readonly string[] All =
         {
@@ -159,6 +162,7 @@ namespace VuonTra.Core
             FairStart, FairCoins, FairTrade, FairRabbit,
             DailySetDone, WeekChestOpened, AchievementTier,
             FeatureFirstUse,
+            GoalShown, GoalTapped, GoalDone,
         };
 
         public static readonly string[] Monetization =
@@ -217,6 +221,7 @@ namespace VuonTra.Core
         public const string Chest = "chest";
         public const string Chain = "chain";
         public const string Feature = "feature";
+        public const string Share = "share";
 
         public const string ViaClover = "clover", ViaGolden = "golden", ViaTrunk = "trunk", ViaOvernight = "overnight";
         public const string FromShop = "shop";
@@ -484,6 +489,10 @@ namespace VuonTra.Core
             else
                 a.Log(AnalyticsEvents.FeatureFirstUse, new AnalyticsParam(AnalyticsEvents.Feature, feature));
         }
+
+        public static void LogGoal(this IAnalytics a, string name, Goal goal) =>
+            a.Log(name, new AnalyticsParam(AnalyticsEvents.Id, goal.Id), new AnalyticsParam(AnalyticsEvents.Kind, goal.KindName),
+                new AnalyticsParam(AnalyticsEvents.Share, Math.Round(goal.Share, 2)));
 
         public static void LogPhotoTaken(this IAnalytics a, long photosBefore)
         {
