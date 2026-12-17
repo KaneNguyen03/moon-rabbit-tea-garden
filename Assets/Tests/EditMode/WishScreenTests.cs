@@ -92,13 +92,13 @@ namespace VuonTra.Core.Tests
                 {
                     RectTransform bubble = screen.WishBubbles[b];
                     if (!bubble.gameObject.activeSelf) continue;
-                    Rect at = screen.StreetRect(bubble);
+                    Rect at = screen.RectOnStreet(bubble);
                     foreach (Rect plate in blocked)
                         Assert.IsFalse(plate.Overlaps(at), "the star over " + Rabbits.Find(runner.State, screen.WishBubbleRabbit(b)).Name + " covers a station's plate at " + plate);
                     checkedBubbles++;
                 }
-                Rect first = screen.WishBubbles[0].gameObject.activeSelf ? screen.StreetRect(screen.WishBubbles[0]) : default;
-                Rect second = screen.WishBubbles[1].gameObject.activeSelf ? screen.StreetRect(screen.WishBubbles[1]) : default;
+                Rect first = screen.WishBubbles[0].gameObject.activeSelf ? screen.RectOnStreet(screen.WishBubbles[0]) : default;
+                Rect second = screen.WishBubbles[1].gameObject.activeSelf ? screen.RectOnStreet(screen.WishBubbles[1]) : default;
                 if (first.width > 0 && second.width > 0) Assert.IsFalse(first.Overlaps(second), "the two stars do not sit on each other");
             }
             Assert.GreaterOrEqual(checkedBubbles, placed.Count, "every station's rabbit had its star shown");

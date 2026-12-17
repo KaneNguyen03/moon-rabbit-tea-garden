@@ -18,7 +18,6 @@ namespace VuonTra.Game.UI
         readonly List<RectTransform> _wishBubbles = new List<RectTransform>();
         readonly long[] _wishShownIds = new long[Wishes.MaxOpen];
         readonly List<Rect> _wishBlocked = new List<Rect>();
-        readonly Vector3[] _wishCorners = new Vector3[4];
 
         public IReadOnlyList<RectTransform> WishBubbles => _wishBubbles;
 
@@ -156,12 +155,7 @@ namespace VuonTra.Game.UI
 
         static Rect BubbleRect(Vector2 at) => new Rect(at.x - WishBubbleSize / 2f, at.y, WishBubbleSize, WishBubbleSize + 12f);
 
-        public Rect StreetRect(RectTransform rt)
-        {
-            rt.GetWorldCorners(_wishCorners);
-            Vector2 a = _street.InverseTransformPoint(_wishCorners[0]), b = _street.InverseTransformPoint(_wishCorners[2]);
-            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
-        }
+        public Rect RectOnStreet(RectTransform rt) => StreetRect(rt);
 
         public void BlockedByFronts(List<Rect> into)
         {
