@@ -76,7 +76,7 @@ namespace VuonTra.Game.UI
                 card.AddImage(_catalog.Panel, open ? Palette.Card : Palette.Alpha(Palette.Track, 0.6f), true);
                 string words = open ? L10n.T(Wishes.StoryKey(temper, i)) : L10n.T("detail.memory.locked", Wishes.StoryAt[i]);
                 Text t = UiKit.Rect("Text", card).Stretch(0, 0, 1, 1, 24, 10, 24, 10)
-                    .AddText(words, UiKit.TextSmall, open ? Palette.Ink : RabbitGridView.Quiet, TextAnchor.MiddleLeft, open ? FontStyle.Normal : FontStyle.Italic);
+                    .AddText(words, UiKit.TextSmall, open ? Palette.Ink : Palette.InkSoft, TextAnchor.MiddleLeft, open ? FontStyle.Normal : FontStyle.Italic);
                 t.horizontalOverflow = HorizontalWrapMode.Wrap;
                 t.resizeTextForBestFit = true;
                 t.resizeTextMinSize = 14;

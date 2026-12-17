@@ -7,11 +7,12 @@ namespace VuonTra.Game.UI
 {
     public sealed partial class GardenScreen
     {
-        public const float WishBubbleSize = 96f, WishBubbleStep = 104f;
+        public const float WishBubbleSize = 96f, WishBubbleStep = 104f, WishBubbleDip = 12f, WishChipGap = 10f, WishTail = 10f, WishRoom = 6f;
         public const string WishStoryKey = "wish.story.new";
         static readonly Vector2[] WishNudges =
         {
-            Vector2.zero, new Vector2(WishBubbleStep, 0f), new Vector2(-WishBubbleStep, 0f), new Vector2(0f, WishBubbleStep),
+            Vector2.zero, new Vector2(0f, -WishBubbleDip), new Vector2(WishBubbleStep / 2f, 0f), new Vector2(-WishBubbleStep / 2f, 0f),
+            new Vector2(WishBubbleStep, 0f), new Vector2(-WishBubbleStep, 0f), new Vector2(0f, WishBubbleStep),
             new Vector2(WishBubbleStep, WishBubbleStep), new Vector2(-WishBubbleStep, WishBubbleStep), new Vector2(0f, 2f * WishBubbleStep),
         };
 
@@ -75,10 +76,10 @@ namespace VuonTra.Game.UI
                 int index = i;
                 RectTransform bubble = UiKit.Rect("Wish " + i, _street).Place(0f, 0f, 0, 0, WishBubbleSize, WishBubbleSize);
                 bubble.pivot = new Vector2(0.5f, 0f);
+                UiKit.Rect("Shadow", bubble).Place(0.5f, 0.5f, 0, -5, 90, 90).AddImage(catalog.Round, Palette.Alpha(Palette.Night, 0.25f));
                 var tail = UiKit.Rect("Tail", bubble).Place(0.5f, 0f, 0, 8, 24, 24);
                 tail.localRotation = Quaternion.Euler(0, 0, 45f);
                 tail.AddImage(catalog.Panel, Palette.Paper, true);
-                UiKit.Rect("Shadow", bubble).Place(0.5f, 0.5f, 0, -5, 90, 90).AddImage(catalog.Round, Palette.Alpha(Palette.Night, 0.25f));
                 Image plate = UiKit.Rect("Plate", bubble).Place(0.5f, 0.5f, 0, 5, 90, 90).AddImage(catalog.Round, Palette.Paper);
                 plate.raycastTarget = true;
                 var button = bubble.gameObject.AddComponent<Button>();
@@ -109,19 +110,25 @@ namespace VuonTra.Game.UI
             }
             _wishBlocked.Clear();
             BlockedByFronts(_wishBlocked);
+            for (int i = 0; i < _tierChips.Count; i++)
+                if (_tierChips[i].gameObject.activeInHierarchy) _wishBlocked.Add(StreetRect(_tierChips[i].rectTransform));
+            BlockPlate(_mortarPlate);
+            BlockPlate(_basketPlate);
+            BlockPlate(_jarPlate);
+            BlockPlate(_pondPlate);
             if (PhotoAskShown) _wishBlocked.Add(StreetRect(_askBubble));
             for (int i = 0; i < _wishBubbles.Count; i++)
             {
                 RectTransform bubble = _wishBubbles[i];
                 Wish w = i < open.Count ? open[i] : null;
-                bool show = w != null && !PhotoMode && AskSpot(w.Rabbit, out _, out _);
+                Vector2 head = Vector2.zero;
+                bool show = w != null && !PhotoMode && WishSpot(w.Rabbit, out head);
                 if (bubble.gameObject.activeSelf != show) bubble.gameObject.SetActive(show);
                 if (!show)
                 {
                     _wishShownIds[i] = 0;
                     continue;
                 }
-                AskSpot(w.Rabbit, out Vector2 head, out _);
                 bool asking = PhotoAskShown && _askShownId == w.Rabbit;
                 Vector2 at = ClearSpot(head + (asking ? new Vector2(WishBubbleStep, 0f) : Vector2.zero));
                 bubble.anchoredPosition = at;
@@ -142,18 +149,56 @@ namespace VuonTra.Game.UI
 
         Vector2 ClearSpot(Vector2 head)
         {
+            Vector2 best = head;
+            float bestCover = float.MaxValue;
             foreach (Vector2 nudge in WishNudges)
             {
-                Rect r = BubbleRect(head + nudge);
-                bool clear = true;
-                foreach (Rect b in _wishBlocked)
-                    if (b.Overlaps(r)) { clear = false; break; }
-                if (clear) return head + nudge;
+                float cover = CoverOf(BubbleRect(head + nudge));
+                if (cover <= 0f) return head + nudge;
+                if (cover < bestCover)
+                {
+                    bestCover = cover;
+                    best = head + nudge;
+                }
             }
-            return head + WishNudges[WishNudges.Length - 1];
+            return best;
         }
 
-        static Rect BubbleRect(Vector2 at) => new Rect(at.x - WishBubbleSize / 2f, at.y, WishBubbleSize, WishBubbleSize + 12f);
+        float CoverOf(Rect r)
+        {
+            float cover = 0f;
+            for (int i = 0; i < _wishBlocked.Count; i++)
+            {
+                Rect b = _wishBlocked[i];
+                float w = Mathf.Min(r.xMax, b.xMax) - Mathf.Max(r.xMin, b.xMin);
+                float h = Mathf.Min(r.yMax, b.yMax) - Mathf.Max(r.yMin, b.yMin);
+                if (w > 0f && h > 0f) cover += w * h;
+            }
+            return cover;
+        }
+
+        static Rect BubbleRect(Vector2 at) =>
+            new Rect(at.x - WishBubbleSize / 2f - WishRoom, at.y - WishTail, WishBubbleSize + 2f * WishRoom, WishBubbleSize + WishTail + WishRoom);
+
+        void BlockPlate(Text line)
+        {
+            if (line != null && line.gameObject.activeInHierarchy && line.transform.parent is RectTransform plate) _wishBlocked.Add(StreetRect(plate));
+        }
+
+        bool WishSpot(long id, out Vector2 head)
+        {
+            if (!AskSpot(id, out head, out _)) return false;
+            GameState s = Runner.State;
+            for (int i = 0; i < _actors.Count && i < _tierChips.Count; i++)
+            {
+                Rabbit worker = Rabbits.AtStation(s, i);
+                if (worker == null || worker.Id != id || !_tierChips[i].gameObject.activeInHierarchy) continue;
+                Rect chip = StreetRect(_tierChips[i].rectTransform);
+                head = new Vector2(chip.center.x, chip.yMax + WishChipGap);
+                break;
+            }
+            return true;
+        }
 
         public Rect RectOnStreet(RectTransform rt) => StreetRect(rt);
 
