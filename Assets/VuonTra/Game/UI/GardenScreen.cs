@@ -1282,7 +1282,7 @@ namespace VuonTra.Game.UI
             UpgradeAll = new UpgradeAllView(_canvas, catalog, Tweens, share => Runner.SetSpendShare(share), OnUpgradeAll);
             BuildAwayPopup(catalog);
             Guide = new TutorialView(_canvas, catalog, Feel, () => Runner.SkipTutorial());
-            Shop = new ShopView(_canvas, catalog, Tweens, () => Runner.TodayNumber, () => SecondsToNextDay(System.DateTimeOffset.Now) / 3600d, OnDailyGift, OnSummonGolden, OnBuyVisitor,
+            Shop = new ShopView(_canvas, catalog, Tweens, () => Runner.TodayNumber, () => SecondsToNextDay(Runner.WallClock()) / 3600d, OnDailyGift, OnSummonGolden, OnBuyVisitor,
                 Runner.ItemDefs, OnBuyHat, OnBuyDecor, OnLanternColor, () => { Runner.Analytics.LogGoldenPacksOpened(AnalyticsEvents.FromShop); GoldenPacks.Open(Runner.Store); }, OnBuyMoonJar);
             DecorCard = new DecorView(_canvas, catalog, Tweens, OnPlaceDecor, OnStoreDecor);
             BuildOrders(catalog);
@@ -1386,7 +1386,7 @@ namespace VuonTra.Game.UI
             BuildTankPanels(catalog);
             Rename.Root.SetAsLastSibling();
             Shell.Changed += OnShellChanged;
-            Sfx.Attach(gameObject, Runner.SeasonNow);
+            Sfx.Attach(gameObject, ClockHours(), Runner.SeasonNow);
 
             // Title state: the street runs behind it, the HUD and tab bar wait off screen.
             _hud.gameObject.SetActive(false);
@@ -2190,7 +2190,7 @@ namespace VuonTra.Game.UI
                 string frameHex = Fairs.FrameHex(month);
                 Color paper = frameHex != null ? Palette.Hex(frameHex) : Palette.Paper;
                 foreach (Image side in _framePaper) side.color = paper;
-                _frameDate.text = System.DateTime.Now.ToString("dd/MM/yyyy") + (Runner.State.Season > 0 ? " · " + L10n.T("hud.season", Runner.State.Season) : "");
+                _frameDate.text = Runner.WallClock().ToString("dd/MM/yyyy") + (Runner.State.Season > 0 ? " · " + L10n.T("hud.season", Runner.State.Season) : "");
             }
             bool fireflies = !PhotoMode || PhotoFirefliesOn;
             if (_fireflyLayer != null && _fireflyLayer.activeSelf != fireflies) _fireflyLayer.SetActive(fireflies);
@@ -2355,7 +2355,7 @@ namespace VuonTra.Game.UI
             {
                 System.IO.Directory.CreateDirectory(folder);
                 // One file per picture, even two in the same second.
-                string stamp = System.DateTime.Now.ToString("yyyyMMdd-HHmmss");
+                string stamp = Runner.WallClock().ToString("yyyyMMdd-HHmmss");
                 string path = System.IO.Path.Combine(folder, "vuon-" + stamp + ".png");
                 for (int n = 2; System.IO.File.Exists(path); n++) path = System.IO.Path.Combine(folder, "vuon-" + stamp + "-" + n + ".png");
                 return path;
@@ -2485,7 +2485,9 @@ namespace VuonTra.Game.UI
 
         /// <summary>Moonlight and darkened corners over the garden, under the HUD.</summary>
         /// <summary>The hour of the day the garden is lit for. Tests and previews set their own.</summary>
-        public System.Func<double> ClockHours = () => System.DateTime.Now.TimeOfDay.TotalHours;
+        public System.Func<double> ClockHours { get => _clockHours ??= GameHours; set => _clockHours = value; }
+        System.Func<double> _clockHours;
+        double GameHours() => Runner.WallClock().TimeOfDay.TotalHours;
         Image _daylight;
         /// <summary>The light round the edges of the screen while a speed burst runs, and how far it has come up.</summary>
         GameObject _boostEdge;
@@ -2545,16 +2547,7 @@ namespace VuonTra.Game.UI
         void UpdateDaylight()
         {
             double hour = ClockHours();
-            float night = (float)Daylight.NightAt(hour);
-            float lift = (1f - night) / (1f - (float)Daylight.DayFloor); // 0 at night, 1 at midday
-            Color wash;
-            switch (Daylight.PhaseAt(hour))
-            {
-                case DayPhase.Dusk: wash = Palette.Alpha(Palette.Carrot, 0.22f * lift); break;
-                case DayPhase.Dawn: wash = Palette.Alpha(Palette.Mix(Palette.Blush, new Color(0.62f, 0.77f, 1f), 0.5f), 0.22f * lift); break;
-                case DayPhase.Day: wash = Palette.Alpha(Palette.Mix(Palette.Lantern, Color.white, 0.55f), 0.2f); break;
-                default: wash = new Color(0, 0, 0, 0); break;
-            }
+            Color wash = SceneOverlays.LightAt(hour);
             if (_daylight != null)
             {
                 _daylight.color = wash;
@@ -4387,7 +4380,7 @@ namespace VuonTra.Game.UI
             for (int i = 0; i < _questRows.Count; i++) _questRows[i].Refresh(Runner.QuestDefs, defs, s, m, dt);
             _questChests.Refresh(Runner.QuestDefs, s, Runner.TodayNumber, dt);
             _monthPass.Refresh(s, Runner.TodayNumber, Runner.PriceOf(MonthPass.ProductId));
-            double toNextDay = SecondsToNextDay(System.DateTimeOffset.Now);
+            double toNextDay = SecondsToNextDay(Runner.WallClock());
             if (_questTodayShown.Changes(_questToday, SpanMinutes(toNextDay), 0L, "quests.today.refresh"))
                 _questToday.text = L10n.T("quests.today.refresh", Span(toNextDay));
             _tiersShown.Line(_achievementTiers, "quests.tiers.total", Quests.TiersDone(Runner.QuestDefs, s));
@@ -7262,9 +7255,8 @@ namespace VuonTra.Game.UI
 
         Color RainWash()
         {
-            float night = (float)Daylight.NightAt(ClockHours());
-            Color wash = Color.Lerp(new Color(0.46f, 0.56f, 0.68f), new Color(0.16f, 0.23f, 0.38f), night);
-            return Palette.Alpha(wash, Mathf.Lerp(0.13f, 0.22f, night) * RainLevel);
+            Color wash = SceneOverlays.RainAt(ClockHours());
+            return Palette.Alpha(wash, wash.a * RainLevel);
         }
 
         void WashIsland(Garden25DWorld island, Color day, Color rain)

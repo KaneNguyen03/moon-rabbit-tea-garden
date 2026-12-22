@@ -203,6 +203,30 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
+        public void A_Season_Morning_Within_Four_Hours_Of_The_Miss_You_Wins_And_The_Miss_You_Is_Dropped()
+        {
+            long now = At(2026, 11, 27, 21, 30);
+            s.LastSeenUnixSeconds = now;
+            List<Reminder> list = Plan(now);
+            Reminder season = Only(list, ReminderKind.SeasonBegins);
+            Assert.AreEqual(At(2026, 12, 1, 9), season.AtUnixSeconds, "Christmas's first morning");
+            Assert.AreEqual(Season.Christmas, season.Season);
+            Assert.IsFalse(Has(list, ReminderKind.MissYou), "three days on is past nine at night, so it waits for 9:00 on the season's morning: " + Describe(list));
+
+            now = At(2026, 11, 28, 10);
+            s.LastSeenUnixSeconds = now;
+            list = Plan(now);
+            Assert.AreEqual(At(2026, 12, 1, 9), Only(list, ReminderKind.SeasonBegins).AtUnixSeconds);
+            Assert.IsFalse(Has(list, ReminderKind.MissYou), "10:00 is an hour after the season's: " + Describe(list));
+
+            now = At(2026, 11, 28, 13);
+            s.LastSeenUnixSeconds = now;
+            list = Plan(now);
+            Assert.AreEqual(At(2026, 12, 1, 13), Only(list, ReminderKind.MissYou).AtUnixSeconds, "four hours apart: both are sent");
+            Assert.AreEqual(At(2026, 12, 1, 9), Only(list, ReminderKind.SeasonBegins).AtUnixSeconds);
+        }
+
+        [Test]
         public void Switched_Off_The_List_Is_Empty()
         {
             long now = At(2026, 8, 31, 10);

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using VuonTra.Core;
 
 namespace VuonTra.Game.UI
 {
@@ -19,6 +20,31 @@ namespace VuonTra.Game.UI
             if (wash.a <= 0f) return under;
             Color tone = Palette.Mix(under.linear, wash.linear, wash.a).gamma;
             return Palette.Alpha(tone, under.a);
+        }
+
+        public static readonly Color DayLight = Palette.Alpha(Palette.Lantern, 0.03f);
+        public static readonly Color DuskLight = Palette.Alpha(Palette.Carrot, 0.06f);
+        public static readonly Color DawnLight = Palette.Alpha(Palette.Mix(Palette.Blush, new Color(0.62f, 0.77f, 1f), 0.5f), 0.08f);
+
+        public static Color LightAt(double hour)
+        {
+            float lift = (float)((1d - Daylight.NightAt(hour)) / (1d - Daylight.DayFloor));
+            switch (Daylight.PhaseAt(hour))
+            {
+                case DayPhase.Dusk: return Palette.Alpha(DuskLight, DuskLight.a * lift);
+                case DayPhase.Dawn: return Palette.Alpha(DawnLight, DawnLight.a * lift);
+                case DayPhase.Day: return DayLight;
+                default: return Color.clear;
+            }
+        }
+
+        public static readonly Color DayRain = Palette.Alpha(Palette.Mix(Palette.Night, Palette.Grass, 0.5f), 0.10f);
+        public static readonly Color NightRain = new Color(0.16f, 0.23f, 0.38f, 0.22f);
+
+        public static Color RainAt(double hour)
+        {
+            double dark = (Daylight.NightAt(hour) - Daylight.DayFloor) / (1d - Daylight.DayFloor);
+            return Palette.Mix(DayRain, NightRain, (float)dark);
         }
 
         public static Color Combined(Color first, Color second)

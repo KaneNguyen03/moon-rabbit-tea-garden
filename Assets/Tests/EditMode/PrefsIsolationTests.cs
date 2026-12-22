@@ -92,7 +92,7 @@ namespace VuonTra.Core.Tests
         {
             Sfx.SetStation(0.7f);
             host = new GameObject("Host");
-            using (new ForeignCheckout().Float("vol.station", 0.5f)) Sfx.Attach(host);
+            using (new ForeignCheckout().Float("vol.station", 0.5f)) Sfx.Attach(host, 12d);
             Assert.AreEqual(0.7f, Sfx.StationGain, 1e-4f);
         }
 
@@ -101,7 +101,7 @@ namespace VuonTra.Core.Tests
         {
             Sfx.SetMusic(0.6f);
             host = new GameObject("Host");
-            using (new ForeignCheckout().Float("vol.music", 0.1f)) Sfx.Attach(host);
+            using (new ForeignCheckout().Float("vol.music", 0.1f)) Sfx.Attach(host, 12d);
             Assert.AreEqual(0.6f, Sfx.MusicGain, 1e-4f);
         }
 
@@ -110,7 +110,7 @@ namespace VuonTra.Core.Tests
         {
             Sfx.SetSfx(0.6f);
             host = new GameObject("Host");
-            using (new ForeignCheckout().Float("vol.sfx", 0.1f)) Sfx.Attach(host);
+            using (new ForeignCheckout().Float("vol.sfx", 0.1f)) Sfx.Attach(host, 12d);
             Assert.AreEqual(0.6f, Sfx.SfxGain, 1e-4f);
         }
 
@@ -119,7 +119,7 @@ namespace VuonTra.Core.Tests
         {
             Sfx.SetTune(Sfx.Tune.Moon);
             host = new GameObject("Host");
-            using (new ForeignCheckout().Int("music.tune", (int)Sfx.Tune.Rain)) Sfx.Attach(host);
+            using (new ForeignCheckout().Int("music.tune", (int)Sfx.Tune.Rain)) Sfx.Attach(host, 12d);
             Assert.AreEqual(Sfx.Tune.Moon, Sfx.CurrentTune);
         }
 
@@ -186,7 +186,7 @@ namespace VuonTra.Core.Tests
                 Sfx.SetStation(0.3f);
                 Assert.AreEqual(0.3f, PlayerPrefs.GetFloat("vol.station", -1f), 1e-6f);
                 host = new GameObject("Host");
-                Sfx.Attach(host);
+                Sfx.Attach(host, 12d);
                 Assert.AreEqual(0.3f, Sfx.StationGain, 1e-6f);
             }
             Prefs.Store = TestPrefs.Store;
