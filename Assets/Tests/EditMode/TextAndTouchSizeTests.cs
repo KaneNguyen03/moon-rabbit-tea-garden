@@ -13,7 +13,7 @@ using Motion = VuonTra.Game.UI.Motion;
 
 namespace VuonTra.Core.Tests
 {
-    public class TextAndTouchSizeTests
+    public partial class TextAndTouchSizeTests
     {
         const float Slack = 0.01f;
 
