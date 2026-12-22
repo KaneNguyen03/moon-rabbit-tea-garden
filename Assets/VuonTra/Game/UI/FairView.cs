@@ -9,7 +9,7 @@ namespace VuonTra.Game.UI
     public sealed class FairView
     {
         public const float CardWidth = 1010f, CardHeight = 1530f;
-        public const float ChipX = 671f, ChipY = -154f, ChipWidth = 118f, ChipHeight = 52f;
+        public const float ChipWidth = 118f, ChipHeight = 52f, ChipX = GardenScreen.HudLevelX - 10f, ChipY = GardenScreen.HudChipY - GardenScreen.HudChipHeight - 22f;
         public const float TileWidth = 290f, TileHeight = 300f, TileStep = 310f;
         public const float ConfirmSeconds = 2f;
 

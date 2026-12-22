@@ -303,7 +303,7 @@ namespace VuonTra.Game.UI
         int _sheetRun, _glideRun;
         float _sheetDragSpeed;
 
-        RectTransform _canvas, _street, _hud, _purse, _currency, _panel, _tabBar, _energyFill, _plotRow;
+        RectTransform _canvas, _street, _hud, _purse, _currency, _panel, _tabBar, _energyFill, _plotRow, _corner, _camera;
         RectTransform _ground;
         RawImage _groundTile;
         readonly List<RectTransform> _fireflies = new List<RectTransform>();
@@ -3426,6 +3426,7 @@ namespace VuonTra.Game.UI
         const float HudEnergyMinWidth = 256f, HudEnergyCompactWidth = 600f;
         public const float HudCornerRight = 16f, HudCornerWidth = UiKit.MinTouch * 3f, HudCornerX = -(HudCornerRight + HudCornerWidth / 2f);
         public const float HudChipY = -172f, HudChipHeight = 56f, HudUnderRowY = HudRowY - UiKit.MinTouch - UiKit.TouchGap - 2f;
+        public const float HudCornerHeight = 112f, HudCompactRowY = -500f, HudCameraRowAt = HudPurseLeft + HudPurseWidth + UiKit.TouchGap + HudCornerRight + HudCornerWidth;
 
         void BuildHud(GameCatalog catalog)
         {
@@ -3551,9 +3552,11 @@ namespace VuonTra.Game.UI
             _energyFill.AddImage(catalog.Panel, Palette.Moss, true);
 
             // The three round buttons in the corner stand on one plate, so they read as one cluster and a fourth has a place to go.
-            UiKit.Rect("Corner", _hud).Place(1f, 1f, HudCornerX, HudRowY, HudCornerWidth, 112).AddImage(catalog.Panel, Palette.Card, true);
+            _corner = UiKit.Rect("Corner", _hud).Place(1f, 1f, HudCornerX, HudRowY, HudCornerWidth, HudCornerHeight);
+            _corner.AddImage(catalog.Panel, Palette.Card, true);
             // A visible way to zoom, for players who would never guess at pinching or double-tapping.
             var camera = UiKit.Rect("Camera", _hud).Place(1f, 1f, HudCornerX - UiKit.MinTouch, HudRowY, HudRound, HudRound);
+            _camera = camera;
             UiKit.Touchable(camera, HudRound, HudRound);
             camera.AddShadow(14f, 10f, 0.3f);
             Image cameraBack = camera.AddImage(catalog.Round, Palette.Paper);
@@ -4447,14 +4450,27 @@ namespace VuonTra.Game.UI
             RectTransform energy = _energyButton.Root;
             float width = _hud.rect.width;
             float compactAt = HudEnergyLeft + HudCornerRight + HudCornerWidth + HudGap + HudEnergyMinWidth;
+            bool cameraDown = width >= HudCameraRowAt - UiKit.MinTouch && width < HudCameraRowAt;
+            float beside = cameraDown ? UiKit.MinTouch + UiKit.TouchGap : 0f;
+            float compactWidth = Mathf.Min(HudEnergyCompactWidth, Mathf.Max(UiKit.MinTouch, width - 32f - beside));
             if (width < compactAt)
-                energy.Place(0.5f, 1f, 0f, -500f, Mathf.Min(HudEnergyCompactWidth, Mathf.Max(UiKit.MinTouch, width - 32f)), UiKit.MinTouch);
+                energy.Place(0.5f, 1f, -beside / 2f, HudCompactRowY, compactWidth, UiKit.MinTouch);
             else
                 energy.Stretch(0f, 1f, 1f, 1f, HudEnergyLeft, HudRowY - UiKit.MinTouch / 2f,
                     HudCornerRight + HudCornerWidth + HudGap, -(HudRowY + UiKit.MinTouch / 2f));
             RectTransform hit = energy.Find("Hit") as RectTransform;
             if (hit != null) hit.Stretch(0f, 0f, 1f, 1f);
             UiKit.Touchable(energy);
+            if (cameraDown)
+            {
+                _camera.Place(0.5f, 1f, (compactWidth - beside) / 2f + UiKit.TouchGap + UiKit.MinTouch / 2f, HudCompactRowY, HudRound, HudRound);
+                _corner.Place(1f, 1f, HudCornerX + UiKit.MinTouch / 2f, HudRowY, HudCornerWidth - UiKit.MinTouch, HudCornerHeight);
+            }
+            else
+            {
+                _camera.Place(1f, 1f, HudCornerX - UiKit.MinTouch, HudRowY, HudRound, HudRound);
+                _corner.Place(1f, 1f, HudCornerX, HudRowY, HudCornerWidth, HudCornerHeight);
+            }
         }
 
         /// <summary>Which stations stand in the garden, who works at each, and the open station card.</summary>
