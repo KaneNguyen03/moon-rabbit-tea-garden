@@ -546,19 +546,123 @@ namespace VuonTra.Core.Tests
             Assert.IsEmpty(found, found.Count + " HUD texts cut at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + " " + locale + (large ? " large" : "") + ":\n" + string.Join("\n", found));
         }
 
-        [TestCase(720f, 1600f)]
-        [TestCase(750f, 1334f)]
-        [TestCase(1080f, 1920f)]
-        [TestCase(1080f, 2340f)]
-        [TestCase(1080f, 2400f)]
-        public void Energy_Hit_Area_Does_Not_Overlap_The_Purse(float pixelsW, float pixelsH)
+        [TestCase(false, false, 720f, 1600f)]
+        [TestCase(false, true, 720f, 1600f)]
+        [TestCase(true, false, 720f, 1600f)]
+        [TestCase(true, true, 720f, 1600f)]
+        [TestCase(false, false, 750f, 1334f)]
+        [TestCase(false, true, 750f, 1334f)]
+        [TestCase(true, false, 750f, 1334f)]
+        [TestCase(true, true, 750f, 1334f)]
+        [TestCase(false, false, 1080f, 1920f)]
+        [TestCase(false, true, 1080f, 1920f)]
+        [TestCase(true, false, 1080f, 1920f)]
+        [TestCase(true, true, 1080f, 1920f)]
+        [TestCase(false, false, 1080f, 2340f)]
+        [TestCase(false, true, 1080f, 2340f)]
+        [TestCase(true, false, 1080f, 2340f)]
+        [TestCase(true, true, 1080f, 2340f)]
+        [TestCase(false, false, 1080f, 2400f)]
+        [TestCase(false, true, 1080f, 2400f)]
+        [TestCase(true, false, 1080f, 2400f)]
+        [TestCase(true, true, 1080f, 2400f)]
+        public void Active_Hud_Hit_Areas_Do_Not_Overlap(bool large, bool fair, float pixelsW, float pixelsH)
         {
-            Build("vi", false, pixelsW, pixelsH);
+            Build("vi", large, pixelsW, pixelsH);
             if (pixelsW < 900f) SetCanvasWidth(pixelsW);
-            Button purse = root.transform.Find("Canvas/Hud/Purse").GetComponent<Button>();
-            Button energy = root.transform.Find("Canvas/Hud/Energy").GetComponent<Button>();
-            float overlap = Overlap(TouchArea(purse), TouchArea(energy));
-            Assert.LessOrEqual(overlap, 0.01f, "Energy hit area overlaps the purse by " + Mathf.RoundToInt(overlap) + " at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y));
+            runner.DayClock = () => GiftCodes.Day(2027, 5, Fairs.StartDay + (fair ? 0 : Fairs.Days));
+            screen.Refresh();
+            screen.FairCard.RefreshChip();
+            Step(0.1f);
+            Assert.AreEqual(fair, screen.FairCard.ChipShown, "the fair chip matches the requested state");
+            RectTransform hud = (RectTransform)root.transform.Find("Canvas/Hud");
+            var targets = new List<Component>();
+            foreach (Component target in Tappables(hud.gameObject))
+            {
+                if (!target.gameObject.activeInHierarchy) continue;
+                Rect area = TouchArea(target);
+                if (area.width > 0f && area.height > 0f) targets.Add(target);
+            }
+            var overlaps = new SortedSet<string>();
+            for (int i = 0; i < targets.Count; i++)
+                for (int j = i + 1; j < targets.Count; j++)
+                {
+                    float overlap = Overlap(TouchArea(targets[i]), TouchArea(targets[j]));
+                    if (overlap > 0.01f) overlaps.Add(Path(targets[i].transform) + " & " + Path(targets[j].transform) + " overlap by " + Mathf.RoundToInt(overlap));
+                }
+            Assert.IsEmpty(overlaps, overlaps.Count + " active HUD hit-target pairs overlap at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + (large ? " large" : "") + (fair ? " fair" : "") + ":\n" + string.Join("\n", overlaps));
+        }
+
+        [TestCase("en", true, 720f, 1600f)]
+        [TestCase("en", true, 750f, 1334f)]
+        [TestCase("en", true, 1080f, 1920f)]
+        [TestCase("en", true, 1080f, 2340f)]
+        [TestCase("en", true, 1080f, 2400f)]
+        [TestCase("vi", true, 720f, 1600f)]
+        [TestCase("vi", true, 750f, 1334f)]
+        [TestCase("vi", true, 1080f, 1920f)]
+        [TestCase("vi", true, 1080f, 2340f)]
+        [TestCase("vi", true, 1080f, 2400f)]
+        [TestCase("en", false, 720f, 1600f)]
+        [TestCase("en", false, 750f, 1334f)]
+        [TestCase("en", false, 1080f, 1920f)]
+        [TestCase("en", false, 1080f, 2340f)]
+        [TestCase("en", false, 1080f, 2400f)]
+        [TestCase("vi", false, 720f, 1600f)]
+        [TestCase("vi", false, 750f, 1334f)]
+        [TestCase("vi", false, 1080f, 1920f)]
+        [TestCase("vi", false, 1080f, 2340f)]
+        [TestCase("vi", false, 1080f, 2400f)]
+        public void Garden_Pad_Labels_Keep_Clear_Of_Station_Plates(string locale, bool large, float pixelsW, float pixelsH)
+        {
+            Build(locale, large, pixelsW, pixelsH);
+            if (pixelsW < 900f) SetCanvasWidth(pixelsW);
+            runner.State.Rabbits.Clear();
+            runner.State.Plots = runner.State.Levels.Length;
+            for (int i = 0; i < runner.State.Levels.Length; i++) runner.State.Levels[i] = 1;
+            screen.Refresh();
+            Step(0.1f);
+            var tags = new List<RectTransform>();
+            var plates = new List<RectTransform>();
+            Transform content = root.transform.Find("Canvas/Garden/Content");
+            foreach (Transform child in content)
+            {
+                if (!child.name.EndsWith(" Front") || !child.gameObject.activeInHierarchy) continue;
+                Transform tag = child.Find("Pad/Tag");
+                if (tag != null && tag.gameObject.activeInHierarchy) tags.Add((RectTransform)tag);
+                Transform plate = child.Find("Level");
+                if (plate != null && plate.gameObject.activeInHierarchy) plates.Add((RectTransform)plate);
+            }
+            Assert.Greater(tags.Count, 1, "the test covers several open station pads");
+            Assert.Greater(plates.Count, 1, "the test covers the station plates");
+            var found = new SortedSet<string>();
+            int bars = 0;
+            foreach (RectTransform tag in tags)
+            {
+                Text label = tag.Find("Text").GetComponent<Text>();
+                float size = DrawnSize(label) * CanvasScale(label.transform);
+                if (size + Slack < UiKit.TextFloor) found.Add(Path(label.transform) + " reads at " + size.ToString("0.#") + " under the floor " + UiKit.TextFloor);
+                var gen = new TextGenerator();
+                gen.Populate(label.text, label.GetGenerationSettings(label.rectTransform.rect.size));
+                for (int i = 0; i < gen.lineCount; i++)
+                {
+                    int from = gen.lines[i].startCharIdx, to = i + 1 < gen.lineCount ? gen.lines[i + 1].startCharIdx : label.text.Length;
+                    string line = label.text.Substring(from, to - from).Trim();
+                    if (line.Length <= 1) found.Add(Path(label.transform) + " leaves \"" + line + "\" alone on line " + (i + 1) + " of \"" + label.text.Replace("\n", "⏎") + "\"");
+                }
+                if (gen.lineCount > 2) found.Add(Path(label.transform) + " wraps onto " + gen.lineCount + " lines");
+                Rect tagArea = CanvasRect(tag);
+                foreach (RectTransform plate in plates)
+                {
+                    Transform bar = plate.Find("Bar");
+                    if (bar == null || !bar.gameObject.activeInHierarchy) continue;
+                    if (tag.IsChildOf(plate.parent)) bars++;
+                    float across = Overlap(tagArea, CanvasRect((RectTransform)bar));
+                    if (across > 0.5f) found.Add(Path(tag) + " crosses " + Path(bar) + " by " + Mathf.RoundToInt(across));
+                }
+            }
+            Assert.Greater(bars, 0, "the test covers a pad whose station shows a progress bar");
+            Assert.IsEmpty(found, found.Count + " garden pad labels collide at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + " " + locale + (large ? " large" : "") + ":\n" + string.Join("\n", found));
         }
 
         [TestCase("vi", false, 1080f, 1920f)]
