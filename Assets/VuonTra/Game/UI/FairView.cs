@@ -9,7 +9,7 @@ namespace VuonTra.Game.UI
     public sealed class FairView
     {
         public const float CardWidth = 1010f, CardHeight = 1530f;
-        public const float ChipWidth = 118f, ChipHeight = 52f, ChipX = GardenScreen.HudLevelX - 10f, ChipY = GardenScreen.HudChipY - GardenScreen.HudChipHeight - 22f;
+        public const float ChipWidth = 118f, ChipHeight = GardenScreen.HudChipHeight, ChipX = GardenScreen.ChipLeft + ChipWidth / 2f, ChipY = GardenScreen.HudChipY, ChipTextLeft = 52f, ChipTextRight = 10f, DoubleWidth = 56f, DoubleInset = 6f;
         public const float TileWidth = 290f, TileHeight = 300f, TileStep = 310f;
         public const float ConfirmSeconds = 2f;
 
@@ -81,11 +81,11 @@ namespace VuonTra.Game.UI
                 if (IsOpen) _runner.OpenedFeature(Intros.Fair);
             });
             CoinIcon(_chip, "Icon", 38f, 0f, 0.5f, 28f, 0f);
-            _chipText = UiKit.Rect("Text", _chip).Stretch(0, 0, 1, 1, 52, 0, 8, 0).AddText("0", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            _chipText = UiKit.Rect("Text", _chip).Stretch(0, 0, 1, 1, ChipTextLeft, 0, ChipTextRight, 0).AddText("0", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _chipText.resizeTextForBestFit = true;
             _chipText.resizeTextMinSize = UiKit.TextFloor;
             _chipText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
-            var twice = UiKit.Rect("Double", _chip).Place(1f, 1f, -4, 2, 56, 40);
+            var twice = UiKit.Rect("Double", _chip).Place(1f, 0.5f, -(DoubleWidth / 2f + DoubleInset), 0, DoubleWidth, 40);
             twice.AddImage(catalog.Panel, Palette.Carrot, true);
             UiKit.Rect("Text", twice).Stretch(0, 0, 1, 1).AddText("×" + Fairs.WeekendTimes, UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _chipDouble = twice.gameObject;
@@ -255,6 +255,15 @@ namespace VuonTra.Game.UI
             _chipShown.Number(_chipText, CoinsOf(s, run));
             bool twice = Fairs.Weekend(_runner.TodayNumber);
             if (_chipDouble.activeSelf != twice) _chipDouble.SetActive(twice);
+            FitChip(twice);
+        }
+
+        void FitChip(bool twice)
+        {
+            float right = ChipTextRight + (twice ? DoubleWidth + DoubleInset : 0f);
+            _chipText.rectTransform.offsetMax = new Vector2(-right, 0f);
+            float width = Mathf.Max(ChipWidth, Mathf.Ceil(GardenScreen.OneLineWidth(_chipText) + ChipTextLeft + right + 4f));
+            _chip.sizeDelta = new Vector2(width, ChipHeight);
         }
 
         void Paint(FairRun run)
