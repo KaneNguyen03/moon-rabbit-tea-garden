@@ -16,8 +16,8 @@ namespace VuonTra.Game
         void NoteWishes()
         {
             Tell(Wishes.Check(Defs, State));
-            if (!Wishes.CanRoll(State, TodayNumber)) return;
-            foreach (Wish wish in Wishes.Roll(Defs, Likes, State, TodayNumber, Roll))
+            if (!Wishes.CanRoll(State, TodayNumber, State.PlaySeconds)) return;
+            foreach (Wish wish in Wishes.Roll(Defs, Likes, State, TodayNumber, State.PlaySeconds, Roll))
             {
                 Rabbit r = Rabbits.Find(State, wish.Rabbit);
                 Analytics.LogWishShown(wish, TemperOf(r), Rabbits.HeartsOf(r));

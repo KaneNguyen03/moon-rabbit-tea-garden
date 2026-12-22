@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -38,6 +39,10 @@ namespace VuonTra.Core.Tests
             return () => values[i++ % values.Length];
         }
 
+        List<Wish> Roll(GameState st, long day, Func<double> rolls) => Wishes.Roll(defs, book, st, day, PlayedBy(day), rolls);
+
+        static double PlayedBy(long day) => Math.Max(0L, day - Day + 1) * Wishes.DayPlaySeconds;
+
         Wish Give(Rabbit r, WishKind kind, string station = null, long friend = 0)
         {
             var w = new Wish { Rabbit = r.Id, Kind = kind, Station = station, Friend = friend, Day = Day };
@@ -57,7 +62,7 @@ namespace VuonTra.Core.Tests
             for (int i = 0; i < 20; i++)
             {
                 double r = i / 20d;
-                Wishes.Roll(defs, book, s, Day, Rolls(r, 0.9, r));
+                Roll(s, Day, Rolls(r, 0.9, r));
             }
             IReadOnlyList<Wish> open = Wishes.Open(s);
             Assert.AreEqual(2, open.Count, "two a day, however often it is asked");
@@ -66,12 +71,12 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(2, s.Wishes.Today);
 
             Wishes.RecordOf(s).Open.Clear();
-            Assert.IsEmpty(Wishes.Roll(defs, book, s, Day, Rolls(0.3)), "granting them does not bring more today");
-            Assert.IsEmpty(Wishes.Roll(defs, book, s, Day - 1, Rolls(0.3)), "nor does a clock turned back");
-            Assert.IsEmpty(Wishes.Roll(defs, book, s, Day - 30, Rolls(0.3)));
+            Assert.IsEmpty(Roll(s, Day, Rolls(0.3)), "granting them does not bring more today");
+            Assert.IsEmpty(Roll(s, Day - 1, Rolls(0.3)), "nor does a clock turned back");
+            Assert.IsEmpty(Roll(s, Day - 30, Rolls(0.3)));
             Assert.AreEqual(Day, s.Wishes.Day);
 
-            Assert.AreEqual(2, Wishes.Roll(defs, book, s, Day + 1, Rolls(0.5, 0.9, 0.5)).Count, "the next day brings two more");
+            Assert.AreEqual(2, Roll(s, Day + 1, Rolls(0.5, 0.9, 0.5)).Count, "the next day brings two more");
             Assert.IsTrue(Wishes.Open(s).All(w => w.Rabbit != cold.Id));
         }
 
@@ -81,13 +86,13 @@ namespace VuonTra.Core.Tests
             Friend("A", 3);
             Friend("B", 3);
             Friend("C", 3);
-            Assert.AreEqual(2, Wishes.Roll(defs, book, s, Day, Rolls(0.1, 0.9, 0.1)).Count);
+            Assert.AreEqual(2, Roll(s, Day, Rolls(0.1, 0.9, 0.1)).Count);
             List<long> first = Wishes.Open(s).Select(w => w.Rabbit).ToList();
-            Assert.IsEmpty(Wishes.Roll(defs, book, s, Day + 3, Rolls(0.5)), "both left over: nothing new, nothing lost");
+            Assert.IsEmpty(Roll(s, Day + 3, Rolls(0.5)), "both left over: nothing new, nothing lost");
             CollectionAssert.AreEqual(first, Wishes.Open(s).Select(w => w.Rabbit).ToList());
 
             Wishes.RecordOf(s).Open.RemoveAt(0);
-            Assert.AreEqual(1, Wishes.Roll(defs, book, s, Day + 3, Rolls(0.5, 0.9, 0.5)).Count, "one slot free: one new");
+            Assert.AreEqual(1, Roll(s, Day + 3, Rolls(0.5, 0.9, 0.5)).Count, "one slot free: one new");
             Assert.AreEqual(Wishes.MaxOpen, Wishes.Open(s).Count);
         }
 
@@ -95,10 +100,10 @@ namespace VuonTra.Core.Tests
         public void Nobody_With_Two_Hearts_Means_No_Wish_And_The_Day_Is_Not_Used_Up()
         {
             Friend("Mới", 1);
-            Assert.IsEmpty(Wishes.Roll(defs, book, s, Day, Rolls(0.5)));
+            Assert.IsEmpty(Roll(s, Day, Rolls(0.5)));
             Assert.AreEqual(0, s.Wishes.Today);
             Rabbit warm = Friend("Ấm", 2);
-            Assert.AreEqual(1, Wishes.Roll(defs, book, s, Day, Rolls(0.5, 0.9, 0.5)).Count, "later the same day, once someone is warm");
+            Assert.AreEqual(1, Roll(s, Day, Rolls(0.5, 0.9, 0.5)).Count, "later the same day, once someone is warm");
             Assert.AreEqual(warm.Id, Wishes.Open(s)[0].Rabbit);
         }
 
@@ -298,7 +303,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(Day, back.Wishes.Day);
             Assert.AreEqual(2, back.Wishes.Today);
             Assert.AreEqual(9L, back.Wishes.Granted);
-            Assert.IsEmpty(Wishes.Roll(defs, book, back, Day, Rolls(0.5)), "loading does not bring the day's wishes back");
+            Assert.IsEmpty(Roll(back, Day, Rolls(0.5)), "loading does not bring the day's wishes back");
 
             GameState old = SaveCodec.Decode(defs, json.Replace("\"wishes\"", "\"somethingElse\"")).State;
             Assert.IsEmpty(old.Wishes.Open, "an old save has no wishes");
@@ -355,6 +360,71 @@ namespace VuonTra.Core.Tests
             Assert.Contains("wish.ask.Station", keys);
             Assert.Contains("wish.thanks.Shy", keys);
             Assert.Contains("wish.story.Hungry.2", keys);
+        }
+
+        [Test]
+        public void Moving_The_Clock_Forward_Again_And_Again_Brings_One_Day_Of_Wishes_For_Each_Ten_Minutes_Played()
+        {
+            Friend("A", 3);
+            Friend("B", 3);
+            Friend("C", 3);
+            Friend("D", 3);
+            double played = Wishes.DayPlaySeconds;
+            int made = 0;
+            for (int jump = 0; jump < 30; jump++)
+            {
+                made += Wishes.Roll(defs, book, s, Day + jump, played + jump, Rolls(0.5, 0.9, 0.5)).Count;
+                Wishes.RecordOf(s).Open.Clear();
+            }
+            Assert.AreEqual(Wishes.PerDay, made, "thirty days moved forward in half a minute of play give one day of wishes, not thirty");
+            Assert.AreEqual(Day, s.Wishes.Day, "the jumped days are not taken as wish days");
+
+            Assert.IsEmpty(Wishes.Roll(defs, book, s, Day - 5, played + 30, Rolls(0.5)), "a clock turned back gives none");
+            Assert.IsEmpty(Wishes.Roll(defs, book, s, Day + 60, played + 40, Rolls(0.5)), "nor does a clock turned forward again");
+
+            s.PlaySeconds = played + 50;
+            GameState back = SaveCodec.Decode(defs, SaveCodec.Encode(defs, s)).State;
+            Assert.AreEqual(played, back.Wishes.PlayMark, "the play mark is saved, so closing the game does not open the next wish day");
+            Assert.IsEmpty(Wishes.Roll(defs, book, back, Day + 61, played + 50, Rolls(0.5)));
+
+            Assert.AreEqual(Wishes.PerDay, Wishes.Roll(defs, book, back, Day + 61, played + Wishes.DayPlaySeconds, Rolls(0.5, 0.9, 0.5)).Count,
+                "ten minutes of real play later the next wish day comes");
+        }
+
+        [Test]
+        public void Ten_Minutes_Of_Play_A_Day_Brings_Every_Days_Wishes()
+        {
+            Friend("A", 3);
+            Friend("B", 3);
+            Friend("C", 3);
+            int made = 0;
+            for (int day = 0; day < 7; day++)
+            {
+                made += Wishes.Roll(defs, book, s, Day + day, (day + 1) * Wishes.DayPlaySeconds, Rolls(0.5, 0.9, 0.5)).Count;
+                Wishes.RecordOf(s).Open.Clear();
+            }
+            Assert.AreEqual(7 * Wishes.PerDay, made);
+            Assert.IsFalse(Wishes.CanRoll(s, Day + 7, 7 * Wishes.DayPlaySeconds + 1), "a new day with too little play since the last wish day waits");
+            Assert.IsTrue(Wishes.CanRoll(s, Day + 7, 8 * Wishes.DayPlaySeconds));
+        }
+
+        [Test]
+        public void The_Own_Kind_Comes_Six_Times_In_Ten_When_Another_Kind_Is_Possible()
+        {
+            Rabbit sweet = Friend("Ngọt", 3);
+            const int Tries = 1000;
+            int own = 0;
+            var others = new HashSet<WishKind>();
+            for (int i = 0; i < Tries; i++)
+            {
+                double u = (i + 0.5d) / Tries;
+                Wish w = Wishes.Make(defs, book, s, sweet, Day, Rolls(u, u));
+                if (w.Kind == WishKind.Station) own++;
+                else others.Add(w.Kind);
+                if (u >= Wishes.OwnKindChance) Assert.AreNotEqual(WishKind.Station, w.Kind, "a roll above the chance never falls back to the own kind");
+            }
+            Assert.AreEqual(Wishes.OwnKindChance, own / (double)Tries, 1e-9);
+            Assert.Greater(others.Count, 1, "the other kinds share the rest");
         }
     }
 }

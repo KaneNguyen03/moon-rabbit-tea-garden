@@ -13,19 +13,21 @@ namespace VuonTra.Core.Tests
 
         bool grantWishes, grantWishesForRuns;
         int wishesGranted, wishesMade;
+        double played;
         System.Random wishRng;
 
         void ResetWishes(int seed)
         {
             grantWishes = grantWishesForRuns;
             wishesGranted = wishesMade = 0;
+            played = 0d;
             wishRng = new System.Random(unchecked(seed * 31 + 177));
         }
 
         void DoWishes()
         {
             if (!grantWishes) return;
-            wishesMade += Wishes.Roll(defs, likes, s, Today, wishRng.NextDouble).Count;
+            wishesMade += Wishes.Roll(defs, likes, s, Today, played, wishRng.NextDouble).Count;
             foreach (Wish w in new List<Wish>(Wishes.Open(s))) DoWish(w);
             mods = Modifiers.From(ups, s);
         }

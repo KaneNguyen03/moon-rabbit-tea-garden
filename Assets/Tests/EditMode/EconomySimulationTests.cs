@@ -389,6 +389,7 @@ namespace VuonTra.Core.Tests
             Orders.Advance(defs, s, 1d, Today, rng.NextDouble);
             clock += 1d;
             sessionClock += 1d;
+            played += 1d;
         }
 
         void SellTray(bool keepForGuest)

@@ -40,6 +40,7 @@ namespace VuonTra.Core
         public long Day = -1;
         public int Today;
         public long Granted;
+        public double PlayMark;
     }
 
     public struct WishGrant
@@ -60,6 +61,7 @@ namespace VuonTra.Core
         public const int PetsWanted = 3;
         public const int FishFrom = 1;
         public const double OwnKindChance = 0.6;
+        public const double DayPlaySeconds = 10d * 60d;
         public static readonly int[] StoryAt = { 3, 6, 10 };
         public static int Stories => StoryAt.Length;
         public static int Kinds => Enum.GetValues(typeof(WishKind)).Length;
@@ -142,12 +144,21 @@ namespace VuonTra.Core
             }
         }
 
-        public static bool CanRoll(GameState s, long day)
+        public static bool CanRoll(GameState s, long day, double played)
         {
             WishRecord rec = RecordOf(s);
-            int today = day > rec.Day ? 0 : rec.Today;
+            int today = NewDay(rec, day, played) ? 0 : rec.Today;
             return today < PerDay && rec.Open.Count < MaxOpen;
         }
+
+        public static bool NewDay(WishRecord rec, long day, double played)
+        {
+            if (day <= rec.Day) return false;
+            if (rec.Day < 0) return true;
+            return Sane(played) - rec.PlayMark >= DayPlaySeconds;
+        }
+
+        static double Sane(double v) => double.IsNaN(v) || double.IsInfinity(v) ? 0d : Math.Max(0d, v);
 
         public static List<Rabbit> Candidates(GameState s)
         {
@@ -157,14 +168,16 @@ namespace VuonTra.Core
             return list;
         }
 
-        public static List<Wish> Roll(IReadOnlyList<StationDef> defs, PersonalityBook book, GameState s, long day, Func<double> roll)
+        public static List<Wish> Roll(IReadOnlyList<StationDef> defs, PersonalityBook book, GameState s, long day, double played, Func<double> roll)
         {
             var made = new List<Wish>();
             WishRecord rec = RecordOf(s);
-            if (day > rec.Day)
+            if (Sane(played) < rec.PlayMark) rec.PlayMark = Sane(played);
+            if (NewDay(rec, day, played))
             {
                 rec.Day = day;
                 rec.Today = 0;
+                rec.PlayMark = Sane(played);
             }
             while (rec.Today < PerDay && rec.Open.Count < MaxOpen)
             {
@@ -198,8 +211,15 @@ namespace VuonTra.Core
                 if (Possible(defs, book, s, r, k)) kinds.Add(k);
             if (kinds.Count == 0) return null;
             WishKind own = OwnKind(book, r);
-            double chance = roll != null ? roll() : 0.5d;
-            WishKind kind = kinds.Contains(own) && chance < OwnKindChance ? own : kinds[Pick(kinds.Count, roll)];
+            WishKind kind;
+            if (!kinds.Contains(own)) kind = kinds[Pick(kinds.Count, roll)];
+            else if (kinds.Count == 1) kind = own;
+            else
+            {
+                double chance = roll != null ? roll() : 0.5d;
+                kinds.Remove(own);
+                kind = chance < OwnKindChance ? own : kinds[Pick(kinds.Count, roll)];
+            }
             var wish = new Wish { Rabbit = r.Id, Kind = kind, Day = day };
             if (kind == WishKind.Station) wish.Station = defs[StationFor(defs, book, s, r)].Id;
             if (kind == WishKind.RestBeside)
@@ -401,6 +421,7 @@ namespace VuonTra.Core
             sb.Append(",\"wishes\":{\"day\":").Append(rec.Day.ToString(CultureInfo.InvariantCulture));
             sb.Append(",\"today\":").Append(rec.Today.ToString(CultureInfo.InvariantCulture));
             sb.Append(",\"granted\":").Append(rec.Granted.ToString(CultureInfo.InvariantCulture));
+            sb.Append(",\"playMark\":").Append(Sane(rec.PlayMark).ToString("R", CultureInfo.InvariantCulture));
             sb.Append(",\"open\":[");
             for (int i = 0; i < rec.Open.Count; i++)
             {
@@ -436,6 +457,7 @@ namespace VuonTra.Core
             rec.Day = SaveCodec.TryNumber(block, "day", out double day) ? Whole(day) : -1;
             rec.Today = (int)Math.Max(0, Math.Min(PerDay, Whole(Number(block, "today"))));
             rec.Granted = Math.Max(0L, Whole(Number(block, "granted")));
+            rec.PlayMark = Math.Min(Sane(Number(block, "playMark")), Sane(s.PlaySeconds));
             if (block.TryGetValue("open", out object openObj) && openObj is List<object> open)
                 foreach (object item in open)
                 {
