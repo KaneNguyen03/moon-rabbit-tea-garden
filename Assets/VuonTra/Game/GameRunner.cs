@@ -511,7 +511,8 @@ namespace VuonTra.Game
         {
             PetResult result = Personalities.Pet(Defs, Likes, State, Rabbits.Find(State, id), TodayNumber, wake);
             if (result.TenHearts) NoteReview(ReviewMoment.TenHearts);
-            if (result.FirstToday || result.Energy > 0d) Changed();
+            bool wished = NoteWishPet(id, result.Found);
+            if (result.FirstToday || result.Energy > 0d || wished) Changed();
             return result;
         }
 
@@ -732,6 +733,7 @@ namespace VuonTra.Game
             EarnFair(Fairs.ForStars(result.Stars), AnalyticsEvents.FromPounding);
             TryIntro(Intros.Pounding);
             if (ReviewAsk.IsHappy(result.Stars)) NoteReview(ReviewMoment.ThreeStars);
+            NoteWishGame();
             Changed();
             return result;
         }
@@ -749,6 +751,7 @@ namespace VuonTra.Game
             EarnFair(Fairs.ForStars(result.Stars), AnalyticsEvents.FromLeaves);
             TryIntro(Intros.Leaves);
             if (ReviewAsk.IsHappy(result.Stars)) NoteReview(ReviewMoment.ThreeStars);
+            NoteWishGame();
             Changed();
             return result;
         }
@@ -766,6 +769,7 @@ namespace VuonTra.Game
             EarnFair(Fairs.ForStars(result.Stars), AnalyticsEvents.FromFireflies);
             TryIntro(Intros.Fireflies);
             if (ReviewAsk.IsHappy(result.Stars)) NoteReview(ReviewMoment.ThreeStars);
+            NoteWishGame();
             Changed();
             return result;
         }
@@ -808,7 +812,9 @@ namespace VuonTra.Game
 
         public Rabbit MergeRabbits(int tier)
         {
+            HashSet<long> before = RabbitIds();
             Rabbit merged = Rabbits.Merge(State, tier, _rng.NextDouble());
+            CarryWishes(before, merged);
             if (merged != null) Changed();
             return merged;
         }
@@ -903,6 +909,7 @@ namespace VuonTra.Game
         void Changed()
         {
             if (!Tutorial.IsDone(State)) Tutorial.Advance(State);
+            NoteWishes();
             _watch.Note(Defs, State, Analytics);
             _passWatch.Note(State, TodayNumber, Analytics);
             _dishWatch.Note(Defs, State, Analytics);
@@ -1230,7 +1237,8 @@ namespace VuonTra.Game
             FeedResult result = Fishing.Feed(State, Rabbits.Find(State, rabbitId), fish);
             Analytics.LogRecipeLeaves(State.RecipeLeaves - leaves, AnalyticsEvents.FromFish);
             if (result.Bond.TenHearts) NoteReview(ReviewMoment.TenHearts);
-            if (result.Fed) Changed();
+            bool wished = NoteWishFed(rabbitId, fish, result.Fed);
+            if (result.Fed || wished) Changed();
             return result;
         }
 
