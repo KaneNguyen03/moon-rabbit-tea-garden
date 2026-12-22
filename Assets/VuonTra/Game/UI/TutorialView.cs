@@ -20,6 +20,7 @@ namespace VuonTra.Game.UI
         float _clock;
         Vector2 _handAt;
         const float Hole = 26f;
+        public const float PlateHeight = 88f, PlateY = GardenScreen.HudChipY - GardenScreen.HudChipHeight / 2f - GardenScreen.ChipGap - UiKit.MinTouch / 2f;
 
         public TutorialView(RectTransform canvas, GameCatalog catalog, FeelLayer feel, Action onSkip)
         {
@@ -36,7 +37,7 @@ namespace VuonTra.Game.UI
             _hand.pivot = FingertipPivot;
             _hand.AddImage(catalog.Hand, Color.white).preserveAspect = true;
 
-            _plate = UiKit.Rect("Plate", Root).Place(0.5f, 1f, 0, -196, 1000, 88);
+            _plate = UiKit.Rect("Plate", Root).Place(0.5f, 1f, 0, PlateY, 1000, PlateHeight);
             _plate.AddShadow(14f, 8f, 0.28f);
             UiKit.Rect("Body", _plate).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.Paper, true);
             _progress = UiKit.Rect("Progress", _plate).Place(0f, 0.5f, 56, 0, 80, 40).AddText("", UiKit.TextSmall, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold);

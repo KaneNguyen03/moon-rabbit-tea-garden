@@ -87,7 +87,7 @@ namespace VuonTra.Game.UI
         public const float HudGainLane = 212f + FeelLayer.GainHeight / 2f;
         public const float HudGainFoot = HudGainLane + FeelLayer.GainHeight / 2f + FeelLayer.GainSink * FeelLayer.GainLife;
 
-        Vector2 UnderHud(RectTransform chip) => new Vector2(Feel.PointOf(chip).x, Feel.PointOf(_hud, new Vector2(0f, -HudGainLane)).y);
+        Vector2 UnderHud(RectTransform chip) => new Vector2(Feel.PointOf(chip).x, Feel.PointOf(_hud, new Vector2(0f, GainLane(chip))).y);
 
         void UnderFronts(Transform rt)
         {
