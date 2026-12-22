@@ -1,0 +1,24 @@
+source clip: D:\AI\poc-2026-11-28\11-wan-video\clips\idle_14b_94003_length33
+frames: 12 @ 12 fps = 1.00 s, loop (first frame = last frame, last dropped)
+scale: 400 px rabbit -> 256 px per rabbit height (art bible 16, type E), canvas 164x264, pivot bottom centre
+
+Clip: idle_14b_94003_length33
+Action: idle
+Input image: inputs/B_512x640.png
+Seed: 94003
+Generation time on RTX 4070 12 GB (ComfyUI execution incl. model loading and BiRefNet cut): 48.1 s (wall 48.3 s)
+Frames out: 33
+model: Wan2.2 I2V A14B fp8_scaled (high+low noise) + lightx2v 4-step LoRA
+steps: 4
+cfg: 1.0
+shift: 5.0
+switch_at: 2
+size: 512x640
+frames: 33
+mode: first frame = last frame (WanFirstLastFrameToVideo)
+
+Prompt:
+The chubby cream bunny stands still and breathes gently, its round tummy slowly rising and falling, it blinks its eyes once, its long ears sway very slightly, then it settles back into the exact starting pose. Hand-painted watercolor storybook illustration, soft cream bunny with thin warm brown-plum ink outline, flat plain muted blue-grey background that never changes, static camera, no camera movement, no zoom, the drawing style, colours and line stay exactly the same in every frame.
+
+Negative prompt:
+色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走, camera motion, zoom, pan, background change, shadow, ground, scenery, 3d render, photo, realistic fur, extra limbs, extra ears, morphing, flicker

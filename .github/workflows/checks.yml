@@ -17,11 +17,28 @@ jobs:
         run: python3 -I tools/test_unity_env.py
       - name: The worktree helper keeps live and unmerged checkouts
         run: python3 -I tools/test_worktree.py
+      - name: The art line gate measures rabbit B at 3 px and catches sticker borders
+        run: python3 -I docs/anh/asset-spec/cong-cu/test_do_net.py
+      - name: The layer checker's own tests
+        run: python3 -I tools/test_layers.py
+      - name: Assemblies keep the layer directions in docs/architecture.md
+        run: python3 -I tools/layers.py
       - name: Rules hold and the baseline did not grow
         run: |
           base=${{ github.event.pull_request.base.sha || github.event.before }}
           if git cat-file -e "$base:tools/conventions.baseline" 2>/dev/null; then python3 -I tools/conventions.py --since "$base"; fi
           python3 -I tools/conventions.py
+  coderabbit-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: .coderabbit.yaml matches CodeRabbit's published schema
+        run: |
+          python3 -m pip install --quiet check-jsonschema==0.29.4
+          check-jsonschema --schemafile https://coderabbit.ai/integrations/schema.v2.json .coderabbit.yaml
   core-tests:
     runs-on: ubuntu-latest
     steps:
@@ -31,3 +48,14 @@ jobs:
           dotnet-version: 8.0.x
       - name: Core rules and their tests without Unity
         run: tools/ci/core-tests.sh
+  fonts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bundled fonts carry Vietnamese and every character of the string tables
+        run: |
+          python3 -m pip install --quiet fonttools==4.63.0
+          python3 tools/fonts/check-fonts.py

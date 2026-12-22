@@ -134,6 +134,8 @@ MonoBehaviour:
   Round: {fileID: 21300000, guid: 5786fc2d93ebf482088d94fe45ed18fd, type: 3}
   Glow: {fileID: 21300000, guid: ea3a57f1a56de4ef1ab9e2a8c7281559, type: 3}
   Currency: {fileID: 21300000, guid: fb571cae86e654db8acbea625933a94d, type: 3}
+  BodyFont: {fileID: 12800000, guid: b64bd67718ae748af900dd9b7c0000e1, type: 3}
+  TitleFont: {fileID: 12800000, guid: 93d08621b7ef84350896408b9cedc592, type: 3}
   Clover: {fileID: 21300000, guid: 18a371d3f9b11408899105bcdf27f585, type: 3}
   Hand: {fileID: 21300000, guid: 63355055a10d94d8797f2d657c053943, type: 3}
   Mortar: {fileID: 21300000, guid: a8282103e51d547919f3af4b49750b0f, type: 3}
@@ -171,6 +173,12 @@ MonoBehaviour:
   IconCharm: {fileID: 21300000, guid: e16829be44fde40cba27557e4607dd32, type: 3}
   IconQuest: {fileID: 21300000, guid: 7338f1287acd8448580a1cc456ba9c1d, type: 3}
   Background: {fileID: 21300000, guid: bc2b457d3e4834eca89c9e67325cd14a, type: 3}
+  CardFrame: {fileID: 0}
+  ButtonFrame: {fileID: 0}
+  SlotFrame: {fileID: 0}
+  BarFrame: {fileID: 0}
+  HudFrame: {fileID: 0}
+  TabFrame: {fileID: 0}
   BgSky: {fileID: 2800000, guid: 1798bdad823a441b7be24746c4f164c4, type: 3}
   BgHills: {fileID: 2800000, guid: 47d4e619afd924a6cb59c3b0ca1f72a2, type: 3}
   BgTrees: {fileID: 2800000, guid: a6ead2828cd7d4b5a986258d49d8996e, type: 3}
@@ -188,6 +196,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 27149f17be2474be7a116941399c7a67, type: 3}
   - {fileID: 21300000, guid: c510f0af0723e469e96b9433cfa96033, type: 3}
   - {fileID: 21300000, guid: 961e35711080f480f9cd64d611af2547, type: 3}
+  LanternPaper: {fileID: 21300000, guid: 02c863d62c0b146d983f6df07e30011f, type: 3}
   LevelBadge: {fileID: 21300000, guid: 3c49a858b507c4918ae12a00f5085977, type: 3}
   Mist: {fileID: 21300000, guid: 437ed326802354b89b1c96324c064b76, type: 3}
   MoonGate: {fileID: 21300000, guid: 25316d01279b24813930fb8846e6dc5b, type: 3}

@@ -1,0 +1,178 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+tone_instructions: "Direct and brief. One finding per comment, with the file:line, what breaks and the fix. No praise, no recap of the diff."
+early_access: false
+
+reviews:
+  profile: assertive
+  high_level_summary: false
+  high_level_summary_in_walkthrough: false
+  review_status: true
+  review_details: false
+  collapse_walkthrough: true
+  changed_files_summary: false
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  assess_linked_issues: true
+  related_issues: false
+  related_prs: false
+  suggested_labels: false
+  auto_apply_labels: false
+  suggested_reviewers: false
+  auto_assign_reviewers: false
+  in_progress_fortune: false
+  poem: false
+  fail_commit_status: false
+  abort_on_close: true
+
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    base_branches:
+      - main
+    ignore_title_keywords:
+      - "[skip review]"
+
+  finishing_touches:
+    unit_tests:
+      enabled: false
+
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: "Conventional form `type(scope): subject`, or the repo's issue form that names what changed and `(#<issue>)`."
+    description:
+      mode: warning
+    issue_assessment:
+      mode: warning
+
+  path_filters:
+    - "!**/*.meta"
+    - "!**/*.png"
+    - "!**/*.jpg"
+    - "!**/*.jpeg"
+    - "!**/*.gif"
+    - "!**/*.psd"
+    - "!**/*.psb"
+    - "!**/*.ttf"
+    - "!**/*.otf"
+    - "!**/*.ogg"
+    - "!**/*.wav"
+    - "!**/*.mp3"
+    - "!**/*.mp4"
+    - "!**/*.unity"
+    - "!**/*.prefab"
+    - "!**/*.mat"
+    - "!**/*.anim"
+    - "!**/*.controller"
+    - "!**/*.asset"
+    - "!**/*.spriteatlas"
+    - "!**/*.shadergraph"
+    - "!Library/**"
+    - "!Temp/**"
+    - "!Logs/**"
+    - "!Build*/**"
+    - "!UserSettings/**"
+    - "!ProjectSettings/**"
+    - "!Packages/packages-lock.json"
+    - "!Assets/Plugins/**"
+    - "!Assets/AddressableAssetsData/**"
+    - "!Assets/Localization/**"
+    - "!.claude/**"
+    - "!tham-khao/**"
+    - "!spritecook-assets.json"
+    - "!tools/conventions.baseline"
+
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        House rules for every file in this repo (CLAUDE.md, docs/architecture.md):
+        - No code comments. Flag every added `//`, `/* */`, `///`, `#` note or commented-out code. Keep only: licence headers; a rule forced by a dependency, platform, vendor or protocol with its link; a justified lint suppression; doc comments on a public API; an issue or RFC link for a constraint the code cannot express. Narration, banners, section dividers and workaround essays are findings.
+        - Tech debt is a finding: a workaround instead of the cause (a deferred frame, `Invoke` by name, `SendMessage`, `yield return null` to wait for order, a swallowed `catch {}`, a disabled warning), duplicated logic that already exists elsewhere, dead code, magic numbers that belong in data or a named constant, a TODO/FIXME without an issue link.
+        - A PR that changes an assembly boundary (`*.asmdef` references, a new folder of code, a new layer) must update docs/architecture.md and add or change an ADR in docs/architecture/. Flag it when it does not.
+        - Do not restate what the PR description says. Spend comments on defects.
+
+    - path: "Assets/VuonTra/Core/**"
+      instructions: |
+        Layer `core` (assembly VuonTra.Core, ADR-0001): the game rules in pure C#. `noEngineReferences: true`, no references at all.
+        - Must not use UnityEngine, UnityEditor, DOTween, System.IO file access, PlayerPrefs, threads or the real clock (`DateTime.Now`, `DateTimeOffset.Now`/`UtcNow`); time comes in as a parameter (ADR-0010).
+        - Platform services are interfaces here with a safe default (Fake/No/LocalOnly) and real SDKs live in Game (ADR-0003). Every selling path reads `Features.Monetization` (ADR-0004); flag a second flag.
+        - Systems are static functions over `GameState`; lower systems do not call higher ones (docs/architecture/architecture.md, layer map).
+        - A new save key needs a default when absent and `SaveCodec.CurrentVersion` bumped when the format changes (ADR-0009). Flag a changed meaning for an old key.
+        - Every rule change needs a test in Assets/Tests/EditMode that runs without Unity (tools/ci/core-tests.sh).
+
+    - path: "Assets/VuonTra/Game/**"
+      instructions: |
+        Layer `runtime` (assembly VuonTra.Game): the Unity shell, UI, 2.5D garden, audio, text, platform adapters, ScriptableObject data. May reference VuonTra.Core, DOTween.Modules and runtime Unity packages; never VuonTra.Editor, a `*.Editor` package, test assemblies or nunit. `UnityEditor` only inside `#if UNITY_EDITOR` alone or joined with `&&`; flag `#if UNITY_EDITOR || <player symbol>` and `#else` branches around editor code.
+        - Rules and numbers belong in Core. Flag game logic computed here that Core should own, or a `GameState` field changed outside a Core function (load and init in GameRunner excepted).
+        - `GameRunner` is the one per-frame tick. Flag any new `Update`/`LateUpdate`/`FixedUpdate`; UI listens to GameRunner events.
+        - No procedural motion math (`Mathf.Sin`/`Cos`/`Lerp`/`SmoothDamp`, `Vector3.Lerp`) for animation: use Animator clips, DOTween, or Shuriken for VFX. No `GameObject.Find`/`FindObjectOfType`; wire with `[SerializeField]` or events.
+        - Content comes from `GameCatalog` and ScriptableObjects (ADR-0002); flag content constants hard-coded in UI. Read the clock through GameRunner, not `DateTime.Now` (ADR-0010).
+        - Platform SDK calls stay in Platform/ and Store/ behind the Core interfaces; flag an SDK call from UI.
+        - `GardenScreen.cs` is already ~9000 lines: flag new screens added to it instead of their own view/partial.
+
+    - path: "Assets/VuonTra/Editor/**"
+      instructions: |
+        Layer `editor` (VuonTra.Editor, VuonTra.Editor.Rabbit25D, VuonTra.Editor.Notifications): seeders, build script, preview shots, art builders. Editor-only (`includePlatforms: ["Editor"]`). May reference Core, Game, Unity editor packages; never test assemblies.
+        - Content numbers live in the seeders; a seeder change needs the seeded assets regenerated in the same PR.
+        - Flag file writes outside the project, anything that touches the player's save, or Unity started any way other than tools/unity-gate.sh.
+
+    - path: "Assets/Tests/**"
+      instructions: |
+        Layer `tests` (VuonTra.Core.Tests, EditMode, `UNITY_INCLUDE_TESTS`). May reference every first-party assembly.
+        - Test behaviour, not implementation. Flag tests that read real PlayerPrefs, the player's save, or the real clock (flaky by the hour, #166, #179).
+        - A test that renders (camera RenderTexture, ReadPixels) needs `[Category("Graphics")]`; a long simulation needs `[Category("Slow")]`.
+        - A file with no Unity reference runs in CI through tools/ci/core-tests.sh; flag a Unity reference added to such a file without reason.
+
+    - path: "**/*.asmdef"
+      instructions: |
+        Assembly boundaries are enforced by tools/layers.py. Check the change against docs/architecture.md: core references nothing; runtime -> core, vendor; editor -> core, runtime, editor, vendor; tests -> all first-party; vendor -> vendor only. References by name, not GUID. A boundary change needs the doc and an ADR updated in the same PR.
+
+    - path: "tools/**"
+      instructions: |
+        Repo tooling (Python run with `python3 -I`, bash). Every tool with logic has a `tools/test_<name>.py`; flag logic changes without a test change. Anything that starts Unity goes through tools/unity-gate.sh. Bash: `set -euo pipefail` style, quoted variables. No comments (house rule). Flag a change to tools/conventions.baseline that raises a count.
+
+    - path: ".github/workflows/**"
+      instructions: |
+        CI runs only checks that need no Unity (conventions, layers, Core tests, fonts). Pin action versions and pip packages. Flag a step that hides a failure (`|| true`, `continue-on-error`).
+
+    - path: "docs/**"
+      instructions: |
+        Docs are mostly Vietnamese. Check facts against the code (paths, numbers, file names) and flag claims that the diff makes stale. ADRs keep the template in docs/adr/0000-template.md: context, decision, consequences, status.
+
+  tools:
+    shellcheck:
+      enabled: true
+    ruff:
+      enabled: true
+    markdownlint:
+      enabled: false
+    languagetool:
+      enabled: false
+    yamllint:
+      enabled: true
+    actionlint:
+      enabled: true
+    gitleaks:
+      enabled: true
+    github-checks:
+      enabled: true
+
+chat:
+  art: false
+  auto_reply: true
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "CLAUDE.md"
+      - "docs/architecture.md"
+      - "docs/architecture/control-manifest.md"
+  learnings:
+    scope: local
+  issues:
+    scope: local
+  pull_requests:
+    scope: local

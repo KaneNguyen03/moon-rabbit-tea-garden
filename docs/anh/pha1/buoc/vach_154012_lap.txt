@@ -1,0 +1,4 @@
+asset: vach
+source: vach_154012.png
+step: roll by half on x, then SDXL inpaint (SetLatentNoiseMask) on a 192 px band across the old edges, denoise 0.55, seed 154512; blended through the blurred mask so only the band changes
+seconds: 9.6

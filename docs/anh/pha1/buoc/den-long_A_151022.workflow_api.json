@@ -1,0 +1,189 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "sd_xl_base_1.0.safetensors"
+    }
+  },
+  "2": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "clip": [
+        "1",
+        1
+      ],
+      "lora_name": "watercolor_v1_sdxl.safetensors",
+      "strength_model": 0.75,
+      "strength_clip": 0.75
+    }
+  },
+  "3": {
+    "class_type": "IPAdapterModelLoader",
+    "inputs": {
+      "ipadapter_file": "ip-adapter-plus_sdxl_vit-h.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "CLIPVisionLoader",
+    "inputs": {
+      "clip_name": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "style-ref-bluegrey.png"
+    }
+  },
+  "6": {
+    "class_type": "IPAdapterAdvanced",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "ipadapter": [
+        "3",
+        0
+      ],
+      "image": [
+        "5",
+        0
+      ],
+      "clip_vision": [
+        "4",
+        0
+      ],
+      "weight": 0.5,
+      "weight_type": "style transfer precise",
+      "combine_embeds": "concat",
+      "start_at": 0.4,
+      "end_at": 1.0,
+      "embeds_scaling": "V only"
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "2",
+        1
+      ],
+      "text": "(a tall slender warm plum-brown wooden garden post bent at the top into a small hook like a shepherd's crook:1.35), (one round soft paper lantern, a chubby paper ball lantern, hanging on a short cord from the hook:1.3), pale warm cream paper with soft honey-beige shading and thin bamboo ribs, a tiny crescent moon painted on the paper, (the lantern unlit:1.2), the post stands straight up directly on the ground, the whole thing from the hook to the post base filling the picture height, three-quarter view from slightly above, about 35 degrees, top surfaces visible, (single object centered, whole object visible, plain flat muted dark green #2E5E49 background:1.3), generous empty margin, nothing else, hand-painted watercolor and gouache storybook illustration on textured paper, soft wet-on-wet washes, visible paper grain inside the shapes, matte unvarnished paint, soft painterly shading for volume, 2-3 gentle value steps, light from the upper left, chubby rounded huggable shapes, no sharp corners, muted warm colours, cozy children's book"
+    }
+  },
+  "8": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "2",
+        1
+      ],
+      "text": "thick outline, uniform outline, black outline, dark purple outline, sticker, sticker border, white border, die-cut, clip art, flat vector, icon style, cel shading, (glossy, shiny, specular highlights, reflections, porcelain shine, glazed shine, varnish:1.3), gradient sticker, 3d render, photo, realistic, pixel art, neon, oversaturated, ground shadow, cast shadow, drop shadow, puddle, steam, smoke, sparkles, glow halo, falling leaves, scenery, landscape, background painting, frame, border, text, letters, watermark, signature, cropped, multiple objects, blurry, muddy, dirty colours, table, shelf, wall, floor, plinth, pedestal, paper edge, hills, sky, animal, rabbit, cream colored object, glow, light rays, flame visible, metal pole, street lamp, lit lantern, glowing lantern, several lanterns, string lights, fence, sign, ground ball, mound, roots, pot, stone base, rock, grass, (metal lantern, oil lamp, hurricane lamp, glass, iron, brass, cage lantern, pagoda lantern, roof:1.3), tree, branch, (green post, grey post:1.2)"
+    }
+  },
+  "10": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "6",
+        0
+      ],
+      "positive": [
+        "7",
+        0
+      ],
+      "negative": [
+        "8",
+        0
+      ],
+      "latent_image": [
+        "51",
+        0
+      ],
+      "seed": 151022,
+      "steps": 32,
+      "cfg": 6.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.7
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "10",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "11",
+        0
+      ],
+      "filename_prefix": "pha0r2/den-long_A_151022"
+    }
+  },
+  "40": {
+    "class_type": "LoadRembgByBiRefNetModel",
+    "inputs": {
+      "model": "General.safetensors",
+      "device": "AUTO",
+      "use_weight": false
+    }
+  },
+  "41": {
+    "class_type": "RembgByBiRefNet",
+    "inputs": {
+      "model": [
+        "40",
+        0
+      ],
+      "images": [
+        "11",
+        0
+      ]
+    }
+  },
+  "42": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "41",
+        0
+      ],
+      "filename_prefix": "pha0r2/den-long_A_151022_cut"
+    }
+  },
+  "50": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "den-long.png"
+    }
+  },
+  "51": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "50",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    }
+  }
+}

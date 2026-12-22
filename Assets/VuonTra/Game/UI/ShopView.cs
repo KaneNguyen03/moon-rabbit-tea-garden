@@ -216,7 +216,10 @@ namespace VuonTra.Game.UI
                 var ring = UiKit.Rect("Ring", dot).Stretch(0, 0, 1, 1, -7, -7, -7, -7);
                 ring.AddImage(catalog.Round, Palette.Ink);
                 UiKit.Rect("Rim", dot).Stretch(0, 0, 1, 1, -2, -2, -2, -2).AddImage(catalog.Round, Palette.Mix(Palette.Paper, Palette.Ink, 0.35f));
-                UiKit.Rect("Fill", dot).Stretch(0, 0, 1, 1).AddImage(catalog.Round, Palette.Hex(Decor.LanternColors[i]));
+                var window = UiKit.Rect("Window", dot).Stretch(0, 0, 1, 1);
+                window.AddImage(catalog.Round, Color.white);
+                window.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+                LanternSwatch.Add(UiKit.Rect("Fill", window).Stretch(0, 0, 1, 1, 0, -6, 0, -6), catalog, i);
                 _lanternDots.Add(dotButton);
                 _lanternRings.Add(ring.gameObject);
             }
@@ -520,11 +523,13 @@ namespace VuonTra.Game.UI
             _visitorLabel.text = v.Bought ? L10n.T("shop.visitor.bought") : (affordable ? L10n.T("shop.visitor.buy", v.Price) : L10n.T("shop.visitor.need", v.Price - s.GoldenCarrots));
             _visitorLabel.color = ChunkyButton.InkFor(!v.Bought && affordable);
             _buy.SetEnabled(!v.Bought && affordable);
+            _buy.SetShort(!v.Bought && !affordable);
 
             bool can = s.GoldenCarrots >= Shop.GoldenSummonCost;
             _goldenLabel.text = can ? L10n.T("shop.golden.button", Shop.GoldenSummonCost) : L10n.T("shop.golden.need", Shop.GoldenSummonCost - s.GoldenCarrots);
             _goldenLabel.color = ChunkyButton.InkFor(can);
             _golden.SetEnabled(can);
+            _golden.SetShort(!can);
             _odds.text = OddsText();
             RefreshHats(s);
             RefreshDecor(s);

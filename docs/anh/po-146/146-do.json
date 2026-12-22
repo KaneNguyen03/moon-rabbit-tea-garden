@@ -1,0 +1,16 @@
+{
+  "rabbit_px": {
+    "am-tra": 112.3,
+    "gio-la": 112.6,
+    "tra-sua": 110.7
+  },
+  "brightest_7x7_at_25pc": {
+    "mean": 246.5,
+    "x": 316,
+    "y": 1292
+  },
+  "rabbit_outline_px_on_screen_median": 2.0,
+  "outline_samples": 100,
+  "default_garden_146_dem": "world renderers enabled 158, in view 135, textures 32, materials 9, estimated batches by texture and material changes along the draw order 41; rain level 0.00",
+  "full_garden_146_dem_day_du": "world renderers enabled 217, in view 117, textures 32, materials 9, estimated batches by texture and material changes along the draw order 45; rain level 0.00"
+}

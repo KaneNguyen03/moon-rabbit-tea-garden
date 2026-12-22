@@ -1,0 +1,3 @@
+TRAM-01 trạm ấm trà, nắp đóng (1,0 thỏ, khung 340x452, pivot giữa đáy)
+Dùng lại ảnh pha 0 đã duyệt: SDXL 141003 + Qwen thin trace 74001 (docs/anh/pha0/luot3/chon/tram-am-tra_B_141003.*)
+Đặt lại vào khung chung của ba trạng thái bằng scripts/states.py (cùng tỉ lệ, cùng pivot)

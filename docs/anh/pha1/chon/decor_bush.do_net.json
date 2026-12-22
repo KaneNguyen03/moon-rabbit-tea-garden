@@ -1,0 +1,12 @@
+{
+  "docs/anh/pha1/chon/decor_bush.png": {
+    "line_px_at_448": 3.98,
+    "line_px_measured": 4,
+    "coverage": 0.889,
+    "halo": 0.258,
+    "height": 360,
+    "target_height": 358,
+    "passed": true,
+    "reasons": []
+  }
+}

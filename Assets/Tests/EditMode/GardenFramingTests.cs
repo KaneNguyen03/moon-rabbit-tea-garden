@@ -29,6 +29,17 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
+        public void A_Rabbit_On_Screen_Comes_From_The_Camera_Distance_And_Back()
+        {
+            var spec = new CameraSpec();
+            double px = GardenFraming.ScreenPixels(1.15d, spec.DefaultDistance, 1920d, spec);
+            Assert.AreEqual(1920d * 1.15d * Math.Cos(40d * Math.PI / 180d) / (2d * 35d * Math.Tan(12.5d * Math.PI / 180d)), px, 1e-9);
+            Assert.That(px, Is.InRange(100d, 120d), "ADR-0007 item 2: about 110 px at 35 m");
+            Assert.AreEqual(spec.DefaultDistance, GardenFraming.DistanceForPixels(1.15d, px, 1920d, spec), 1e-9, "Q2's answer in pixels turns into one camera distance");
+            Assert.AreEqual(2d * px, GardenFraming.ScreenPixels(1.15d, spec.DefaultDistance / 2d, 1920d, spec), 1e-9);
+        }
+
+        [Test]
         public void The_Two_D_Zoom_Levels_Become_Camera_Distances()
         {
             Assert.AreEqual(Spec.DefaultDistance, GardenFraming.DistanceOf(CameraSpec.ZoomDefault, Spec), 1e-9);
@@ -40,6 +51,19 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(CameraSpec.ZoomNear, GardenFraming.ZoomOf(Spec.NearDistance, Spec), 1e-9);
             Assert.IsTrue(GardenFraming.ShowsDetail(GardenFraming.DistanceOf(1.2d, Spec), Spec));
             Assert.IsFalse(GardenFraming.ShowsDetail(Spec.DefaultDistance, Spec));
+        }
+
+        [Test]
+        public void Station_Labels_Use_The_Three_Tiers_Of_135_Far_Default_And_Near()
+        {
+            Assert.AreEqual(LabelTier.Far, GardenFraming.TierOf(Spec.FarDistance, Spec));
+            Assert.AreEqual(LabelTier.Default, GardenFraming.TierOf(Spec.DefaultDistance, Spec));
+            Assert.AreEqual(LabelTier.Near, GardenFraming.TierOf(Spec.NearDistance, Spec));
+            double midway = (CameraSpec.ZoomFar + CameraSpec.ZoomDefault) / 2d;
+            Assert.AreEqual(LabelTier.Far, GardenFraming.TierOf(GardenFraming.DistanceOf(midway - 0.01d, Spec), Spec));
+            Assert.AreEqual(LabelTier.Default, GardenFraming.TierOf(GardenFraming.DistanceOf(midway + 0.01d, Spec), Spec), "the same far threshold as the 2D garden's ZoomLevel");
+            Assert.AreEqual(LabelTier.Near, GardenFraming.TierOf(GardenFraming.DistanceOf(CameraSpec.DetailZoom + 0.01d, Spec), Spec));
+            Assert.AreEqual(4, GardenStands.LabelsAtDefault, "hud.md §7: at most four words in the world at the default zoom");
         }
 
         [Test]

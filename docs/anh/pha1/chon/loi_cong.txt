@@ -1,0 +1,2 @@
+DAT-06 lối cong 90° 300x300 (vào giữa cạnh trái, ra giữa cạnh dưới)
+Ánh xạ cực từ lối thẳng loi_thang.png (tâm góc dưới-trái, bán kính đường giữa 150 px), nên đầu cong khớp đúng mặt cắt đầu thẳng (scripts/post_ground.py)

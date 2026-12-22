@@ -1,0 +1,12 @@
+{
+  "docs/anh/pha0/luot2/chon/tram-am-tra_B_141003.png": {
+    "line_px_at_448": 3.0,
+    "line_px_measured": 3,
+    "coverage": 0.78,
+    "halo": 0.207,
+    "height": 448,
+    "target_height": 448,
+    "passed": true,
+    "reasons": []
+  }
+}

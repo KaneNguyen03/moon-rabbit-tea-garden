@@ -82,6 +82,7 @@ Kết luận: ba lỗi lớn nhất là **lẫn phong cách** (3), **nhoè** (2,
 | Q4 | Giấy phép LoRA màu nước `watercolor_v1_sdxl` | **Đã đóng 28/11:** tệp là của [ostris/watercolor_style_lora_sdxl](https://huggingface.co/ostris/watercolor_style_lora_sdxl), giấy phép **Apache-2.0** (cho dùng thương mại). Tệp trên PC: `D:\AI\downloads\models\loras\watercolor_v1_sdxl.safetensors`, 11 860 808 byte | — | không |
 | Q5 | 76 giống thỏ trong vườn động thế nào? | **Đã chốt 29/11 ("Đồng ý (đề xuất)"):** các giống dùng chung hoạt ảnh của thỏ B, đổi màu lông theo dữ liệu (shader + mặt nạ lông); giống có bóng dáng khác rõ (ví dụ tai cụp) có clip riêng theo #164; phụ kiện vẫn qua `SpriteLibrary`; chân dung UI riêng từng giống bằng Qwen. Luật 2 của `CLAUDE.md` đã sửa cho phần lông; ADR-0008 mục 4 | chủ dự án | pha 5, 7 |
 | Q6 | Cỡ chữ và vùng chạm | **Đã chốt 29/11:** sàn 32, thân 36, số HUD 48, vùng chạm 126 (bảng `ui-chu-va-bo-cuc.md` §2–3; đạt 12 sp và 48 dp cả trên máy 16:9). Code: #222 | chủ dự án | pha 6 |
+| Q8 | Nét hình thế giới: SDXL một mình hay SDXL rồi Qwen "thin trace" (A/B nét pha 0)? | **Đã chốt 29/11: SDXL rồi Qwen thin trace**, kèm phép thử nét bắt buộc (`docs/anh/asset-spec/cong-cu/do_net.py`: 2,5–4,5 px ở 448 px/thỏ, phủ ≥ 60 % viền, không viền sticker). SDXL một mình không cho nét (0/12 ảnh qua). Bảng `docs/anh/pha0/` | chủ dự án | mọi hình loại A |
 | Q7 | Hướng dẫn: đèn rọi tròn + vòng sáng + bàn tay thỏ thay ô vuông | **Đã chốt 29/11: có**, thay ô vuông (`ui-khung.md` UI-K-18 đến UI-K-20). Code: #221 | chủ dự án | pha 6 |
 
 ## 4. Các pha
@@ -92,14 +93,18 @@ Mỗi pha xong khi: hình qua kiểm `quy-trinh.md` §3, người thiết kế d
 
 - Chủ dự án trả lời Q1, Q6, Q7: **xong 29/11** (Q2 sau khung Unity; Q4 đã đóng).
 - **Duyệt ADR-0008** (hoặc từng mục): mục 1–3 trước pha 1, mục 4 trước pha 5. Viết lại #164 theo hướng mới (đã làm 28/11).
-- **A/B nét** (GPU, ❌ chế độ nhẹ): thỏ B có nét là nhờ Qwen vẽ thêm (`_chuan/tho-b-sach.workflow_api.json`, nút 7: "trace the bunny with a very thin, delicate warm brown-plum ink line…"). Ảnh SDXL gốc gần như không nét (cột "v6 gốc" của `_chuan/bang-so-sanh-tho.png`). Trên 3 vật (ấm trà, cây, đế) thử: (a) **chỉ SDXL** theo `_phong-cach.md`; (b) **SDXL rồi Qwen "thin trace"** đúng prompt của thỏ B. Đo bằng phép thử nét (`quy-trinh.md` §3): nét ngoài không dày hơn 1,5 lần nét thỏ B, không viền sticker. Người thiết kế chọn trên một bảng. Nếu (b) thắng, nó thành bước có tên "Qwen thin trace" trong quy trình loại A; chỉ cấm kiểu prompt "làm sạch" của v6.
+- **A/B nét: xong 29/11, chủ dự án chọn (b) SDXL rồi "Qwen thin trace"** (Q8). Nét của thỏ B là do Qwen vẽ thêm (`_chuan/tho-b-sach.workflow_api.json`). Kết quả:
+  - SDXL một mình không cho nét: 0/12 ảnh qua phép thử.
+  - "Qwen thin trace" giờ là bước bắt buộc của loại A (`quy-trinh.md` bước 3), gác bằng cổng `docs/anh/asset-spec/cong-cu/do_net.py`, có test trong CI.
+  - Ba vật mẫu: ấm trà (TRAM-01), cây (CN-01, 2,8 thỏ) và **đèn đá DEN-02 thay cho đế**. Đế là hình loại B nằm đất: dựng từ mặt nạ, không cắt BiRefNet, không có viền ngoài để trace. Phép thử nét chỉ áp cho hình đứng loại A, nên dùng một hình đứng thứ ba có vũng sáng DEN-04 để thử luôn cảnh đèn.
+  - Bảng: `docs/anh/pha0/`, lượt 1–3.
 - Đổi tài liệu gate theo Q1: **xong 29/11** ở skill `cozy-watercolor-art` (§1, §4), `docs/kiem-dinh-do-hoa.md` (dòng `cozy-watercolor-art`), `design/art/art-bible.md` §4, §7, §8. Hình 2.5D mới chấm theo nét nâu mận và nhập có mipmap + Trilinear (ADR-0008 mục 5); hình 2D cũ giữ mực tím và Bilinear.
 - Chép công cụ từ PR #171 (`cong-cu/*.py`, `vung-sang-den.png`) vào `docs/anh/asset-spec/cong-cu/` và `Art/Garden25D/Light/`; thêm phép đo nét theo thỏ B.
 - Dựng `_chuan/style-ref.png` cho IP-Adapter.
 - THO-01 thu về 448, THO-02 (3/4).
 - A/B lọc ảnh trong Unity (§9 lệnh 2): chốt mục 11 art bible.
 - **Chế độ nhẹ:** mọi bước trừ THO-02 và A/B nét (GPU), A/B lọc (Unity).
-- Ra: 2 hình, khoảng 6 ảnh A/B nét, một quyết định nét, một quyết định lọc, công cụ.
+- Ra: 2 hình, khoảng 6 ảnh A/B nét, một quyết định nét (xong: B), một quyết định lọc, công cụ. Giấy phép mọi mô hình đã kiểm 29/11 (`quy-trinh.md` §6, `design/assets/asset-manifest.md`).
 
 ### Pha 1 — Lát mẫu (#146 trước)
 

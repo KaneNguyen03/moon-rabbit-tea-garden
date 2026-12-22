@@ -1,0 +1,12 @@
+asset: vach
+spec: DAT-02 (docs/anh/asset-spec/dao-va-dat.md)
+step: SDXL img2img on a scripted blockout (_tmp/blockout_vach.png, denoise 0.55), base 1.0 + watercolor_v1_sdxl 0.75 + IP-Adapter Plus ViT-H style transfer precise 0.5 from 40% of the steps
+seed: 154012
+size: (1792, 448)
+steps: 32
+cfg: 6
+sampler: dpmpp_2m karras
+positive: (the thick earth edge of a floating grass island seen straight from the side, a horizontal band filling the whole image:1.3), at the very top a rounded dark teal-green grass lip overhanging slightly with a dark shadow gap under it, (layered soft earth strata in dusty plum-brown and deep muted purple:1.3), a few embedded rounded stones and tiny root tendrils, fading to deep indigo at the bottom edge, seamless horizontally, straight side view, flat, no perspective, a flat texture band filling the whole image from edge to edge, hand-painted watercolor and gouache storybook illustration on textured paper, soft wet-on-wet washes, visible paper grain inside the shapes, matte unvarnished paint, soft painterly shading for volume, 2-3 gentle value steps, light from the upper left, chubby rounded huggable shapes, no sharp corners, muted warm colours, cozy children's book
+negative: thick outline, uniform outline, black outline, dark purple outline, sticker, sticker border, white border, die-cut, clip art, flat vector, icon style, cel shading, (glossy, shiny, specular highlights, reflections, porcelain shine, glazed shine, varnish:1.3), gradient sticker, 3d render, photo, realistic, pixel art, neon, oversaturated, ground shadow, cast shadow, drop shadow, puddle, steam, smoke, sparkles, glow halo, falling leaves, scenery, landscape, background painting, frame, border, text, letters, watermark, signature, cropped, multiple objects, blurry, muddy, dirty colours, table, shelf, wall, floor, plinth, pedestal, paper edge, hills, sky, animal, rabbit, cream colored object, brick, red brown, orange, bright highlights, grass on top surface, sky, objects, trees, plants, flowers, (perspective, island shape, floating rock, cliff top view:1.2)
+seconds: 9.1
+time: 2026-11-29 16:55:49

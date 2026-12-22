@@ -1,0 +1,3 @@
+asset: cay
+method: scripted foliage recolour of cay_B_142109 (docs/anh/pha0/scripts/recolour_script.py --trunk-from=0.79): foliage pixels (hue 33-170 deg, not ink, R-G <= 25) move to the moss #6FBF8A -> deep leaf #2E5E49 ramp by brightness, pixels below 79% of the height move to warm wood hue; ink-line pixels untouched
+source: r3/green/B/cay/cay_B_142109_src.png

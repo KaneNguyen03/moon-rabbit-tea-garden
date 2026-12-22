@@ -55,6 +55,104 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(7, back.State.Levels[0]);
         }
 
+        static readonly long PinnedDay = GiftCodes.Day(2026, 11, 23);
+
+        string MainPath => Path.Combine(dir, "save.json");
+        string BadPath => Path.Combine(dir, "save.bad.json");
+
+        static FileStream HoldExclusively(string path) => new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+
+        string WriteGoodSave(int firstLevel)
+        {
+            var defs = Fixture.Defs();
+            GameState s = GameState.NewGame(defs);
+            s.Levels[0] = firstLevel;
+            Directory.CreateDirectory(dir);
+            string json = SaveCodec.Encode(defs, s);
+            File.WriteAllText(MainPath, json);
+            return json;
+        }
+
+        [Test]
+        public void A_Save_With_Broken_Content_Is_Kept_Aside_And_The_Store_Still_Writes()
+        {
+            var defs = Fixture.Defs();
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(MainPath, "{ this is not a save");
+            var store = new SaveStore(dir);
+
+            LoadResult loaded = store.Load(defs);
+
+            Assert.AreEqual(LoadStatus.Corrupt, loaded.Status);
+            CollectionAssert.IsEmpty(loaded.State.Letters);
+            Assert.AreEqual("{ this is not a save", File.ReadAllText(BadPath));
+            Assert.IsFalse(store.ReadOnly);
+            Assert.IsTrue(store.Save(defs, loaded.State));
+            Assert.AreEqual(LoadStatus.Ok, new SaveStore(dir).Load(defs).Status);
+        }
+
+        [Test]
+        public void A_Save_That_Cannot_Be_Read_Gives_A_Fresh_Garden_And_A_Session_That_Never_Writes()
+        {
+            var defs = Fixture.Defs();
+            string json = WriteGoodSave(7);
+            var store = new SaveStore(dir);
+            LoadResult loaded;
+            using (HoldExclusively(MainPath)) loaded = store.Load(defs);
+
+            Assert.AreEqual(LoadStatus.Corrupt, loaded.Status);
+            Assert.AreEqual(1, loaded.State.Levels[0], "a fresh garden, not the one on disk");
+            CollectionAssert.IsEmpty(loaded.State.Letters);
+            Assert.IsTrue(store.ReadOnly);
+            Assert.IsFalse(File.Exists(BadPath), "the save on disk was never read, so it is not set aside");
+            Assert.IsFalse(store.Save(defs, loaded.State));
+            Assert.AreEqual(json, File.ReadAllText(MainPath), "the old save is untouched for the next start");
+            Assert.AreEqual(7, new SaveStore(dir).Load(defs).State.Levels[0]);
+        }
+
+        [Test]
+        public void A_Save_From_A_Newer_Build_Is_Left_Alone()
+        {
+            var defs = Fixture.Defs();
+            Directory.CreateDirectory(dir);
+            string json = "{\"version\":" + (SaveCodec.CurrentVersion + 1) + "}";
+            File.WriteAllText(MainPath, json);
+            var store = new SaveStore(dir);
+
+            Assert.AreEqual(LoadStatus.NewerVersion, store.Load(defs).Status);
+            Assert.IsTrue(store.ReadOnly);
+            Assert.IsFalse(store.Save(defs, GameState.NewGame(defs)));
+            Assert.AreEqual(json, File.ReadAllText(MainPath));
+        }
+
+        [Test]
+        public void A_Runner_That_Cannot_Read_Its_Save_Starts_A_New_Garden_Without_A_Letter_And_Keeps_The_Old_Save()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/VuonTra/Content/GameCatalog.asset");
+            var go = new GameObject("Unreadable");
+            try
+            {
+                var runner = go.AddComponent<GameRunner>();
+                runner.Catalog = catalog;
+                runner.SaveDirectory = dir;
+                runner.DayClock = () => PinnedDay;
+                Directory.CreateDirectory(dir);
+                File.WriteAllText(MainPath, "{\"version\":1}");
+                string onDisk = File.ReadAllText(MainPath);
+                using (HoldExclusively(MainPath)) runner.Init();
+
+                Assert.AreEqual(0, runner.Letters.Count, "luu-vuon.md section 5: no make-up letter");
+                Assert.AreEqual(1, runner.State.Rabbits.Count, "the new garden still gets its first rabbit");
+                Assert.AreEqual(0, runner.State.GoldenCarrots);
+                runner.Save();
+                Assert.AreEqual(onDisk, File.ReadAllText(MainPath), "the session never writes over the save it could not read");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
         [Test]
         public void A_Runner_From_The_Scene_With_No_Folder_Keeps_The_Garden_Across_A_Restart()
         {

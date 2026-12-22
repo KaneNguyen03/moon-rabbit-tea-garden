@@ -246,14 +246,14 @@ namespace VuonTra.Core.Tests
         {
             Prefs.DeleteKey("vol.station");
             var host = new GameObject("Host");
-            Sfx.Attach(host);
+            Sfx.Attach(host, 12d);
             Assert.AreEqual(0.5f, Sfx.DefaultStationGain);
             Assert.AreEqual(0.5f, Sfx.StationGain, 1e-4f, "a new player starts at the default");
             Object.DestroyImmediate(host);
 
             Prefs.SetFloat("vol.station", 0.7f);
             host = new GameObject("Host");
-            Sfx.Attach(host);
+            Sfx.Attach(host, 12d);
             Assert.AreEqual(0.7f, Sfx.StationGain, 1e-4f, "a saved level is the player's own, not the default");
             Object.DestroyImmediate(host);
         }

@@ -53,6 +53,7 @@ Mỗi dòng ghi phần cần máy. "Unity" nghĩa là một lượt qua `tools/u
 | ID | Task | Agent/Owner | Est. Days | Dependencies | Acceptance Criteria | Cần máy |
 |----|------|-------------|-----------|-------------|-------------------|---------|
 | gan-bo-173 | Gọi thỏ ưu tiên loài chưa gặp, đèn may mắn (#173, PR #180 mở) | builder eng-173 + QA Opus | 1 | — | story-173: 7 tiêu chí; PR sửa GDD `tho-va-so-suu-tam.md` trước khi gộp | Unity: `tools/test.sh --changed`, `tools/test.sh EconomySimulation` (Slow), ảnh tab Thỏ vi/en |
+| gan-bo-252 | Save hỏng bắt đầu vườn mới, không gửi thư bù (#252; chủ dự án quyết 30/11, thêm vào sprint ngày 30/11) | builder + QA Opus | 0,5 | — | story-252: 4 tiêu chí | Unity: `tools/test.sh 'SaveStoreTests\|GiftCodeScreenTests\|MailboxTests\|FreshGardenTests'`, `tools/verify.sh --fast` trước gộp |
 | web-200 | Bản web sắc: ảnh UI mipmap, chữ đậm thật, chữ nhỏ đọc được (#200; PR #201 đã gộp mục 1–2) | builder + QA Opus | 1,5 | — | story-200 AC-3 đến AC-5 | Unity build web: `UNITY_GATE_MAX_WAIT=1800 tools/build.sh webgl`; trình duyệt Edge ở DPR 1/2/3, WebGPU và WebGL 2; `tools/test.sh 'WebGraphicsTests\|BuildSettingsTests'` |
 
 ### Nice to Have

@@ -1,0 +1,12 @@
+{
+  "docs/anh/pha0/luot3/chon/cay_B_142109_xanh.png": {
+    "line_px_at_448": 4.0,
+    "line_px_measured": 4,
+    "coverage": 0.727,
+    "halo": 0.21,
+    "height": 1253,
+    "target_height": 1254,
+    "passed": true,
+    "reasons": []
+  }
+}

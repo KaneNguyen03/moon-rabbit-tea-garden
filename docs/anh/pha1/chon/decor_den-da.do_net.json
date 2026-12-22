@@ -1,0 +1,12 @@
+{
+  "docs/anh/pha1/chon/decor_den-da.png": {
+    "line_px_at_448": 2.98,
+    "line_px_measured": 3,
+    "coverage": 0.938,
+    "halo": 0.209,
+    "height": 360,
+    "target_height": 358,
+    "passed": true,
+    "reasons": []
+  }
+}

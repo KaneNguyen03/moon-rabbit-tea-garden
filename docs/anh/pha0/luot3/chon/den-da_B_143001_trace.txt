@@ -1,0 +1,7 @@
+asset: den-da
+method: B, raw A input, trace prompt variant nocrack
+sdxl_seed: 143001
+qwen_seed: 74001
+prompt: Keep exactly this painting: same shapes, same soft watercolor texture and paper grain, same colours. Only make these changes: remove any paint puddle and any shadow under the object; trace the object with a very thin, delicate warm brown-plum ink line that is slightly broken in places, thinner than a pencil line, never a thick sticker outline. Do not add any other lines inside the shapes, no cracks. Plain flat muted dark green #2E5E49 background, nothing else.
+seconds: 19.8
+time: 2026-11-29 12:55:22

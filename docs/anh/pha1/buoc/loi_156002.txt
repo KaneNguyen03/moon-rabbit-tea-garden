@@ -1,0 +1,12 @@
+asset: loi
+spec: DAT-05/DAT-06 (docs/anh/asset-spec/dao-va-dat.md)
+step: SDXL img2img on a scripted blockout (_tmp/blockout_loi.png, denoise 0.62), base 1.0 + watercolor_v1_sdxl 0.75 + IP-Adapter Plus ViT-H style transfer precise 0.5 from 40% of the steps
+seed: 156002
+size: (1216, 832)
+steps: 32
+cfg: 6
+sampler: dpmpp_2m karras
+positive: (a soft packed earth footpath seen from directly above, running straight from the left edge to the right edge:1.3), warm sandy earth in the middle to darker warm brown at the edges, a few tiny cool grey pebbles, small grass tufts creeping over the soft edges, gentle watercolor texture, seen straight from above, top-down orthographic, no perspective, a flat texture filling the whole image from edge to edge, hand-painted watercolor and gouache storybook illustration on textured paper, soft wet-on-wet washes, visible paper grain inside the shapes, matte unvarnished paint, soft painterly shading for volume, 2-3 gentle value steps, light from the upper left, chubby rounded huggable shapes, no sharp corners, muted warm colours, cozy children's book
+negative: thick outline, uniform outline, black outline, dark purple outline, sticker, sticker border, white border, die-cut, clip art, flat vector, icon style, cel shading, (glossy, shiny, specular highlights, reflections, porcelain shine, glazed shine, varnish:1.3), gradient sticker, 3d render, photo, realistic, pixel art, neon, oversaturated, ground shadow, cast shadow, drop shadow, puddle, steam, smoke, sparkles, glow halo, falling leaves, scenery, landscape, background painting, frame, border, text, letters, watermark, signature, cropped, multiple objects, blurry, muddy, dirty colours, table, shelf, wall, floor, plinth, pedestal, paper edge, hills, sky, animal, rabbit, cream colored object, perspective, road, bricks, stepping stones, straight hard edges, (tree trunk, wood planks, wood grain, bark:1.3)
+seconds: 11.0
+time: 2026-11-29 16:54:40

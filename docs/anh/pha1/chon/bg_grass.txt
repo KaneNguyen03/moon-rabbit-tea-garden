@@ -1,0 +1,4 @@
+DAT-01 ô cỏ lặp 1024x1024 (3,4 m)
+1. SDXL txt2img seed 153003: ../buoc/co_153003.*
+2. Lệch nửa ô hai chiều, SDXL inpaint dải 192 px ngang mối, seed 153503: ../buoc/co_153003_lap.*
+3. Script: làm phẳng mảng lớn (high-pass sigma 90, wrap), đưa trung bình về #3D8369, tương phản 0,6 (scripts/post_ground.py)

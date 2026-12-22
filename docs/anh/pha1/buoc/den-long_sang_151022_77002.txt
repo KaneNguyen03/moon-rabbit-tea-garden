@@ -1,0 +1,14 @@
+asset: den-long
+spec: DEN-01 lit paper layer
+step: Qwen-Image-Edit-2511 on the gated unlit lantern post, then the paper is taken out by image difference (scripts/layers.py)
+source: B/den-long/den-long_B_151022.png
+qwen_seed: 77002
+size: (896, 1536)
+steps: 4
+cfg: 1
+sampler: euler simple
+shift: 3
+prompt: Make only the round paper lantern glow softly warm from inside, a pale cream centre fading to warm honey yellow #FFC866 at the paper's edge, the paper still hand-painted watercolor with paper grain. No light rays, no halo or glow outside the paper, the post, the arm and the background stay exactly the same. Keep exactly this painting: same shapes, same soft watercolor texture and paper grain, same colours, same thin warm brown-plum ink line that is slightly broken in places, never a thick sticker outline, no white border. Plain flat muted dark green #2E5E49 background, nothing else, no shadow.
+cut: BiRefNet General
+seconds: 18.8
+time: 2026-11-29 16:48:11

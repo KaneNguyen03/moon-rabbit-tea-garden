@@ -1,0 +1,15 @@
+{
+  "outer_line_px": 1.0,
+  "outer_line_p75_px": 4.0,
+  "outline_coverage": 0.056,
+  "ink_share_of_object": 0.5396,
+  "warm_line_px": 4.0,
+  "warm_line_coverage": 0.455,
+  "outer_line_game_px": 0.25,
+  "edge_lum_ratio_game": 1.193,
+  "target_h": 1344,
+  "out_h": 1068,
+  "below_density": true,
+  "outer_line_px_at_448": 1.26,
+  "warm_line_px_at_448": 5.03
+}

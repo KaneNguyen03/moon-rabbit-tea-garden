@@ -26,7 +26,7 @@ Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7).
    - Đất khoá ngoài vành: `#23374E`, đúng màu "Night pha 1/4 cỏ" ở mục 5. Màu đo trên màn hình được phép lệch tới khoảng `#2A3C52` do ánh trăng; nếu sáng hơn thì sửa ánh sáng, không đổi màu này.
    - Mép đảo nhuộm về Night như mọi bóng: môi cỏ `#366F62`, vách đất phía sáng `#60424A`, vách đất phía tối `#453448`, khe tối dưới môi cỏ `#2A2449`, mặt dưới đảo `#212047`. Không dùng nâu gạch.
    - Hình đảo: góc bo bán kính ≥ 4 m, mép trước lượn nhẹ ±0,4 m; camera không cuộn quá mép trước.
-9. **Độ dày nét** (thay mục 9 của #171; màu chốt ở Q1 29/11, độ dày chờ A/B nét ở pha 0): nét theo thỏ B, mảnh. Ở mật độ nguồn 448 px mỗi chiều cao thỏ (mục 16): viền ngoài **2,5–4 px**, nét trong 1,5–2,5 px. Trên màn 1080×1920 ở zoom mặc định nét ngoài khoảng 1–1,5 px; hình đọc được nhờ tương phản mảng màu với nền, không nhờ viền dày. Nét có thay đổi độ dày, hơi đứt quãng; màu là mực ấm `#7E3F3C` (mục 2), không đen, không mực tím đặc, không viền trắng kiểu sticker. Tay, chân, dụng cụ trước thân là nét trong.
+9. **Độ dày nét** (thay mục 9 của #171; màu chốt ở Q1 29/11; cách vẽ nét chốt ở A/B nét pha 0, 29/11: nét do bước Qwen thin trace vẽ, đo bằng `docs/anh/asset-spec/cong-cu/do_net.py`): nét theo thỏ B, mảnh. Ở mật độ nguồn 448 px mỗi chiều cao thỏ (mục 16): viền ngoài **2,5–4,5 px** (tối đa 1,5 lần nét thỏ B, đo được 3,0 px; cổng `docs/anh/asset-spec/cong-cu/do_net.py`, mục 21), nét trong 1,5–2,5 px. Trên màn 1080×1920 ở zoom mặc định nét ngoài khoảng 1–1,5 px; hình đọc được nhờ tương phản mảng màu với nền, không nhờ viền dày. Nét có thay đổi độ dày, hơi đứt quãng; màu là mực ấm `#7E3F3C` (mục 2), không đen, không mực tím đặc, không viền trắng kiểu sticker. Tay, chân, dụng cụ trước thân là nét trong.
 10. **Bóng tiếp xúc:** elip `shadow_elip` (mực, tâm 60%, mép mềm), vẽ bằng alpha blend chứ không alpha clip, tint trắng, rộng 1,3 lần bề ngang thân hoặc đế.
    - Điểm neo là tâm đế đứng của vật: với thỏ là điểm giữa hai chân; với hình vẽ 3/4 là giữa vùng chân hoặc đế vẽ, tức lùi sau pixel đục thấp nhất khoảng nửa bề sâu đế.
    - Từ điểm neo, đẩy tâm elip về phía camera sao cho khoảng 35% bề sâu elip ló ra trước pixel đáy. Vật không bao giờ lơ lửng trên bóng của nó.
@@ -39,7 +39,7 @@ Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7).
    - Mắt thỏ đen có hai chấm sáng trắng; má hồng loang; tai trong hồng.
    - Góc nhìn 3/4 từ trên khoảng 35° cho hình đứng; thẳng từ trên cho hình nằm đất (mục 18).
    - Không dùng: vector phẳng tô đều, viền dày đều kiểu sticker hay viền trắng cắt dán (kết quả của bước "làm sạch" Qwen cũ, cột "v6 trong Unity" của bảng so sánh), highlight trắng bóng như nhựa, gradient sticker, viền đen, bóng vẽ dưới chân, hơi, khói, lấp lánh, lá rơi vẽ sẵn (Shuriken), chữ.
-   - Nét của thỏ B do Qwen vẽ thêm sau SDXL (`_chuan/tho-b-sach.workflow_api.json`), không phải SDXL tự ra. Pha 0 làm A/B: chỉ SDXL so với SDXL + "Qwen thin trace".
+   - Nét của thỏ B do Qwen vẽ thêm sau SDXL (`_chuan/tho-b-sach.workflow_api.json`), không phải SDXL tự ra. A/B nét ở pha 0: SDXL một mình không cho nét (0/12 ảnh qua phép thử). **Chủ dự án chọn SDXL + "Qwen thin trace" ngày 29/11**, kèm cổng nét bắt buộc (mục 21). Bảng: `docs/anh/pha0/`.
    - Một hình đạt khi đặt cạnh thỏ B ở cỡ thật trên cỏ không ai đoán là hai người vẽ.
 14. **Màu vật liệu 2.5D.** Mọi màu lấy từ mục 2 hoặc pha từ chúng; cặp sáng/tối (giữ từ #171, thêm rơm và đồng):
    | Vật liệu | Sáng | Tối | Ghi chú |
@@ -66,7 +66,7 @@ Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7).
    | Đèn đá | 0,8 | |
    | Bụi | 0,7–0,9 | |
    | Nấm, đá nhỏ | 0,25–0,4 | |
-   | Cây | 2,8–3,2 | |
+   | Cây | 2,8–3,2 | cây mẫu CN-01 dùng 2,8 (1256 px nguồn: 2,8 × 448 = 1254, làm tròn lên bội số 4) vì trace Qwen cả cây ở 1344 px cho nét không ổn định (pha 0 lượt 3, `docs/anh/asset-spec/canh-nen.md`); 1344 px chờ cách trace từng mảnh |
    | Đế trạm (nằm đất) | rộng 1,6 | mọi đế cùng cỡ ± 10 % (#169) |
    | Chiếu xếp thỏ (nằm đất) | rộng 0,8 | |
    | Lối đi (nằm đất) | rộng 0,5 | |
@@ -89,7 +89,7 @@ Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7).
 18. **Hình nằm đất** (đế, lối đi, ao, vũng sáng, mặt đảo) vẽ thẳng từ trên xuống; camera tự làm phối cảnh. Đế: một họ, cùng đường kính, cùng độ sáng trung bình ± 8 %. Lối đi: mảnh thẳng, cong, ngã ba, đầu cụt, dựng từ mặt nạ để nối khớp. Mặt đảo: ô cỏ lặp, ít chấm sáng (#168).
 19. **Quy trình và gate cho mỗi hình mới:** prompt, seed và workflow nằm cạnh hình; prompt người thiết kế sửa nằm ở `docs/anh/asset-spec/`. Gate: bảng duyệt (`quy-trinh.md` §4), một khung cảnh 2.5D cỡ thật cạnh thỏ B, `visual-critic-gate` `APPROVED`; nguồn ghi trong `design/assets/asset-manifest.md`.
 20. **Hoạt ảnh** (mới; sửa ADR-0005 "thỏ chỉ là PSB + Animator" qua ADR-0008 mục 1, chờ duyệt): không cắt mảnh rig từ thỏ vẽ (chủ dự án: "Vẽ kiểu đó là chết"). Thỏ và đồ động đi đường image-to-video (Wan 2.2, khung đầu = khung cuối cho vòng lặp) rồi cắt thành khung sprite 8–12 khung mỗi động tác, 8–10 fps. Trong Unity mỗi động tác là một `.anim` đổi sprite trong Animator; không di chuyển tay chân bằng C#. Hơi, lá, sao là hạt Shuriken. Chi tiết: `quy-trinh.md` loại E, `tho.md`.
-21. **Sinh và làm sạch** (mới): sinh trên màu nền mà hình sẽ đứng (`#2E5E49` cho đồ thế giới, `#8C96A8` cho thỏ, đồ màu kem và mọi hình UI; khung UI cắt theo mặt nạ bo góc, không BiRefNet, vì cắt kem khỏi nền kem là chỗ hỏng). Cắt nền bằng BiRefNet, gỡ màu nền ở mép theo alpha, tràn màu mép. Qwen-Image-Edit sửa nội dung (trạng thái, đổi màu lông). Không bao giờ dùng prompt "làm sạch" kiểu thỏ v6. Bước "Qwen thin trace" (prompt đã cho thỏ B nét của nó, `docs/anh/asset-spec/_phong-cach.md`) chỉ thành bước của quy trình nếu A/B nét ở pha 0 chọn nó. Mọi ảnh Qwen đo lại nét: dày hơn 1,5 lần nét thỏ B thì bỏ. Mọi mô hình phải có giấy phép cho dùng thương mại (`quy-trinh.md` §6).
+21. **Sinh và làm sạch** (mới): sinh trên màu nền mà hình sẽ đứng (`#2E5E49` cho đồ thế giới, `#8C96A8` cho thỏ, đồ màu kem và mọi hình UI; khung UI cắt theo mặt nạ bo góc, không BiRefNet, vì cắt kem khỏi nền kem là chỗ hỏng). Cắt nền bằng BiRefNet, gỡ màu nền ở mép theo alpha, tràn màu mép. Qwen-Image-Edit sửa nội dung (trạng thái, đổi màu lông). Không bao giờ dùng prompt "làm sạch" kiểu thỏ v6. Bước "Qwen thin trace" (prompt đã cho thỏ B nét của nó, `docs/anh/asset-spec/_phong-cach.md`) là bước bắt buộc của mọi hình loại A (chủ dự án chọn 29/11, A/B nét pha 0). Mọi ảnh Qwen qua cổng `python3 -I docs/anh/asset-spec/cong-cu/do_net.py <ảnh> --rabbits <cao>` trước khi tới người thiết kế. Cổng đạt khi nét ngoài 2,5–4,5 px ở 448 px/thỏ (tối đa 1,5 lần thỏ B; thỏ B đo được 3,0 px), phủ ít nhất 60 % viền, không viền sticker (dải sáng hay nét đôi sát nét ngoài) trên quá 30 % viền, ảnh đủ cao nguồn. Không qua thì bỏ, không sửa tay. Mọi mô hình phải có giấy phép cho dùng thương mại (`quy-trinh.md` §6).
 22. **Giao diện** (mới): thẻ giấy kem có gờ, nút cà rốt nổi, như mục 1. Khung 9-slice vẽ tay có vân giấy nhẹ và nét mép nâu mận mảnh, phần giữa gần như đặc để chữ đạt 4,5:1. Chữ là mực tím `#3A2A4D` (Baloo 2 cho tiêu đề và số, Nunito cho thân, PR #160). Biểu tượng vẽ như đồ thế giới ở cỡ nhỏ, không viền sticker. Cỡ chữ, vùng chạm, safe area: `docs/anh/asset-spec/ui-chu-va-bo-cuc.md`.
 
 ## Khác với PR #171
@@ -98,7 +98,7 @@ Mục 1–7 là luật chung (cập nhật 28/11 cho thỏ B ở mục 1, 2, 7).
 |---|---|---|---|
 | 1 | "viền mực tím đậm" | nét mảnh nâu mận, mochi màu nước | chủ dự án chọn thỏ B ngày 28/11 |
 | 2 | nét là mực tím `#3A2A4D` | thêm mực ấm `#7E3F3C` cho nét hình; mực tím giữ cho chữ, khung UI, bóng | màu nét đo từ thỏ B (Q1, chốt 29/11) |
-| 9 | viền ngoài 2–3 px trên màn, 6–8 px nguồn | 1–1,5 px trên màn, 2,5–4 px nguồn | nét thỏ B mảnh (0,64 % chiều cao); nét dày là kiểu sticker chủ dự án không chọn |
+| 9 | viền ngoài 2–3 px trên màn, 6–8 px nguồn | 1–1,5 px trên màn, 2,5–4,5 px nguồn | nét thỏ B mảnh (0,64 % chiều cao); nét dày là kiểu sticker chủ dự án không chọn |
 | 11 | Bilinear, không mipmap | Trilinear + mipmap sau khi tràn màu mép, chờ A/B | nét 1 px thu 3 lần không mipmap sẽ chập chờn; #200; ADR-0008 mục 5 |
 | 13 | chuẩn là thỏ Kem | chuẩn là thỏ B; thêm luật mắt, má; cấm viền trắng cắt dán | lựa chọn của chủ dự án; bài học Qwen |
 | 14 | 7 vật liệu | thêm rơm, đồng | đế chiếu, tổ ong, khoá |

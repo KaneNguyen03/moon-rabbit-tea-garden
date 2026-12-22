@@ -1,0 +1,15 @@
+asset: tram-am-tra
+spec: TRAM-01 (docs/anh/asset-spec/tram.md)
+method: B: the A cutout (BiRefNet, edge colour cleaned, alpha eroded 2 px) placed on flat #2E5E49 (input beside this file), then Qwen-Image-Edit-2511 fp8mixed + Lightning 4-step thin trace (prompt from _phong-cach.md, round 2)
+source: r2/A/tram-am-tra/tram-am-tra_A_141003.png
+sdxl_seed: 141003
+qwen_seed: 74001
+size: (1024, 1024)
+steps: 4
+cfg: 1
+sampler: euler simple
+shift: 3
+prompt: Place the teapot on top of a small round clay charcoal stove of soft muted cool grey stone (a light grey with a barely visible mauve cast, mostly grey), a little wider than the teapot and about as tall as the teapot, mottled uneven watercolor washes with paper grain like the teapot, darker slate grey on the lower right, a small arched opening at the front with a few dim glowing red-orange embers and no flames; the stove is painted in exactly the same loose soft matte watercolor style as the teapot, not flat, not purple, not lavender; the teapot and stove together are about as wide as tall. Keep exactly this painting: same shapes, same soft watercolor texture and paper grain, same colours. Only make these changes: remove any paint puddle and any shadow under the object; trace the object with a very thin, delicate warm brown-plum ink line that is slightly broken in places, thinner than a pencil line, never a thick sticker outline. Do not add any other lines inside the shapes, no cracks. Plain flat muted dark green #2E5E49 background, nothing else.
+cut: BiRefNet General
+seconds: 20.2
+time: 2026-11-29 12:58:30

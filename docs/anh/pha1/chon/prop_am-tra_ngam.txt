@@ -1,0 +1,3 @@
+TRAM-01 trạng thái đang ngâm (nắp hé, lá trà ló ra, than sáng hơn; không hơi)
+Qwen-Image-Edit-2511 trên ảnh trace 141003, seed 76003
+Prompt và workflow: ../buoc/tram-am-tra_ngam_141003_76003.txt, .workflow_api.json

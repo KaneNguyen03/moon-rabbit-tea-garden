@@ -51,21 +51,16 @@ namespace VuonTra.Game
         public AwayReport LastAway { get; private set; }
         public bool LastAwayDoubled { get; private set; }
 
-        static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        public Func<DateTimeOffset> WallClock = DeviceClock.Now;
+        long WallNow => WallClock().ToUnixTimeSeconds();
+        long WallLocalSeconds => Trunk.LocalClock(WallClock());
 
         public long TodayNumber => Seasons.Clamp(State, DayClock());
 
-        public Func<long> DayClock = () => Today;
+        public Func<long> DayClock { get => _dayClock ??= WallDay; set => _dayClock = value; }
+        Func<long> _dayClock;
+        long WallDay() => (long)Math.Floor(WallLocalSeconds / 86400d);
         public Season SeasonNow => Seasons.SeasonOf(TodayNumber);
-
-        static long Today
-        {
-            get
-            {
-                DateTimeOffset local = DateTimeOffset.Now;
-                return (long)Math.Floor((local.ToUnixTimeSeconds() + local.Offset.TotalSeconds) / 86400d);
-            }
-        }
 
         void Awake()
         {
@@ -122,10 +117,7 @@ namespace VuonTra.Game
                 }
                 else
                 {
-                    Rabbits.GiftFirst(State, PickName());
-                    State.LastSeenUnixSeconds = Now;
-                    State.IntrosKnown = true;
-                    if (loaded.Status == LoadStatus.Corrupt) Mailbox.Compensate(State, TodayNumber);
+                    FreshGarden.Begin(State, PickName(), WallNow);
                 }
                 Mods = Modifiers.From(UpgradeDefs, State);
             }
@@ -167,7 +159,7 @@ namespace VuonTra.Game
             float dt = Time.unscaledDeltaTime;
             if (Paused)
             {
-                State.LastSeenUnixSeconds = Now;
+                State.LastSeenUnixSeconds = WallNow;
             }
             else if (dt > LongFrameSeconds)
             {
@@ -519,7 +511,8 @@ namespace VuonTra.Game
         {
             PetResult result = Personalities.Pet(Defs, Likes, State, Rabbits.Find(State, id), TodayNumber, wake);
             if (result.TenHearts) NoteReview(ReviewMoment.TenHearts);
-            if (result.FirstToday || result.Energy > 0d) Changed();
+            bool wished = NoteWishPet(id, result.Found);
+            if (result.FirstToday || result.Energy > 0d || wished) Changed();
             return result;
         }
 
@@ -598,7 +591,7 @@ namespace VuonTra.Game
         public event Action<SyncReport> SyncChoiceNeeded;
         public event Action<SyncReport> Synced;
 
-        public CloudSync Sync => _sync ?? (_sync = new CloudSync(Cloud, () => Now));
+        public CloudSync Sync => _sync ?? (_sync = new CloudSync(Cloud, () => WallNow));
 
         public CloudStatus CloudStatus => new CloudStatus
         {
@@ -609,7 +602,7 @@ namespace VuonTra.Game
 
         string LocalSaveText()
         {
-            State.LastSeenUnixSeconds = Now;
+            State.LastSeenUnixSeconds = WallNow;
             return SaveCodec.Encode(Defs, State, UpgradeDefs);
         }
 
@@ -740,6 +733,7 @@ namespace VuonTra.Game
             EarnFair(Fairs.ForStars(result.Stars), AnalyticsEvents.FromPounding);
             TryIntro(Intros.Pounding);
             if (ReviewAsk.IsHappy(result.Stars)) NoteReview(ReviewMoment.ThreeStars);
+            NoteWishGame();
             Changed();
             return result;
         }
@@ -757,6 +751,7 @@ namespace VuonTra.Game
             EarnFair(Fairs.ForStars(result.Stars), AnalyticsEvents.FromLeaves);
             TryIntro(Intros.Leaves);
             if (ReviewAsk.IsHappy(result.Stars)) NoteReview(ReviewMoment.ThreeStars);
+            NoteWishGame();
             Changed();
             return result;
         }
@@ -774,6 +769,7 @@ namespace VuonTra.Game
             EarnFair(Fairs.ForStars(result.Stars), AnalyticsEvents.FromFireflies);
             TryIntro(Intros.Fireflies);
             if (ReviewAsk.IsHappy(result.Stars)) NoteReview(ReviewMoment.ThreeStars);
+            NoteWishGame();
             Changed();
             return result;
         }
@@ -816,7 +812,9 @@ namespace VuonTra.Game
 
         public Rabbit MergeRabbits(int tier)
         {
+            HashSet<long> before = RabbitIds();
             Rabbit merged = Rabbits.Merge(State, tier, _rng.NextDouble());
+            CarryWishes(before, merged);
             if (merged != null) Changed();
             return merged;
         }
@@ -882,7 +880,7 @@ namespace VuonTra.Game
             State.BuyMode = buyMode;
             State.HintSeen = true;
             State.IntrosKnown = true;
-            State.LastSeenUnixSeconds = Now;
+            State.LastSeenUnixSeconds = WallNow;
             Mods = Modifiers.From(UpgradeDefs, State);
             Quests.RollDaily(QuestDefs, Defs, State, TodayNumber, Mods);
             Changed();
@@ -911,6 +909,7 @@ namespace VuonTra.Game
         void Changed()
         {
             if (!Tutorial.IsDone(State)) Tutorial.Advance(State);
+            NoteWishes();
             _watch.Note(Defs, State, Analytics);
             _passWatch.Note(State, TodayNumber, Analytics);
             _dishWatch.Note(Defs, State, Analytics);
@@ -1075,7 +1074,8 @@ namespace VuonTra.Game
             return AnalyticsInPlayerBuilds ? Platform.FirebaseAnalyticsAdapter.Create() ?? new NoAnalytics() : new NoAnalytics();
         }
 
-        public Func<long> SessionClock = () => Now;
+        public Func<long> SessionClock { get => _sessionClock ??= () => WallNow; set => _sessionClock = value; }
+        Func<long> _sessionClock;
         readonly AnalyticsWatch _watch = new AnalyticsWatch();
         long _sessionStart = -1;
 
@@ -1183,7 +1183,8 @@ namespace VuonTra.Game
             BuyGolden(Storefront.NoAdsPass, done);
         }
 
-        public Func<long> FishingClock = () => Now;
+        public Func<long> FishingClock { get => _fishingClock ??= () => WallNow; set => _fishingClock = value; }
+        Func<long> _fishingClock;
 
         public FishingCast Cast { get; private set; }
 
@@ -1236,7 +1237,8 @@ namespace VuonTra.Game
             FeedResult result = Fishing.Feed(State, Rabbits.Find(State, rabbitId), fish);
             Analytics.LogRecipeLeaves(State.RecipeLeaves - leaves, AnalyticsEvents.FromFish);
             if (result.Bond.TenHearts) NoteReview(ReviewMoment.TenHearts);
-            if (result.Fed) Changed();
+            bool wished = NoteWishFed(rabbitId, fish, result.Fed);
+            if (result.Fed || wished) Changed();
             return result;
         }
 
@@ -1250,7 +1252,7 @@ namespace VuonTra.Game
         {
             _sinceSave = 0f;
             if (_store == null) return;
-            State.LastSeenUnixSeconds = Now;
+            State.LastSeenUnixSeconds = WallNow;
             _store.Save(Defs, State, UpgradeDefs);
         }
 
@@ -1280,7 +1282,7 @@ namespace VuonTra.Game
             PlanReminders();
         }
 
-        void PlanReminders() => Notifications.GoingAway(State, Mods, DateTimeOffset.Now);
+        void PlanReminders() => Notifications.GoingAway(State, Mods, WallClock());
 
         #region Gift codes and mailbox (#68)
 

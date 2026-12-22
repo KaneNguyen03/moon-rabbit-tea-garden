@@ -1,0 +1,5 @@
+DAT-02 vách đảo 2048x256, lặp trái-phải
+1. Khối màu theo bảng art bible mục 8 (môi cỏ, khe, vách sáng/tối, đáy): ../buoc/blockout_vach.png
+2. SDXL img2img denoise 0,55, seed 154012: ../buoc/vach_154012.*
+3. Lệch nửa, inpaint dải mối: ../buoc/vach_154012_lap.*
+4. Thu về 1024x256, lặp 2 lần

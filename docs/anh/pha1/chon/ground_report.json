@@ -1,0 +1,81 @@
+{
+  "DAT-01": {
+    "mean_rgb": [
+      61.0,
+      131.0,
+      105.0
+    ],
+    "target": [
+      61,
+      131,
+      105
+    ],
+    "mean_hsv": [
+      157.7,
+      0.535,
+      0.514
+    ],
+    "target_hsv": [
+      157.7,
+      0.534,
+      0.514
+    ],
+    "bright_px_share": 0.0
+  },
+  "DAT-02": {
+    "row_means": {
+      "lip": [
+        59,
+        112,
+        101
+      ],
+      "wall": [
+        92,
+        67,
+        80
+      ],
+      "bottom": [
+        49,
+        49,
+        81
+      ]
+    },
+    "seam_x_diff": 0.58
+  },
+  "DE-03": {
+    "diameter_px": 552,
+    "mean_lum": 143.3,
+    "grass_lum": 107.1,
+    "cream_lum": 245.0,
+    "stone_mean_rgb": [
+      147,
+      140,
+      148
+    ]
+  },
+  "DAT-05": {
+    "size": [
+      300,
+      200
+    ],
+    "end_alpha_diff": 0.45,
+    "earth_mean_rgb": [
+      161,
+      121,
+      91
+    ]
+  },
+  "DAT-06": {
+    "size": [
+      300,
+      300
+    ],
+    "method": "polar remap of the tileable straight piece: centre line radius 150 px around the bottom-left corner, enters mid-left, leaves mid-bottom; ends equal the straight piece's ends"
+  },
+  "seeds": {
+    "DAT-01": 153003,
+    "DAT-02": 154012,
+    "DAT-05/06": 156002,
+    "DE-03": 155003
+  }
+}

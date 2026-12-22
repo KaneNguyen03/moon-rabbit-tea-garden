@@ -214,7 +214,7 @@ namespace VuonTra.Core.Tests
                     foreach (string path in new[] { "Canvas/Pause/Card/Heading", "Canvas/Mail/Card/Title" })
                     {
                         Text text = T(path);
-                        Assert.LessOrEqual(text.preferredHeight, text.rectTransform.rect.height + 1f, code + (large ? " large: " : ": ") + path + " \"" + text.text + "\"");
+                        Assert.LessOrEqual(TextFit.Height(text), text.rectTransform.rect.height + 1f, code + (large ? " large: " : ": ") + path + " \"" + text.text + "\"");
                     }
                     var heading = (RectTransform)root.transform.Find("Canvas/Pause/Card/Heading");
                     var mail = (RectTransform)root.transform.Find("Canvas/Pause/Card/Mail");
@@ -226,7 +226,7 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
-        public void A_Save_That_Cannot_Be_Read_Starts_A_New_Garden_With_A_Make_Up_Letter()
+        public void A_Save_That_Cannot_Be_Read_Starts_A_New_Garden_Without_A_Make_Up_Letter()
         {
             string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "vuontra-test-" + System.Guid.NewGuid().ToString("N"));
             System.IO.Directory.CreateDirectory(dir);
@@ -238,10 +238,10 @@ namespace VuonTra.Core.Tests
                 broken.Catalog = runner.Catalog;
                 broken.SaveDirectory = dir;
                 broken.Init();
-                Assert.AreEqual(1, broken.Letters.Count);
-                Assert.AreEqual(LetterKind.MakeUp, broken.Letters[0].Kind);
-                Assert.IsNotNull(broken.ClaimLetter(broken.Letters[0].Id));
-                Assert.AreEqual(Mailbox.MakeUpGolden, broken.State.GoldenCarrots);
+                Assert.AreEqual(0, broken.Letters.Count, "luu-vuon.md section 5: keep save.bad.json and start a new garden");
+                Assert.AreEqual(1, broken.State.Rabbits.Count, "the new garden still gets its first rabbit");
+                Assert.AreEqual(0, broken.State.GoldenCarrots);
+                Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(dir, "save.bad.json")));
                 Object.DestroyImmediate(go);
 
                 GameState fine = GameState.NewGame(runner.Defs, runner.UpgradeDefs.Count);

@@ -1,0 +1,15 @@
+asset: tram-am-tra
+spec: TRAM-01 (docs/anh/asset-spec/tram.md)
+method: B: the A image above, then Qwen-Image-Edit-2511 fp8mixed + Lightning 4-step thin trace (prompt from _phong-cach.md)
+source: A/tram-am-tra/tram-am-tra_A_131002.png
+sdxl_seed: 131002
+qwen_seed: 74001
+size: (1024, 1024)
+steps: 4
+cfg: 1
+sampler: euler simple
+shift: 3
+prompt: Keep exactly this painting: same shapes, same soft watercolor texture and paper grain, same colours. Only make these changes: remove any paint puddle and any shadow under the object; trace the object with a very thin, delicate warm brown-plum ink line that is slightly broken in places, thinner than a pencil line, never a thick sticker outline. Plain flat muted dark green #2E5E49 background, nothing else.
+cut: BiRefNet General
+seconds: 20.5
+time: 2026-11-29 11:11:37

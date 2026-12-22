@@ -1,0 +1,5 @@
+DEN-01 đèn lồng cột, lớp tắt (1,5 thỏ, 672 px)
+1. Khối màu dựng bằng script: ../buoc/blockout_den-long.png (scripts/blockout.py)
+2. SDXL img2img trên khối màu, denoise 0,7, seed 151022: ../buoc/den-long_A_151022.*
+3. Qwen thin trace seed 74001: ../buoc/den-long_B_151022.*
+4. Giấy đèn đổi màu bằng script về dải #FFF4E0 -> #F2D8A8, giữ nét (scripts/recolour_paper.py)
