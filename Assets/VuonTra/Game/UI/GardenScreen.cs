@@ -3425,8 +3425,8 @@ namespace VuonTra.Game.UI
         public const float HudEnergyLeft = HudPurseLeft + HudPurseWidth + HudGap;
         const float HudEnergyMinWidth = 256f, HudEnergyCompactWidth = 600f;
         public const float HudCornerRight = 16f, HudCornerWidth = UiKit.MinTouch * 3f, HudCornerX = -(HudCornerRight + HudCornerWidth / 2f);
-        public const float HudChipY = -172f, HudChipHeight = 56f, HudUnderRowY = HudRowY - UiKit.MinTouch - UiKit.TouchGap - 2f;
-        public const float HudCornerHeight = 112f, HudCompactRowY = -500f, HudCameraRowAt = HudPurseLeft + HudPurseWidth + UiKit.TouchGap + HudCornerRight + HudCornerWidth;
+        public const float HudChipY = -172f, HudChipHeight = 56f, HudUnderRowY = HudChipY - HudChipHeight / 2f - 8f - 36f;
+        public const float HudCornerHeight = 112f, HudCompactRowY = NewcomerView.PillYUnderOrder - UiKit.MinTouch - UiKit.TouchGap, HudCameraRowAt = HudPurseLeft + HudPurseWidth + UiKit.TouchGap + HudCornerRight + HudCornerWidth;
 
         void BuildHud(GameCatalog catalog)
         {
@@ -3481,6 +3481,7 @@ namespace VuonTra.Game.UI
             _seasonText.resizeTextForBestFit = true;
             _seasonText.resizeTextMinSize = UiKit.TextFloor;
             _seasonText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
+            _seasonText.horizontalOverflow = HorizontalWrapMode.Overflow;
             _seasonChip.gameObject.SetActive(false);
 
             // Golden carrots, under the purse, only once there is at least one: nothing strange for a new player.
@@ -4372,6 +4373,7 @@ namespace VuonTra.Game.UI
             RefreshJarChip(s);
             RefreshLeafChip(s);
             RefreshMoonPassPill();
+            LayoutHudChips();
             bool shopNews = Runner.GiftWaiting || Runner.VisitorUnseen; // a gift to take, or a visitor not yet looked at
             if (_shopBadge != null && _shopBadge.activeSelf != shopNews) _shopBadge.SetActive(shopNews);
             ProductTray.Refresh(s);
@@ -7183,16 +7185,14 @@ namespace VuonTra.Game.UI
 
         RectTransform _moonPill;
         Text _moonPillText;
-        public const float MoonPillWidth = 200f, MoonPillGap = 8f;
-        const float MoonPillRowY = HudChipY;
-        const float MoonPillRowStep = 58f;
+        public const float MoonPillWidth = 200f;
 
         public RectTransform MoonPassPill => _moonPill;
         public string MoonPassPillText => _moonPillText != null ? _moonPillText.text : null;
 
         void BuildMoonPassPill(GameCatalog catalog)
         {
-            _moonPill = UiKit.Rect("MoonPass", _hud).Place(0f, 1f, 0f, MoonPillRowY, MoonPillWidth, HudChipHeight);
+            _moonPill = UiKit.Rect("MoonPass", _hud).Place(0f, 1f, 0f, HudChipY, MoonPillWidth, HudChipHeight);
             _moonPill.AddShadow(10f, 6f, 0.25f);
             _moonPill.AddImage(catalog.Panel, Palette.Mix(Palette.Night, Palette.Paper, 0.25f), true);
             UiKit.Rect("Moon", _moonPill).Place(0f, 0.5f, 24, 0, 24, 24).AddImage(catalog.Round, Palette.Lantern);
@@ -7212,10 +7212,6 @@ namespace VuonTra.Game.UI
                 _moonPillText.text = L10n.T("moonpass.pill", days);
                 _moonPillText.FitOneLine(MoonPillWidth - 54f, UiKit.TextFloor);
             }
-            RectTransform after = _jarChip.gameObject.activeSelf ? _jarChip : _goldenChip.gameObject.activeSelf ? _goldenChip : null;
-            float left = after != null ? after.anchoredPosition.x + after.sizeDelta.x / 2f + MoonPillGap : _goldenChip.anchoredPosition.x - _goldenChip.sizeDelta.x / 2f;
-            float row = _leafChip != null && _leafChip.gameObject.activeSelf ? MoonPillRowY - MoonPillRowStep : MoonPillRowY;
-            _moonPill.anchoredPosition = new Vector2(left + MoonPillWidth / 2f, row);
         }
 
         void OnBuyMoonPass(System.Action<PurchaseResult> done)
