@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/tho-va-so-suu-tam.md, design/gdd/nhiem-vu-ngay-tuan-thang.md, design/gdd/chuyen-dem-qua.md, design/gdd/am-thanh-va-rung.md (hai GDD sau ở #217)
 > **Architecture Module**: Core (luật, mô phỏng) + Game (màn hình); mỗi tính năng có test Core và mô phỏng nhịp
 > **Status**: In Progress
-> **Stories**: 4; 2 trong sprint 2 (story-173, story-252), 2 đã gộp trước sprint, chờ `/story-done`
+> **Stories**: 5; 2 trong sprint 2 (story-173, story-252), 2 đã gộp trước sprint, chờ `/story-done`; story-172 viết 22/12, chờ `/sprint-plan update` kéo vào sprint
 
 ## Overview
 
@@ -17,7 +17,7 @@
 | #175 | Dời thẻ giới thiệu khỏi 10 phút đầu | PR #183 mở |
 | #176 | Tính cách, món thích, 3 câu nói mỗi loài | PR #190 mở |
 | #173 | Gọi thỏ ưu tiên loài chưa gặp, đèn may mắn | PR #180 mở |
-| #172 | Viên "Việc tiếp theo" | chưa làm |
+| #172 | Viên "Việc tiếp theo" | PR #265 nháp (Core xong, viên chờ Unity) |
 | #177 | Điều ước của thỏ | chưa làm |
 
 ## Governing ADRs
@@ -39,8 +39,9 @@ Chưa có TR-ID. Mỗi story phải giữ luật nhịp đã ghim trong mô ph�
 | [story-176](story-176-tinh-cach-tho.md) | #176 | Mỗi loài một tính cách, món thích, 3 câu nói | Logic | In Review |
 | [story-173](story-173-goi-tho-loai-moi.md) | #173 | Gọi thỏ ưu tiên loài chưa gặp, đèn may mắn | Logic | In Review |
 | [story-252](story-252-save-hong-khong-thu-bu.md) | #252 | Save hỏng bắt đầu vườn mới, không gửi thư bù | Integration | Complete |
+| [story-172](story-172-viec-tiep-theo.md) | #172 | Viên "Việc tiếp theo" kèm thanh tiến độ | UI | In Progress |
 
-#172 và #177 chưa có story file; tạo bằng `/create-stories gan-bo` khi vào sprint.
+#177 chưa có story file; tạo bằng `/create-stories gan-bo` khi vào sprint.
 
 ## Definition of Done
 
