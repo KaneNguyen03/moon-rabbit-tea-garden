@@ -136,7 +136,7 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
-        public void A_Granted_Wish_Says_Thanks_Gives_Thirty_Points_And_Logs_It()
+        public void A_Granted_Wish_Says_Thanks_Gives_Its_Bond_Points_And_Logs_It()
         {
             List<Rabbit> placed = FillStations(1);
             Rabbit r = placed[0];
@@ -160,8 +160,8 @@ namespace VuonTra.Core.Tests
             var mem = new MemoryAnalytics();
             runner.Analytics = mem;
             runner.AutoAssignRabbits();
-            Assert.AreEqual(2, Wishes.Open(runner.State).Count, "both rabbits with three hearts wish for something");
-            Assert.AreEqual(2, mem.Count(AnalyticsEvents.WishShown));
+            Assert.AreEqual(Wishes.PerDay, Wishes.Open(runner.State).Count, "a rabbit with three hearts wishes for something, one a day");
+            Assert.AreEqual(Wishes.PerDay, mem.Count(AnalyticsEvents.WishShown));
             Assert.IsTrue(placed.Exists(p => Wishes.Of(runner.State, p.Id) != null));
         }
     }

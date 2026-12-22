@@ -51,9 +51,9 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
-        public void At_Most_Two_Wishes_A_Day_Only_From_Rabbits_With_Two_Hearts_And_A_Clock_Turned_Back_Gives_None()
+        public void One_Wish_A_Day_Only_From_Rabbits_With_Two_Hearts_And_A_Clock_Turned_Back_Gives_None()
         {
-            Assert.AreEqual(2, Wishes.PerDay);
+            Assert.AreEqual(1, Wishes.PerDay);
             Assert.AreEqual(2, Wishes.FromHearts);
             Rabbit cold = Friend("Lạnh", 1);
             Rabbit warmA = Friend("Ấm A", 2);
@@ -65,10 +65,9 @@ namespace VuonTra.Core.Tests
                 Roll(s, Day, Rolls(r, 0.9, r));
             }
             IReadOnlyList<Wish> open = Wishes.Open(s);
-            Assert.AreEqual(2, open.Count, "two a day, however often it is asked");
+            Assert.AreEqual(Wishes.PerDay, open.Count, "one a day, however often it is asked");
             Assert.IsFalse(open.Any(w => w.Rabbit == cold.Id), "one heart is not enough");
-            Assert.AreEqual(2, open.Select(w => w.Rabbit).Distinct().Count(), "one wish per rabbit");
-            Assert.AreEqual(2, s.Wishes.Today);
+            Assert.AreEqual(Wishes.PerDay, s.Wishes.Today);
 
             Wishes.RecordOf(s).Open.Clear();
             Assert.IsEmpty(Roll(s, Day, Rolls(0.3)), "granting them does not bring more today");
@@ -76,7 +75,9 @@ namespace VuonTra.Core.Tests
             Assert.IsEmpty(Roll(s, Day - 30, Rolls(0.3)));
             Assert.AreEqual(Day, s.Wishes.Day);
 
-            Assert.AreEqual(2, Roll(s, Day + 1, Rolls(0.5, 0.9, 0.5)).Count, "the next day brings two more");
+            Assert.AreEqual(Wishes.PerDay, Roll(s, Day + 1, Rolls(0.5, 0.9, 0.5)).Count, "the next day brings one more");
+            Assert.AreEqual(Wishes.PerDay, Roll(s, Day + 2, Rolls(0.5, 0.9, 0.5)).Count);
+            Assert.AreEqual(Wishes.MaxOpen, Wishes.Open(s).Select(w => w.Rabbit).Distinct().Count(), "one wish per rabbit");
             Assert.IsTrue(Wishes.Open(s).All(w => w.Rabbit != cold.Id));
         }
 
@@ -86,7 +87,9 @@ namespace VuonTra.Core.Tests
             Friend("A", 3);
             Friend("B", 3);
             Friend("C", 3);
-            Assert.AreEqual(2, Roll(s, Day, Rolls(0.1, 0.9, 0.1)).Count);
+            Assert.AreEqual(Wishes.PerDay, Roll(s, Day, Rolls(0.1, 0.9, 0.1)).Count);
+            Assert.AreEqual(Wishes.PerDay, Roll(s, Day + 1, Rolls(0.1, 0.9, 0.1)).Count);
+            Assert.AreEqual(Wishes.MaxOpen, Wishes.Open(s).Count);
             List<long> first = Wishes.Open(s).Select(w => w.Rabbit).ToList();
             Assert.IsEmpty(Roll(s, Day + 3, Rolls(0.5)), "both left over: nothing new, nothing lost");
             CollectionAssert.AreEqual(first, Wishes.Open(s).Select(w => w.Rabbit).ToList());
@@ -139,9 +142,9 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
-        public void Each_Kind_Is_Done_By_Its_Own_Act_And_Gives_Thirty_Bond_Points()
+        public void Each_Kind_Is_Done_By_Its_Own_Act_And_Gives_Its_Bond_Points()
         {
-            Assert.AreEqual(30, Wishes.BondPoints);
+            Assert.AreEqual(5, Wishes.BondPoints);
             Rabbit r = Friend("Bé", 3);
             Rabbit pal = Friend("Bạn", 3);
             int Bond() => r.Affection;
@@ -155,7 +158,7 @@ namespace VuonTra.Core.Tests
             List<WishGrant> done = Wishes.Check(defs, s);
             Assert.AreEqual(1, done.Count, "placed at the station it wished for");
             Assert.AreEqual(WishKind.Station, done[0].Wish.Kind);
-            Assert.AreEqual(before + 30, Bond());
+            Assert.AreEqual(before + Wishes.BondPoints, Bond());
             Assert.IsNull(Wishes.Of(s, r.Id));
 
             ItemDef hat = new ItemDef { Id = "non", Name = "Nón", Slot = ItemSlot.Hat, Effect = ItemEffect.None };
@@ -166,7 +169,7 @@ namespace VuonTra.Core.Tests
             before = Bond();
             Items.Equip(s, Items.Grant(s, hat, 0).Id, r.Id);
             Assert.AreEqual(WishKind.Hat, Wishes.Check(defs, s).Single().Wish.Kind, "any hat at all");
-            Assert.AreEqual(before + 30, Bond());
+            Assert.AreEqual(before + Wishes.BondPoints, Bond());
 
             Give(r, WishKind.Fish);
             Assert.IsEmpty(Wishes.NoteFed(defs, s, r.Id, 0, true), "the smallest fish is not enough");
@@ -174,7 +177,7 @@ namespace VuonTra.Core.Tests
             Assert.IsEmpty(Wishes.NoteFed(defs, s, r.Id, 3, false), "a fish it did not eat");
             before = Bond();
             Assert.AreEqual(WishKind.Fish, Wishes.NoteFed(defs, s, r.Id, Wishes.FishFrom, true).Single().Wish.Kind, "a fish of the second kind or better");
-            Assert.AreEqual(before + 30, Bond());
+            Assert.AreEqual(before + Wishes.BondPoints, Bond());
 
             Give(r, WishKind.Pets);
             Assert.IsEmpty(Wishes.NotePet(defs, s, r.Id, Day));
@@ -184,7 +187,7 @@ namespace VuonTra.Core.Tests
             Assert.IsEmpty(Wishes.NotePet(defs, s, r.Id, Day + 1));
             before = Bond();
             Assert.AreEqual(WishKind.Pets, Wishes.NotePet(defs, s, r.Id, Day + 1).Single().Wish.Kind, "the third stroke of the day");
-            Assert.AreEqual(before + 30, Bond());
+            Assert.AreEqual(before + Wishes.BondPoints, Bond());
 
             s.RestSpots = 2;
             Rabbits.Assign(s, r.Id, -1);
@@ -194,12 +197,12 @@ namespace VuonTra.Core.Tests
             before = Bond();
             Rabbits.Assign(s, pal.Id, -1);
             Assert.AreEqual(WishKind.RestBeside, Wishes.Check(defs, s).Single().Wish.Kind, "both on the bench");
-            Assert.AreEqual(before + 30, Bond());
+            Assert.AreEqual(before + Wishes.BondPoints, Bond());
 
             Give(r, WishKind.MiniGame);
             before = Bond();
             Assert.AreEqual(WishKind.MiniGame, Wishes.NoteMiniGame(defs, s).Single().Wish.Kind, "one round of a small game");
-            Assert.AreEqual(before + 30, Bond());
+            Assert.AreEqual(before + Wishes.BondPoints, Bond());
 
             Assert.AreEqual(6, Wishes.GrantedWith(s, r.Id));
             Assert.AreEqual(6L, s.Wishes.Granted);
@@ -287,7 +290,7 @@ namespace VuonTra.Core.Tests
             pets.CountDay = Day;
             Wishes.RecordOf(s).Memories.Add(new WishMemory { Rabbit = a.Id, Granted = 7, Stories = 2 });
             Wishes.RecordOf(s).Day = Day;
-            Wishes.RecordOf(s).Today = 2;
+            Wishes.RecordOf(s).Today = Wishes.PerDay;
             Wishes.RecordOf(s).Granted = 9;
 
             string json = SaveCodec.Encode(defs, s);
@@ -301,7 +304,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(7, Wishes.GrantedWith(back, a.Id));
             Assert.AreEqual(2, Wishes.StoriesWith(back, a.Id));
             Assert.AreEqual(Day, back.Wishes.Day);
-            Assert.AreEqual(2, back.Wishes.Today);
+            Assert.AreEqual(Wishes.PerDay, back.Wishes.Today);
             Assert.AreEqual(9L, back.Wishes.Granted);
             Assert.IsEmpty(Roll(back, Day, Rolls(0.5)), "loading does not bring the day's wishes back");
 
@@ -309,7 +312,7 @@ namespace VuonTra.Core.Tests
             Assert.IsEmpty(old.Wishes.Open, "an old save has no wishes");
             Assert.AreEqual(-1L, old.Wishes.Day);
 
-            string wild = json.Replace("\"granted\":7,\"stories\":2", "\"granted\":7,\"stories\":99").Replace("\"today\":2", "\"today\":50");
+            string wild = json.Replace("\"granted\":7,\"stories\":2", "\"granted\":7,\"stories\":99").Replace("\"today\":" + Wishes.PerDay, "\"today\":50");
             GameState clamped = SaveCodec.Decode(defs, wild).State;
             Assert.AreEqual(2, Wishes.StoriesWith(clamped, a.Id), "no more stories than wishes granted allow");
             Assert.AreEqual(Wishes.PerDay, clamped.Wishes.Today);

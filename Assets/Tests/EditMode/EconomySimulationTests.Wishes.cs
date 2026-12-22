@@ -10,6 +10,7 @@ namespace VuonTra.Core.Tests
     public partial class EconomySimulationTests
     {
         const double MostWishHeartShift = 0.30, MostWishIncomeShift = 0.05;
+        const int MostSeedsPastWishHeartShift = 2;
 
         bool grantWishes, grantWishesForRuns;
         int wishesGranted, wishesMade;
@@ -109,7 +110,7 @@ namespace VuonTra.Core.Tests
         }
 
         [Test, Category("Slow"), Timeout(3600000)]
-        public void Granting_Every_Wish_Brings_Ten_Hearts_No_More_Than_Thirty_Percent_Sooner_And_Moves_The_Weeks_Income_By_No_More_Than_Five_Percent()
+        public void Granting_Every_Wish_Brings_Ten_Hearts_No_More_Than_Thirty_Percent_Sooner_On_The_Median_And_Fifteen_Of_Seventeen_Seeds_And_Moves_No_Seeds_Income_By_More_Than_Five_Percent()
         {
             var plain = new WishWeek[Seeds.Length];
             var wished = new WishWeek[Seeds.Length];
@@ -141,7 +142,9 @@ namespace VuonTra.Core.Tests
                 + " | " + Math.Round(Median(plain, w => w.DaysToTenHearts)) + " → " + Math.Round(Median(wished, w => w.DaysToTenHearts)) + " | " + Percent(Median(heartShift))
                 + " | " + Median(wished, w => w.Made) + " / " + Median(wished, w => w.Granted) + " |");
             report.AppendLine();
+            int pastHearts = heartShift.Count(h => h > MostWishHeartShift);
             report.AppendLine("Lớn nhất trên một hạt: thu nhập ngày 7 " + Percent(incomeShift.Max(Math.Abs)) + ", 10 tim sớm hơn " + Percent(heartShift.Max()) + ".");
+            report.AppendLine("Số hạt có 10 tim sớm hơn quá " + Percent(MostWishHeartShift) + ": " + pastHearts + "/" + Seeds.Length + " (tối đa " + MostSeedsPastWishHeartShift + ").");
             string text = report.ToString();
             System.IO.Directory.CreateDirectory("Logs");
             System.IO.File.WriteAllText("Logs/economy-wishes.txt", text);
@@ -151,6 +154,9 @@ namespace VuonTra.Core.Tests
             Assert.Greater(Median(wished, w => w.Granted), 0d, "wishes were made and granted in the run\n" + text);
             Assert.LessOrEqual(Math.Abs(Median(incomeShift)), MostWishIncomeShift, "the week's income moves no more than 5 % on the median\n" + text);
             Assert.LessOrEqual(Median(heartShift), MostWishHeartShift, "ten hearts come no more than 30 % sooner on the median\n" + text);
+            Assert.LessOrEqual(pastHearts, MostSeedsPastWishHeartShift, "ten hearts come no more than 30 % sooner on at least " + (Seeds.Length - MostSeedsPastWishHeartShift) + " of the seeds\n" + text);
+            for (int i = 0; i < Seeds.Length; i++)
+                Assert.LessOrEqual(Math.Abs(incomeShift[i]), MostWishIncomeShift, "the week's income moves no more than 5 % on seed " + Seeds[i] + "\n" + text);
         }
     }
 }

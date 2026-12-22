@@ -54,10 +54,10 @@ namespace VuonTra.Core
 
     public static class Wishes
     {
-        public const int PerDay = 2;
+        public const int PerDay = 1;
         public const int MaxOpen = 2;
         public const int FromHearts = 2;
-        public const int BondPoints = 30;
+        public const int BondPoints = 5;
         public const int PetsWanted = 3;
         public const int FishFrom = 1;
         public const double OwnKindChance = 0.6;
