@@ -49,6 +49,8 @@ Khi cờ bán hàng tắt (`Features.Monetization`, mặc định, #144), các s
 | `daily_set_done` | `day` (ngày chơi thứ mấy, đếm từ 1) | Nhận nhiệm vụ ngày cuối cùng trong bộ (#103) | Bao nhiêu người làm hết nhiệm vụ ngày, vào ngày chơi thứ mấy? |
 | `week_chest` | `chest` (1–3), `from` (`week` = mở trong tuần, `mail` = nhận rương bị lỡ qua thư) | Mở một rương tuần | Người chơi mở được mấy rương mỗi tuần? Bao nhiêu rương bị lỡ? |
 | `achievement_tier` | `chain` (id chuỗi), `tier` (nấc vừa nhận, đếm từ 1) | Nhận một nấc thành tựu (#111) | Chuỗi nào được theo, người chơi lên tới nấc nào? |
+| `wish_shown` | `kind` (`station`, `hat`, `fish`, `pets`, `rest_beside`, `minigame`), `temper` (tính cách: `sleepy`, `curious`, `sweet_tooth`, `shy`, `singer`, `tidy`, `dreamy`, `hungry`), `hearts` | Một thỏ vừa có điều ước (#177), tối đa 2 mỗi ngày | Loại điều ước nào hay ra, ở mức tim nào? |
+| `wish_done` | `kind`, `temper`, `count` (lần thứ mấy với bé này), `story` (−1, hoặc mẩu chuyện 0–2 vừa mở), `days` (số ngày từ lúc ước tới lúc xong) | Hoàn thành một điều ước | Người chơi có làm điều ước không, sau bao lâu? Bao nhiêu người mở mẩu chuyện? |
 
 ### Phễu đọc thế nào
 
@@ -57,6 +59,7 @@ Khi cờ bán hàng tắt (`Features.Monetization`, mặc định, #144), các s
 - **Sổ công thức:** `recipe_leaf` → `dish_level`; `dish_unlocked` cho biết món mới mở theo cấp trạm.
 - **Lễ hội:** `fair_start` → `fair_coins` → `fair_trade` → `fair_rabbit`.
 - **Nhiệm vụ:** `daily_set_done` → `week_chest`; `achievement_tier` cho chuỗi thành tựu.
+- **Điều ước:** `wish_shown` → `wish_done`; `story` ≥ 0 là lúc mở mẩu chuyện trong mục "Kỷ niệm".
 
 ### Không ghi
 
