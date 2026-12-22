@@ -3423,6 +3423,7 @@ namespace VuonTra.Game.UI
         public const float HudRowY = -76f, HudRound = 96f, HudGap = 12f, HudLevelX = 79f;
         public const float HudPurseLeft = HudLevelX + UiKit.MinTouch / 2f + 8f, HudPurseWidth = 246f, HudPurseHeight = 122f;
         public const float HudEnergyLeft = HudPurseLeft + HudPurseWidth + HudGap;
+        const float HudEnergyMinWidth = 256f, HudEnergyCompactWidth = 600f;
         public const float HudCornerRight = 16f, HudCornerWidth = UiKit.MinTouch * 3f, HudCornerX = -(HudCornerRight + HudCornerWidth / 2f);
         public const float HudChipY = -172f, HudChipHeight = 56f, HudUnderRowY = HudRowY - UiKit.MinTouch - UiKit.TouchGap - 2f;
 
@@ -3542,7 +3543,7 @@ namespace VuonTra.Game.UI
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _energyAction.resizeTextForBestFit = true;
             _energyAction.resizeTextMinSize = UiKit.TextFloor;
-            _energyAction.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
+            _energyAction.resizeTextMaxSize = UiKit.TextSmall;
             _energyAction.verticalOverflow = VerticalWrapMode.Truncate;
             var track = UiKit.Rect("Track", _energyButton.FaceRect).Band(20, 20, 8, 12);
             track.AddImage(catalog.Panel, Palette.Track, true);
@@ -4265,6 +4266,8 @@ namespace VuonTra.Game.UI
             bool slow = perSecond < new BigNum(10);
             if (_perSecondShown.Changes(_perSecond, slow ? System.BitConverter.DoubleToInt64Bits(perSecond.ToDouble()) : perSecond.ShortKey(), slow ? 1L : 0L, "persec"))
                 _perSecond.text = L10n.T("persec", slow ? UiKit.Seconds(perSecond.ToDouble()) : perSecond.Short());
+            _perSecond.fontSize = UiKit.Scaled(UiKit.TextSmall);
+            _perSecond.FitOneLine(_perSecond.rectTransform.rect.size, UiKit.TextFloor);
             // The one-line hint is for gardens from before the guidance; a new garden gets the guidance instead.
             if (!_hintFading) _hint.SetActive(!s.HintSeen && Tutorial.IsDone(s) && Shell.State == ShellState.Playing && !SheetOpen);
             if (dt < 0f) _shownCoins = s.Coins.ToDouble();
@@ -4400,6 +4403,7 @@ namespace VuonTra.Game.UI
 
         void RefreshEnergy(GameState s, bool boosting)
         {
+            LayoutEnergy();
             bool can = Energy.CanBoost(s);
             int gardenLevel = Garden.Level(s);
             _levelShown.Number(_levelText, gardenLevel);
@@ -4424,11 +4428,9 @@ namespace VuonTra.Game.UI
             _energyFill.anchorMax = new Vector2(Mathf.Clamp01((float)(s.Energy / Energy.Max)), 1f);
             int energyShown = Mathf.FloorToInt((float)s.Energy);
             if (_energyLabelShown.Changes(_energyLabel, energyShown, 0L, "energy.label"))
-            {
-                _energyLabel.fontSize = UiKit.Scaled(UiKit.TextBody);
                 _energyLabel.text = L10n.T("energy.label", energyShown);
-                _energyLabel.FitOneLine(_energyLabel.rectTransform.rect.size, _energyLabel.resizeTextMinSize);
-            }
+            _energyLabel.fontSize = UiKit.Scaled(UiKit.TextBody);
+            _energyLabel.FitOneLine(_energyLabel.rectTransform.rect.size, _energyLabel.resizeTextMinSize);
             if (boosting) _energyActionShown.Line(_energyAction, "energy.boosting", Mathf.CeilToInt((float)s.BoostSecondsLeft));
             else if (can) _energyActionShown.Line(_energyAction, "energy.ready");
             else _energyActionShown.Line(_energyAction, "energy.need", (int)Energy.BoostCost);
@@ -4438,6 +4440,21 @@ namespace VuonTra.Game.UI
             _energyButton.Lip.color = boosting ? Palette.Mix(Palette.Moss, Palette.Ink, 0.3f) : Palette.CardLip;
             _energyButton.Face.color = boosting ? Palette.Mix(Palette.Moss, Palette.Paper, 0.6f) : Palette.Paper;
             _energyAction.color = boosting ? Palette.Ink : (can ? Palette.CarrotInk : Palette.InkSoft);
+        }
+
+        void LayoutEnergy()
+        {
+            RectTransform energy = _energyButton.Root;
+            float width = _hud.rect.width;
+            float compactAt = HudEnergyLeft + HudCornerRight + HudCornerWidth + HudGap + HudEnergyMinWidth;
+            if (width < compactAt)
+                energy.Place(0.5f, 1f, 0f, -500f, Mathf.Min(HudEnergyCompactWidth, Mathf.Max(UiKit.MinTouch, width - 32f)), UiKit.MinTouch);
+            else
+                energy.Stretch(0f, 1f, 1f, 1f, HudEnergyLeft, HudRowY - UiKit.MinTouch / 2f,
+                    HudCornerRight + HudCornerWidth + HudGap, -(HudRowY + UiKit.MinTouch / 2f));
+            RectTransform hit = energy.Find("Hit") as RectTransform;
+            if (hit != null) hit.Stretch(0f, 0f, 1f, 1f);
+            UiKit.Touchable(energy);
         }
 
         /// <summary>Which stations stand in the garden, who works at each, and the open station card.</summary>

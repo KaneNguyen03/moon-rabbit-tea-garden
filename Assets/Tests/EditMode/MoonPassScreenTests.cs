@@ -126,9 +126,14 @@ namespace VuonTra.Core.Tests
             var golden = (RectTransform)root.transform.Find("Canvas/Hud/Golden");
             var jars = (RectTransform)root.transform.Find("Canvas/Hud/Jars");
             var energy = (RectTransform)root.transform.Find("Canvas/Hud/Energy");
+            RectTransform hud = (RectTransform)root.transform.Find("Canvas/Hud");
             Assert.IsTrue(pill.gameObject.activeSelf);
             Assert.GreaterOrEqual(Left(pill), Right(golden), "right of the golden carrots");
-            Assert.Less(Top(pill), Bottom(energy), "under the tea-power bar");
+            Bounds pillBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(hud, pill);
+            Bounds energyBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(hud, energy);
+            bool clearOfEnergy = pillBounds.max.y <= energyBounds.min.y + 0.01f || energyBounds.max.y <= pillBounds.min.y + 0.01f
+                || pillBounds.max.x <= energyBounds.min.x + 0.01f || energyBounds.max.x <= pillBounds.min.x + 0.01f;
+            Assert.IsTrue(clearOfEnergy, "the pass pill stays clear of the tea-power bar");
             Assert.AreEqual(240f, golden.anchoredPosition.x, "the golden chip keeps its place");
 
             runner.State.MoonJars = 2;

@@ -86,7 +86,7 @@ namespace VuonTra.Game.UI
                 button.transition = Selectable.Transition.None;
                 button.targetGraphic = plate;
                 button.onClick.AddListener(() => OnWishTap(index));
-                UiKit.Touchable(bubble, WishBubbleSize, WishBubbleSize);
+                UiKit.Touchable(bubble, WishBubbleSize, WishBubbleSize, WorldTouch);
                 UiKit.Rect("Star", plate.rectTransform).Stretch(0, 0, 1, 1).AddText(RabbitDetailView.Star, 50, Palette.Lantern, TextAnchor.MiddleCenter);
                 bubble.gameObject.SetActive(false);
                 _wishBubbles.Add(bubble);

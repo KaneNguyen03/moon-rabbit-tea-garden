@@ -505,6 +505,62 @@ namespace VuonTra.Core.Tests
             Assert.IsEmpty(small, small.Count + " controls under " + UiKit.MinTouch + " at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + ":\n" + string.Join("\n", small));
         }
 
+        void HudTextCuts(SortedSet<string> found)
+        {
+            RectTransform hud = (RectTransform)root.transform.Find("Canvas/Hud");
+            foreach (Text text in hud.GetComponentsInChildren<Text>(false))
+            {
+                if (string.IsNullOrEmpty(text.text) || !Visible(text) || text.rectTransform.rect.width <= 0f) continue;
+                string path = Path(text.transform);
+                if (text.horizontalOverflow == HorizontalWrapMode.Overflow && !text.resizeTextForBestFit && text.preferredWidth > text.rectTransform.rect.width + 1f)
+                    found.Add(path + " wide " + Mathf.RoundToInt(text.preferredWidth) + ">" + Mathf.RoundToInt(text.rectTransform.rect.width) + " \"" + text.text + "\"");
+                if (LosesLines(text)) found.Add(path + " truncates lines \"" + text.text + "\"");
+            }
+        }
+
+        void SetCanvasWidth(float width)
+        {
+            canvasSize = new Vector2(width, canvasSize.y);
+            Frame.sizeDelta = canvasSize;
+            Canvas.ForceUpdateCanvases();
+            screen.Refresh();
+            Step(0.1f);
+        }
+
+        [TestCase("en", false, 720f, 1600f)]
+        [TestCase("vi", false, 720f, 1600f)]
+        [TestCase("en", false, 750f, 1334f)]
+        [TestCase("vi", false, 750f, 1334f)]
+        [TestCase("en", false, 1080f, 2340f)]
+        [TestCase("vi", false, 1080f, 2340f)]
+        [TestCase("en", false, 1080f, 2400f)]
+        [TestCase("vi", false, 1080f, 2400f)]
+        [TestCase("vi", true, 1080f, 2400f)]
+        [TestCase("vi", true, 1080f, 1920f)]
+        public void Hud_Text_Fits_At_Narrow_Widths(string locale, bool large, float pixelsW, float pixelsH)
+        {
+            Build(locale, large, pixelsW, pixelsH);
+            if (pixelsW < 900f) SetCanvasWidth(pixelsW);
+            var found = new SortedSet<string>();
+            HudTextCuts(found);
+            Assert.IsEmpty(found, found.Count + " HUD texts cut at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + " " + locale + (large ? " large" : "") + ":\n" + string.Join("\n", found));
+        }
+
+        [TestCase(720f, 1600f)]
+        [TestCase(750f, 1334f)]
+        [TestCase(1080f, 1920f)]
+        [TestCase(1080f, 2340f)]
+        [TestCase(1080f, 2400f)]
+        public void Energy_Hit_Area_Does_Not_Overlap_The_Purse(float pixelsW, float pixelsH)
+        {
+            Build("vi", false, pixelsW, pixelsH);
+            if (pixelsW < 900f) SetCanvasWidth(pixelsW);
+            Button purse = root.transform.Find("Canvas/Hud/Purse").GetComponent<Button>();
+            Button energy = root.transform.Find("Canvas/Hud/Energy").GetComponent<Button>();
+            float overlap = Overlap(TouchArea(purse), TouchArea(energy));
+            Assert.LessOrEqual(overlap, 0.01f, "Energy hit area overlaps the purse by " + Mathf.RoundToInt(overlap) + " at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y));
+        }
+
         [TestCase("vi", false, 1080f, 1920f)]
         [TestCase("en", false, 1080f, 1920f)]
         [TestCase("en", true, 1080f, 1920f)]

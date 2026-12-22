@@ -96,7 +96,8 @@ namespace VuonTra.Game.UI
             oddsText.resizeTextMinSize = UiKit.TextFloor;
             oddsText.resizeTextMaxSize = UiKit.TextSmall;
             _summonLabel = UiKit.Rect("Text", Summon.FaceRect).Stretch(0, 0, 1, 1)
-                .AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
+                .AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold)
+                .OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
         }
 
         void BuildLucky(RectTransform root)

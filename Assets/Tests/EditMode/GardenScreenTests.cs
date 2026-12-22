@@ -1505,12 +1505,17 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
-        public void The_Hud_Is_One_Row()
+        public void The_Hud_Purse_And_Energy_Are_Separated()
         {
             var purse = (RectTransform)root.transform.Find("Canvas/Hud/Purse");
             var energy = (RectTransform)root.transform.Find("Canvas/Hud/Energy");
-            Assert.AreEqual(purse.anchoredPosition.y, energy.anchoredPosition.y, 0.5f);
-            Assert.LessOrEqual(purse.anchoredPosition.x + purse.sizeDelta.x / 2f, energy.anchoredPosition.x - energy.sizeDelta.x / 2f, "they do not overlap");
+            RectTransform hud = (RectTransform)root.transform.Find("Canvas/Hud");
+            Bounds purseBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(hud, purse);
+            Bounds energyBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(hud, energy);
+            if (Mathf.Abs(purseBounds.center.y - energyBounds.center.y) < 0.5f)
+                Assert.LessOrEqual(purseBounds.max.x, energyBounds.min.x + 0.01f, "the one-row layout keeps the purse and energy bar apart");
+            else
+                Assert.LessOrEqual(energyBounds.max.y, purseBounds.min.y + 0.01f, "the compact layout puts the energy bar below the purse");
         }
 
         [Test]
