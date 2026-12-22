@@ -139,12 +139,12 @@ namespace VuonTra.Game.UI
             UiKit.Touchable(_pad, PadW, 156, PadTouch);
             _padTag = UiKit.Rect("Tag", _pad).Place(0.5f, 0.5f, PadTagX, PadTagBottom, PadTagMinW, PadTagPad);
             _padTag.pivot = new Vector2(0.5f, 0f);
-            _padTag.AddImage(catalog.Panel, Palette.Mix(Palette.Ink, Palette.Night, 0.35f), true);
-            _padText = UiKit.Rect("Text", _padTag).Stretch(0, 0, 1, 1, PadTagPad / 2f, 0, PadTagPad / 2f, 0).AddText(L10n.T("pad.hint"), PadHintSize, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _padTag.AddImage(catalog.Panel, Palette.Mix(Palette.Ink, Palette.Night, 0.35f), true).raycastTarget = true;
+            _padText = UiKit.Rect("Text", _padTag).Stretch(0, 0, 1, 1, PadTagPad / 2f, PadTagPad / 2f - PadPlusSeat, PadTagPad / 2f, PadTagPad / 2f + PadPlusSeat).AddText(L10n.T("pad.hint"), PadHintSize, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
             _padText.lineSpacing = PadTagLines;
-            var plus = UiKit.Rect("Plus", _padTag).Place(1f, 1f, -PadPlusInset, PadPlusLift, PadPlusSize, PadPlusSize);
+            var plus = UiKit.Rect("Plus", _padTag).Place(1f, 1f, -PadPlusInset, -(PadTagPad / 2f + PadPlusSeat - 1f), PadPlusSize, PadPlusSize);
             plus.pivot = new Vector2(0.5f, 0f);
-            plus.AddImage(catalog.Round, Palette.Carrot);
+            plus.AddImage(catalog.Round, Palette.Carrot).raycastTarget = true;
             UiKit.Rect("Text", plus).Stretch(0, 0, 1, 1).AddText("+", PadHintSize, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             FitPadTag(1f);
             _pad.gameObject.SetActive(false);
@@ -206,7 +206,7 @@ namespace VuonTra.Game.UI
 
         public const float PlateX = 16f, PlateY = -152f, PlateW = 224f, PlateH = 68f, BarPlateH = 28f;
         public const int PadHintSize = UiKit.TextSmall;
-        const float PadW = 250f, PadTouch = 260f, PadTagMinW = 150f, PadTagPad = 24f, PadTagX = -14f, PadTagBottom = -50f, PadTagLines = 0.9f, PadTagTrim = 6f, PadPlusSize = 56f, PadPlusInset = 10f, PadPlusLift = 2f;
+        const float PadW = 250f, PadTouch = 260f, PadTagMinW = 150f, PadTagPad = 24f, PadTagX = -14f, PadTagBottom = -50f, PadTagLines = 0.9f, PadTagTrim = 6f, PadPlusSize = 56f, PadPlusInset = 10f, PadPlusSeat = 2f, PadTagRoom = 6f;
 
         public void ShowWords(bool near, Tweens tweens)
         {
@@ -263,7 +263,7 @@ namespace VuonTra.Game.UI
                 if (_padText.preferredHeight > height + 0.5f) break;
                 width -= PadTagTrim;
             }
-            _padTag.sizeDelta = new Vector2(width, height + PadTagPad);
+            _padTag.sizeDelta = new Vector2(width, height + PadTagPad + PadTagRoom);
         }
 
         public void PlacePlate(float scale, Vector2 shift)
