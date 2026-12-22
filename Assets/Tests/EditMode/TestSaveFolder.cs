@@ -15,6 +15,7 @@ namespace VuonTra.Core.Tests
     {
         const int LongestName = 160;
         const string BetweenTests = "_between-tests";
+        const string TestsLanguage = "vi";
 
         static Func<string> _player;
 
@@ -48,6 +49,7 @@ namespace VuonTra.Core.Tests
             if (test.IsSuite) return;
             Use(For(test.FullName));
             TestPrefs.Fresh();
+            L10n.SetLocale(TestsLanguage);
         }
 
         public void TestFinished(ITestResult result)

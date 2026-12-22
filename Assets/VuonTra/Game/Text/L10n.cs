@@ -120,11 +120,17 @@ namespace VuonTra.Game
         public static bool SetLocale(string code)
         {
             Hook();
+            WaitForLocales();
             Locale locale = LocalizationSettings.AvailableLocales.GetLocale(new LocaleIdentifier(code));
             if (locale == null) return false;
             LocalizationSettings.SelectedLocale = locale;
             LoadSelectedTable();
             return true;
+        }
+
+        static void WaitForLocales()
+        {
+            if (!LoadsAsync && LocalizationSettings.AvailableLocales is IPreloadRequired locales) locales.PreloadOperation.WaitForCompletion();
         }
 
         public static string Number(string formatted)
