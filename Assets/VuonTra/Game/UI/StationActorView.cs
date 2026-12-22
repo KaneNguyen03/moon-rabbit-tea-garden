@@ -140,9 +140,13 @@ namespace VuonTra.Game.UI
             _padTag = UiKit.Rect("Tag", _pad).Place(0.5f, 0.5f, PadTagX, PadTagBottom, PadTagMinW, PadTagPad);
             _padTag.pivot = new Vector2(0.5f, 0f);
             _padTag.AddImage(catalog.Panel, Palette.Mix(Palette.Ink, Palette.Night, 0.35f), true);
-            _padText = UiKit.Rect("Text", _padTag).Stretch(0, 0, 1, 1, PadTagPad / 2f, 0, PadTagPad / 2f, 0).AddText(L10n.T("pad.hint") + " +", PadHintSize, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _padText = UiKit.Rect("Text", _padTag).Stretch(0, 0, 1, 1, PadTagPad / 2f, 0, PadTagPad / 2f, 0).AddText(L10n.T("pad.hint"), PadHintSize, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
             _padText.lineSpacing = PadTagLines;
-            FitPadTag();
+            var plus = UiKit.Rect("Plus", _padTag).Place(1f, 1f, -PadPlusInset, -PadPlusInset, PadPlusSize, PadPlusSize);
+            plus.pivot = new Vector2(0.5f, 0f);
+            plus.AddImage(catalog.Round, Palette.Carrot);
+            UiKit.Rect("Text", plus).Stretch(0, 0, 1, 1).AddText("+", PadHintSize, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
+            FitPadTag(1f);
             _pad.gameObject.SetActive(false);
 
             Image rabbitShade = UiKit.Rect("RabbitShade", Root).Place(0.5f, 0.5f, -72, -106, GuestBox * 0.6f, GuestBox * 0.16f).AddImage(catalog.Glow, Palette.Alpha(Palette.Ink, 0.3f));
@@ -202,7 +206,7 @@ namespace VuonTra.Game.UI
 
         public const float PlateX = 16f, PlateY = -152f, PlateW = 224f, PlateH = 68f, BarPlateH = 28f;
         public const int PadHintSize = UiKit.TextSmall;
-        const float PadW = 250f, PadTouch = 260f, PadTagMinW = 150f, PadTagMaxW = 190f, PadTagPad = 24f, PadTagX = -24f, PadTagBottom = -50f, PadTagLines = 0.9f;
+        const float PadW = 250f, PadTouch = 260f, PadTagMinW = 150f, PadTagPad = 24f, PadTagX = -14f, PadTagBottom = -50f, PadTagLines = 0.9f, PadTagTrim = 6f, PadPlusSize = 56f, PadPlusInset = 10f;
 
         public void ShowWords(bool near, Tweens tweens)
         {
@@ -247,32 +251,19 @@ namespace VuonTra.Game.UI
             Front.localScale = Root.localScale;
         }
 
-        void FitPadTag()
+        void FitPadTag(float scale)
         {
-            string hint = L10n.T("pad.hint");
-            float room = PadTagMaxW - PadTagPad;
-            _padText.text = hint + " +";
-            float width = _padText.preferredWidth;
-            string[] words = hint.Split(' ');
-            if (width > room && words.Length > 1)
-            {
-                string best = null;
-                float bestWidth = float.MaxValue;
-                for (int k = 1; k < words.Length; k++)
-                {
-                    string head = string.Join(" ", words, 0, k), tail = string.Join(" ", words, k, words.Length - k) + " +";
-                    _padText.text = head;
-                    float lineWidth = _padText.preferredWidth;
-                    _padText.text = tail;
-                    lineWidth = Mathf.Max(lineWidth, _padText.preferredWidth);
-                    if (lineWidth < bestWidth) { bestWidth = lineWidth; best = head + "\n" + tail; }
-                }
-                _padText.text = best;
-                width = bestWidth;
-            }
-            width = Mathf.Clamp(width + PadTagPad + 2f, PadTagMinW, PadTagMaxW);
+            float most = PadW / scale, least = Mathf.Min(PadTagMinW, most);
+            float width = Mathf.Clamp(_padText.preferredWidth + PadTagPad, least, most);
             _padTag.sizeDelta = new Vector2(width, _padTag.sizeDelta.y);
-            _padTag.sizeDelta = new Vector2(width, _padText.preferredHeight + PadTagPad);
+            float height = _padText.preferredHeight;
+            while (width - PadTagTrim >= least)
+            {
+                _padTag.sizeDelta = new Vector2(width - PadTagTrim, _padTag.sizeDelta.y);
+                if (_padText.preferredHeight > height + 0.5f) break;
+                width -= PadTagTrim;
+            }
+            _padTag.sizeDelta = new Vector2(width, height + PadTagPad);
         }
 
         public void PlacePlate(float scale, Vector2 shift)
@@ -280,7 +271,7 @@ namespace VuonTra.Game.UI
             _chipRect.localScale = Vector3.one * scale;
             _padTag.localScale = Vector3.one * scale;
             _dozeBubble.transform.localScale = Vector3.one * scale;
-            FitPadTag();
+            FitPadTag(scale);
             _chipHome += shift;
             _chipRect.anchoredPosition = _chipHome;
         }

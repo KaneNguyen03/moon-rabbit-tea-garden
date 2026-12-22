@@ -12,6 +12,7 @@ namespace VuonTra.Game.UI
         {
             public GameObject Go;
             public Text Title, Sub;
+            public RectTransform Plate;
             public string Id;
         }
 
@@ -21,7 +22,21 @@ namespace VuonTra.Game.UI
         readonly Text _empty, _note;
         readonly List<Row> _rows = new List<Row>();
         readonly RectTransform _list;
-        const float ListTop = 200f, ListFoot = 110f, LetterTitle = 50f, LetterHeight = 210f, LetterPitch = 226f;
+        const float ListTop = 200f, ListFoot = 110f, LetterTitle = 50f, LetterHeight = 210f, LetterPitch = 226f, LetterGap = LetterPitch - LetterHeight, SubTop = LetterTitle + 14f, SubFoot = 12f;
+
+        static float SubHeight(Text sub)
+        {
+            float unit = Mathf.Max(0.0001f, sub.pixelsPerUnit);
+            TextGenerationSettings settings = sub.GetGenerationSettings(new Vector2(sub.rectTransform.rect.width, 0f));
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = sub.resizeTextMaxSize;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            TextGenerator gen = sub.cachedTextGeneratorForLayout;
+            gen.Populate(sub.text, settings);
+            float height = 0f;
+            for (int i = 0; i < gen.lineCount; i++) height += gen.lines[i].height;
+            return height / unit + 2f;
+        }
         readonly Action<string> _onClaim;
 
         public bool IsOpen => _root.activeSelf;
@@ -67,10 +82,10 @@ namespace VuonTra.Game.UI
             {
                 var plate = UiKit.Rect("Letter " + i, _list).Stretch(0, 1, 1, 1, 0, -(i * LetterPitch + LetterHeight), UiKit.ScrollCueWidth + 12f, i * LetterPitch);
                 plate.AddImage(catalog.Panel, Palette.Track, true);
-                var row = new Row { Go = plate.gameObject };
+                var row = new Row { Go = plate.gameObject, Plate = plate };
                 row.Title = UiKit.Rect("Title", plate).Stretch(0, 1, 1, 1, 28, -(LetterTitle + 10f), 24, 10)
                     .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
-                row.Sub = UiKit.Rect("Sub", plate).Stretch(0, 0, 1, 1, 28, 12, 236, LetterTitle + 14f)
+                row.Sub = UiKit.Rect("Sub", plate).Stretch(0, 0, 1, 1, 28, SubFoot, 236, SubTop)
                     .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft).FitBetween(UiKit.TextFloor, UiKit.TextSmall);
                 row.Sub.lineSpacing = 0.9f;
                 var claim = UiKit.Rect("Claim", plate).Place(1f, 0f, -116, 12f + UiKit.MinTouch / 2f, 200, UiKit.MinTouch);
@@ -175,6 +190,7 @@ namespace VuonTra.Game.UI
         public void Refresh(IReadOnlyList<Letter> letters, long today)
         {
             int n = letters == null ? 0 : Math.Min(letters.Count, _rows.Count);
+            float top = 0f;
             for (int i = 0; i < _rows.Count; i++)
             {
                 Row row = _rows[i];
@@ -184,9 +200,12 @@ namespace VuonTra.Game.UI
                 if (!show) continue;
                 row.Title.text = TitleOf(letters[i]);
                 row.Sub.text = SubOf(letters[i], today);
+                float height = Mathf.Max(LetterHeight, SubTop + SubHeight(row.Sub) + SubFoot);
+                row.Plate.Stretch(0, 1, 1, 1, 0, -(top + height), UiKit.ScrollCueWidth + 12f, top);
+                top += height + LetterGap;
             }
             _empty.gameObject.SetActive(n == 0);
-            _list.sizeDelta = new Vector2(0f, n * LetterPitch);
+            _list.sizeDelta = new Vector2(0f, top);
         }
 
         public void ShowClaimed(string text) => _note.text = text;

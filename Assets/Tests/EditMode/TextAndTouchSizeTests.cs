@@ -83,6 +83,7 @@ namespace VuonTra.Core.Tests
             Mailbox.Compensate(runner.State, today);
             Mailbox.Send(runner.State, new Letter { Id = "season-MidAutumn-2026", Kind = LetterKind.Season, Season = Season.MidAutumn, Day = today - 29 });
             Mailbox.Send(runner.State, new Letter { Id = "makeup-old", Kind = LetterKind.MakeUp, Day = today - 2 });
+            Mailbox.AddMonth(runner.State, new Letter { Id = "month-full-premium", Kind = LetterKind.MonthPass, Day = today - 1, Month = runner.State.PassMonth, Premium = true, Tiers = (1 << MonthPass.Tiers) - 1 });
             screen = root.AddComponent<GardenScreen>();
             screen.Runner = runner;
             screen.Cam = cam.GetComponent<Camera>();
@@ -640,8 +641,13 @@ namespace VuonTra.Core.Tests
             foreach (RectTransform tag in tags)
             {
                 Text label = tag.Find("Text").GetComponent<Text>();
-                float size = DrawnSize(label) * CanvasScale(label.transform);
-                if (size + Slack < UiKit.TextFloor) found.Add(Path(label.transform) + " reads at " + size.ToString("0.#") + " under the floor " + UiKit.TextFloor);
+                Transform plus = tag.Find("Plus");
+                if (plus == null || !plus.gameObject.activeInHierarchy) { found.Add(Path(tag) + " shows no plus"); continue; }
+                foreach (Text words in new[] { label, plus.Find("Text").GetComponent<Text>() })
+                {
+                    float size = DrawnSize(words) * CanvasScale(words.transform);
+                    if (size + Slack < UiKit.TextFloor) found.Add(Path(words.transform) + " reads at " + size.ToString("0.#") + " under the floor " + UiKit.TextFloor);
+                }
                 var gen = new TextGenerator();
                 gen.Populate(label.text, label.GetGenerationSettings(label.rectTransform.rect.size));
                 for (int i = 0; i < gen.lineCount; i++)
@@ -651,14 +657,17 @@ namespace VuonTra.Core.Tests
                     if (line.Length <= 1) found.Add(Path(label.transform) + " leaves \"" + line + "\" alone on line " + (i + 1) + " of \"" + label.text.Replace("\n", "⏎") + "\"");
                 }
                 if (gen.lineCount > 2) found.Add(Path(label.transform) + " wraps onto " + gen.lineCount + " lines");
-                Rect tagArea = CanvasRect(tag);
-                foreach (RectTransform plate in plates)
+                foreach (RectTransform part in new[] { tag, (RectTransform)plus })
                 {
-                    Transform bar = plate.Find("Bar");
-                    if (bar == null || !bar.gameObject.activeInHierarchy) continue;
-                    if (tag.IsChildOf(plate.parent)) bars++;
-                    float across = Overlap(tagArea, CanvasRect((RectTransform)bar));
-                    if (across > 0.5f) found.Add(Path(tag) + " crosses " + Path(bar) + " by " + Mathf.RoundToInt(across));
+                    Rect area = CanvasRect(part);
+                    foreach (RectTransform plate in plates)
+                    {
+                        Transform bar = plate.Find("Bar");
+                        if (bar == null || !bar.gameObject.activeInHierarchy) continue;
+                        if (part == tag && tag.IsChildOf(plate.parent)) bars++;
+                        float across = Overlap(area, CanvasRect((RectTransform)bar));
+                        if (across > 0.5f) found.Add(Path(part) + " crosses " + Path(bar) + " by " + Mathf.RoundToInt(across));
+                    }
                 }
             }
             Assert.Greater(bars, 0, "the test covers a pad whose station shows a progress bar");
