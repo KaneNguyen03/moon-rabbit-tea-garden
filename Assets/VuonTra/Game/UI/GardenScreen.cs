@@ -3448,6 +3448,7 @@ namespace VuonTra.Game.UI
             BuildJarChip(catalog); // the moon jars on the shelf, beside the golden carrots (#64)
             BuildLeafChip(catalog);
             BuildMoonPassPill(catalog);
+            BuildGoalChip(catalog);
             _purse = UiKit.Rect("Purse", _hud).Place(0f, 1f, 274, -76, 296, 100);
             _purse.AddShadow();
             Image purseFace = UiFrames.AddCard(_purse, FrameKind.Hud, catalog.Panel, 8f);
@@ -4301,6 +4302,7 @@ namespace VuonTra.Game.UI
             RefreshOrders(s);
             FirstWeek?.RefreshPill(_orderBadge.activeSelf);
             FirstWeek?.Refresh();
+            RefreshGoal(s);
             bool anyGolden = s.GoldenCarrots > 0;
             if (_goldenChip.gameObject.activeSelf != anyGolden) _goldenChip.gameObject.SetActive(anyGolden);
             _goldenShown.Number(_goldenText, s.GoldenCarrots);

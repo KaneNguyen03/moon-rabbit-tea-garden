@@ -5563,6 +5563,66 @@ MonoBehaviour:
     m_Key: wish.story.Hungry.2
     m_Metadata:
       m_Items: []
+  - m_Id: 2288796746498182
+    m_Key: goal.tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498183
+    m_Key: goal.station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498184
+    m_Key: goal.segment.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498185
+    m_Key: goal.segment.rabbits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498186
+    m_Key: goal.segment.kinds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498187
+    m_Key: goal.segment.days
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498188
+    m_Key: goal.segment.carrots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498189
+    m_Key: goal.segment.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498190
+    m_Key: goal.album
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498191
+    m_Key: goal.rank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498192
+    m_Key: goal.daily
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498193
+    m_Key: goal.wish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498194
+    m_Key: goal.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498195
+    m_Key: goal.rest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498196
+    m_Key: goal.done
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

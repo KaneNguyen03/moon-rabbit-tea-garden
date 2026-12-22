@@ -5605,6 +5605,66 @@ MonoBehaviour:
     m_Localized: "It says the best dish isn't fish or cake. It's afternoon tea with the whole garden. And the seat beside it is always yours."
     m_Metadata:
       m_Items: []
+  - m_Id: 2288796746498182
+    m_Localized: "Guide \xB7 step {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498183
+    m_Localized: "Open a new station: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498184
+    m_Localized: New land needs garden level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498185
+    m_Localized: "New land needs rabbits: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498186
+    m_Localized: "New land needs rabbit kinds met: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498187
+    m_Localized: "New land opens after play days: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498188
+    m_Localized: Save carrots for land {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498189
+    m_Localized: Open land {0} now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498190
+    m_Localized: "{2} {1} set \xB7 kinds missing: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498191
+    m_Localized: Raise {0} to level {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498192
+    m_Localized: "Daily quest \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498193
+    m_Localized: "{0} has a wish"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498194
+    m_Localized: Reach garden level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498195
+    m_Localized: "The garden is complete \xB7 time to rest"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498196
+    m_Localized: "Done: {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
