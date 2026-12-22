@@ -377,13 +377,17 @@ namespace VuonTra.Core.Tests
             for (int i = 0; i < defs.Count; i++) s.Levels[i] = 300;
             order.Add(Pick().Kind);
 
+            Wish wish = OpenWish(WishKind.Hat);
             ClaimEveryDaily();
+            order.Add(Pick().Kind);
+
+            Wishes.RecordOf(s).Open.Remove(wish);
             order.Add(Pick().Kind);
 
             CollectionAssert.AreEqual(new[]
             {
                 GoalKind.Tutorial, GoalKind.Newcomer, GoalKind.Station, GoalKind.Segment,
-                GoalKind.AlbumSet, GoalKind.StationRank, GoalKind.Daily, GoalKind.GardenLevel,
+                GoalKind.AlbumSet, GoalKind.StationRank, GoalKind.Daily, GoalKind.Wish, GoalKind.GardenLevel,
             }, order);
         }
 
@@ -436,6 +440,64 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(NextGoal.Reached(newcomer, defs, quests, s));
 
             Assert.IsFalse(NextGoal.Reached(new Goal(GoalKind.Rest, 0, 0, 1d, 1d), defs, quests, s), "rest is never done");
+        }
+
+        Wish OpenWish(WishKind kind, int count = 0)
+        {
+            var wish = new Wish { Rabbit = s.Rabbits[0].Id, Kind = kind, Count = count, Day = FirstDay };
+            Wishes.RecordOf(s).Open.Add(wish);
+            return wish;
+        }
+
+        [Test]
+        public void An_Open_Wish_Comes_After_The_Daily_Quests_And_Before_The_Garden_Level()
+        {
+            TutorialDone();
+            s.Newcomer.Closed = true;
+            OpenAllLand();
+            for (int i = 0; i < defs.Count; i++) s.Levels[i] = 300;
+            SeeEveryKind();
+            Wish wish = OpenWish(WishKind.Pets, 2);
+
+            Assert.AreEqual(GoalKind.Daily, Pick().Kind, "a daily quest still leads");
+            ClaimEveryDaily();
+            Goal g = Pick();
+            Assert.AreEqual(GoalKind.Wish, g.Kind);
+            Assert.AreEqual(s.Rabbits[0].Id, (long)g.Index, "the wish names its rabbit");
+            Assert.AreEqual((int)WishKind.Pets, g.Mark);
+            Assert.AreEqual(2d, g.Have);
+            Assert.AreEqual((double)Wishes.PetsWanted, g.Target);
+            Assert.AreEqual(GoalTap.Rabbit, g.Tap);
+            Assert.AreEqual("goal.wish", g.Key);
+            Assert.AreEqual("wish-" + s.Rabbits[0].Id, g.Id);
+            Assert.IsFalse(NextGoal.Reached(g, defs, quests, s));
+
+            wish.Count = 3;
+            Assert.IsTrue(Pick().SameAs(g), "more pets move the bar of the same goal");
+            Assert.AreEqual(1d, Pick().Share);
+
+            Wishes.RecordOf(s).Open.Remove(wish);
+            Assert.IsTrue(NextGoal.Reached(g, defs, quests, s), "a granted wish leaves the open list");
+            Assert.AreEqual(GoalKind.GardenLevel, Pick().Kind);
+        }
+
+        [Test]
+        public void A_Wish_Without_A_Count_Has_A_Bar_Of_One_And_A_Wish_Of_A_Rabbit_That_Left_Is_Passed_Over()
+        {
+            TutorialDone();
+            s.Newcomer.Closed = true;
+            OpenAllLand();
+            for (int i = 0; i < defs.Count; i++) s.Levels[i] = 300;
+            SeeEveryKind();
+            ClaimEveryDaily();
+            OpenWish(WishKind.Hat);
+            Goal g = Pick();
+            Assert.AreEqual(GoalKind.Wish, g.Kind);
+            Assert.AreEqual(0d, g.Have);
+            Assert.AreEqual(1d, g.Target);
+
+            Wishes.RecordOf(s).Open.Insert(0, new Wish { Rabbit = 987654, Kind = WishKind.Fish, Day = FirstDay });
+            Assert.IsTrue(Pick().SameAs(g), "no rabbit 987654 lives here");
         }
 
         static int IndexOf(AlbumSet set)

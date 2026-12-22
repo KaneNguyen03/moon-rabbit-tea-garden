@@ -3,9 +3,9 @@ using System.Collections.Generic;
 
 namespace VuonTra.Core
 {
-    public enum GoalKind { Tutorial, Newcomer, Station, Segment, AlbumSet, StationRank, Daily, GardenLevel, Rest }
+    public enum GoalKind { Tutorial, Newcomer, Station, Segment, AlbumSet, StationRank, Daily, Wish, GardenLevel, Rest }
 
-    public enum GoalTap { None, FirstWeek, Station, Land, Album, Quests, Stations }
+    public enum GoalTap { None, FirstWeek, Station, Land, Album, Quests, Stations, Rabbit }
 
     public readonly struct Goal
     {
@@ -102,7 +102,7 @@ namespace VuonTra.Core
     {
         public const double NearSeconds = 120d;
 
-        internal static readonly string[] KindNames = { "tutorial", "newcomer", "station", "segment", "album", "rank", "daily", "level", "rest" };
+        internal static readonly string[] KindNames = { "tutorial", "newcomer", "station", "segment", "album", "rank", "daily", "wish", "level", "rest" };
 
         static readonly string[] NewcomerKeys = BuildNewcomerKeys();
         const string NewcomerFallbackKey = "newcomer.task.levels-30";
@@ -124,6 +124,7 @@ namespace VuonTra.Core
             if (TryAlbum(s, out goal)) return goal;
             if (TryRank(defs, s, out goal)) return goal;
             if (TryDaily(defs, quests, s, out goal)) return goal;
+            if (TryWish(s, out goal)) return goal;
             return LevelOrRest(s);
         }
 
@@ -284,6 +285,23 @@ namespace VuonTra.Core
             return true;
         }
 
+        static bool TryWish(GameState s, out Goal goal)
+        {
+            goal = default;
+            IReadOnlyList<Wish> open = Wishes.Open(s);
+            for (int i = 0; i < open.Count; i++)
+            {
+                Wish w = open[i];
+                if (w.Rabbit <= 0 || w.Rabbit > int.MaxValue || Rabbits.Find(s, w.Rabbit) == null) continue;
+                bool counted = w.Kind == WishKind.Pets;
+                double target = counted ? Wishes.PetsWanted : 1d;
+                double have = counted ? Math.Min(target, Math.Max(0, w.Count)) : 0d;
+                goal = new Goal(GoalKind.Wish, (int)w.Rabbit, (int)w.Kind, have, target);
+                return true;
+            }
+            return false;
+        }
+
         static Goal LevelOrRest(GameState s)
         {
             int level = Garden.Level(s);
@@ -302,6 +320,7 @@ namespace VuonTra.Core
                 case GoalKind.AlbumSet: return g.Index >= 0 && g.Index < AlbumSets.All.Count && AlbumSets.IsComplete(s, AlbumSets.All[g.Index]);
                 case GoalKind.StationRank: return g.Index >= 0 && g.Index < s.Levels.Length && s.Levels[g.Index] >= g.Mark;
                 case GoalKind.Daily: return quests != null && g.Index >= 0 && g.Index < quests.Count && Quests.IsClaimed(quests[g.Index], s);
+                case GoalKind.Wish: return Rabbits.Find(s, g.Index) != null && Wishes.Of(s, g.Index) == null;
                 case GoalKind.GardenLevel: return Garden.Level(s) >= g.Mark;
                 default: return false;
             }
@@ -340,6 +359,7 @@ namespace VuonTra.Core
                 case GoalKind.AlbumSet: return "goal.album";
                 case GoalKind.StationRank: return "goal.rank";
                 case GoalKind.Daily: return "goal.daily";
+                case GoalKind.Wish: return "goal.wish";
                 case GoalKind.GardenLevel: return "goal.level";
                 default: return "goal.rest";
             }
@@ -355,6 +375,7 @@ namespace VuonTra.Core
                 case GoalKind.Segment: return GoalTap.Land;
                 case GoalKind.AlbumSet: return GoalTap.Album;
                 case GoalKind.Daily: return GoalTap.Quests;
+                case GoalKind.Wish: return GoalTap.Rabbit;
                 case GoalKind.GardenLevel: return GoalTap.Stations;
                 default: return GoalTap.None;
             }
