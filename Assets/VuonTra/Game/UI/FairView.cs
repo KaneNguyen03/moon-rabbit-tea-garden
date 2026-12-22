@@ -258,8 +258,16 @@ namespace VuonTra.Game.UI
             FitChip(twice);
         }
 
+        string _fitText;
+        bool _fitTwice;
+        float _fitScale;
+
         void FitChip(bool twice)
         {
+            if (ReferenceEquals(_fitText, _chipText.text) && _fitTwice == twice && _fitScale == UiKit.TextScale) return;
+            _fitText = _chipText.text;
+            _fitTwice = twice;
+            _fitScale = UiKit.TextScale;
             float right = ChipTextRight + (twice ? DoubleWidth + DoubleInset : 0f);
             _chipText.rectTransform.offsetMax = new Vector2(-right, 0f);
             float width = Mathf.Max(ChipWidth, Mathf.Ceil(GardenScreen.OneLineWidth(_chipText) + ChipTextLeft + right + 4f));

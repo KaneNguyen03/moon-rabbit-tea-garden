@@ -47,11 +47,37 @@ namespace VuonTra.Game.UI
             hit.sizeDelta = new Vector2(Mathf.Max(chip.sizeDelta.x, UiKit.MinTouch), UiKit.MinTouch);
         }
 
+        RectTransform _laidSeasonChip;
+        float _laidWidth, _laidFair, _laidScale;
+        int _laidShown = -1;
+        string _laidSeason, _laidGolden, _laidJars, _laidLeaves;
+
+        bool HudChipsUnchanged(float width)
+        {
+            int shown = (_seasonChip.gameObject.activeSelf ? 1 : 0) | (_goldenChip.gameObject.activeSelf ? 2 : 0) | (_jarChip.gameObject.activeSelf ? 4 : 0)
+                | (_leafChip.gameObject.activeSelf ? 8 : 0) | (_moonPill.gameObject.activeSelf ? 16 : 0) | (FairCard != null && FairCard.ChipShown ? 32 : 0);
+            float fair = FairCard != null ? FairCard.Chip.sizeDelta.x : 0f;
+            bool same = _laidSeasonChip == _seasonChip && _laidWidth == width && _laidShown == shown && _laidFair == fair && _laidScale == UiKit.TextScale
+                && ReferenceEquals(_laidSeason, _seasonText.text) && ReferenceEquals(_laidGolden, _goldenText.text)
+                && ReferenceEquals(_laidJars, _jarText.text) && ReferenceEquals(_laidLeaves, _leafText.text);
+            _laidSeasonChip = _seasonChip;
+            _laidWidth = width;
+            _laidShown = shown;
+            _laidFair = fair;
+            _laidScale = UiKit.TextScale;
+            _laidSeason = _seasonText.text;
+            _laidGolden = _goldenText.text;
+            _laidJars = _jarText.text;
+            _laidLeaves = _leafText.text;
+            return same;
+        }
+
         void LayoutHudChips()
         {
             if (_hud == null) return;
             float width = _hud.rect.width;
             if (width < HudLeastWidth) width = ReferenceWidth;
+            if (HudChipsUnchanged(width)) return;
             float limit = PillZoneLeft(width);
             _chipFaces.Clear();
             _chipHits.Clear();
