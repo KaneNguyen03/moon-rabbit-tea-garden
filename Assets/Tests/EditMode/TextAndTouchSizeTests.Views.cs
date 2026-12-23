@@ -144,7 +144,16 @@ namespace VuonTra.Core.Tests
             Step(0.3f);
             Assert.IsTrue(isOpen(), where + " opens");
             measure(where + " playing");
-            for (float t = 0f; t < seconds; t += 0.1f) screen.Advance(0.1f);
+            bool midway = false;
+            for (float t = 0f; t < seconds; t += 0.1f)
+            {
+                screen.Advance(0.1f);
+                if (midway || t < seconds * 0.5f) continue;
+                midway = true;
+                LayoutRebuilder.ForceRebuildLayoutImmediate(Frame);
+                Canvas.ForceUpdateCanvases();
+                measure(where + " midway");
+            }
             Step(1.5f);
             measure(where + " result");
             close();
@@ -228,6 +237,7 @@ namespace VuonTra.Core.Tests
                 screen.Refresh();
                 Step(0.4f);
             }
+            LaterStates(measure);
         }
 
         [Test]
@@ -245,11 +255,12 @@ namespace VuonTra.Core.Tests
 
             Build("vi", false, 1080f, 2400f);
             var seen = new HashSet<string>();
-            States(where =>
+            States(Filled(where =>
             {
+                if (where.Contains(FilledMark)) return;
                 foreach (Text text in root.GetComponentsInChildren<Text>(false))
                     if (!string.IsNullOrEmpty(text.text) && !string.IsNullOrEmpty(text.text.Trim()) && Visible(text) && CanvasScale(text.transform) >= 0.05f) seen.Add(Path(text.transform));
-            });
+            }));
             var missed = new List<string>();
             foreach (KeyValuePair<string, string[]> view in SweptViews)
                 foreach (string pattern in view.Value)
@@ -259,6 +270,7 @@ namespace VuonTra.Core.Tests
                 }
             var roots = new SortedSet<string>(seen.Select(p => string.Join("/", p.Split('/').Take(3))));
             Assert.IsEmpty(missed, "views the sweep never showed text in:\n" + string.Join("\n", missed) + "\n\nshown:\n" + string.Join("\n", roots));
+            Assert.IsEmpty(NeverFilled(), "messages the sweep never filled, because no state showed their text:\n" + string.Join("\n", NeverFilled()));
         }
 
         [TestCase("vi", false, 1080f, 1920f)]

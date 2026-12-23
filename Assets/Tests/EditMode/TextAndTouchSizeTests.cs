@@ -513,7 +513,7 @@ namespace VuonTra.Core.Tests
         {
             Build(locale, large, pixelsW, pixelsH);
             var small = new SortedSet<string>();
-            States(where => SmallTexts(where, false, small));
+            States(Filled(where => SmallTexts(where, false, small)));
             SmallTexts("built", true, small);
             Assert.IsEmpty(small, small.Count + " texts under " + UiKit.TextFloor + " at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + " " + locale + (large ? " large" : "") + ":\n" + string.Join("\n", small));
         }
@@ -545,7 +545,7 @@ namespace VuonTra.Core.Tests
         {
             Build(locale, large, pixelsW, pixelsH);
             var cut = new SortedSet<string>();
-            States(where => Scrolled(where, w => Cut(w, cut)));
+            States(where => Scrolled(where, Filled(w => Cut(w, cut))));
             Assert.IsEmpty(cut, cut.Count + " texts cut or spilling at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + " " + locale + (large ? " large" : "") + ":\n" + string.Join("\n", cut));
         }
 
@@ -739,7 +739,7 @@ namespace VuonTra.Core.Tests
         {
             Build(locale, large, pixelsW, pixelsH);
             var found = new SortedSet<string>();
-            States(where => { Overlaps(where, found); Folds(where, found); });
+            States(Filled(where => { Overlaps(where, found); Folds(where, found); }));
             Assert.IsEmpty(found, found.Count + " overlaps or silent folds at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + " " + locale + (large ? " large" : "") + ":\n" + string.Join("\n", found));
         }
 
