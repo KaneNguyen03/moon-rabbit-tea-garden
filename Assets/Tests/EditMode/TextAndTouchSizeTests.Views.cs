@@ -184,7 +184,11 @@ namespace VuonTra.Core.Tests
             Played("pounding", measure, () => screen.OpenPounding(), () => screen.Pound.IsOpen, () => screen.Pound.Close(), (float)Pounding.Beats * 1.5f);
             Played("leaves", measure, () => screen.OpenLeaves(), () => screen.Basket.IsOpen, () => screen.Basket.Close(), (float)Leaves.Seconds + 2f);
             Played("fireflies", measure, () => screen.OpenFireflies(), () => screen.Jar.IsOpen, () => screen.Jar.Close(), (float)Fireflies.Seconds + 2f);
-            Shown("new rabbit", measure, () => screen.Arrival.Show(runner.Catalog.RabbitArt(bun), LongRabbit, L10n.T("detail.kind", L10n.Kind(bun), L10n.Rarity(bun.Tier)), Palette.Tiers[bun.Tier], true, L10n.T("summon.new"), L10n.T("summon.hint")),
+            Shown("new rabbit", measure, () =>
+            {
+                screen.Arrival.Show(runner.Catalog.RabbitArt(bun), LongRabbit, L10n.T("detail.kind", L10n.Kind(bun), L10n.Rarity(bun.Tier)), Palette.Tiers[bun.Tier], true, L10n.T("summon.new"), L10n.T("summon.hint"));
+                screen.Arrival.Tap();
+            },
                 () => screen.Arrival.Close(), () => screen.Arrival.IsOpen);
             Shown("new moon moment", measure, () => screen.NewMoonMoment.Open(3, null), () => screen.NewMoonMoment.Tap(), () => screen.NewMoonMoment.IsOpen, 0.3f);
             foreach (string id in Intros.All)
@@ -203,8 +207,7 @@ namespace VuonTra.Core.Tests
                 foreach (Text amount in root.transform.Find("Canvas/Income").GetComponentsInChildren<Text>(false))
                     if (amount.name == "Amount") amount.text = most;
             }, () => screen.Income.Close(), () => screen.Income.IsOpen);
-            Tray.Add(s, 0, false);
-            Tray.Add(s, 0, true);
+            for (int i = 0; i < 200 && Tray.Add(s, i % 2, i % 3 == 0); i++) { }
             screen.Refresh();
             Step(0.4f);
             measure("tray");
