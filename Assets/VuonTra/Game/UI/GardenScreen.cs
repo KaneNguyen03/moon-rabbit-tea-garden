@@ -2076,9 +2076,9 @@ namespace VuonTra.Game.UI
             bar.AddShadow(18f, 10f, 0.3f);
             UiKit.Rect("Lip", bar).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Plate", bar).Stretch(0, 0, 1, 1, 0, 8, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
-            UiKit.Rect("Hint", bar).Stretch(0, 1, 1, 1, 0, -6, 0, -44).AddText(L10n.T("photo.hint"), UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold).AddShadow();
+            UiKit.Rect("Hint", bar).Stretch(0, 1, 1, 1, 16, PhotoHintFoot, 16, -PhotoHintTop).AddText(L10n.T("photo.hint"), UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold).AddShadow().OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             // What goes into the picture: three pills above the bar, remembered between sessions.
-            var options = UiKit.Rect("Options", bar).Place(0.5f, 1f, 0, 64, 620, 64);
+            var options = UiKit.Rect("Options", bar).Place(0.5f, 1f, 0, PhotoHintTop + 8f + 32f, 620, 64);
             options.AddImage(catalog.Panel, Palette.Track, true).raycastTarget = true;
             AddPhotoToggle(options, catalog, "Frame", L10n.T("photo.frame"), 104, () => PhotoFrameOn, v => PhotoFrameOn = v);
             AddPhotoToggle(options, catalog, "Names", L10n.T("photo.names"), 310, () => PhotoNamesOn, v => PhotoNamesOn = v);
@@ -8188,18 +8188,20 @@ namespace VuonTra.Game.UI
             _layoutBar = bar.gameObject;
             _layoutBar.SetActive(false);
 
-            var hint = UiKit.Rect("LayoutHint", _canvas).Place(0.5f, 1f, 0, -110, 1010, 76);
+            var hint = UiKit.Rect("LayoutHint", _canvas).Stretch(0, 1, 1, 1, LayoutHintSide, -LayoutHintHeight / 2f, LayoutHintSide, -LayoutHintHeight / 2f);
             hint.AddShadow(14f, 8f, 0.28f);
             UiKit.Rect("Body", hint).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.Paper, true);
             Text hintText = UiKit.Rect("Text", hint).Stretch(0, 0, 1, 1, 24, 0, 24, 0)
                 .AddText(L10n.T("layout.hint"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            BestFit(hintText, 18, UiKit.TextBody);
+            hintText.FitBetween(UiKit.TextFloor, UiKit.TextBody);
             hint.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
             _layoutHint = hint.gameObject;
             _layoutHint.SetActive(false);
         }
 
         /// <summary>A label that shrinks to one line between these sizes (scaled for large text) rather than spill.</summary>
+        const float LayoutHintSide = 24f, LayoutHintHeight = 124f, PhotoHintFoot = 4f, PhotoHintTop = 62f;
+
         static void BestFit(Text text, int least, int most)
         {
             text.resizeTextForBestFit = true;
