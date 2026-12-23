@@ -2108,7 +2108,7 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Inner", photoFrame).Stretch(0, 0, 1, 1, Edge, Foot, Edge, Edge).AddImage(catalog.Panel, new Color(0, 0, 0, 0), true);
             _frameName = UiKit.Rect("GardenName", photoFrame).Stretch(0, 0, 0.6f, 0, Edge + 16, 70, 0, -(Foot - 10)).AddText("", 40, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _frameName.horizontalOverflow = HorizontalWrapMode.Overflow;
-            _frameDate = UiKit.Rect("Date", photoFrame).Stretch(0.5f, 0, 1, 0, 0, 70, Edge + 16, -(Foot - 10)).AddText("", UiKit.TextTitle, Palette.InkSoft, TextAnchor.MiddleRight);
+            _frameDate = UiKit.Rect("Date", photoFrame).Stretch(0.5f, 0, 1, 0, 0, 70, Edge + 16, -(Foot - 10)).AddText("", UiKit.TextTitle, Palette.InkSoft, TextAnchor.MiddleRight).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
             UiKit.Rect("Logo", photoFrame).Stretch(0, 0, 1, 0, Edge + 16, 24, Edge + 16, -68).AddText(L10n.T("photo.logo"), UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             photoFrame.SetSiblingIndex(bar.GetSiblingIndex()); // under the snap bar, over the garden
             _photoFrame = photoFrame.gameObject;
