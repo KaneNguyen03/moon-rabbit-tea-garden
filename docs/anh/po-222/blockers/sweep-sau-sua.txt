@@ -1,0 +1,4 @@
+TextAndTouchSizeTests on the fixed head
+unity-gate: queued at priority 50; tools/unity-gate.sh status shows the queue
+unity-gate: slot after 0s
+test: ok (186/186, 456 s in Unity)

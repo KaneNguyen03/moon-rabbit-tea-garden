@@ -202,6 +202,7 @@ namespace VuonTra.Core.Tests
             root.transform.Find("Canvas/Pause/Card/Mail").GetComponent<Button>().onClick.Invoke();
             Step(0.6f);
             measure("mail");
+            MoreStates(measure);
         }
 
         static string GiftTitle => L10n.T("moment.gift.title", L10n.T("item.chuong"));
@@ -255,7 +256,39 @@ namespace VuonTra.Core.Tests
                 }
                 else if (TextFit.Height(text) > r.height + 1f)
                     if (reported.Add(path)) cut.Add(where + ": " + path + " tall " + Mathf.RoundToInt(TextFit.Height(text)) + ">" + Mathf.RoundToInt(r.height) + " \"" + text.text.Replace("\n", "⏎") + "\"");
+                if (BreaksWord(text, out string piece) && reported.Add(path + " word"))
+                    cut.Add(where + ": " + path + " breaks the word \"" + piece + "\" in " + Mathf.RoundToInt(r.width) + "x" + Mathf.RoundToInt(r.height) + " \"" + text.text.Replace("\n", "⏎") + "\"");
             }
+        }
+
+        static bool BreaksWord(Text text, out string piece)
+        {
+            piece = null;
+            string words = text.text;
+            if (text.horizontalOverflow != HorizontalWrapMode.Wrap || (text.supportRichText && words.IndexOf('<') >= 0)) return false;
+            var settings = text.GetGenerationSettings(text.rectTransform.rect.size);
+            var gen = new TextGenerator();
+            gen.Populate(words, settings);
+            if (settings.resizeTextForBestFit)
+            {
+                settings.fontSize = gen.fontSizeUsedForBestFit;
+                settings.resizeTextForBestFit = false;
+                gen.Populate(words, settings);
+            }
+            IList<UILineInfo> lines = gen.lines;
+            for (int i = 1; i < lines.Count; i++)
+            {
+                int at = lines[i].startCharIdx;
+                if (at <= 0 || at >= words.Length) continue;
+                char before = words[at - 1], here = words[at];
+                if (char.IsWhiteSpace(before) || char.IsWhiteSpace(here) || before == '-' || before == '/' || before == '·' || !char.IsLetterOrDigit(before) || !char.IsLetterOrDigit(here)) continue;
+                int from = at - 1, to = at;
+                while (from > 0 && char.IsLetterOrDigit(words[from - 1])) from--;
+                while (to < words.Length && char.IsLetterOrDigit(words[to])) to++;
+                piece = words.Substring(from, to - from);
+                return true;
+            }
+            return false;
         }
 
         static bool LosesLines(Text text)
@@ -486,11 +519,23 @@ namespace VuonTra.Core.Tests
         [TestCase("vi", true, 1536f, 2048f)]
         [TestCase("en", true, 1536f, 2048f)]
         [TestCase("en", true, 1200f, 1920f)]
+        [TestCase("vi", false, 1080f, 2340f)]
+        [TestCase("en", false, 1080f, 2340f)]
+        [TestCase("vi", true, 1080f, 2340f)]
+        [TestCase("en", true, 1080f, 2340f)]
+        [TestCase("vi", false, 1080f, 2400f)]
+        [TestCase("en", false, 1080f, 2400f)]
+        [TestCase("vi", true, 1080f, 2400f)]
+        [TestCase("en", true, 1080f, 2400f)]
+        [TestCase("vi", false, 720f, 1600f)]
+        [TestCase("en", false, 720f, 1600f)]
+        [TestCase("vi", true, 720f, 1600f)]
+        [TestCase("en", true, 720f, 1600f)]
         public void Every_Text_Fits_Its_Box_Without_Being_Cut(string locale, bool large, float pixelsW, float pixelsH)
         {
             Build(locale, large, pixelsW, pixelsH);
             var cut = new SortedSet<string>();
-            States(where => Cut(where, cut));
+            States(where => Scrolled(where, w => Cut(w, cut)));
             Assert.IsEmpty(cut, cut.Count + " texts cut or spilling at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + " " + locale + (large ? " large" : "") + ":\n" + string.Join("\n", cut));
         }
 
