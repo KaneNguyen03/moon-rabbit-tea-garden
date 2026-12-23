@@ -95,7 +95,7 @@ namespace VuonTra.Game.UI
             var row = UiKit.Rect(data.Id, content);
             row.AddImage(catalog.Panel, Palette.Card, true);
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = RowHeight;
-            Text name = UiKit.Rect("Name", row).Stretch(0, 1, 1, 1, 28, -62, 28, 8)
+            Text name = UiKit.Rect("Name", row).Stretch(0, 1, 1, 1, 28, -64, 28, 2)
                 .AddText(L10n.Station(data.Id), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             name.FitOneLine(860, UiKit.TextFloor);
             var cells = new Cell[Recipes.Dishes];
@@ -103,7 +103,7 @@ namespace VuonTra.Game.UI
             {
                 int dish = d;
                 float x0 = (float)d / Recipes.Dishes, x1 = (float)(d + 1) / Recipes.Dishes;
-                var cell = UiKit.Rect("Dish " + d, row).Stretch(x0, 0, x1, 1, 8, 10, 8, 62);
+                var cell = UiKit.Rect("Dish " + d, row).Stretch(x0, 0, x1, 1, 8, 10, 8, 66);
                 var c = new Cell { Icon = DishIcon.Build(cell, catalog, IconSize) };
                 c.Icon.Show(data, d);
                 c.Icon.Root.anchorMin = c.Icon.Root.anchorMax = new Vector2(0.5f, 1f);
@@ -114,7 +114,7 @@ namespace VuonTra.Game.UI
                 c.Name.resizeTextMinSize = UiKit.TextFloor;
                 c.Name.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
                 c.Name.verticalOverflow = VerticalWrapMode.Truncate;
-                c.Level = UiKit.Rect("Level", cell).Stretch(0, 1, 1, 1, 4, -IconSize - 186, 4, IconSize + 94)
+                c.Level = UiKit.Rect("Level", cell).Stretch(0, 1, 1, 1, 4, -IconSize - 208, 4, IconSize + 94)
                     .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
                 c.Level.resizeTextForBestFit = true;
                 c.Level.resizeTextMinSize = UiKit.TextFloor;

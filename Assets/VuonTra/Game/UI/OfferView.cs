@@ -52,12 +52,12 @@ namespace VuonTra.Game.UI
             onceText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
 
             if (catalog.GiftBox != null) UiKit.Rect("Icon", _card).Place(0.5f, 1f, 0, -110, 120, 120).AddImage(catalog.GiftBox, Color.white).preserveAspect = true;
-            _title = UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -215, 820, 70).AddText("", 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _title = UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -212, 820, 64).AddText("", 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _title.resizeTextForBestFit = true;
             _title.verticalOverflow = VerticalWrapMode.Truncate;
             _title.resizeTextMinSize = UiKit.TextFloor;
             _title.resizeTextMaxSize = UiKit.Scaled(48);
-            _sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -268, 820, 40).AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
+            _sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -270, 820, 48).AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
             _sub.resizeTextForBestFit = true;
             _sub.verticalOverflow = VerticalWrapMode.Truncate;
             _sub.resizeTextMinSize = UiKit.TextFloor;

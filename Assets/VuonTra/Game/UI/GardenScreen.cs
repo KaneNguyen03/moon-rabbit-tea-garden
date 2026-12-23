@@ -5988,7 +5988,7 @@ namespace VuonTra.Game.UI
                 _bubbleIcons[i] = UiKit.Rect("Icon", item).Stretch(0, 0, 1, 1, 4, 4, 4, 4).AddImage(null, Color.white);
                 _bubbleIcons[i].preserveAspect = true;
                 _bubbleIcons[i].raycastTarget = false;
-                var count = UiKit.Rect("Count", item).Place(1f, 0f, -10, 10, 46, 32);
+                var count = ReadsAtDefaultZoom(UiKit.Rect("Count", item).Place(1f, 0f, -24, 10, 72, 46));
                 count.AddImage(catalog.Panel, Palette.CarrotLip, true).raycastTarget = false;
                 _bubbleCounts[i] = UiKit.Rect("Text", count).Stretch(0, 0, 1, 1).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             }

@@ -37,10 +37,10 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Glyph", icon).Stretch(0, 0, 1, 1).AddText(data.Glyph, 54, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             }
 
-            Text name = UiKit.Rect("Name", root).Stretch(0, 0.74f, 1, 1, 190, 8, 480, 8)
-                .AddText(L10n.T("upgrade." + data.Id + ".name"), UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextBody, UiKit.TextTitle);
+            Text name = UiKit.Rect("Name", root).Stretch(0, 0.74f, 1, 1, 190, 8, 280, 8)
+                .AddText(L10n.T("upgrade." + data.Id + ".name"), UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
 
-            var dots = UiKit.Rect("Dots", root).Place(1f, 1f, -392, -52, 190, 24);
+            var dots = UiKit.Rect("Dots", root).Place(1f, 1f, -166, -52, 190, 24);
             float pitch = Mathf.Min(22f, 190f / Mathf.Max(1, data.MaxLevel));
             for (int i = 0; i < data.MaxLevel; i++)
             {

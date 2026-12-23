@@ -83,7 +83,7 @@ namespace VuonTra.Game.UI
 
             Fit(UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -80, 760, 70)
                 .AddText(L10n.T("welcome.title"), 52, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), 52, 28);
-            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -142, 860, 46)
+            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -160, 860, 46)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextBody, 14);
 
             var rabbit = UiKit.Rect("Rabbit", _card).Place(0.5f, 1f, 0, -310, 920, 250);
@@ -92,9 +92,9 @@ namespace VuonTra.Game.UI
             _portraitHolder = UiKit.Rect("PortraitHolder", rabbit).Place(0f, 0.5f, 130, 0, 190, 190);
             _name = Fit(UiKit.Rect("Name", rabbit).Stretch(0, 1, 1, 1, 250, -64, 30, 16)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold), UiKit.TextTitle, 16);
-            _hearts = Fit(UiKit.Rect("Hearts", rabbit).Stretch(0, 1, 1, 1, 250, -104, 30, 64)
+            _hearts = Fit(UiKit.Rect("Hearts", rabbit).Stretch(0, 1, 1, 1, 250, -114, 30, 64)
                 .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleLeft), UiKit.TextBody, 12);
-            _line = Fit(UiKit.Rect("Line", rabbit).Stretch(0, 0, 1, 1, 250, 18, 30, 110)
+            _line = Fit(UiKit.Rect("Line", rabbit).Stretch(0, 0, 1, 1, 250, 18, 30, 118)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.UpperLeft, FontStyle.Italic), UiKit.TextBody, 14);
             _line.horizontalOverflow = HorizontalWrapMode.Wrap;
 
@@ -183,7 +183,7 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Icon", rt).Place(0.5f, 0.5f, 0, -8, 64, 64).AddImage(_catalog.GoldenCarrot, Color.white).preserveAspect = true;
                 amount = "+" + WelcomeBack.DayGolden[i];
             }
-            Fit(UiKit.Rect("Amount", rt).Stretch(0, 0, 1, 0, 4, 8, 4, -44)
+            Fit(UiKit.Rect("Amount", rt).Stretch(0, 0, 1, 0, 4, 2, 4, -50)
                 .AddText(amount, UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextSmall, 12);
             var tick = UiKit.Rect("Tick", rt).Place(1f, 0.5f, -24, 24, 40, 40);
             tick.AddImage(_catalog.Round, Palette.Moss);

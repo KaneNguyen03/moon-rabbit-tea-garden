@@ -351,9 +351,9 @@ namespace VuonTra.Game.UI
                 button.transition = Selectable.Transition.None;
                 button.targetGraphic = plate;
                 button.onClick.AddListener(() => Pick(index));
-                _art[i] = UiKit.Rect("Art", tile).Place(0.5f, 1f, 0, -120, 190, 190).AddImage(null, Color.white);
+                _art[i] = UiKit.Rect("Art", tile).Place(0.5f, 1f, 0, -98, 150, 150).AddImage(null, Color.white);
                 _art[i].preserveAspect = true;
-                _names[i] = UiKit.Rect("Name", tile).Place(0.5f, 0f, 0, 64, tileW - 12, 88).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextBody);
+                _names[i] = UiKit.Rect("Name", tile).Place(0.5f, 0f, 0, 104, tileW - 12, 96).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextBody);
                 QuestChestsView.OneLine(_names[i], UiKit.TextBody);
                 UiKit.Stars(tile, MonthPass.RabbitRarity, 0.5f, 0f, 0, 30, 22);
             }

@@ -43,13 +43,13 @@ namespace VuonTra.Game.UI
             _name = UiKit.Rect("Name", _card).Place(0.5f, 1f, 0, -405, 780, 64)
                 .AddText("", 40, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _name.FitOneLine(780, UiKit.TextFloor);
-            _sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -462, 780, 44)
+            _sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -469, 780, 64)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
             _sub.FitOneLine(780, UiKit.TextFloor);
-            Text bonus = UiKit.Rect("Bonus", _card).Place(0.5f, 1f, 0, -534, 860, 88)
+            Text bonus = UiKit.Rect("Bonus", _card).Place(0.5f, 1f, 0, -556, 860, 110)
                 .AddText(L10n.T("dish.new.bonus"), UiKit.TextSmall, Palette.MossInk, TextAnchor.MiddleCenter, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextSmall);
             bonus.lineSpacing = 0.9f;
-            _more = UiKit.Rect("More", _card).Place(0.5f, 1f, 0, -604, 780, 44)
+            _more = UiKit.Rect("More", _card).Place(0.5f, 1f, 0, -636, 780, 50)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
             _more.FitOneLine(780, UiKit.TextFloor);
 

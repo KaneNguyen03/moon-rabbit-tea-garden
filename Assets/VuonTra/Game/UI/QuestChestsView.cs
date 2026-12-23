@@ -83,8 +83,9 @@ namespace VuonTra.Game.UI
             _weekSub.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
 
             var track = UiKit.Rect("Track", WeekRow).Band(TrackLeft, TrackRight, TrackY - 9, 18);
-            track.AddImage(catalog.Panel, Palette.Track, true);
-            _weekFill = UiKit.Rect("Fill", track).Stretch(0, 0, 0, 1);
+            var bar = UiKit.Rect("Bar", track).Stretch(0, 0, 1, 1);
+            bar.AddImage(catalog.Panel, Palette.Track, true);
+            _weekFill = UiKit.Rect("Fill", bar).Stretch(0, 0, 0, 1);
             _weekFill.AddImage(catalog.Panel, Palette.Moss, true);
 
             for (int i = 0; i < QuestChests.Chests.Length; i++)

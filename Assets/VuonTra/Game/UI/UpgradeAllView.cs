@@ -92,7 +92,7 @@ namespace VuonTra.Game.UI
             scroll.content = _content;
             scroll.viewport = scrollRt;
 
-            _total = UiKit.Rect("Total", _card).Stretch(0, 0, 1, 0, 40, 160, 40, -60)
+            _total = UiKit.Rect("Total", _card).Stretch(0, 0, 1, 0, 40, 152, 40, -228)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _total.resizeTextForBestFit = true;
             _total.resizeTextMinSize = UiKit.TextFloor;
@@ -152,7 +152,7 @@ namespace VuonTra.Game.UI
             if (Plan.Count == 0)
             {
                 var note = UiKit.Rect("Empty", _content);
-                note.gameObject.AddComponent<LayoutElement>().preferredHeight = 100;
+                note.gameObject.AddComponent<LayoutElement>().minHeight = 100;
                 string empty = UpgradePlan.Unlocked(s) ? L10n.T("upgradeall.empty") : L10n.T("upgradeall.locked", UpgradePlan.UnlockLevel);
                 note.AddText(empty, UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleLeft);
                 _rows.Add(note.gameObject);

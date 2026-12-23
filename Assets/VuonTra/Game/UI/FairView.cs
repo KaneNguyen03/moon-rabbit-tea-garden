@@ -10,7 +10,7 @@ namespace VuonTra.Game.UI
     {
         public const float CardWidth = 1010f, CardHeight = 1530f;
         public const float ChipWidth = 118f, ChipHeight = GardenScreen.HudChipHeight, ChipX = GardenScreen.ChipLeft + ChipWidth / 2f, ChipY = GardenScreen.HudChipY, ChipTextLeft = 52f, ChipTextRight = 10f, DoubleWidth = 56f, DoubleInset = 6f;
-        public const float TileWidth = 290f, TileHeight = 300f, TileStep = 310f;
+        public const float TileWidth = 290f, TileHeight = 330f, TileStep = 310f;
         public const float ConfirmSeconds = 2f;
 
         sealed class Coin
@@ -178,7 +178,7 @@ namespace VuonTra.Game.UI
             button.onClick.AddListener(() => OnTap(stall));
             FairWare ware = Fairs.Stall[stall].Ware;
             if (ware == FairWare.Jars) IncomeView.JarIcon(tile.Root, _catalog, "Icon", 104f, 0.5f, 1f, 0, -80);
-            else if (ware == FairWare.Rabbit) tile.RabbitHolder = UiKit.Rect("Rabbit", tile.Root).Place(0.5f, 1f, 0, -86, 140, 140);
+            else if (ware == FairWare.Rabbit) tile.RabbitHolder = UiKit.Rect("Rabbit", tile.Root).Place(0.5f, 1f, 0, -74, 112, 112);
             else if (ware == FairWare.Frame)
             {
                 var frame = UiKit.Rect("Icon", tile.Root).Place(0.5f, 1f, 0, -80, 120, 100);
@@ -191,11 +191,11 @@ namespace VuonTra.Game.UI
                 tile.Icon = UiKit.Rect("Icon", tile.Root).Place(0.5f, 1f, 0, -80, ware == FairWare.Lantern ? 84 : 104, ware == FairWare.Lantern ? 84 : 104).AddImage(art, Color.white);
                 tile.Icon.preserveAspect = true;
             }
-            tile.Name = Fit(UiKit.Rect("Name", tile.Root).Place(0.5f, 1f, 0, -178, TileWidth - 20f, 40)
+            tile.Name = Fit(UiKit.Rect("Name", tile.Root).Place(0.5f, 1f, 0, -180, TileWidth - 20f, 100)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextSmall, 12);
-            tile.Left = Fit(UiKit.Rect("Left", tile.Root).Place(0.5f, 1f, 0, -214, TileWidth - 20f, 32)
+            tile.Left = Fit(UiKit.Rect("Left", tile.Root).Place(0.5f, 1f, 0, -254, TileWidth - 20f, 48)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), 18, 11);
-            var price = UiKit.Rect("Price", tile.Root).Place(0.5f, 0f, 0, 36, TileWidth - 40f, 50);
+            var price = UiKit.Rect("Price", tile.Root).Place(0.5f, 0f, 0, 28, TileWidth - 40f, 48);
             tile.PriceChip = price.AddImage(_catalog.Panel, Palette.Lantern, true);
             CoinIcon(price, "Coin", 34f, 0f, 0.5f, 26f, 0f);
             tile.Price = Fit(UiKit.Rect("Text", price).Stretch(0, 0, 1, 1, 48, 0, 10, 0)
@@ -337,7 +337,7 @@ namespace VuonTra.Game.UI
             Tile tile = _tiles[Array.FindIndex(run.Def.Stalls, w => w.Ware == FairWare.Rabbit)];
             if (tile.Portrait != null) { if (Application.isPlaying) UnityEngine.Object.Destroy(tile.Portrait); else UnityEngine.Object.DestroyImmediate(tile.Portrait); }
             var shown = new Rabbit { Tier = RabbitKinds.Find(run.Def.RabbitKind).Tier, Kind = run.Def.RabbitKind, Name = "", Dye = Fairs.Dye(run.Index) };
-            tile.Portrait = RabbitGridView.Portrait(tile.RabbitHolder, _catalog, s, shown, 0, 0, 140).gameObject;
+            tile.Portrait = RabbitGridView.Portrait(tile.RabbitHolder, _catalog, s, shown, 0, 0, 112).gameObject;
             _portraitFair = run.Index;
         }
     }

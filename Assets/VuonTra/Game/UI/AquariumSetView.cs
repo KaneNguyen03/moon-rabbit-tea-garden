@@ -54,7 +54,7 @@ namespace VuonTra.Game.UI
             RectTransform golden = GiftTile(gifts, catalog, "Golden", -170f, out _golden);
             Icon(golden, catalog.GoldenCarrot, catalog);
             RectTransform jar = GiftTile(gifts, catalog, "Jars", 170f, out _jars);
-            IncomeView.JarIcon(jar, catalog, "Icon", 80f, 0.5f, 1f, 0, -52);
+            IncomeView.JarIcon(jar, catalog, "Icon", 56f, 0.5f, 1f, 0, -38);
             _jarTile = jar.gameObject;
             RectTransform clover = GiftTile(gifts, catalog, "Clovers", 170f, out _clovers);
             Icon(clover, catalog.Clover, catalog);
@@ -81,14 +81,14 @@ namespace VuonTra.Game.UI
         {
             var tile = UiKit.Rect(name, parent).Place(0.5f, 0.5f, x, 0, 300, 160);
             tile.AddImage(catalog.Panel, Palette.Card, true);
-            amount = Fit(UiKit.Rect("Amount", tile).Place(0.5f, 0f, 0, 34, 280, 46)
+            amount = Fit(UiKit.Rect("Amount", tile).Place(0.5f, 0f, 0, 48, 288, 92)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextBody, 12);
             return tile;
         }
 
         static void Icon(RectTransform tile, Sprite sprite, GameCatalog catalog)
         {
-            Image icon = UiKit.Rect("Icon", tile).Place(0.5f, 1f, 0, -52, 80, 80).AddImage(sprite != null ? sprite : catalog.Round, sprite != null ? Color.white : Palette.Lantern);
+            Image icon = UiKit.Rect("Icon", tile).Place(0.5f, 1f, 0, -38, 56, 56).AddImage(sprite != null ? sprite : catalog.Round, sprite != null ? Color.white : Palette.Lantern);
             icon.preserveAspect = true;
         }
 

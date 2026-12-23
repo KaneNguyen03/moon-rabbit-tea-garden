@@ -43,7 +43,7 @@ namespace VuonTra.Game.UI
             scrim.transition = Selectable.Transition.None;
             scrim.onClick.AddListener(Close);
 
-            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, 0, 900, 1460);
+            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, 0, 900, 1560);
             _card.AddShadow(26f, 16f, 0.45f);
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
@@ -51,15 +51,14 @@ namespace VuonTra.Game.UI
             moon.AddImage(catalog.Glow, Palette.Alpha(Palette.Lantern, 0.5f));
             UiKit.Rect("Disc", moon).Place(0.5f, 0.5f, 0, 0, 86, 86).AddImage(catalog.Round, Palette.Lantern);
             UiKit.Rect("Shade", moon).Place(0.5f, 0.5f, 24, 10, 72, 72).AddImage(catalog.Round, Palette.Paper);
-            UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -180, 800, 70)
+            UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -180, 800, 64)
                 .AddText(L10n.T("newmoon.title"), 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Text sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -275, 800, 90)
-                .AddText(L10n.T("newmoon.sub"), UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
-            sub.horizontalOverflow = HorizontalWrapMode.Wrap;
+            UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -287, 800, 146)
+                .AddText(L10n.T("newmoon.sub"), UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter).FitBetween(UiKit.TextFloor, UiKit.TextBody);
 
-            _keep = Panel(catalog, "Keep", -470, L10n.T("newmoon.keep"), Palette.Mix(Palette.Moss, Palette.Paper, 0.72f));
-            _lose = Panel(catalog, "Lose", -720, L10n.T("newmoon.lose"), Palette.Mix(Palette.Blush, Palette.Paper, 0.6f));
-            _gain = Panel(catalog, "Gain", -970, L10n.T("newmoon.gain"), Palette.Mix(Palette.Lantern, Palette.Paper, 0.6f));
+            _keep = Panel(catalog, "Keep", -508, L10n.T("newmoon.keep"), Palette.Mix(Palette.Moss, Palette.Paper, 0.72f));
+            _lose = Panel(catalog, "Lose", -798, L10n.T("newmoon.lose"), Palette.Mix(Palette.Blush, Palette.Paper, 0.6f));
+            _gain = Panel(catalog, "Gain", -1088, L10n.T("newmoon.gain"), Palette.Mix(Palette.Lantern, Palette.Paper, 0.6f));
 
             var begin = UiKit.Rect("Begin", _card).Place(0.5f, 0f, 0, 190, 760, 124);
             _begin = UiKit.Chunky(begin, catalog.Panel, null);
@@ -89,11 +88,12 @@ namespace VuonTra.Game.UI
 
         Text Panel(GameCatalog catalog, string id, float y, string heading, Color tint)
         {
-            var panel = UiKit.Rect(id, _card).Place(0.5f, 1f, 0, y, 800, 230);
+            var panel = UiKit.Rect(id, _card).Place(0.5f, 1f, 0, y, 800, 280);
             panel.AddImage(catalog.Panel, tint, true);
-            UiKit.Rect("Heading", panel).Place(0f, 1f, 24 + 250, -41, 500, 50).AddText(heading, UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            Text body = UiKit.Rect("Body", panel).Stretch(0, 0, 1, 1, 24, 16, 24, 70).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.UpperLeft);
+            UiKit.Rect("Heading", panel).Place(0f, 1f, 24 + 250, -46, 500, 68).AddText(heading, UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            Text body = UiKit.Rect("Body", panel).Stretch(0, 0, 1, 1, 24, 16, 24, 82).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.UpperLeft);
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.verticalOverflow = VerticalWrapMode.Truncate;
             body.resizeTextForBestFit = true;
             body.resizeTextMinSize = UiKit.TextFloor;
             body.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
