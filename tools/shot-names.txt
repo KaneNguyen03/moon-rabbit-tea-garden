@@ -81,6 +81,7 @@ main	33-chu-to
 main	109-the-danh-gia-chu-to
 main	109-gop-y-chu-to
 main	11-garden-en
+main	142-tram-en
 main	12-rabbits-en
 main	12b-detail-en
 main	12c-album-en
