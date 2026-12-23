@@ -95,7 +95,7 @@ namespace VuonTra.Game.UI
             var row = UiKit.Rect(data.Id, content);
             row.AddImage(catalog.Panel, Palette.Card, true);
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = RowHeight;
-            Text name = UiKit.Rect("Name", row).Stretch(0, 1, 1, 1, 28, -64, 28, 2)
+            Text name = UiKit.Rect("Name", row).Stretch(0, 1, 1, 1, 28, -66, 28, 0)
                 .AddText(L10n.Station(data.Id), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             name.FitOneLine(860, UiKit.TextFloor);
             var cells = new Cell[Recipes.Dishes];

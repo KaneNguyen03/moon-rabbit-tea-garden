@@ -322,6 +322,7 @@ namespace VuonTra.Game.UI
         GameObject _hint, _sheet, _modes, _barBadge;
         RabbitGridView _rabbitList;
         Text _sheetTitle;
+        float _titleBesideModes;
         float _sinceRefresh, _clock;
         double _shownCoins;
         readonly ShownText _walletShown = new ShownText(), _perSecondShown = new ShownText(), _questTodayShown = new ShownText(), _tiersShown = new ShownText(),
@@ -477,7 +478,7 @@ namespace VuonTra.Game.UI
         /// <summary>How much of the screen the HUD covers at the top and the tab bar at the bottom, and how tall the card stands.</summary>
         const float WheelScroll = 60f;
         /// <summary>The strip at the top of the sheet: the page name, the buy modes, the close button.</summary>
-        const float HeaderHeight = 148f;
+        const float HeaderHeight = 148f, CloseRight = 8f + UiKit.MinTouch, CloseFace = 88f;
         /// <summary>The station card stands right on the tab bar: the bar's gap and height, plus a thin seam.</summary>
         const float HudCover = 160f, TabCover = TabBarGap + TabBarHeight + 10f, CardHeight = 480f;
 
@@ -1792,7 +1793,7 @@ namespace VuonTra.Game.UI
             // A sideways swipe on the card walks to the neighbouring station, and the garden follows.
             face.gameObject.AddComponent<CardSwipe>().Stepped = StepStation;
 
-            _cardName = UiKit.Rect("Name", _card).Stretch(0, 1, 1, 1, 32, -78, 200, 8)
+            _cardName = UiKit.Rect("Name", _card).Stretch(0, 1, 1, 1, 32, -78, 200, 2)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _cardName.horizontalOverflow = HorizontalWrapMode.Overflow;
             var chip = UiKit.Rect("Level", _card).Place(1f, 1f, -104, -42, 160, 46);
@@ -3793,16 +3794,17 @@ namespace VuonTra.Game.UI
             AddDrag(grab, EventTriggerType.EndDrag, _ => ReleaseSheet(_sheetDragSpeed));
 
             // The tab bar along the bottom already switches pages; up here there is only the page's name.
-            _sheetTitle = UiKit.Rect("Title", bar).Stretch(0, 0, 1, 1, 40, 0, 600, 34)
-                .AddText("", 44, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            _sheetTitle = UiKit.Rect("Title", bar).Stretch(0, 0, 1, 1, 40, 0, CloseRight + 16f, 34)
+                .AddText("", 44, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, 44);
 
             var modes = UiKit.Rect("Modes", bar).Stretch(0, 0, 1, 1);
             _modes = modes.gameObject;
-            BuildModeBar(modes, catalog, -179, -18, 76);
+            _titleBesideModes = CloseRight + UiKit.TouchGap + BuildModeBar(modes, catalog, -(CloseRight + UiKit.TouchGap), -18, 76) + 12f;
 
-            var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -95, -18, UiKit.MinTouch, UiKit.MinTouch);
-            Image closeImage = close.AddImage(catalog.Round, Palette.Track);
+            var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -(CloseRight - UiKit.MinTouch / 2f), -18, UiKit.MinTouch, UiKit.MinTouch);
+            Image closeImage = close.AddImage(null, new Color(0, 0, 0, 0));
             closeImage.raycastTarget = true;
+            UiKit.Rect("Face", close).Place(0.5f, 0.5f, 0, 0, CloseFace, CloseFace).AddImage(catalog.Round, Palette.Track);
             var closeButton = close.gameObject.AddComponent<Button>();
             closeButton.transition = Selectable.Transition.None;
             closeButton.targetGraphic = closeImage;
@@ -3968,7 +3970,7 @@ namespace VuonTra.Game.UI
         /// The four buy modes in one plate, its right edge at <paramref name="right"/> of the parent: ×1, ×10,
         /// to the next milestone, and as many as the purse allows. The same plate is on the sheet and the card.
         /// </summary>
-        void BuildModeBar(RectTransform parent, GameCatalog catalog, float right, float y, float height)
+        float BuildModeBar(RectTransform parent, GameCatalog catalog, float right, float y, float height)
         {
             const float Pad = 8f, Gap = 6f;
             int[] modes = { Simulation.BuyOne, Simulation.BuyTen, Simulation.BuyToMilestone, Simulation.BuyMax };
@@ -3999,6 +4001,7 @@ namespace VuonTra.Game.UI
                 _modeButtons.Add(new KeyValuePair<int, Image>(mode, img));
                 x += widths[i] + Gap;
             }
+            return width;
         }
 
         public void SetTab(int tab)
@@ -4010,7 +4013,11 @@ namespace VuonTra.Game.UI
                 _lists[i].SetActive(i == Tab);
             }
             _modes.SetActive(Tab == 0);
-            if (_sheetTitle != null) _sheetTitle.text = L10n.T("sheet.title." + Tab);
+            if (_sheetTitle != null)
+            {
+                _sheetTitle.text = L10n.T("sheet.title." + Tab);
+                _sheetTitle.rectTransform.offsetMax = new Vector2(-(Tab == 0 ? _titleBesideModes : CloseRight + 16f), _sheetTitle.rectTransform.offsetMax.y);
+            }
             if (turned) StaggerRows();
             if (_built && Feel != null) Refresh(-1f);
         }
