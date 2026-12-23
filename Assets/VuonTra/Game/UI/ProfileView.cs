@@ -119,9 +119,9 @@ namespace VuonTra.Game.UI
 
             var codeRow = UiKit.Rect("CodeRow", _card).Place(0.5f, 1f, 0, -756, 740, 100);
             codeRow.AddImage(catalog.Panel, Palette.Track, true);
-            UiKit.Rect("Label", codeRow).Stretch(0, 0.5f, 0.62f, 1, 32, 0, 0, 8)
+            UiKit.Rect("Label", codeRow).Stretch(0, 0.5f, 0.62f, 1, 32, 0, 0, 4)
                 .AddText(L10n.T("profile.code"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.LowerLeft).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
-            _code = UiKit.Rect("Code", _card).Place(0.5f, 1f, -150, -776, 400, 54)
+            _code = UiKit.Rect("Code", _card).Place(0.5f, 1f, -150, -782, 400, 48)
                 .AddText("", 38, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, 38);
             var copy = UiKit.Rect("Copy", _card).Place(0.5f, 1f, 255, -756, 190, UiKit.MinTouch);
             ChunkyButton copyButton = null;
