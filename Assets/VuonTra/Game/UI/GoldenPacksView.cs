@@ -80,7 +80,7 @@ namespace VuonTra.Game.UI
                 _rows[i] = row;
             }
 
-            _status = UiKit.Rect("Status", _card).Place(0.5f, 1f, 0, StatusY, 800, StatusHeight).AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
+            _status = UiKit.Rect("Status", _card).Place(0.5f, 1f, 0, StatusY, 840, StatusHeight).AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
             _status.horizontalOverflow = HorizontalWrapMode.Wrap;
             _status.resizeTextForBestFit = true;
             _status.resizeTextMinSize = UiKit.TextFloor;
@@ -175,7 +175,7 @@ namespace VuonTra.Game.UI
 
         public void Close() => _root.SetActive(false);
 
-        public const float CardHeight = 1180f, PassExtra = 150f, PassY = -870f, StatusY = -890f, StatusHeight = 110f;
+        public const float CardHeight = 1180f, PassExtra = 150f, PassY = -870f, StatusY = -890f, StatusHeight = 170f;
         RectTransform _passRow;
         ChunkyButton _passButton;
         Text _passLabel, _passPrice;
