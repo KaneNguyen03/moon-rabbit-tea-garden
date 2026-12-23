@@ -2109,7 +2109,7 @@ namespace VuonTra.Game.UI
             _frameName = UiKit.Rect("GardenName", photoFrame).Stretch(0, 0, 0.6f, 0, Edge + 16, 70, 0, -(Foot - 10)).AddText("", 40, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _frameName.horizontalOverflow = HorizontalWrapMode.Overflow;
             _frameDate = UiKit.Rect("Date", photoFrame).Stretch(0.5f, 0, 1, 0, 0, 70, Edge + 16, -(Foot - 10)).AddText("", UiKit.TextTitle, Palette.InkSoft, TextAnchor.MiddleRight);
-            UiKit.Rect("Logo", photoFrame).Stretch(0, 0, 1, 0, Edge + 16, 24, Edge + 16, -66).AddText(L10n.T("photo.logo"), UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleLeft, FontStyle.Bold);
+            UiKit.Rect("Logo", photoFrame).Stretch(0, 0, 1, 0, Edge + 16, 24, Edge + 16, -68).AddText(L10n.T("photo.logo"), UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             photoFrame.SetSiblingIndex(bar.GetSiblingIndex()); // under the snap bar, over the garden
             _photoFrame = photoFrame.gameObject;
             _photoFrame.SetActive(false);
@@ -4386,6 +4386,7 @@ namespace VuonTra.Game.UI
             LayoutHudChips();
             bool shopNews = Runner.GiftWaiting || Runner.VisitorUnseen; // a gift to take, or a visitor not yet looked at
             if (_shopBadge != null && _shopBadge.activeSelf != shopNews) _shopBadge.SetActive(shopNews);
+            ProductTray.Fit(_canvas.rect.width);
             ProductTray.Refresh(s);
             // The tray lives in the plain garden view; a sheet or a station card covers its place.
             bool trayShown = TrayWanted(s);
@@ -4842,7 +4843,7 @@ namespace VuonTra.Game.UI
                 icon.preserveAspect = true;
                 icon.raycastTarget = false;
             }
-            Text homeText = UiKit.Rect("Text", home).Stretch(0, 0, 1, 1, 90, 8, 16, 8)
+            Text homeText = UiKit.Rect("Text", home).Stretch(0, 0, 1, 1, 90, 2, 12, 2)
                 .AddText(L10n.T("edge.home"), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             homeText.raycastTarget = false;
             homeText.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -4901,7 +4902,7 @@ namespace VuonTra.Game.UI
         }
 
         /// <summary>The home button's size: wide enough for its teapot and "Về tiệm trà" or "Back to the tea shop" on two lines.</summary>
-        const float HomeW = 270f, HomeH = 92f;
+        const float HomeW = 270f, HomeH = 104f;
 
         /// <summary>Where the home button looks: the tea shop above the teapot, the middle of the strip.</summary>
         public Vector2 HomeSpot => Heart + new Vector2(0f, 120f);
@@ -6816,7 +6817,7 @@ namespace VuonTra.Game.UI
         /// <summary>Where the line stands from the rabbit's head: straight over it, unless that covers a plate (#16).</summary>
         Vector2 _chatShift;
         /// <summary>The line's paper, as <see cref="BuildChatLine"/> makes it; it stands on its foot.</summary>
-        static readonly Vector2 ChatSize = new Vector2(620f, 104f);
+        static readonly Vector2 ChatSize = new Vector2(620f, 124f);
         /// <summary>The places a line tries from the rabbit's head: over it, a little higher, then to either side, then higher still.</summary>
         static readonly Vector2[] ChatShifts =
         {
@@ -7780,7 +7781,7 @@ namespace VuonTra.Game.UI
             var board = UiKit.Rect("Board", _forestSign).Place(0.5f, 1f, 0f, -ForestSignH / 2f, ForestSignW, ForestSignH);
             _forestSignButton = UiKit.Chunky(board, catalog.Panel, OnForestSign);
             UiKit.Touchable(board, ForestSignW, ForestSignH, UiKit.MinTouch + 4f);
-            _forestSignText = UiKit.Rect("Text", _forestSignButton.FaceRect).Stretch(0, 0, 1, 1, 14, 6, 14, 6)
+            _forestSignText = UiKit.Rect("Text", _forestSignButton.FaceRect).Stretch(0, 0, 1, 1, 8, 2, 8, 2)
                 .AddText(L10n.T("garden.expand"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _forestSignText.resizeTextForBestFit = true;
             _forestSignText.resizeTextMinSize = UiKit.TextFloor;
