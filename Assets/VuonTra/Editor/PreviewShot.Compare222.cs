@@ -92,6 +92,8 @@ namespace VuonTra.EditorTools
             screen.ShowAway(new BigNum(4567), 3600d * 5d);
             Step(screen, 0.6f);
             Pages(screen, name + "vang-nha");
+            screen.AwayCard.Close();
+            Step(screen, 0.6f);
             screen.FirstWeek.Open();
             Step(screen, 0.6f);
             Pages(screen, name + "tuan-dau");
