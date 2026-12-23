@@ -12,6 +12,7 @@ namespace VuonTra.Core.Tests
         static readonly KeyValuePair<System.Text.RegularExpressions.Regex, string>[] CoverAllowed =
         {
             new KeyValuePair<System.Text.RegularExpressions.Regex, string>(new System.Text.RegularExpressions.Regex(@"^Canvas/TrunkCard/Card/Goods/Item \d+/Buy/Face/Was/Line$"), "the strike-through on the trunk's old price is drawn across the number on purpose"),
+            new KeyValuePair<System.Text.RegularExpressions.Regex, string>(new System.Text.RegularExpressions.Regex(@"^Canvas/GoldFirefly$"), "the golden firefly flies in from beyond the screen edge and out again on purpose; it is a moving target, not a placed control"),
         };
 
         void Card(string where, System.Action<string> measure, System.Action open, System.Action close, System.Func<bool> isOpen)
