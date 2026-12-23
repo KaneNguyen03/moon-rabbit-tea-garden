@@ -29,7 +29,6 @@ namespace VuonTra.Core.Tests
             { "FeelLayer", new[] { @"^Canvas/Feel/" } },
             { "FirefliesView", new[] { @"^Canvas/Fireflies/Score$", @"^Canvas/Fireflies/.*Result" } },
             { "FishingView", new[] { @"^Canvas/Pond/" } },
-            { "GardenMapView", new[] { @"^Canvas/Island Map/" } },
             { "GardenScreen", new[] { @"^Canvas/Hud/", @"^Canvas/PhotoBar/", @"^Canvas/LayoutHint/", @"^Canvas/LayoutBar/" } },
             { "GoldenPacksView", new[] { @"^Canvas/GoldenPacks/" } },
             { "IncomeView", new[] { @"^Canvas/Income/.*/Amount$" } },
@@ -79,6 +78,7 @@ namespace VuonTra.Core.Tests
             { "ChunkyButton", "a button part; its label is measured inside every view that uses it" },
             { "DishIcon", "the dish icon with its roman level, measured inside the new dish card and the recipe book" },
             { "Ease", "easing curves with no UI" },
+            { "GardenMapView", "built only on the 2.5D island, which the sweep's garden does not raise; Garden25DMapPillTouchTests measures its pill" },
             { "Haul", "a value type with no UI" },
             { "LanternSwatch", "sprite rectangles with no UI" },
             { "Motion", "the reduced motion switch with no UI" },
@@ -189,7 +189,6 @@ namespace VuonTra.Core.Tests
             Shown("new moon moment", measure, () => screen.NewMoonMoment.Open(3, null), () => screen.NewMoonMoment.Tap(), () => screen.NewMoonMoment.IsOpen, 0.3f);
             foreach (string id in Intros.All)
                 Shown("intro " + id, measure, () => screen.IntroCard.Show(id, runner.Catalog.Round, Palette.Lantern, L10n.T("intro.reward", LongestNumber(), Intros.RewardClovers)), () => screen.IntroCard.Close(), () => screen.IntroCard.IsOpen);
-            Shown("island map", measure, () => screen.IslandMap.Show(), () => screen.IslandMap.Close(), () => root.transform.Find("Canvas/Island Map").gameObject.activeInHierarchy);
             string most = L10n.T("income.row", LongestNumber());
             var tiles = new[]
             {
