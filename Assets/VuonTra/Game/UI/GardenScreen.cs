@@ -2076,7 +2076,8 @@ namespace VuonTra.Game.UI
             bar.AddShadow(18f, 10f, 0.3f);
             UiKit.Rect("Lip", bar).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Plate", bar).Stretch(0, 0, 1, 1, 0, 8, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
-            UiKit.Rect("Hint", bar).Stretch(0, 1, 1, 1, 16, PhotoHintFoot, 16, -PhotoHintTop).AddText(L10n.T("photo.hint"), UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold).AddShadow().OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
+            Text photoHint = UiKit.Rect("Hint", bar).Stretch(0, 1, 1, 1, 16, PhotoHintFoot, 16, -PhotoHintTop).AddText(L10n.T("photo.hint"), UiKit.TextSmall, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
+            photoHint.AddShadow();
             // What goes into the picture: three pills above the bar, remembered between sessions.
             var options = UiKit.Rect("Options", bar).Place(0.5f, 1f, 0, PhotoHintTop + 8f + 32f, 620, 64);
             options.AddImage(catalog.Panel, Palette.Track, true).raycastTarget = true;
