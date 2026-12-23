@@ -154,17 +154,37 @@ namespace VuonTra.Core.Tests
             return rect;
         }
 
+        static bool InGarden(string path) => path.StartsWith("Canvas/Garden/");
+
+        static float Outside(Rect inner, Rect outer) => Mathf.Max(Mathf.Max(outer.xMin - inner.xMin, inner.xMax - outer.xMax), Mathf.Max(outer.yMin - inner.yMin, inner.yMax - outer.yMax));
+
         void CoveredOrSpilling(string where, SortedSet<string> found)
         {
             Graphic[] drawn = Frame.GetComponentsInChildren<Graphic>(false);
             var order = new Dictionary<Graphic, int>();
             for (int i = 0; i < drawn.Length; i++) order[drawn[i]] = i;
+            Rect screen = CanvasRect(Frame);
+            foreach (Button button in Frame.GetComponentsInChildren<Button>(false))
+            {
+                if (!button.isActiveAndEnabled || button.targetGraphic == null || !Drawn(button.targetGraphic) || CanvasScale(button.transform) < 0.05f) continue;
+                string at = Path(button.transform);
+                if (InGarden(at) || Allowed(CoverAllowed, at)) continue;
+                Rect face = Clip(button.targetGraphic, CanvasRect(button.targetGraphic.rectTransform));
+                if (face.width <= 2f || face.height <= 2f) continue;
+                float outside = Outside(face, screen);
+                if (outside > 2f && reported.Add(at + " off screen"))
+                    found.Add(where + ": button " + at + " leaves the screen by " + Mathf.RoundToInt(outside));
+            }
             foreach (Graphic graphic in drawn)
             {
                 if (!(graphic is Text text) || string.IsNullOrEmpty(text.text) || string.IsNullOrEmpty(text.text.Trim())) continue;
                 if (!Drawn(text) || CanvasScale(text.transform) < 0.05f || !Ink(text, out Rect whole)) continue;
                 Rect ink = Clip(text, whole);
                 if (ink.width <= 2f || ink.height <= 2f) continue;
+                string textAt = Path(text.transform);
+                float offScreen = Outside(ink, screen);
+                if (!InGarden(textAt) && !Allowed(CoverAllowed, textAt) && offScreen > 2f && reported.Add(textAt + " off screen"))
+                    found.Add(where + ": " + textAt + " \"" + text.text.Replace("\n", "⏎") + "\" leaves the screen by " + Mathf.RoundToInt(offScreen));
                 Image plate = PlateOf(text);
                 Transform scope = plate != null ? plate.transform : text.transform.parent;
                 if (scope == null) continue;
