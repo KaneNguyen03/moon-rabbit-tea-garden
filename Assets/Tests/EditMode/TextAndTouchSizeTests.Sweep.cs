@@ -249,7 +249,11 @@ namespace VuonTra.Core.Tests
         {
             Build(locale, large, pixelsW, pixelsH);
             var found = new SortedSet<string>();
-            States(where => Scrolled(where, Filled(w => CoveredOrSpilling(w, found))));
+            States(where => Scrolled(where, Filled(w =>
+            {
+                CoveredOrSpilling(w, found);
+                PinnedOver(w, found);
+            })));
             Assert.IsEmpty(found, found.Count + " texts covered or leaving their plate at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + " " + locale + (large ? " large" : "") + ":\n" + string.Join("\n", found));
         }
     }

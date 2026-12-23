@@ -66,7 +66,7 @@ namespace VuonTra.Core.Tests
             new Said(null, "decor.left", "decor.none"),
             new Said(null, "decor.place", "decor.swap"),
             new Said(null, "pond.cast", "pond.casting", "pond.nobait"),
-            new Said(@"^Canvas/Pond/(.*/)?Status$", "pond.hint", "pond.wait", "pond.sink", "pond.early", "pond.lost", "pond.lost|fish.nobait", "fish.nobait", "#caught"),
+            new Said(@"^Canvas/Pond/(.*/)?Status$", "pond.hint", "pond.wait", "pond.sink", "pond.early", "pond.lost", "pond.lost|fish.nobait", "fish.nobait", "#caught", "tank.milestone"),
             new Said(@"^Canvas/Pond/(.*/)?Next$", "fish.next"),
             new Said(null, "income.jar", "income.jar.none"),
             new Said(null, "recipes.book.selling", "recipes.book.hidden", "recipes.book.opens"),
@@ -78,6 +78,9 @@ namespace VuonTra.Core.Tests
             new Said(null, "hud.season", "newmoon.moment.title"),
             new Said(@"^Canvas/PhotoFrame/.*Date$", "#date"),
             new Said(@"^Canvas/NewDish/(.*/)?More$", "dish.new.more"),
+            new Said(@"^Canvas/PhotoReview/(.*/)?Note$", "#saved", "photo.copied"),
+            new Said(null, "newcomer.opens"),
+            new Said(null, "cloud.restore.local"),
             new Said(@"^Canvas/Pound/(.*/)?Judge$", "pound.perfect", "pound.good", "pound.miss") { HiddenIn = " result" },
             new Said(@"^Canvas/Leaves/(.*/)?Judge$", "leaves.leaf", "leaves.golden", "leaves.cone") { HiddenIn = " result" },
             new Said(@"^Canvas/Fireflies/(.*/)?Judge$", "fireflies.golden", "fireflies.plain") { HiddenIn = " result" },
@@ -85,16 +88,6 @@ namespace VuonTra.Core.Tests
             new Said(@"^Canvas/Leaves/(.*/)?Extra$", "leaves.clover"),
             new Said(@"^Canvas/Fireflies/(.*/)?Extra$", "fireflies.clovers\nfireflies.goldenCarrot\nfireflies.jar", "fireflies.jar\nfireflies.capped"),
             new Said(null, "pound.reward", "leaves.reward", "fireflies.reward"),
-        };
-
-        static readonly Dictionary<string, string> Unfilled = new Dictionary<string, string>
-        {
-            { "cloud.restore.local", "the restore button shows only when a local backup exists, which a test garden never has; its label is one short line on a 620 wide button" },
-            { "upgrade.full, upgrade.next", "their values are charm effects from the station data, which the sweep's upgrade rows already show at their real lengths" },
-            { "newcomer.opens", "it is one part of the newcomer heading, joined to the day number; the sweep opens the newcomer sheet on a day that shows it" },
-            { "photo.saved, photo.copied", "the saved photo card opens only after the platform's save returns, which batch mode has no picture writer for" },
-            { "tank.milestone", "the released fish line only follows a real catch; the tank card's own milestone line is measured" },
-            { "privacy.deleted, privacy.delete.partly", "these show after the data is gone and the garden starts over, on the title screen, not in the profile" },
         };
 
         static Dictionary<string, string[]> _strings;
@@ -140,6 +133,8 @@ namespace VuonTra.Core.Tests
                 case "hud.season":
                 case "newmoon.moment.title": return new object[] { WidestMoon };
                 case "decor.here": return new object[] { LongGarden };
+                case "newcomer.opens": return new object[] { Newcomer.Days - 1 };
+                case "tank.milestone": return new object[] { AquariumView.Percent(Aquarium.MaxBonus) };
                 case "pound.reward":
                 case "leaves.reward":
                 case "fireflies.reward":
@@ -167,6 +162,14 @@ namespace VuonTra.Core.Tests
                 {
                     yield return runner.WallClock().ToString("dd/MM/yyyy") + " · " + L10n.T("hud.season", 1);
                     yield return "28/08/2028 · " + L10n.T("hud.season", WidestMoon);
+                }
+                else if (key == "#saved")
+                {
+                    foreach (string path in new[] { ApplePhoto, AndroidPhoto })
+                    {
+                        screen.ShowSavedAs(path);
+                        yield return screen.PhotoNote;
+                    }
                 }
                 else if (key == "#caught")
                 {
@@ -360,6 +363,36 @@ namespace VuonTra.Core.Tests
                     measure("album milestone " + milestone + " \"" + sub + "\"");
                 }
             Step(4f);
+            NoteStates(measure);
+            LockedFirstWeek(measure);
+        }
+
+        void LockedFirstWeek(System.Action<string> measure)
+        {
+            GameState s = runner.State;
+            long first = s.FirstDaySeen;
+            bool closed = s.Newcomer.Closed;
+            try
+            {
+                s.FirstDaySeen = runner.TodayNumber;
+                s.Newcomer.Closed = false;
+                screen.Refresh();
+                Step(0.2f);
+                screen.FirstWeek.Open();
+                Step(0.4f);
+                screen.FirstWeek.Select(Newcomer.Days);
+                Step(0.1f);
+                measure("first week on day 1 looking at day " + Newcomer.Days);
+                screen.FirstWeek.Close();
+                Step(0.2f);
+            }
+            finally
+            {
+                s.FirstDaySeen = first;
+                s.Newcomer.Closed = closed;
+                screen.Refresh();
+                Step(0.2f);
+            }
         }
 
         [Test]
@@ -371,7 +404,6 @@ namespace VuonTra.Core.Tests
                     foreach (string part in key.Split('\n', '|'))
                         if (!part.StartsWith("#") && !Strings().ContainsKey(part)) missing.Add(part);
             Assert.IsEmpty(missing, "filled keys with no string:\n" + string.Join("\n", missing));
-            TestContext.WriteLine("texts the fill leaves unfilled:\n" + string.Join("\n", Unfilled.Select(u => u.Key + ": " + u.Value)));
         }
 
         List<string> NeverFilled() =>
