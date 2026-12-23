@@ -1927,7 +1927,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 224994280857603
-    m_Localized: "Ch\u1EA1m l\u1EA7n n\u1EEFa"
+    m_Localized: Mua?
     m_Metadata:
       m_Items: []
   - m_Id: 224994280857604
@@ -5280,10 +5280,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2288796746498181
     m_Localized: "B\xE9 b\u1EA3o m\xF3n ngon nh\u1EA5t kh\xF4ng ph\u1EA3i c\xE1 hay b\xE1nh. M\xE0 l\xE0 b\u1EEFa tr\xE0 chi\u1EC1u c\u1EA3 v\u01B0\u1EDDn ng\u1ED3i chung. V\xE0 ch\u1ED7 c\u1EA1nh b\xE9 lu\xF4n \u0111\u1EC3 d\xE0nh cho b\u1EA1n."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11584246828228608
-    m_Localized: Mua?
     m_Metadata:
       m_Items: []
   references:

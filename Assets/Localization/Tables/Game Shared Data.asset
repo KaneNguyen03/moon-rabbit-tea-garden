@@ -5567,10 +5567,6 @@ MonoBehaviour:
     m_Key: wish.story.Hungry.2
     m_Metadata:
       m_Items: []
-  - m_Id: 11584246828228608
-    m_Key: shop.tile.confirm
-    m_Metadata:
-      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -1929,7 +1929,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 224994280857603
-    m_Localized: Tap again
+    m_Localized: Buy?
     m_Metadata:
       m_Items: []
   - m_Id: 224994280857604
@@ -5607,10 +5607,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2288796746498181
     m_Localized: It says the best dish isn't fish or cake. It's afternoon tea with the whole garden. And the seat beside it is always yours.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 11584246828228608
-    m_Localized: Buy?
     m_Metadata:
       m_Items: []
   references:
