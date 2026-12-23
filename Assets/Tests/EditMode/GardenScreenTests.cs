@@ -3530,28 +3530,28 @@ namespace VuonTra.Core.Tests
 
             Find("Canvas/Pause/Card/Profile").onClick.Invoke();
             Assert.IsTrue(screen.Profile.IsOpen);
-            Assert.AreEqual(L10n.T("profile.unnamed"), T("Canvas/Profile/Card/Name").text);
-            Assert.AreEqual(code, T("Canvas/Profile/Card/Code").text);
-            Assert.AreEqual(L10n.T("profile.stats", 4, 2, 1), T("Canvas/Profile/Card/Stats").text, "garden level, rabbits, stations open");
-            Image art = root.transform.Find("Canvas/Profile/Card/Avatar/Art").GetComponent<Image>();
+            Assert.AreEqual(L10n.T("profile.unnamed"), T("Canvas/Profile/View/Card/Name").text);
+            Assert.AreEqual(code, T("Canvas/Profile/View/Card/Code").text);
+            Assert.AreEqual(L10n.T("profile.stats", 4, 2, 1), T("Canvas/Profile/View/Card/Stats").text, "garden level, rabbits, stations open");
+            Image art = root.transform.Find("Canvas/Profile/View/Card/Avatar/Art").GetComponent<Image>();
             Assert.AreEqual("kind_tho-bong", art.sprite.name, "the first rabbit stands in until one is chosen");
 
-            Find("Canvas/Profile/Card/Avatar").onClick.Invoke();
+            Find("Canvas/Profile/View/Card/Avatar").onClick.Invoke();
             Assert.AreEqual(2, runner.State.Profile.AvatarRabbitId, "a touch on the picture picks the next rabbit");
             Assert.AreEqual("kind_" + second, art.sprite.name);
 
             string copied = null;
             ProfileView.Clipboard = text => copied = text;
-            Find("Canvas/Profile/Card/Copy").onClick.Invoke();
+            Find("Canvas/Profile/View/Card/Copy").onClick.Invoke();
             Assert.AreEqual(code, copied);
-            Assert.AreEqual(L10n.T("profile.copied"), T("Canvas/Profile/Card/Copy/Face/Text").text);
+            Assert.AreEqual(L10n.T("profile.copied"), T("Canvas/Profile/View/Card/Copy/Face/Text").text);
 
-            Assert.AreEqual(L10n.T("backup.local"), T("Canvas/Profile/Card/Backup").text);
-            Assert.IsFalse(Find("Canvas/Profile/Card/Link").interactable, "nothing to link to yet");
-            StringAssert.StartsWith(L10n.T("backup.soon"), T("Canvas/Profile/Card/LinkNote").text);
-            StringAssert.Contains(L10n.T("backup.reward", VuonTra.Core.Profile.LinkRewardClovers), T("Canvas/Profile/Card/LinkNote").text, "what linking will bring");
+            Assert.AreEqual(L10n.T("backup.local"), T("Canvas/Profile/View/Card/Backup").text);
+            Assert.IsFalse(Find("Canvas/Profile/View/Card/Link").interactable, "nothing to link to yet");
+            StringAssert.StartsWith(L10n.T("backup.soon"), T("Canvas/Profile/View/Card/LinkNote").text);
+            StringAssert.Contains(L10n.T("backup.reward", VuonTra.Core.Profile.LinkRewardClovers), T("Canvas/Profile/View/Card/LinkNote").text, "what linking will bring");
 
-            Find("Canvas/Profile/Card/Rename").onClick.Invoke();
+            Find("Canvas/Profile/View/Card/Rename").onClick.Invoke();
             Assert.IsTrue(screen.Rename.IsOpen);
             Assert.AreEqual(L10n.T("profile.rename"), T("Canvas/Rename/Card/Title").text, "the card says it is the garden being named");
             var input = root.transform.Find("Canvas/Rename/Card/Input").GetComponent<InputField>();
@@ -3559,9 +3559,9 @@ namespace VuonTra.Core.Tests
             Find("Canvas/Rename/Card/Save").onClick.Invoke();
             Assert.IsFalse(screen.Rename.IsOpen);
             Assert.AreEqual("Trà Trăng", runner.State.Profile.GardenName);
-            Assert.AreEqual("Trà Trăng", T("Canvas/Profile/Card/Name").text);
+            Assert.AreEqual("Trà Trăng", T("Canvas/Profile/View/Card/Name").text);
 
-            Find("Canvas/Profile/Card/Close").onClick.Invoke();
+            Find("Canvas/Profile/View/Card/Close").onClick.Invoke();
             Assert.IsFalse(screen.Profile.IsOpen);
             Assert.AreEqual(ShellState.Paused, screen.Shell.State, "back on the pause card");
             screen.Refresh();
@@ -5128,22 +5128,22 @@ namespace VuonTra.Core.Tests
             screen.Shell.StartGame();
             Find("Canvas/Hud/Settings").onClick.Invoke();
             Find("Canvas/Pause/Card/Profile").onClick.Invoke();
-            Assert.AreEqual(L10n.T("cloud.status.off"), T("Canvas/Profile/Card/CloudStatus").text, "no cloud on this build");
-            Assert.IsFalse(root.transform.Find("Canvas/Profile/Card/RestoreLocal").gameObject.activeSelf, "nothing backed up on the device yet");
+            Assert.AreEqual(L10n.T("cloud.status.off"), T("Canvas/Profile/View/Card/CloudStatus").text, "no cloud on this build");
+            Assert.IsFalse(root.transform.Find("Canvas/Profile/View/Card/RestoreLocal").gameObject.activeSelf, "nothing backed up on the device yet");
             screen.Profile.Close();
 
             var cloud = new MemoryCloudSave();
             runner.Cloud = cloud;
             Find("Canvas/Pause/Card/Profile").onClick.Invoke();
-            Assert.AreEqual(L10n.T("cloud.status.never"), T("Canvas/Profile/Card/CloudStatus").text);
-            Find("Canvas/Profile/Card/CloudPush").onClick.Invoke();
+            Assert.AreEqual(L10n.T("cloud.status.never"), T("Canvas/Profile/View/Card/CloudStatus").text);
+            Find("Canvas/Profile/View/Card/CloudPush").onClick.Invoke();
             Assert.IsNotNull(cloud.Text, "the garden went up");
             Assert.AreEqual(EnvelopeStatus.Ok, CloudSave.Open(cloud.Text, out _));
-            Assert.AreEqual(L10n.T("cloud.status.at", ProfileView.Clock(runner.Sync.LastPushedAt)), T("Canvas/Profile/Card/CloudStatus").text);
+            Assert.AreEqual(L10n.T("cloud.status.at", ProfileView.Clock(runner.Sync.LastPushedAt)), T("Canvas/Profile/View/Card/CloudStatus").text);
 
             cloud.Online = false;
-            Find("Canvas/Profile/Card/CloudPush").onClick.Invoke();
-            Assert.AreEqual(L10n.T("cloud.status.offline"), T("Canvas/Profile/Card/CloudStatus").text, "no network: said plainly, nothing lost");
+            Find("Canvas/Profile/View/Card/CloudPush").onClick.Invoke();
+            Assert.AreEqual(L10n.T("cloud.status.offline"), T("Canvas/Profile/View/Card/CloudStatus").text, "no network: said plainly, nothing lost");
         }
 
         [Test]
@@ -5489,19 +5489,19 @@ namespace VuonTra.Core.Tests
 
             Find("Canvas/Hud/Settings").onClick.Invoke();
             Find("Canvas/Pause/Card/Profile").onClick.Invoke();
-            Find("Canvas/Profile/Card/Privacy").onClick.Invoke();
+            Find("Canvas/Profile/View/Card/Privacy").onClick.Invoke();
             Assert.AreEqual(AppInfo.PrivacyUrl, opened, "the policy opens at its address");
-            StringAssert.Contains(AppInfo.SupportEmail, root.transform.Find("Canvas/Profile/Card/Support").GetComponent<Text>().text);
+            StringAssert.Contains(AppInfo.SupportEmail, root.transform.Find("Canvas/Profile/View/Card/Support").GetComponent<Text>().text);
 
-            Text label = root.transform.Find("Canvas/Profile/Card/DeleteData/Text").GetComponent<Text>();
+            Text label = root.transform.Find("Canvas/Profile/View/Card/DeleteData/Text").GetComponent<Text>();
             Assert.AreEqual(L10n.T("privacy.delete"), label.text);
-            Find("Canvas/Profile/Card/DeleteData").onClick.Invoke();
+            Find("Canvas/Profile/View/Card/DeleteData").onClick.Invoke();
             Assert.AreEqual(L10n.T("privacy.delete.once"), label.text, "first confirmation asked");
             Assert.AreEqual(rabbitsBefore, runner.State.Rabbits.Count, "nothing deleted yet");
-            Find("Canvas/Profile/Card/DeleteData").onClick.Invoke();
+            Find("Canvas/Profile/View/Card/DeleteData").onClick.Invoke();
             Assert.AreEqual(L10n.T("privacy.delete.twice"), label.text, "second confirmation asked");
             Assert.IsNotNull(cloud.Text, "still nothing deleted");
-            Find("Canvas/Profile/Card/DeleteData").onClick.Invoke();
+            Find("Canvas/Profile/View/Card/DeleteData").onClick.Invoke();
             Assert.IsNull(cloud.Text, "the cloud copy is gone");
             Assert.AreEqual(1, cloud.Deletes);
             Assert.AreEqual(1, runner.State.Rabbits.Count, "a new garden with its first rabbit");

@@ -3074,7 +3074,7 @@ namespace VuonTra.EditorTools
                 {
                     screen.Profile.Open(runner.Defs, s, runner.Account, runner.CloudStatus);
                     Step(screen, 0.4f);
-                    Press(screen, "Canvas/Profile/Card/Intros");
+                    Press(screen, "Canvas/Profile/View/Card/Intros");
                     Step(screen, 0.5f);
                     Capture(screen, "104-da-mo-ho-so");
                     screen.IntroList.Close();
