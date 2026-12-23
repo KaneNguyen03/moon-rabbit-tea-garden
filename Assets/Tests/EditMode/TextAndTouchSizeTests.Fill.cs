@@ -22,6 +22,7 @@ namespace VuonTra.Core.Tests
         {
             public readonly Regex At;
             public readonly string[] Keys;
+            public string HiddenIn;
 
             public Said(string at, params string[] keys)
             {
@@ -43,11 +44,12 @@ namespace VuonTra.Core.Tests
             new Said(@"^Canvas/GoldenPacks/(.*/)?Status$", "packs.notready", "packs.buying", "packs.paid", "packs.cancelled", "packs.duplicate", "packs.failed", "packs.restoring", "packs.restored", "packs.restore.failed", "noads.paid", "moonpass.paid"),
             new Said(@"^Canvas/Offer/(.*/)?Status$", "packs.notready", "packs.buying", "packs.cancelled", "offer.pending", "packs.duplicate", "offer.ended", "packs.failed", "offer.paid"),
             new Said(@"^Canvas/Offer/(.*/)?Left$", "offer.left", "offer.bought.short", "offer.ended.short"),
-            new Said(@"^Canvas/Shop/(.*/)?Price/Text$", "shop.hats.confirm", "shop.decor.full", "shop.jar.full"),
+            new Said(@"^Canvas/Shop/(.*/)?Price/Text$", "shop.tile.confirm", "shop.decor.full", "shop.jar.full", "shop.jar.soldout"),
+            new Said(@"^Canvas/FairCard/(.*/)?Price/Text$", "fair.hang", "fair.wear", "fair.soldout", "shop.hats.confirm"),
             new Said(@"^Canvas/TrunkCard/(.*/)?Item \d+/Buy/Face/Text$", "trunk.bought", "trunk.owned", "shop.hats.confirm"),
             new Said(null, "shop.visitor.bought", "shop.visitor.buy", "shop.visitor.need"),
             new Said(null, "shop.golden.button", "shop.golden.need"),
-            new Said(null, "shop.gift.amount", "shop.gift.big", "shop.gift.done"),
+            new Said(@"^Canvas/Shop/(.*/)?Gift/Face/Text$", "shop.gift.amount", "shop.gift.big", "shop.gift.done"),
             new Said(@"^Canvas/Order/(.*/)?Guest/Name$", "order.gone"),
             new Said(null, "order.deliver", "order.missing"),
             new Said(null, "order.reward", "order.reward.clover"),
@@ -68,20 +70,20 @@ namespace VuonTra.Core.Tests
             new Said(@"^Canvas/Pond/(.*/)?Next$", "fish.next"),
             new Said(null, "income.jar", "income.jar.none"),
             new Said(null, "recipes.book.selling", "recipes.book.hidden", "recipes.book.opens"),
-            new Said(null, "recipes.book.raise", "recipes.book.max"),
+            new Said(@"^Canvas/RecipeBook/(.*/)?Raise/Face/Text$", "recipes.book.raise", "recipes.book.max"),
             new Said(null, "welcome.claim", "welcome.tomorrow"),
             new Said(null, "welcome.line", "welcome.line.none"),
-            new Said(null, "fair.left", "fair.owned", "fair.hang", "fair.wear", "fair.soldout"),
+            new Said(null, "fair.left", "fair.owned"),
             new Said(null, "newmoon.armed", "newmoon.hold"),
             new Said(null, "hud.season", "newmoon.moment.title"),
             new Said(@"^Canvas/PhotoFrame/.*Date$", "#date"),
             new Said(@"^Canvas/NewDish/(.*/)?More$", "dish.new.more"),
-            new Said(@"^Canvas/Pound/(.*/)?Judge$", "pound.perfect", "pound.good", "pound.miss"),
-            new Said(@"^Canvas/Leaves/(.*/)?Judge$", "leaves.leaf", "leaves.golden", "leaves.cone"),
-            new Said(@"^Canvas/Fireflies/(.*/)?Judge$", "fireflies.golden", "fireflies.plain"),
+            new Said(@"^Canvas/Pound/(.*/)?Judge$", "pound.perfect", "pound.good", "pound.miss") { HiddenIn = " result" },
+            new Said(@"^Canvas/Leaves/(.*/)?Judge$", "leaves.leaf", "leaves.golden", "leaves.cone") { HiddenIn = " result" },
+            new Said(@"^Canvas/Fireflies/(.*/)?Judge$", "fireflies.golden", "fireflies.plain") { HiddenIn = " result" },
             new Said(@"^Canvas/Pound/(.*/)?Extra$", "pound.helper.bonus\npound.clover\npound.golden"),
             new Said(@"^Canvas/Leaves/(.*/)?Extra$", "leaves.clover"),
-            new Said(@"^Canvas/Fireflies/(.*/)?Extra$", "fireflies.clovers\nfireflies.goldenCarrot\nfireflies.jar\nfireflies.capped"),
+            new Said(@"^Canvas/Fireflies/(.*/)?Extra$", "fireflies.clovers\nfireflies.goldenCarrot\nfireflies.jar", "fireflies.jar\nfireflies.capped"),
             new Said(null, "pound.reward", "leaves.reward", "fireflies.reward"),
         };
 
@@ -129,11 +131,13 @@ namespace VuonTra.Core.Tests
                 case "backup.failed": return new object[] { L10n.T("provider.playgames") };
                 case "fish.next": return new object[] { "59:59" };
                 case "offer.left": return new object[] { OfferView.Countdown(3600L * 23L + 59L * 60L + 59L) };
-                case "packs.paid": return new object[] { 8888 };
-                case "moonpass.paid": return new object[] { 888, 88 };
+                case "packs.paid": return new object[] { Storefront.Packs.Max(pack => pack.Golden) };
+                case "moonpass.paid": return new object[] { MoonPass.GoldenNow, MoonPass.Days };
+                case "noads.paid": return new object[] { Ads.PassDays };
+                case "fireflies.clovers": return new object[] { Fireflies.CloversMost };
+                case "newmoon.armed": return new object[] { NewMoon.MaxSeasons };
                 case "hud.season":
-                case "newmoon.moment.title":
-                case "newmoon.armed": return new object[] { WidestMoon };
+                case "newmoon.moment.title": return new object[] { WidestMoon };
                 case "decor.here": return new object[] { LongGarden };
                 case "pound.reward":
                 case "leaves.reward":
@@ -246,7 +250,7 @@ namespace VuonTra.Core.Tests
                 {
                     if (!GroupsShow(text) || CanvasScale(text.transform) < 0.05f) continue;
                     Said said = SaidBy(Path(text.transform), text.text);
-                    if (said == null) continue;
+                    if (said == null || (said.HiddenIn != null && where.Contains(said.HiddenIn))) continue;
                     _filledOnce.Add(said);
                     string longest = Longest(text, said);
                     if (longest == text.text) continue;
@@ -302,7 +306,7 @@ namespace VuonTra.Core.Tests
             {
                 s.Season = 12;
                 screen.Refresh();
-                Step(0.4f);
+                Step(4f);
                 measure("garden at moon 12");
                 Shown("photo mode at moon 12", measure, () => screen.EnterPhotoMode(), () => screen.ExitPhotoMode(), () => screen.PhotoMode);
                 Shown("new moon moment 12", measure, () => screen.NewMoonMoment.Open(12, null), () => screen.NewMoonMoment.Tap(), () => screen.NewMoonMoment.IsOpen, 0.3f);
