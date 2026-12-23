@@ -128,10 +128,10 @@ namespace VuonTra.Core.Tests
             return widest;
         }
 
-        void Shown(string where, System.Action<string> measure, System.Action open, System.Action close, System.Func<bool> isOpen)
+        void Shown(string where, System.Action<string> measure, System.Action open, System.Action close, System.Func<bool> isOpen, float settle = 0.6f)
         {
             open();
-            Step(0.6f);
+            Step(settle);
             Assert.IsTrue(isOpen(), where + " shows");
             measure(where);
             close();
@@ -186,7 +186,7 @@ namespace VuonTra.Core.Tests
             Played("fireflies", measure, () => screen.OpenFireflies(), () => screen.Jar.IsOpen, () => screen.Jar.Close(), (float)Fireflies.Seconds + 2f);
             Shown("new rabbit", measure, () => screen.Arrival.Show(runner.Catalog.RabbitArt(bun), LongRabbit, L10n.T("detail.kind", L10n.Kind(bun), L10n.Rarity(bun.Tier)), Palette.Tiers[bun.Tier], true, L10n.T("summon.new"), L10n.T("summon.hint")),
                 () => screen.Arrival.Close(), () => screen.Arrival.IsOpen);
-            Shown("new moon moment", measure, () => screen.NewMoonMoment.Open(3, null), () => screen.NewMoonMoment.Tap(), () => screen.NewMoonMoment.IsOpen);
+            Shown("new moon moment", measure, () => screen.NewMoonMoment.Open(3, null), () => screen.NewMoonMoment.Tap(), () => screen.NewMoonMoment.IsOpen, 0.3f);
             foreach (string id in Intros.All)
                 Shown("intro " + id, measure, () => screen.IntroCard.Show(id, runner.Catalog.Round, Palette.Lantern, L10n.T("intro.reward", LongestNumber(), Intros.RewardClovers)), () => screen.IntroCard.Close(), () => screen.IntroCard.IsOpen);
             Shown("island map", measure, () => screen.IslandMap.Show(), () => screen.IslandMap.Close(), () => root.transform.Find("Canvas/Island Map").gameObject.activeInHierarchy);
