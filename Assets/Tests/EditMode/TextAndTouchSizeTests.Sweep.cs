@@ -166,16 +166,20 @@ namespace VuonTra.Core.Tests
                 Rect ink = Clip(text, whole);
                 if (ink.width <= 2f || ink.height <= 2f) continue;
                 Image plate = PlateOf(text);
-                if (plate == null) continue;
+                Transform scope = plate != null ? plate.transform : text.transform.parent;
+                if (scope == null) continue;
                 string path = Path(text.transform);
                 if (Allowed(CoverAllowed, path)) continue;
                 string words = " \"" + text.text.Replace("\n", "⏎") + "\"";
-                Rect box = CanvasRect(plate.rectTransform);
-                float spill = Mathf.Max(Mathf.Max(box.xMin - ink.xMin, ink.xMax - box.xMax), Mathf.Max(box.yMin - ink.yMin, ink.yMax - box.yMax));
-                if (spill > 2f && reported.Add(path + " leaves"))
-                    found.Add(where + ": " + path + words + " leaves its plate " + Path(plate.transform) + " by " + Mathf.RoundToInt(spill));
+                if (plate != null)
+                {
+                    Rect box = CanvasRect(plate.rectTransform);
+                    float spill = Mathf.Max(Mathf.Max(box.xMin - ink.xMin, ink.xMax - box.xMax), Mathf.Max(box.yMin - ink.yMin, ink.yMax - box.yMax));
+                    if (spill > 2f && reported.Add(path + " leaves"))
+                        found.Add(where + ": " + path + words + " leaves its plate " + Path(plate.transform) + " by " + Mathf.RoundToInt(spill));
+                }
                 int at = order[text];
-                foreach (Graphic other in plate.GetComponentsInChildren<Graphic>(false))
+                foreach (Graphic other in scope.GetComponentsInChildren<Graphic>(false))
                 {
                     if (other == text || other == plate || text.transform.IsChildOf(other.transform)) continue;
                     if (!order.TryGetValue(other, out int otherAt) || otherAt < at || !Drawn(other) || CanvasScale(other.transform) < 0.05f) continue;

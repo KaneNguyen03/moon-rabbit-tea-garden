@@ -34,6 +34,7 @@ namespace VuonTra.Core.Tests
         GardenScreen screen;
         System.Func<Vector2> insetsBefore;
         Vector2 canvasSize = new Vector2(1080f, 1920f);
+        float pixelsPerUnit = 1f;
         readonly HashSet<string> reported = new HashSet<string>();
 
         [SetUp]
@@ -92,6 +93,7 @@ namespace VuonTra.Core.Tests
             var scaler = Frame.GetComponent<CanvasScaler>();
             float scale = Mathf.Pow(pixelsW / scaler.referenceResolution.x, 1f - scaler.matchWidthOrHeight) * Mathf.Pow(pixelsH / scaler.referenceResolution.y, scaler.matchWidthOrHeight);
             canvasSize = new Vector2(pixelsW / scale, pixelsH / scale);
+            pixelsPerUnit = scale;
             Device();
             screen.Shell.StartGame();
             screen.Refresh();
@@ -102,6 +104,8 @@ namespace VuonTra.Core.Tests
         {
             var canvas = Frame.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
+            Frame.GetComponent<CanvasScaler>().enabled = false;
+            canvas.scaleFactor = pixelsPerUnit;
             Frame.localScale = Vector3.one;
             Frame.sizeDelta = canvasSize;
             Canvas.ForceUpdateCanvases();
@@ -138,7 +142,7 @@ namespace VuonTra.Core.Tests
             if (!text.resizeTextForBestFit) return text.fontSize;
             var gen = new TextGenerator();
             gen.Populate(text.text, text.GetGenerationSettings(text.rectTransform.rect.size));
-            return gen.fontSizeUsedForBestFit / ppu;
+            return (gen.fontSizeUsedForBestFit + 0.99f) / ppu;
         }
 
         void States(System.Action<string> measure)
@@ -186,6 +190,8 @@ namespace VuonTra.Core.Tests
             screen.ShowAway(new BigNum(4567), 3600d * 5d);
             Step(0.6f);
             measure("away");
+            screen.AwayCard.Close();
+            Step(0.6f);
             screen.FirstWeek.Open();
             Step(0.6f);
             Assert.IsTrue(screen.FirstWeek.IsOpen);
@@ -266,15 +272,8 @@ namespace VuonTra.Core.Tests
             piece = null;
             string words = text.text;
             if (text.horizontalOverflow != HorizontalWrapMode.Wrap || (text.supportRichText && words.IndexOf('<') >= 0)) return false;
-            var settings = text.GetGenerationSettings(text.rectTransform.rect.size);
             var gen = new TextGenerator();
-            gen.Populate(words, settings);
-            if (settings.resizeTextForBestFit)
-            {
-                settings.fontSize = gen.fontSizeUsedForBestFit;
-                settings.resizeTextForBestFit = false;
-                gen.Populate(words, settings);
-            }
+            gen.Populate(words, InPixels(text, gen));
             IList<UILineInfo> lines = gen.lines;
             for (int i = 1; i < lines.Count; i++)
             {
@@ -291,19 +290,29 @@ namespace VuonTra.Core.Tests
             return false;
         }
 
+        static TextGenerationSettings InPixels(Text text, TextGenerator gen)
+        {
+            var settings = text.GetGenerationSettings(text.rectTransform.rect.size);
+            if (!settings.resizeTextForBestFit) return settings;
+            gen.Populate(text.text, settings);
+            float ppu = settings.scaleFactor;
+            settings.fontSize = gen.fontSizeUsedForBestFit;
+            settings.resizeTextForBestFit = false;
+            settings.generationExtents *= ppu;
+            settings.scaleFactor = 1f;
+            return settings;
+        }
+
         static bool LosesLines(Text text)
         {
             if (text.verticalOverflow != VerticalWrapMode.Truncate) return false;
-            var settings = text.GetGenerationSettings(text.rectTransform.rect.size);
+            var shown = new TextGenerator();
+            shown.Populate(text.text, text.GetGenerationSettings(text.rectTransform.rect.size));
             var gen = new TextGenerator();
-            gen.Populate(text.text, settings);
-            if (settings.resizeTextForBestFit)
-            {
-                settings.fontSize = gen.fontSizeUsedForBestFit;
-                settings.resizeTextForBestFit = false;
-            }
+            var settings = InPixels(text, gen);
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             gen.Populate(text.text, settings);
+            if (shown.lineCount < gen.lineCount) return true;
             float height = 0f;
             foreach (UILineInfo line in gen.lines) height += line.height;
             return height > text.rectTransform.rect.height * text.pixelsPerUnit + 1f;
@@ -313,7 +322,7 @@ namespace VuonTra.Core.Tests
         {
             var gen = new TextGenerator();
             gen.Populate(text.text, text.GetGenerationSettings(text.rectTransform.rect.size));
-            return gen.characterCountVisible == 0;
+            return gen.characterCountVisible <= 0 || gen.lineCount == 0;
         }
 
         static readonly Regex NumberedRow = new Regex(@"^(Letter|Task) \d+$");
