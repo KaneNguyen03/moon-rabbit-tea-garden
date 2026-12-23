@@ -7,8 +7,8 @@ namespace VuonTra.Game.UI
 {
     public sealed class TrunkView
     {
-        public const float CardWidth = 1010f, CardHeight = 1220f;
-        public const float TileWidth = 450f, TileHeight = 440f, TileGap = 24f;
+        public const float CardWidth = 940f, CardHeight = 1220f;
+        public const float TileWidth = 436f, TileHeight = 440f, TileGap = 20f;
         public const float ConfirmSeconds = ShopView.ConfirmSeconds;
 
         sealed class Tile
@@ -73,7 +73,7 @@ namespace VuonTra.Game.UI
             _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 30, -142, 700, 46)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextBody, 14);
 
-            var purse = UiKit.Rect("Have", _card).Place(0.5f, 1f, 0, -214, 900, 56);
+            var purse = UiKit.Rect("Have", _card).Place(0.5f, 1f, 0, -214, 880, 56);
             if (catalog.GoldenCarrot != null) UiKit.Rect("Icon", purse).Place(0f, 0.5f, 24, 0, 44, 44).AddImage(catalog.GoldenCarrot, Color.white).preserveAspect = true;
             _have = Fit(UiKit.Rect("Text", purse).Stretch(0, 0, 0.62f, 1, 58, 0, 0, 0)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold), UiKit.TextBody, 14);
@@ -87,9 +87,9 @@ namespace VuonTra.Game.UI
             var closed = UiKit.Rect("Closed", _card).Stretch(0, 0, 1, 1, 60, 120, 60, 260);
             _closed = closed.gameObject;
             if (catalog.ShopProp != null) TrunkArt(UiKit.Rect("Art", closed).Place(0.5f, 0.5f, 0, 170, 340, 340), catalog);
-            Fit(UiKit.Rect("Title", closed).Place(0.5f, 0.5f, 0, -60, 860, 70)
+            Fit(UiKit.Rect("Title", closed).Place(0.5f, 0.5f, 0, -60, 820, 70)
                 .AddText(L10n.T("trunk.closed.title"), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextTitle, 18);
-            _closedSub = Fit(UiKit.Rect("Sub", closed).Place(0.5f, 0.5f, 0, -186, 900, 150)
+            _closedSub = Fit(UiKit.Rect("Sub", closed).Place(0.5f, 0.5f, 0, -186, 820, 150)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextBody, 14);
             _closedSub.horizontalOverflow = HorizontalWrapMode.Wrap;
 

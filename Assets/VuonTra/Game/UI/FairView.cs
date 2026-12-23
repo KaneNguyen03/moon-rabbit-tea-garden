@@ -8,9 +8,9 @@ namespace VuonTra.Game.UI
 {
     public sealed class FairView
     {
-        public const float CardWidth = 1010f, CardHeight = 1530f;
+        public const float CardWidth = 940f, CardHeight = 1530f;
         public const float ChipWidth = 118f, ChipHeight = GardenScreen.HudChipHeight, ChipX = GardenScreen.ChipLeft + ChipWidth / 2f, ChipY = GardenScreen.HudChipY, ChipTextLeft = 52f, ChipTextRight = 10f, DoubleWidth = 56f, DoubleInset = 6f;
-        public const float TileWidth = 290f, TileHeight = 330f, TileStep = 310f;
+        public const float TileWidth = 280f, TileHeight = 330f, TileStep = 296f;
         public const float ConfirmSeconds = 2f;
 
         sealed class Coin
@@ -103,7 +103,7 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
 
-            _banner = UiKit.Rect("Banner", _card).Place(0.5f, 1f, 0, -200, 940, 330);
+            _banner = UiKit.Rect("Banner", _card).Place(0.5f, 1f, 0, -200, 900, 330);
             _bannerFace = _banner.AddImage(catalog.Panel, Palette.Card, true);
             _gate = UiKit.Rect("Gate", _banner).Place(0.5f, 1f, 0, -96, 560, 210).AddImage(catalog.GateMidAutumn, Color.white);
             _gate.preserveAspect = true;
@@ -125,10 +125,10 @@ namespace VuonTra.Game.UI
 
             for (int i = 0; i < _tiles.Length; i++) _tiles[i] = BuildTile(i);
 
-            _sources = Fit(UiKit.Rect("Sources", _card).Place(0.5f, 0f, 0, 236, 940, 136)
+            _sources = Fit(UiKit.Rect("Sources", _card).Place(0.5f, 0f, 0, 236, 880, 136)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
             _sources.horizontalOverflow = HorizontalWrapMode.Wrap;
-            _end = Fit(UiKit.Rect("End", _card).Place(0.5f, 0f, 0, 118, 940, 92)
+            _end = Fit(UiKit.Rect("End", _card).Place(0.5f, 0f, 0, 118, 880, 92)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
             _end.horizontalOverflow = HorizontalWrapMode.Wrap;
 
