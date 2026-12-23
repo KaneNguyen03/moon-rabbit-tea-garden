@@ -2147,11 +2147,8 @@ namespace VuonTra.Game.UI
             _photoPreview.preserveAspect = true;
             _photoGift = UiKit.Rect("Gift", card).Stretch(0, 0, 1, 0, 40, 290, 40, -340)
                 .AddText("", UiKit.TextBody, Palette.MossInk, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _photoNote = UiKit.Rect("Note", card).Stretch(0, 0, 1, 0, 40, 236, 40, -286)
-                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
-            _photoNote.resizeTextForBestFit = true;
-            _photoNote.resizeTextMinSize = UiKit.TextFloor;
-            _photoNote.resizeTextMaxSize = UiKit.TextSmall;
+            _photoNote = UiKit.Rect("Note", card).Stretch(0, 0, 1, 0, 40, 232, 40, -288)
+                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             // #56: the thanks of the rabbit that asked for this picture, and what it paid.
             _photoAskLine = UiKit.Rect("Ask", card).Stretch(0, 0, 1, 0, 40, 344, 40, -396)
                 .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -2262,7 +2259,7 @@ namespace VuonTra.Game.UI
                 fitter.aspectRatio = tex.height > 0 ? tex.width / (float)tex.height : 1f;
                 string chosen = path;
                 Texture2D chosenTex = tex;
-                button.onClick.AddListener(() => { Sfx.Click(); ShowPhoto(chosen, chosenTex); });
+                button.onClick.AddListener(() => { Sfx.Click(); ReviewPhoto(chosen, chosenTex); });
             }
             _photoAlbum.SetActive(true);
         }
@@ -2273,13 +2270,13 @@ namespace VuonTra.Game.UI
         }
 
         /// <summary>Opens one picture from the album in the review card, with its file and no gift line.</summary>
-        void ShowPhoto(string path, Texture2D tex)
+        public void ReviewPhoto(string path, Texture2D tex)
         {
             LastPhotoPath = path;
             _photoPreview.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
             _photoGift.text = "";
             _photoAskLine.gameObject.SetActive(false);
-            _photoNote.text = path;
+            ShowSavedAs(path);
             CloseAlbum();
             _photoBar.SetActive(false);
             _photoReview.SetActive(true);
@@ -2402,8 +2399,17 @@ namespace VuonTra.Game.UI
             _photoAskLine.gameObject.SetActive(asked);
             _photoPreview.sprite = Sprite.Create(_photoTexture, new Rect(0, 0, _photoTexture.width, _photoTexture.height), new Vector2(0.5f, 0.5f), 100f);
             _photoGift.text = gift ? L10n.T("photo.gift", Photos.GiftGolden) : L10n.T("photo.again");
-            _photoNote.text = path != null ? L10n.T("photo.saved", path) : "";
+            ShowSavedAs(path);
             _photoReview.SetActive(true);
+        }
+
+        public string PhotoNote => _photoNote.text;
+
+        public void ShowSavedAs(string path)
+        {
+            if (path == null) { _photoNote.text = ""; return; }
+            string name = System.IO.Path.GetFileName(path);
+            UiKit.ShortenMiddle(_photoNote, name, shown => L10n.T("photo.saved", shown), _photoNote.rectTransform.rect.width);
         }
 
         /// <summary>Opens the folder with the picture selected (Finder on a Mac).</summary>

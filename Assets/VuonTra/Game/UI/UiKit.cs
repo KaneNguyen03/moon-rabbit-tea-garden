@@ -179,6 +179,19 @@ namespace VuonTra.Game.UI
             return text.text;
         }
 
+        public static string ShortenMiddle(Text text, string value, Func<string, string> wrap, float width)
+        {
+            text.text = wrap(value);
+            if (string.IsNullOrEmpty(value) || text.preferredWidth <= width) return text.text;
+            for (int keep = value.Length - 1; keep > 1; keep--)
+            {
+                int head = (keep + 1) / 2;
+                text.text = wrap(value.Substring(0, head) + "…" + value.Substring(value.Length - (keep - head)));
+                if (text.preferredWidth <= width) return text.text;
+            }
+            return text.text;
+        }
+
         public static string ShortenKeeping(Text text, string head, string tail, string shortTail, float width)
         {
             text.text = head + tail;
