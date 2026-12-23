@@ -16,7 +16,7 @@ namespace VuonTra.Game.UI
         readonly ChunkyButton _openJar;
         readonly Text _jarLabel, _jarSub;
         public const float JarBarHeight = 170f, ListBottom = 28f;
-        const float AmountCarrot = 40f;
+        const float AmountCarrot = 40f, Split = 0.55f, AmountHeight = 70f;
 
         public RectTransform JarButton => _openJar.Root;
 
@@ -124,18 +124,19 @@ namespace VuonTra.Game.UI
                 row.gameObject.AddComponent<LayoutElement>().preferredHeight = 184;
                 Sprite prop = _catalog.Stations[i].Prop;
                 if (prop != null) UiKit.Rect("Icon", row).Place(0f, 0.5f, 62, 0, 84, 84).AddImage(prop, Color.white).preserveAspect = true;
-                Text name = UiKit.Rect("Name", row).Stretch(0, 1, 0.6f, 1, 120, -72, 0, 14)
+                Text name = UiKit.Rect("Name", row).Stretch(0, 1, Split, 1, 120, -72, 0, 14)
                     .AddText(L10n.Station(defs[i].Id), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
                 name.resizeTextForBestFit = true;
                 name.resizeTextMinSize = UiKit.TextFloor;
                 name.resizeTextMaxSize = UiKit.TextBody;
-                Text factors = UiKit.Rect("Factors", row).Stretch(0, 0, 0.6f, 1, 120, 12, 0, 76)
+                Text factors = UiKit.Rect("Factors", row).Stretch(0, 0, Split, 1, 120, 12, 0, 76)
                     .AddText(L10n.T("income.factors", UiKit.Times(rabbit), UiKit.Times(ingredients)), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
                 factors.resizeTextForBestFit = true;
                 factors.resizeTextMinSize = UiKit.TextFloor;
                 factors.resizeTextMaxSize = UiKit.TextSmall;
-                UiKit.Rect("Amount", row).Stretch(0.6f, 0, 1, 1, 0, 0, 28 + AmountCarrot + 8, 0)
-                    .AddText(L10n.T("income.row", perSecond.Short()), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleRight, FontStyle.Bold);
+                UiKit.Rect("Amount", row).Stretch(Split, 0.5f, 1, 0.5f, 12, -AmountHeight / 2f, 28 + AmountCarrot + 8, -AmountHeight / 2f)
+                    .AddText(L10n.T("income.row", perSecond.Short()), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleRight, FontStyle.Bold)
+                    .OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
                 UiKit.Rect("Carrot", row).Place(1f, 0.5f, -28 - AmountCarrot / 2f, 0, AmountCarrot, AmountCarrot)
                     .AddImage(_catalog.Currency, Color.white).preserveAspect = true;
                 _rows.Add(row.gameObject);
