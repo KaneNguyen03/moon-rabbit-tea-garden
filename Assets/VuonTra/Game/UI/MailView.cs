@@ -24,15 +24,17 @@ namespace VuonTra.Game.UI
         readonly RectTransform _list;
         const float ListTop = 200f, ListFoot = 110f, LetterTitle = 50f, LetterHeight = 210f, LetterPitch = 226f, LetterGap = LetterPitch - LetterHeight, SubTop = LetterTitle + 14f, SubFoot = 12f;
 
-        static float SubHeight(Text sub)
+        static float SubHeight(Text sub) => TextHeight(sub, sub.resizeTextMaxSize);
+
+        static float TextHeight(Text text, int size)
         {
-            float unit = Mathf.Max(0.0001f, sub.pixelsPerUnit);
-            TextGenerationSettings settings = sub.GetGenerationSettings(new Vector2(sub.rectTransform.rect.width, 0f));
+            float unit = Mathf.Max(0.0001f, text.pixelsPerUnit);
+            TextGenerationSettings settings = text.GetGenerationSettings(new Vector2(text.rectTransform.rect.width, 0f));
             settings.resizeTextForBestFit = false;
-            settings.fontSize = sub.resizeTextMaxSize;
+            settings.fontSize = size;
             settings.verticalOverflow = VerticalWrapMode.Overflow;
-            TextGenerator gen = sub.cachedTextGeneratorForLayout;
-            gen.Populate(sub.text, settings);
+            TextGenerator gen = text.cachedTextGeneratorForLayout;
+            gen.Populate(text.text, settings);
             float height = 0f;
             for (int i = 0; i < gen.lineCount; i++) height += gen.lines[i].height;
             return height / unit + 2f;
@@ -84,7 +86,7 @@ namespace VuonTra.Game.UI
                 plate.AddImage(catalog.Panel, Palette.Track, true);
                 var row = new Row { Go = plate.gameObject, Plate = plate };
                 row.Title = UiKit.Rect("Title", plate).Stretch(0, 1, 1, 1, 28, -(LetterTitle + 10f), 24, 10)
-                    .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
+                    .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextBody);
                 row.Sub = UiKit.Rect("Sub", plate).Stretch(0, 0, 1, 1, 28, SubFoot, 236, SubTop)
                     .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft).FitBetween(UiKit.TextFloor, UiKit.TextSmall);
                 row.Sub.lineSpacing = 0.9f;
@@ -200,7 +202,10 @@ namespace VuonTra.Game.UI
                 if (!show) continue;
                 row.Title.text = TitleOf(letters[i]);
                 row.Sub.text = SubOf(letters[i], today);
-                float height = Mathf.Max(LetterHeight, SubTop + SubHeight(row.Sub) + SubFoot);
+                float title = Mathf.Max(LetterTitle, TextHeight(row.Title, row.Title.resizeTextMaxSize));
+                row.Title.rectTransform.Stretch(0, 1, 1, 1, 28, -(title + 10f), 24, 10);
+                row.Sub.rectTransform.Stretch(0, 0, 1, 1, 28, SubFoot, 236, title + 14f);
+                float height = Mathf.Max(LetterHeight, title + 14f + SubHeight(row.Sub) + SubFoot, title + 14f + 12f + UiKit.MinTouch);
                 row.Plate.Stretch(0, 1, 1, 1, 0, -(top + height), UiKit.ScrollCueWidth + 12f, top);
                 top += height + LetterGap;
             }
