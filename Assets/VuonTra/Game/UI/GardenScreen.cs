@@ -4386,7 +4386,7 @@ namespace VuonTra.Game.UI
             LayoutHudChips();
             bool shopNews = Runner.GiftWaiting || Runner.VisitorUnseen; // a gift to take, or a visitor not yet looked at
             if (_shopBadge != null && _shopBadge.activeSelf != shopNews) _shopBadge.SetActive(shopNews);
-            ProductTray.Fit(_canvas.rect.width);
+            ProductTray.Fit(_canvas.rect.width < HudLeastWidth ? ReferenceWidth : _canvas.rect.width);
             ProductTray.Refresh(s);
             // The tray lives in the plain garden view; a sheet or a station card covers its place.
             bool trayShown = TrayWanted(s);
