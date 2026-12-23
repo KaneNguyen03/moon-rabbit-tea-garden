@@ -2,7 +2,7 @@
 
 > **GitHub**: KaneNguyen03/moon-rabbit-tea-garden#222
 > **Epic**: Đồ hoạ và giao diện
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L (3 ngày)
