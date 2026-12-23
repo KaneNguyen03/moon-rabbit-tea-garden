@@ -73,7 +73,7 @@ namespace VuonTra.Game.UI
             _contents = UiKit.Rect("Contents", _card).Stretch(0, 1, 1, 1, 120, -ContentsTop - 2f * ContentsPad - 4f * RowHeight, 120, ContentsTop);
             _contents.AddImage(catalog.Panel, Palette.Card, true);
 
-            var buy = UiKit.Rect("Buy", _card).Place(0.5f, 0f, 0, 270, 700, 120);
+            var buy = UiKit.Rect("Buy", _card).Place(0.5f, 0f, 0, 284, 700, 120);
             _buy = UiKit.Chunky(buy, catalog.Panel, () => { _buy.Press(_tweens); OnBuy(); });
             _buy.Face.color = Palette.Lantern;
             _buy.Lip.color = Palette.Mix(Palette.Lantern, Palette.Ink, 0.3f);
@@ -83,7 +83,7 @@ namespace VuonTra.Game.UI
             _buyLabel.resizeTextMinSize = UiKit.TextFloor;
             _buyLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextTitle);
 
-            _status = UiKit.Rect("Status", _card).Place(0.5f, 0f, 0, 165, 800, 64).AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
+            _status = UiKit.Rect("Status", _card).Place(0.5f, 0f, 0, 178, 800, 88).AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter);
             _status.horizontalOverflow = HorizontalWrapMode.Wrap;
             _status.resizeTextForBestFit = true;
             _status.verticalOverflow = VerticalWrapMode.Truncate;
