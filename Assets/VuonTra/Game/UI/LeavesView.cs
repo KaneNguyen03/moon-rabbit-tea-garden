@@ -52,15 +52,15 @@ namespace VuonTra.Game.UI
 
             UiKit.Rect("Title", _overlay).Place(0.5f, 1f, 0, -230, 900, 70)
                 .AddText(L10n.T("leaves.title"), 48, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold).AddShadow();
-            UiKit.Rect("Hint", _overlay).Place(0.5f, 1f, 0, -300, 980, 44)
-                .AddText(L10n.T("leaves.hint"), UiKit.TextBody, Palette.Alpha(Palette.Paper, 0.85f), TextAnchor.MiddleCenter);
+            UiKit.Rect("Hint", _overlay).Stretch(0, 1, 1, 1, 24, -328, 24, 272)
+                .AddText(L10n.T("leaves.hint"), UiKit.TextBody, Palette.Alpha(Palette.Paper, 0.85f), TextAnchor.MiddleCenter).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             _score = UiKit.Rect("Score", _overlay).Place(0f, 1f, 164, -400, 280, 60)
-                .AddText("", UiKit.TextTitle, Palette.Lantern, TextAnchor.MiddleLeft, FontStyle.Bold);
+                .AddText("", UiKit.TextTitle, Palette.Lantern, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
             _timer = UiKit.Rect("Timer", _overlay).Place(1f, 1f, -184, -400, 320, 60)
-                .AddText("", UiKit.TextTitle, Palette.Paper, TextAnchor.MiddleRight, FontStyle.Bold);
+                .AddText("", UiKit.TextTitle, Palette.Paper, TextAnchor.MiddleRight, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
 
             Sprite tree = catalog.Decor != null && catalog.Decor.Length > 0 ? catalog.Decor[0] : null;
-            var canopy = UiKit.Rect("Canopy", _overlay).Place(0.5f, 0.5f, 0, 290, 640, 480);
+            var canopy = UiKit.Rect("Canopy", _overlay).Place(0.5f, 0.5f, 0, 270, 640, 480);
             Image canopyImage = canopy.AddImage(tree != null ? tree : catalog.Round, tree != null ? Color.white : Palette.Moss);
             canopyImage.preserveAspect = true;
             if (tree == null) canopy.sizeDelta = new Vector2(760, 340);
@@ -115,8 +115,8 @@ namespace VuonTra.Game.UI
                 .AddText("", 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _resultStars = UiKit.Rect("Stars", _resultCard).Place(0.5f, 1f, 0, -190, 760, 90)
                 .AddText("", 72, Palette.Lantern, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _resultScore = UiKit.Rect("Score", _resultCard).Place(0.5f, 1f, 0, -280, 760, 50)
-                .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _resultScore = UiKit.Rect("Score", _resultCard).Place(0.5f, 1f, 0, -280, 760, 56)
+                .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
             _resultCarrots = UiKit.Rect("Carrots", _resultCard).Place(0.5f, 1f, 0, -350, 760, 60)
                 .AddText("", 40, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold);
             _resultExtra = UiKit.Rect("Extra", _resultCard).Place(0.5f, 1f, 0, -440, 760, 110)
