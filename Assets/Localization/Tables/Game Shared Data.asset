@@ -5389,6 +5389,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2910684915425280
     m_Key: moonpass.pill.one
+    m_Metadata:
+      m_Items: []
   - m_Id: 2288796746498138
     m_Key: wish.ask.Station
     m_Metadata:
@@ -5563,6 +5565,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2288796746498181
     m_Key: wish.story.Hungry.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11584246828228608
+    m_Key: shop.tile.confirm
     m_Metadata:
       m_Items: []
   m_Metadata:

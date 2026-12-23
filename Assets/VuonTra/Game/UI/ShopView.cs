@@ -349,7 +349,7 @@ namespace VuonTra.Game.UI
             _jar.LeftText.text = L10n.T("shop.jar.left", MoonJars.BuyLeft(s, day), MoonJars.BuyPerDay);
             _jar.Price.text = check == MoonJars.BuyCheck.Full ? L10n.T("shop.jar.full")
                 : check == MoonJars.BuyCheck.SoldOut ? L10n.T("shop.jar.soldout")
-                : armed ? L10n.T("shop.hats.confirm") : MoonJars.Price.ToString();
+                : armed ? L10n.T("shop.tile.confirm") : MoonJars.Price.ToString();
             _jar.PriceChip.color = armed ? Palette.Carrot : (can ? Palette.Lantern : Palette.Track);
             _jar.Plate.color = armed ? Palette.Mix(Palette.Paper, Palette.Lantern, 0.5f) : Palette.Mix(Palette.Paper, Palette.Lantern, 0.25f);
         }
@@ -445,7 +445,7 @@ namespace VuonTra.Game.UI
                 tile.Button.interactable = affordable;
                 if (tile.Owned.activeSelf != (owned > 0)) tile.Owned.SetActive(owned > 0);
                 tile.OwnedText.text = L10n.T("shop.decor.owned", owned);
-                tile.Price.text = full ? L10n.T("shop.decor.full") : (armed ? L10n.T("shop.hats.confirm") : tile.Kind.Price.ToString());
+                tile.Price.text = full ? L10n.T("shop.decor.full") : (armed ? L10n.T("shop.tile.confirm") : tile.Kind.Price.ToString());
                 tile.PriceChip.color = armed ? Palette.Carrot : (affordable ? Palette.Lantern : Palette.Track);
                 tile.Plate.color = armed ? Palette.Mix(Palette.Paper, Palette.Lantern, 0.5f) : (owned > 0 ? Palette.Mix(Palette.Paper, Palette.Moss, 0.12f) : Palette.Mix(Palette.Paper, Color.white, 0.35f));
             }
@@ -469,7 +469,7 @@ namespace VuonTra.Game.UI
                 tile.Button.interactable = !owned && affordable;
                 if (tile.Owned.activeSelf != owned) tile.Owned.SetActive(owned);
                 if (tile.PriceChip.gameObject.activeSelf == owned) tile.PriceChip.gameObject.SetActive(!owned);
-                tile.Price.text = armed ? L10n.T("shop.hats.confirm") : tile.Def.Price.ToString();
+                tile.Price.text = armed ? L10n.T("shop.tile.confirm") : tile.Def.Price.ToString();
                 tile.PriceChip.color = armed ? Palette.Carrot : (affordable ? Palette.Lantern : Palette.Track);
                 tile.Plate.color = owned ? Palette.Mix(Palette.Paper, Palette.Moss, 0.2f) : (armed ? Palette.Mix(Palette.Paper, Palette.Lantern, 0.5f) : Palette.Mix(Palette.Paper, Color.white, 0.35f));
             }
