@@ -86,6 +86,7 @@ namespace VuonTra.EditorTools
             new Group("overnight", RenderOvernight) { Standalone = true },
             new Group("sizes-222", RenderSizes) { Standalone = true },
             new Group("blockers-222", RenderBlockers222) { Standalone = true },
+            new Group("compare-222", RenderCompare222) { Standalone = true },
         };
 
         static string _shotFolder;
