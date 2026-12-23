@@ -175,7 +175,7 @@ namespace VuonTra.Game.UI
 
         public void Close() => _root.SetActive(false);
 
-        public const float CardHeight = 1180f, PassExtra = 150f, PassY = -870f, StatusY = -890f, StatusHeight = 170f;
+        public const float CardHeight = 1180f, PassExtra = 150f, PassY = -870f, StatusY = -860f, StatusHeight = 150f;
         RectTransform _passRow;
         ChunkyButton _passButton;
         Text _passLabel, _passPrice;

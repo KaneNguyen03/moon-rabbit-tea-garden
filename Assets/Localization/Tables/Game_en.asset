@@ -4580,7 +4580,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 969180114313219
-    m_Localized: '{0} golden carrots added. The pass runs {1} more days, with a letter in the mailbox each day you play.'
+    m_Localized: '{0} golden carrots added; a mailbox letter comes each day you play for {1} days.'
     m_Metadata:
       m_Items: []
   - m_Id: 969180114313220

@@ -1237,7 +1237,7 @@ namespace VuonTra.EditorTools
             { "moonpass.pill", "{0} ngày", "{0} days" },
             { "moonpass.total", "{0} ngay + {1} mỗi ngày = {2} cà rốt vàng", "{0} now + {1} a day = {2} golden carrots" },
             { "moonpass.perks", "+{0} giờ vắng mặt · thêm 1 lượt ×2 miễn phí mỗi ngày", "+{0} hours away · one more free ×2 a day" },
-            { "moonpass.paid", "Đã cộng {0} cà rốt vàng. Vé còn {1} ngày, mỗi ngày mở game có thư trong hộp thư.", "{0} golden carrots added. The pass runs {1} more days, with a letter in the mailbox each day you play." },
+            { "moonpass.paid", "Đã cộng {0} cà rốt vàng. Vé còn {1} ngày, mỗi ngày mở game có thư trong hộp thư.", "{0} golden carrots added; a mailbox letter comes each day you play for {1} days." },
             { "moonpass.float", "Vé trăng · +{0} cà rốt vàng", "Moon pass · +{0} golden carrots" },
             { "mail.moonpass.day", "Vé trăng ngày {0}/{1}", "Moon pass day {0}/{1}" },
             { "mail.moonpass.renew", "Vé trăng còn {0} ngày", "Moon pass: {0} days left" },
