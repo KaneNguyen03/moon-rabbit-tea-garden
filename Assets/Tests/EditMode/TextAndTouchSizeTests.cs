@@ -60,6 +60,7 @@ namespace VuonTra.Core.Tests
 
         void Build(string locale, bool large, float pixelsW, float pixelsH)
         {
+            ForgetFills();
             L10n.SetLocale(locale);
             UiKit.SetLargeText(large);
             var catalog = AssetDatabase.LoadAssetAtPath<GameCatalog>("Assets/VuonTra/Content/GameCatalog.asset");

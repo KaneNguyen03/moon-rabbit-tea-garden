@@ -44,7 +44,7 @@ namespace VuonTra.Core.Tests
             new Said(@"^Canvas/GoldenPacks/(.*/)?Status$", "packs.notready", "packs.buying", "packs.paid", "packs.cancelled", "packs.duplicate", "packs.failed", "packs.restoring", "packs.restored", "packs.restore.failed", "noads.paid", "moonpass.paid"),
             new Said(@"^Canvas/Offer/(.*/)?Status$", "packs.notready", "packs.buying", "packs.cancelled", "offer.pending", "packs.duplicate", "offer.ended", "packs.failed", "offer.paid"),
             new Said(@"^Canvas/Offer/(.*/)?Left$", "offer.left", "offer.bought.short", "offer.ended.short"),
-            new Said(@"^Canvas/Shop/(.*/)?Price/Text$", "shop.tile.confirm", "shop.decor.full", "shop.jar.full", "shop.jar.soldout"),
+            new Said(@"^Canvas/Shop/(.*/)?Price/Text$", "shop.hats.confirm", "shop.decor.full", "shop.jar.full", "shop.jar.soldout"),
             new Said(@"^Canvas/FairCard/(.*/)?Price/Text$", "fair.hang", "fair.wear", "fair.soldout", "shop.hats.confirm"),
             new Said(@"^Canvas/TrunkCard/(.*/)?Item \d+/Buy/Face/Text$", "trunk.bought", "trunk.owned", "shop.hats.confirm"),
             new Said(null, "shop.visitor.bought", "shop.visitor.buy", "shop.visitor.need"),
@@ -135,6 +135,7 @@ namespace VuonTra.Core.Tests
                 case "moonpass.paid": return new object[] { MoonPass.GoldenNow, MoonPass.Days };
                 case "noads.paid": return new object[] { Ads.PassDays };
                 case "fireflies.clovers": return new object[] { Fireflies.CloversMost };
+                case "income.jar": return new object[] { MoonJars.Cap };
                 case "newmoon.armed": return new object[] { NewMoon.MaxSeasons };
                 case "hud.season":
                 case "newmoon.moment.title": return new object[] { WidestMoon };
@@ -174,6 +175,14 @@ namespace VuonTra.Core.Tests
                 }
                 else yield return Say(key);
             }
+        }
+
+        void ForgetFills()
+        {
+            _widest = null;
+            _shownAs = null;
+            _saidFor.Clear();
+            _filledOnce.Clear();
         }
 
         static Regex Template(string template) =>
@@ -309,6 +318,7 @@ namespace VuonTra.Core.Tests
                 Step(4f);
                 measure("garden at moon 12");
                 Shown("photo mode at moon 12", measure, () => screen.EnterPhotoMode(), () => screen.ExitPhotoMode(), () => screen.PhotoMode);
+                Card("recipe book at moon 12", measure, () => screen.Book.Open(runner.Defs, s), () => screen.Book.Close(), () => screen.Book.IsOpen);
                 Shown("new moon moment 12", measure, () => screen.NewMoonMoment.Open(12, null), () => screen.NewMoonMoment.Tap(), () => screen.NewMoonMoment.IsOpen, 0.3f);
             }
             finally
