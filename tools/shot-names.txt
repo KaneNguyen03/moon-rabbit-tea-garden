@@ -894,7 +894,6 @@ compare-222	222c-vi-thu-nhap
 compare-222	222c-vi-thu-nhap-c1-p1
 compare-222	222c-vi-thu-nhap-c1-p2
 compare-222	222c-vi-thu-nhap-c1-p3
-compare-222	222c-vi-thu-nhap-c2-p1
 compare-222	222c-vi-tam-nghi
 compare-222	222c-vi-tam-nghi-c1-p1
 compare-222	222c-vi-tam-nghi-c1-p2
@@ -1077,7 +1076,6 @@ compare-222	222c-en-large-thu-nhap
 compare-222	222c-en-large-thu-nhap-c1-p1
 compare-222	222c-en-large-thu-nhap-c1-p2
 compare-222	222c-en-large-thu-nhap-c1-p3
-compare-222	222c-en-large-thu-nhap-c2-p1
 compare-222	222c-en-large-tam-nghi
 compare-222	222c-en-large-tam-nghi-c1-p1
 compare-222	222c-en-large-tam-nghi-c1-p2
