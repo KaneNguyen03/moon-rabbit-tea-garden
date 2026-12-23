@@ -22,7 +22,7 @@ namespace VuonTra.Game.UI
 
         sealed class DayTile { public Image Plate, Ring, Golden, Hat, Clover; public Text Day, Amount; public GameObject Tick; }
         readonly DayTile[] _days = new DayTile[Shop.WeekDays];
-        public const float DayTileWidth = 124f, DayTileHeight = 172f, DayTileGap = 9f;
+        public const float DayTileWidth = 114f, DayTileHeight = 172f, DayTileGap = 8f;
 
         sealed class HatTile { public ItemDef Def; public Button Button; public Image Plate, PriceChip; public Text Price; public GameObject Owned; }
         readonly List<HatTile> _hats = new List<HatTile>();
@@ -43,7 +43,8 @@ namespace VuonTra.Game.UI
         readonly Action _onBuyJar;
         public const string JarKey = "jar";
         public const float OddsHeight = 180f, ShopButtonWidth = 300f;
-        public const float Height = 1770f, BodyTop = 40f, RowsHeight = 2490f, TopClear = 150f;
+        const float DecorGrow = 60f, LanternPitch = 80f, LanternsWidth = LanternPitch * 4f, TodayGrow = 50f, VisitorGrow = 120f, VisitorTop = 16f, VisitorHeadingDrop = 72f, VisitorNameDrop = 172f, VisitorBottom = 16f, VisitorRight = 360f;
+        public const float Height = 1770f, BodyTop = 40f, RowsHeight = 2490f + VisitorGrow + TodayGrow + DecorGrow, TopClear = 150f;
         ScrollRect _scroll;
         public ScrollRect Scroll => _scroll;
 
@@ -89,11 +90,11 @@ namespace VuonTra.Game.UI
             buyMoreText.resizeTextMinSize = UiKit.TextFloor;
             buyMoreText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
 
-            var today_ = UiKit.Rect("Today", rows).Stretch(0, 1, 1, 1, 40, -606, 40, 256);
+            var today_ = UiKit.Rect("Today", rows).Stretch(0, 1, 1, 1, 40, -606 - TodayGrow, 40, 256);
             today_.AddImage(catalog.Panel, Palette.Card, true);
             if (catalog.GiftBox != null) UiKit.Rect("Icon", today_).Place(0f, 1f, 74, -64, 96, 96).AddImage(catalog.GiftBox, Color.white).preserveAspect = true;
             _giftTitle = UiKit.Rect("Heading", today_).Stretch(0, 1, 1, 1, 136, -64, 380, 12).AddText(L10n.T("shop.today"), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-            _giftSub = UiKit.Rect("Sub", today_).Stretch(0, 1, 1, 1, 136, -156, 380, 66).AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
+            _giftSub = UiKit.Rect("Sub", today_).Stretch(0, 1, 1, 1, 136, -156 - TodayGrow, 380, 66).AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
             _giftSub.resizeTextForBestFit = true;
             _giftSub.resizeTextMinSize = UiKit.TextFloor;
             _giftSub.resizeTextMaxSize = UiKit.TextSmall;
@@ -105,36 +106,35 @@ namespace VuonTra.Game.UI
             _giftLabel.resizeTextMaxSize = UiKit.TextBody;
             BuildDays(UiKit.Rect("Days", today_).Band(0, 0, 10, DayTileHeight + 8f), catalog);
 
-            var visitor = UiKit.Rect("Visitor", rows).Stretch(0, 1, 1, 1, 40, -906, 40, 626);
+            var visitor = UiKit.Rect("Visitor", rows).Stretch(0, 1, 1, 1, 40, -906 - VisitorGrow - TodayGrow, 40, 626 + TodayGrow);
             visitor.AddImage(catalog.Panel, Palette.Card, true);
             _visitorPortrait = UiKit.Rect("PortraitHolder", visitor).Place(0f, 0.5f, 110, 0, 200, 200);
-            UiKit.Rect("Heading", visitor).Stretch(0, 0.66f, 1, 1, 230, 0, 40, 20).AddText(L10n.T("shop.visitor.title"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.LowerLeft, FontStyle.Bold);
-            _visitorName = UiKit.Rect("Name", visitor).Stretch(0, 0.36f, 1, 0.68f, 230, 0, 340, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            UiKit.Rect("Heading", visitor).Stretch(0, 1, 1, 1, 230, -VisitorHeadingDrop, 40, VisitorTop).AddText(L10n.T("shop.visitor.title"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.LowerLeft, FontStyle.Bold);
+            _visitorName = UiKit.Rect("Name", visitor).Stretch(0, 1, 1, 1, 230, -VisitorNameDrop, VisitorRight, VisitorHeadingDrop).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _visitorName.resizeTextForBestFit = true;
             _visitorName.resizeTextMinSize = UiKit.TextFloor;
             _visitorName.resizeTextMaxSize = UiKit.TextBody;
-            _visitorSub = UiKit.Rect("Sub", visitor).Stretch(0, 0.08f, 1, 0.38f, 230, 0, 340, 0).AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
+            _visitorName.verticalOverflow = VerticalWrapMode.Truncate;
+            _visitorSub = UiKit.Rect("Sub", visitor).Stretch(0, 0, 1, 1, 230, VisitorBottom, VisitorRight, VisitorNameDrop).AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
             _visitorSub.resizeTextForBestFit = true;
             _visitorSub.resizeTextMinSize = UiKit.TextFloor;
             _visitorSub.resizeTextMaxSize = UiKit.TextSmall;
-            _visitorNew = UiKit.Rect("New", visitor).Place(0f, 1f, 130, -26, 240 * UiKit.TextScale, 48 * UiKit.TextScale).AddText(L10n.T("shop.visitor.new"), UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _visitorNew.resizeTextForBestFit = true;
-            _visitorNew.resizeTextMinSize = UiKit.TextFloor;
-            _visitorNew.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
-            var newPlate = UiKit.Rect("Plate", _visitorNew.rectTransform).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.Tiers[5], true);
-            newPlate.transform.SetAsFirstSibling();
-            var buyButton = UiKit.Rect("Buy", visitor).Place(1f, 0.5f, -170, 0, ShopButtonWidth, UiKit.MinTouch);
+            var newBadge = UiKit.Rect("New", visitor).Place(1f, 1f, -160, -VisitorHeadingDrop - 4f - 26 * UiKit.TextScale, 280, 52 * UiKit.TextScale);
+            newBadge.AddImage(catalog.Panel, Palette.Tiers[5], true);
+            _visitorNew = UiKit.Rect("Text", newBadge).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText(L10n.T("shop.visitor.new"), UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold)
+                .OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
+            var buyButton = UiKit.Rect("Buy", visitor).Place(1f, 0f, -170, VisitorBottom + UiKit.MinTouch / 2f, ShopButtonWidth, UiKit.MinTouch);
             _buy = UiKit.Chunky(buyButton, catalog.Panel, () => { Sfx.Blip(); onBuyVisitor(); });
             _visitorLabel = UiKit.Rect("Text", _buy.FaceRect).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _visitorLabel.resizeTextForBestFit = true;
             _visitorLabel.resizeTextMinSize = UiKit.TextFloor;
             _visitorLabel.resizeTextMaxSize = UiKit.TextBody;
 
-            var golden = UiKit.Rect("Golden", rows).Stretch(0, 1, 1, 1, 40, -1346, 40, 926);
+            var golden = UiKit.Rect("Golden", rows).Stretch(0, 1, 1, 1, 40, -1346 - VisitorGrow - TodayGrow, 40, 926 + VisitorGrow + TodayGrow);
             golden.AddImage(catalog.Panel, Palette.Mix(Palette.Lantern, Palette.Paper, 0.6f), true);
             if (catalog.GoldenCarrot != null) UiKit.Rect("Icon", golden).Place(0f, 1f, 90, -116, 110, 110).AddImage(catalog.GoldenCarrot, Color.white).preserveAspect = true;
             UiKit.Rect("Heading", golden).Stretch(0, 1, 1, 1, 170, -76, 340, 20).AddText(L10n.T("shop.golden.title"), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-            Text sub = UiKit.Rect("Sub", golden).Stretch(0, 1, 1, 1, 170, -186, 340, 80).AddText(L10n.T("shop.golden.sub"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
+            Text sub = UiKit.Rect("Sub", golden).Stretch(0, 1, 1, 1, 170, -216, 340, 80).AddText(L10n.T("shop.golden.sub"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
             sub.resizeTextForBestFit = true;
             sub.resizeTextMinSize = UiKit.TextFloor;
             sub.resizeTextMaxSize = UiKit.TextSmall;
@@ -149,7 +149,7 @@ namespace VuonTra.Game.UI
             _odds.resizeTextMinSize = UiKit.TextFloor;
             _odds.resizeTextMaxSize = UiKit.TextSmall;
 
-            var hats = UiKit.Rect("Hats", rows).Stretch(0, 1, 1, 1, 40, -1842, 40, 1366);
+            var hats = UiKit.Rect("Hats", rows).Stretch(0, 1, 1, 1, 40, -1842 - VisitorGrow - TodayGrow, 40, 1366 + VisitorGrow + TodayGrow);
             hats.AddImage(catalog.Panel, Palette.Card, true);
             UiKit.Rect("Heading", hats).Stretch(0, 1, 1, 1, 24, -58, 24, 4).AddText(L10n.T("shop.hats.title"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             Text hatsSub = UiKit.Rect("Sub", hats).Stretch(0, 1, 1, 1, 24, -148, 24, 56).AddText(L10n.T("shop.hats.sub"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
@@ -158,7 +158,7 @@ namespace VuonTra.Game.UI
             hatsSub.resizeTextMinSize = UiKit.TextFloor;
             hatsSub.resizeTextMaxSize = UiKit.TextSmall;
             var hatRow = UiKit.Rect("Row", hats).Stretch(0, 0, 1, 1, 0, 8, 0, 150);
-            const float tileW = 150f, tileH = 310f, gap = 14f;
+            const float tileW = 160f, tileH = 310f, gap = 8f;
             int n = 0;
             if (items != null)
                 foreach (ItemDef def in items)
@@ -205,21 +205,22 @@ namespace VuonTra.Game.UI
                     n++;
                 }
 
-            var decorPanel = UiKit.Rect("Decor", rows).Stretch(0, 1, 1, 1, 40, -2262, 40, 1862);
+            var decorPanel = UiKit.Rect("Decor", rows).Stretch(0, 1, 1, 1, 40, -2262 - VisitorGrow - TodayGrow - DecorGrow, 40, 1862 + VisitorGrow + TodayGrow);
             decorPanel.AddImage(catalog.Panel, Palette.Card, true);
-            Text decorHeading = UiKit.Rect("Heading", decorPanel).Stretch(0, 1, 0, 1, 24, -72, -326, 8).AddText(L10n.T("shop.decor.title"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            Text decorHeading = UiKit.Rect("Heading", decorPanel).Stretch(0, 1, 1, 1, 24, -72, 24, 8).AddText(L10n.T("shop.decor.title"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             decorHeading.resizeTextForBestFit = true;
             decorHeading.resizeTextMinSize = UiKit.TextFloor;
             decorHeading.resizeTextMaxSize = UiKit.TextBody;
-            Text lanternLabel = UiKit.Rect("LanternLabel", decorPanel).Place(1f, 1f, -24 - 352 - 12 - 120, -40, 240, 56).AddText(L10n.T("shop.lantern.title"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleRight, FontStyle.Bold);
+            Text lanternLabel = UiKit.Rect("LanternLabel", decorPanel).Place(1f, 1f, -24 - LanternsWidth - 8 - 115, -40 - DecorGrow, 230, 60).AddText(L10n.T("shop.lantern.title"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleRight, FontStyle.Bold);
             lanternLabel.resizeTextForBestFit = true;
             lanternLabel.resizeTextMinSize = UiKit.TextFloor;
             lanternLabel.resizeTextMaxSize = UiKit.TextSmall;
-            var lanterns = UiKit.Rect("Lanterns", decorPanel).Place(1f, 1f, -24 - 176, -40, 352, 64);
+            lanternLabel.verticalOverflow = VerticalWrapMode.Truncate;
+            var lanterns = UiKit.Rect("Lanterns", decorPanel).Place(1f, 1f, -24 - LanternsWidth / 2f, -40 - DecorGrow, LanternsWidth, 64);
             for (int i = 0; i < Decor.LanternColors.Length; i++)
             {
                 int color = i;
-                var dot = UiKit.Rect("Dot " + i, lanterns).Place(0f, 0.5f, 44 + i * 88, 0, 64, 64);
+                var dot = UiKit.Rect("Dot " + i, lanterns).Place(0f, 0.5f, LanternPitch / 2f + i * LanternPitch, 0, 64, 64);
                 Image hit = dot.AddImage(null, new Color(0, 0, 0, 0));
                 hit.raycastTarget = true;
                 var dotButton = dot.gameObject.AddComponent<Button>();
@@ -237,7 +238,7 @@ namespace VuonTra.Game.UI
                 _lanternDots.Add(dotButton);
                 _lanternRings.Add(ring.gameObject);
             }
-            var decorRow = UiKit.Rect("Row", decorPanel).Stretch(0, 0, 1, 1, 0, 10, 0, 80);
+            var decorRow = UiKit.Rect("Row", decorPanel).Stretch(0, 0, 1, 1, 0, 10, 0, 80 + DecorGrow);
             for (int i = 0; i < Decor.Kinds.Length; i++)
             {
                 DecorKind kind = Decor.Kinds[i];
@@ -252,7 +253,7 @@ namespace VuonTra.Game.UI
                 tile.Button.onClick.AddListener(() => OnDecorTap(kindId));
                 Image icon = UiKit.Rect("Icon", rt).Place(0.5f, 1f, 0, -64, 112, 108).AddImage(catalog.DecorArt(kind.Id), Color.white);
                 icon.preserveAspect = true;
-                Text name = UiKit.Rect("Name", rt).Place(0.5f, 1f, 0, -187, tileW - 8f, 132).AddText(L10n.T("decor." + kind.Id), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                Text name = UiKit.Rect("Name", rt).Place(0.5f, 1f, 0, -187, tileW - 2f, 132).AddText(L10n.T("decor." + kind.Id), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter);
                 name.resizeTextForBestFit = true;
                 name.resizeTextMinSize = UiKit.TextFloor;
                 name.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
@@ -270,7 +271,7 @@ namespace VuonTra.Game.UI
                 tile.Price.resizeTextForBestFit = true;
                 tile.Price.resizeTextMinSize = UiKit.TextFloor;
                 tile.Price.resizeTextMaxSize = UiKit.TextSmall;
-                var owned = UiKit.Rect("Owned", rt).Place(0f, 1f, 50, -22, 96, 32);
+                var owned = UiKit.Rect("Owned", rt).Place(0.5f, 1f, 0, -26, tileW - 8f, 46);
                 owned.AddImage(catalog.Panel, Palette.Moss, true);
                 tile.OwnedText = UiKit.Rect("Text", owned).Stretch(0, 0, 1, 1, 4, 0, 4, 0).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
                 tile.OwnedText.resizeTextForBestFit = true;
@@ -283,7 +284,7 @@ namespace VuonTra.Game.UI
 
             _jar = BuildJar(decorRow, catalog, tileW, tileH);
 
-            UiKit.Rect("Earn", rows).Stretch(0, 1, 1, 1, 40, -2470, 40, 2282).AddText(L10n.T("shop.earn"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
+            UiKit.Rect("Earn", rows).Stretch(0, 1, 1, 1, 40, -2470 - VisitorGrow - TodayGrow - DecorGrow, 40, 2282 + VisitorGrow + TodayGrow + DecorGrow).AddText(L10n.T("shop.earn"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
         }
 
         JarTile BuildJar(RectTransform row, GameCatalog catalog, float tileW, float tileH)
@@ -297,7 +298,7 @@ namespace VuonTra.Game.UI
             tile.Button.targetGraphic = tile.Plate;
             tile.Button.onClick.AddListener(OnJarTap);
             IncomeView.JarIcon(rt, catalog, "Icon", 100f, 0.5f, 1f, 0, -66);
-            Text name = UiKit.Rect("Name", rt).Place(0.5f, 1f, 0, -187, tileW - 8f, 132).AddText(L10n.T("shop.jar.name"), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Text name = UiKit.Rect("Name", rt).Place(0.5f, 1f, 0, -187, tileW - 2f, 132).AddText(L10n.T("shop.jar.name"), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter);
             name.resizeTextForBestFit = true;
             name.resizeTextMinSize = UiKit.TextFloor;
             name.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
@@ -315,12 +316,12 @@ namespace VuonTra.Game.UI
             tile.Price.resizeTextForBestFit = true;
             tile.Price.resizeTextMinSize = UiKit.TextFloor;
             tile.Price.resizeTextMaxSize = UiKit.TextSmall;
-            var left = UiKit.Rect("Left", rt).Place(0f, 1f, 50, -22, 96, 32);
+            var left = UiKit.Rect("Left", rt).Place(0.5f, 1f, 0, -26, tileW - 8f, 46);
             left.AddImage(catalog.Panel, Palette.Moss, true);
             tile.LeftText = UiKit.Rect("Text", left).Stretch(0, 0, 1, 1, 4, 0, 4, 0).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             tile.LeftText.resizeTextForBestFit = true;
             tile.LeftText.resizeTextMinSize = UiKit.TextFloor;
-            tile.LeftText.resizeTextMaxSize = UiKit.Scaled(16);
+            tile.LeftText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             tile.Left = left.gameObject;
             return tile;
         }
@@ -362,7 +363,7 @@ namespace VuonTra.Game.UI
                 var rt = UiKit.Rect("Day " + (i + 1), row).Place(0.5f, 0.5f, -span / 2f + DayTileWidth / 2f + i * (DayTileWidth + DayTileGap), 0, DayTileWidth, DayTileHeight);
                 tile.Ring = UiKit.Rect("Ring", rt).Stretch(0, 0, 1, 1, -5, -5, -5, -5).AddImage(catalog.Panel, Palette.Carrot, true);
                 tile.Plate = UiKit.Rect("Plate", rt).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.Card, true);
-                tile.Day = UiKit.Rect("Day", rt).Place(0.5f, 1f, 0, -21, DayTileWidth - 10f, 36).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                tile.Day = UiKit.Rect("Day", rt).Place(0.5f, 1f, 0, -24, DayTileWidth - 8f, 44).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 tile.Day.resizeTextForBestFit = true;
                 tile.Day.resizeTextMinSize = UiKit.TextFloor;
                 tile.Day.resizeTextMaxSize = UiKit.Scaled(20);
@@ -372,7 +373,7 @@ namespace VuonTra.Game.UI
                 tile.Hat.preserveAspect = true;
                 tile.Clover = UiKit.Rect("Clover", rt).Place(0.5f, 0.5f, 32, -24, 40, 40).AddImage(catalog.Clover, Color.white);
                 tile.Clover.preserveAspect = true;
-                tile.Amount = UiKit.Rect("Amount", rt).Place(0.5f, 0f, 0, 22, DayTileWidth - 10f, 38).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                tile.Amount = UiKit.Rect("Amount", rt).Place(0.5f, 0f, 0, 26, DayTileWidth - 8f, 46).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                 tile.Amount.resizeTextForBestFit = true;
                 tile.Amount.resizeTextMinSize = UiKit.TextFloor;
                 tile.Amount.resizeTextMaxSize = UiKit.TextSmall;
@@ -534,7 +535,8 @@ namespace VuonTra.Game.UI
             string left = hours >= 1d ? L10n.T("shop.visitor.hours", (int)hours) : L10n.T("shop.visitor.minutes", Math.Max(1, (int)(hours * 60d)));
             _visitorSub.text = L10n.T("shop.visitor.sub", L10n.Rarity(v.Tier), L10n.Trade(RabbitKinds.Find(v.Kind).Trade), left);
             bool unmet = !s.SeenKinds.Contains(v.Kind);
-            if (_visitorNew.gameObject.activeSelf != unmet) _visitorNew.gameObject.SetActive(unmet);
+            GameObject newBadgeObject = _visitorNew.transform.parent.gameObject;
+            if (newBadgeObject.activeSelf != unmet) newBadgeObject.SetActive(unmet);
             bool affordable = s.GoldenCarrots >= v.Price;
             _visitorLabel.text = v.Bought ? L10n.T("shop.visitor.bought") : (affordable ? L10n.T("shop.visitor.buy", v.Price) : L10n.T("shop.visitor.need", v.Price - s.GoldenCarrots));
             _visitorLabel.color = ChunkyButton.InkFor(!v.Bought && affordable);
