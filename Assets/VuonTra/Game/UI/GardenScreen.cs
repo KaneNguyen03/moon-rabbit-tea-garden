@@ -4846,6 +4846,7 @@ namespace VuonTra.Game.UI
             Text homeText = UiKit.Rect("Text", home).Stretch(0, 0, 1, 1, 90, 2, 12, 2)
                 .AddText(L10n.T("edge.home"), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             homeText.raycastTarget = false;
+            homeText.lineSpacing = 0.85f;
             homeText.horizontalOverflow = HorizontalWrapMode.Wrap;
             homeText.resizeTextForBestFit = true; // "Back to the tea shop" takes two lines, and at large text a smaller size
             homeText.resizeTextMinSize = UiKit.TextFloor;
@@ -7784,7 +7785,7 @@ namespace VuonTra.Game.UI
             UiKit.Touchable(board, ForestSignW, ForestSignH, UiKit.MinTouch + 4f);
             _forestSignText = UiKit.Rect("Text", _forestSignButton.FaceRect).Stretch(0, 0, 1, 1, 8, 0, 8, 0)
                 .AddText(L10n.T("garden.expand"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _forestSignText.lineSpacing = 0.85f;
+            _forestSignText.lineSpacing = 0.8f;
             _forestSignText.resizeTextForBestFit = true;
             _forestSignText.resizeTextMinSize = UiKit.TextFloor;
             _forestSignText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
