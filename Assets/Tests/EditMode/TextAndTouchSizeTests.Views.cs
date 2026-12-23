@@ -36,6 +36,7 @@ namespace VuonTra.Core.Tests
             { "IntroListView", new[] { @"^Canvas/Intros/" } },
             { "IntroView", new[] { @"^Canvas/Intro/" } },
             { "ItemPickerView", new[] { @"^Canvas/Picker/" } },
+            { "LeavesView", new[] { @"^Canvas/Leaves/Score$", @"^Canvas/Leaves/.*Result" } },
             { "MailView", new[] { @"^Canvas/Mail/" } },
             { "MonthKindChooser", new[] { @"^Canvas/MonthKinds/" } },
             { "MonthPassView", new[] { @"/MonthPassRow/" } },
