@@ -102,7 +102,7 @@ namespace VuonTra.Game.UI
 
         void BuildLucky(RectTransform root)
         {
-            _lucky = UiKit.Rect("Lucky", root).Stretch(0, 0, 1, 0.56f, 130, 16, 330, 0);
+            _lucky = UiKit.Rect("Lucky", root).Stretch(0, 0, 1, 0.56f, 130, 6, 330, 0);
             for (int i = 0; i < _lamps.Length; i++)
             {
                 var lamp = UiKit.Rect("Lamp " + i, _lucky).Place(0f, 1f, 15 + i * 36, -15, 30, 30);

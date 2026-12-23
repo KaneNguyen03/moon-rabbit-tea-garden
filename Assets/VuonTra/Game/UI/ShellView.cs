@@ -196,7 +196,7 @@ namespace VuonTra.Game.UI
             var resetButton = reset.gameObject.AddComponent<Button>();
             resetButton.transition = Selectable.Transition.None;
             resetButton.onClick.AddListener(OnResetPressed);
-            _resetLabel = UiKit.Rect("Text", reset).Stretch(0, 0, 1, 1).AddText(L10n.T("pause.reset"), UiKit.TextTitle, Palette.InkSoft);
+            _resetLabel = UiKit.Rect("Text", reset).Stretch(0, 0, 1, 1).AddText(L10n.T("pause.reset"), UiKit.TextTitle, Palette.InkSoft).FitBetween(UiKit.TextFloor, UiKit.TextTitle);
 
             _pause.SetActive(false);
         }
