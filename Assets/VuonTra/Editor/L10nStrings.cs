@@ -573,7 +573,7 @@ namespace VuonTra.EditorTools
             { "shop.gift.big", "+{0} · quà lớn", "+{0} · big gift" },
             { "shop.gift.big.sub", "Ngày 7 tặng thêm {0} và {1} cỏ bốn lá", "Day 7 also brings a {0} and {1} clover" },
             { "shop.gift.big.hat", "Quà lớn: {0} đã về tủ đồ · +{1} cỏ bốn lá", "Big gift: the {0} is in the wardrobe · +{1} clover" },
-            { "shop.gift.big.golden", "Đã có {0} nên đổi thành +{1} cà rốt vàng · +{2} cỏ bốn lá", "You had the {0}, so +{1} golden carrots instead · +{2} clover" },
+            { "shop.gift.big.golden", "Đã có {0} nên đổi thành +{1} cà rốt vàng · +{2} cỏ bốn lá", "Had the {0}: +{1} golden carrots instead · +{2} clover" },
             { "shop.golden.title", "Gọi vàng", "Golden call" },
             { "shop.golden.sub", "Gọi một bé thỏ bằng cà rốt vàng, bậc hiếm dễ ra hơn", "Call a rabbit with golden carrots, rarer tiers more likely" },
             { "shop.golden.button", "Gọi · {0} cà rốt vàng", "Call · {0} golden" },
