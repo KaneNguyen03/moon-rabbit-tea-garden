@@ -61,6 +61,8 @@ namespace VuonTra.Game.UI
             _scroll.viewport = _view;
             _card = UiKit.Rect("Card", _view).Place(0.5f, 1f, 0, -CardHeight / 2f, CardWidth, CardHeight);
             _scroll.content = _card;
+            UiKit.AddScrollCue(_scroll, _view, catalog.Panel);
+            _scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
             _card.AddShadow(26f, 16f, 0.45f);
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
