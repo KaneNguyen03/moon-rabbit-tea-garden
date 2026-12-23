@@ -82,7 +82,7 @@ namespace VuonTra.Game.UI
             _chipFaces.Clear();
             _chipHits.Clear();
             RectTransform energy = _energyButton != null ? _energyButton.Root : null;
-            if (energy != null && energy.anchorMin.x == energy.anchorMax.x) Block(energy, true);
+            if (energy != null && !EnergyDocked && energy.anchorMin.x == energy.anchorMax.x) Block(energy, true);
             if (_camera != null && _camera.anchorMin.x == 0.5f) Block(_camera, true);
 
             float seasonWidth = SeasonSlotWidth;

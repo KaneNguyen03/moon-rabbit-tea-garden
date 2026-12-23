@@ -3424,7 +3424,7 @@ namespace VuonTra.Game.UI
         public const float HudRowY = -76f, HudRound = 96f, HudGap = 12f, HudLevelX = 79f;
         public const float HudPurseLeft = HudLevelX + UiKit.MinTouch / 2f + 8f, HudPurseWidth = 246f, HudPurseHeight = 122f;
         public const float HudEnergyLeft = HudPurseLeft + HudPurseWidth + HudGap;
-        const float HudEnergyMinWidth = 256f, HudEnergyCompactWidth = 600f;
+        const float DockAspect = 16f / 9f, HudEnergyMinWidth = 256f, HudEnergyCompactWidth = 600f, HudEnergyRowAt = HudEnergyLeft + HudCornerRight + HudCornerWidth + HudGap + HudEnergyMinWidth;
         public const float HudCornerRight = 16f, HudCornerWidth = UiKit.MinTouch * 3f, HudCornerX = -(HudCornerRight + HudCornerWidth / 2f);
         public const float HudChipY = -172f, HudChipHeight = 56f, HudUnderRowY = HudChipY - HudChipHeight / 2f - 8f - 36f;
         public const float HudCornerHeight = 112f, HudCompactRowY = NewcomerView.PillYUnderOrder - UiKit.MinTouch - UiKit.TouchGap, HudCameraRowAt = HudPurseLeft + HudPurseWidth + UiKit.TouchGap + HudCornerRight + HudCornerWidth;
@@ -3534,7 +3534,9 @@ namespace VuonTra.Game.UI
             _energyButton.Dip.Denied = () =>
             {
                 Sfx.Deny();
-                Feel.FloatBelow(UnderHud(energyRect), L10n.T("energy.wait", Span(Energy.SecondsUntilBoost(Runner.State))), Palette.Lantern, 32);
+                string wait = L10n.T("energy.wait", Span(Energy.SecondsUntilBoost(Runner.State)));
+                if (EnergyDocked) Feel.FloatText(Feel.PointOf(energyRect, new Vector2(0f, UiKit.MinTouch / 2f + FeelLayer.GainHeight / 2f)), wait, Palette.Lantern, 32);
+                else Feel.FloatBelow(UnderHud(energyRect), wait, Palette.Lantern, 32);
             };
             // The name and the action each get their own half of the top row, one line tall, and shrink to fit it:
             // "Trà lực 28" and "×2 · 30 giây" never run into each other (test).
@@ -4385,8 +4387,9 @@ namespace VuonTra.Game.UI
             if (_shopBadge != null && _shopBadge.activeSelf != shopNews) _shopBadge.SetActive(shopNews);
             ProductTray.Refresh(s);
             // The tray lives in the plain garden view; a sheet or a station card covers its place.
-            bool trayShown = Shell.State == ShellState.Playing && !SheetOpen && Selected < 0 && !PhotoMode && (s.Tray.Count > 0 || Tray.IsFull(s));
+            bool trayShown = TrayWanted(s);
             if (ProductTray.Root.gameObject.activeSelf != trayShown) ProductTray.Root.gameObject.SetActive(trayShown);
+            LayoutEnergy();
             RefreshAdSeams();
             RefreshLayout(s);
             RefreshIntroDots(s);
@@ -4454,15 +4457,35 @@ namespace VuonTra.Game.UI
             _energyAction.color = boosting ? Palette.Ink : (can ? Palette.CarrotInk : Palette.InkSoft);
         }
 
+        public bool EnergyDocked => _hud != null && _hud.rect.width < HudEnergyRowAt && _canvas.rect.height >= _canvas.rect.width * DockAspect;
+
+        bool TrayWanted(GameState s) => Shell.State == ShellState.Playing && !SheetOpen && Selected < 0 && !PhotoMode && (s.Tray.Count > 0 || Tray.IsFull(s));
+
+        float DockFloor()
+        {
+            float floor = SafeBottom() + TabBarGap + Mathf.Max(TabBarHeight, TabLiftY + TabLiftSize / 2f);
+            if (ProductTray != null && TrayWanted(Runner.State)) floor = Mathf.Max(floor, ProductTray.Root.anchoredPosition.y + TrayView.Height);
+            return floor;
+        }
+
+        public float DockedEnergyTop() => EnergyDocked && _energyButton.Root.gameObject.activeSelf ? DockFloor() + UiKit.TouchGap + UiKit.MinTouch : 0f;
+
         void LayoutEnergy()
         {
             RectTransform energy = _energyButton.Root;
             float width = _hud.rect.width;
-            float compactAt = HudEnergyLeft + HudCornerRight + HudCornerWidth + HudGap + HudEnergyMinWidth;
             bool cameraDown = width >= HudCameraRowAt - UiKit.MinTouch && width < HudCameraRowAt;
             float beside = cameraDown ? UiKit.MinTouch + UiKit.TouchGap : 0f;
             float compactWidth = Mathf.Min(HudEnergyCompactWidth, Mathf.Max(UiKit.MinTouch, width - 32f - beside));
-            if (width < compactAt)
+            bool docked = EnergyDocked;
+            bool shown = !docked || (!SheetOpen && Selected < 0);
+            if (energy.gameObject.activeSelf != shown) energy.gameObject.SetActive(shown);
+            if (docked)
+            {
+                float centre = DockFloor() + UiKit.TouchGap + UiKit.MinTouch / 2f;
+                energy.Place(0.5f, 1f, 0f, centre - (_canvas.rect.height - SafeInsets().y), Mathf.Min(HudEnergyCompactWidth, width - 32f), UiKit.MinTouch);
+            }
+            else if (width < HudEnergyRowAt)
                 energy.Place(0.5f, 1f, -beside / 2f, HudCompactRowY, compactWidth, UiKit.MinTouch);
             else
                 energy.Stretch(0f, 1f, 1f, 1f, HudEnergyLeft, HudRowY - UiKit.MinTouch / 2f,
@@ -4947,7 +4970,11 @@ namespace VuonTra.Game.UI
             if (_edgeDown.gameObject.activeSelf != (down > 0)) _edgeDown.gameObject.SetActive(down > 0);
             if (up > 0 && _edgeUpShown.Changes(_edgeUpText, up)) _edgeUpText.text = "▲ " + up;
             if (down > 0 && _edgeDownShown.Changes(_edgeDownText, down)) _edgeDownText.text = "▼ " + down;
+            float trayTop = ProductTray.Root.anchoredPosition.y + ProductTray.Root.sizeDelta.y, dock = DockedEnergyTop(), overDock = dock + UiKit.TouchGap + UiKit.MinTouch / 2f;
+            _edgeDown.anchoredPosition = new Vector2(_edgeDown.anchoredPosition.x, dock > 0f ? Mathf.Max(trayTop + 26f, overDock) : trayTop + 26f);
             _edgeDown.anchoredPosition = new Vector2(DownPillShift(), _edgeDown.anchoredPosition.y);
+            var homeRect = (RectTransform)_home.transform;
+            homeRect.anchoredPosition = new Vector2(homeRect.anchoredPosition.x, dock > 0f ? Mathf.Max(trayTop + 6f + HomeH / 2f, overDock) : trayTop + 6f + HomeH / 2f);
             // The way home shows once the teapot is out of view above, below or, on the strip, to either side.
             Vector2 pot = _actors.Count > 0 ? ViewPointOf(0) : default;
             bool far = shown && _actors.Count > 0 && (Mathf.Abs(pot.y - ScreenH / 2f) > ScreenH / 2f + 160f || Mathf.Abs(pot.x - ScreenW / 2f) > ScreenW / 2f + 160f);
@@ -4963,7 +4990,7 @@ namespace VuonTra.Game.UI
             Vector2 size = pill.sizeDelta;
             float x = pill.anchorMin.x * ScreenW + pill.anchoredPosition.x - size.x / 2f;
             float tray = ProductTray != null ? ProductTray.Root.anchoredPosition.y + ProductTray.Root.sizeDelta.y : 0f;
-            float low = Mathf.Max(TabCover, tray) + ReadMargin + size.y / 2f, high = ScreenH - HudCover - ReadMargin - size.y / 2f;
+            float low = Mathf.Max(Mathf.Max(TabCover, tray), DockedEnergyTop()) + ReadMargin + size.y / 2f, high = ScreenH - HudCover - ReadMargin - size.y / 2f;
             float reach = Mathf.Max(SideEdgeY - low, high - SideEdgeY);
             for (float step = 0f; step <= reach; step += SidePillStep)
             {

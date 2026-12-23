@@ -101,7 +101,7 @@ namespace VuonTra.Game.UI
         Vector2 BannerBand()
         {
             float top = _canvas.rect.height - SafeInsets().y - HudGainFoot - FeelLayer.BannerGap;
-            float floor = (SheetOpen ? SheetHeight : ProductTray.Root.anchoredPosition.y + TrayView.Height) + FeelLayer.BannerGap;
+            float floor = (SheetOpen ? SheetHeight : Mathf.Max(ProductTray.Root.anchoredPosition.y + TrayView.Height, DockedEnergyTop())) + FeelLayer.BannerGap;
             if (!SheetOpen) return new Vector2(floor, floor + FeelLayer.BannerHeight);
             if (top - floor >= FeelLayer.BannerHeight * FeelLayer.BannerLeastFit) return new Vector2(floor, Mathf.Min(top, floor + FeelLayer.BannerHeight));
             float bar = SafeBottom() + TabBarGap;
