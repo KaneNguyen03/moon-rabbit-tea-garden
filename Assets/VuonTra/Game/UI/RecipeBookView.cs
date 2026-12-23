@@ -60,7 +60,7 @@ namespace VuonTra.Game.UI
             closeButton.onClick.AddListener(() => { Sfx.Click(); Close(); });
             UiKit.Rect("Text", close).Stretch(0, 0, 1, 1).AddText("×", 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
 
-            _leaves = UiKit.Rect("Leaves", _card).Stretch(0, 1, 1, 1, 40, -180, 40, 112)
+            _leaves = UiKit.Rect("Leaves", _card).Stretch(0, 1, 1, 1, 40, -180, 140, 112)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleLeft);
             _leaves.OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
 
