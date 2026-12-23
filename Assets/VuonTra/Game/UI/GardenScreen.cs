@@ -4815,7 +4815,7 @@ namespace VuonTra.Game.UI
         {
             float bottom = ProductTray.Root.anchoredPosition.y + ProductTray.Root.sizeDelta.y + 26f;
             _edgeDown = EdgePill(catalog, "EdgeDown", bottom, () => FlyTo(_edgeDownTarget), out _edgeDownText);
-            _edgeUp = EdgePill(catalog, "EdgeUp", ScreenH - 150f - 46f, () => FlyTo(_edgeUpTarget), out _edgeUpText);
+            _edgeUp = EdgePill(catalog, "EdgeUp", ScreenH - EdgeUpDrop, () => FlyTo(_edgeUpTarget), out _edgeUpText);
             // On the strip most of what waits out of view waits to the side (the horizontal garden): a pill at each side's middle.
             _edgeLeft = EdgePill(catalog, "EdgeLeft", SideEdgeY, () => FlyTo(_edgeLeftTarget), out _edgeLeftText);
             _edgeLeft.anchorMin = _edgeLeft.anchorMax = new Vector2(0f, 0f);
@@ -4975,6 +4975,7 @@ namespace VuonTra.Game.UI
             float trayTop = ProductTray.Root.anchoredPosition.y + ProductTray.Root.sizeDelta.y, dock = DockedEnergyTop(), overDock = dock + UiKit.TouchGap + UiKit.MinTouch / 2f;
             _edgeDown.anchoredPosition = new Vector2(_edgeDown.anchoredPosition.x, dock > 0f ? Mathf.Max(trayTop + 26f, overDock) : trayTop + 26f);
             _edgeDown.anchoredPosition = new Vector2(DownPillShift(), _edgeDown.anchoredPosition.y);
+            _edgeUp.anchoredPosition = new Vector2(_edgeUp.anchoredPosition.x, _canvas.rect.height - SafeInsets().y - EdgeUpDrop);
             var homeRect = (RectTransform)_home.transform;
             homeRect.anchoredPosition = new Vector2(homeRect.anchoredPosition.x, dock > 0f ? Mathf.Max(trayTop + 6f + HomeH / 2f, overDock) : trayTop + 6f + HomeH / 2f);
             // The way home shows once the teapot is out of view above, below or, on the strip, to either side.
@@ -4985,7 +4986,7 @@ namespace VuonTra.Game.UI
             if (right > 0) _edgeRight.anchoredPosition = new Vector2(_edgeRight.anchoredPosition.x, SidePillY(_edgeRight));
         }
 
-        const float SidePillStep = 8f, SidePillAir = 8f;
+        const float SidePillStep = 8f, SidePillAir = 8f, EdgeUpDrop = 150f + 46f;
 
         float SidePillY(RectTransform pill)
         {
@@ -6817,7 +6818,7 @@ namespace VuonTra.Game.UI
         /// <summary>Where the line stands from the rabbit's head: straight over it, unless that covers a plate (#16).</summary>
         Vector2 _chatShift;
         /// <summary>The line's paper, as <see cref="BuildChatLine"/> makes it; it stands on its foot.</summary>
-        static readonly Vector2 ChatSize = new Vector2(620f, 124f);
+        static readonly Vector2 ChatSize = new Vector2(620f, 140f);
         /// <summary>The places a line tries from the rabbit's head: over it, a little higher, then to either side, then higher still.</summary>
         static readonly Vector2[] ChatShifts =
         {
@@ -7628,7 +7629,7 @@ namespace VuonTra.Game.UI
         readonly List<CanvasGroup> _ringGrass = new List<CanvasGroup>();
         /// <summary>The lawn's open segments as last drawn, and the plots the sign was last placed for.</summary>
         int _ringShown = -1, _signPlots = -1;
-        public const float ForestSignW = 230f, ForestSignH = 106f, ForestPostH = 80f, SignW = ForestSignW * WorldScale, SignTall = (ForestSignH + ForestPostH) * WorldScale;
+        public const float ForestSignW = 260f, ForestSignH = 124f, ForestPostH = 80f, SignW = ForestSignW * WorldScale, SignTall = (ForestSignH + ForestPostH) * WorldScale;
         /// <summary>The sign's middle stands this far in from the garden's side, on the edge line where the wood begins, so all of its board is in view.</summary>
         const float ForestSignOut = 50f;
         const float SignInk = 4f;
