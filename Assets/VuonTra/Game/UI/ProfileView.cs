@@ -10,7 +10,7 @@ namespace VuonTra.Game.UI
     {
         public static Action<string> Clipboard = text => GUIUtility.systemCopyBuffer = text;
 
-        public const float CardWidth = 860f, CardHeight = 2440f, ViewMargin = 24f;
+        public const float CardWidth = 860f, CardHeight = 2488f, ViewMargin = 24f;
 
         readonly GameObject _root;
         readonly RectTransform _card, _view;
@@ -167,32 +167,29 @@ namespace VuonTra.Game.UI
             redeemLabel.resizeTextForBestFit = true;
             redeemLabel.resizeTextMinSize = UiKit.TextFloor;
             redeemLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
-            _giftNote = UiKit.Rect("GiftNote", _card).Place(0.5f, 1f, 0, -1000, 740, 48)
-                .AddText("", UiKit.TextSmall, Palette.CarrotInk, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _giftNote.resizeTextForBestFit = true;
-            _giftNote.resizeTextMinSize = UiKit.TextFloor;
-            _giftNote.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
+            _giftNote = UiKit.Rect("GiftNote", _card).Place(0.5f, 1f, 0, -1024, 740, 96)
+                .AddText("", UiKit.TextSmall, Palette.CarrotInk, TextAnchor.MiddleLeft, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextSmall);
 
-            UiKit.Rect("BackupTitle", _card).Place(0.5f, 1f, 0, -1058, 740, 52)
+            UiKit.Rect("BackupTitle", _card).Place(0.5f, 1f, 0, -1106, 740, 52)
                 .AddText(L10n.T("backup.title"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
-            _backup = UiKit.Rect("Backup", _card).Place(0.5f, 1f, 0, -1134, 740, 96)
+            _backup = UiKit.Rect("Backup", _card).Place(0.5f, 1f, 0, -1182, 740, 96)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleLeft).FitBetween(UiKit.TextFloor, UiKit.TextBody);
-            var link = UiKit.Rect("Link", _card).Place(0.5f, 1f, 0, -1260, 620, 110);
+            var link = UiKit.Rect("Link", _card).Place(0.5f, 1f, 0, -1308, 620, 110);
             _link = UiKit.Chunky(link, catalog.Panel, () => { Sfx.Blip(); onLink(); });
             UiKit.Rect("Text", _link.FaceRect).Stretch(0, 0, 1, 1, 12, 0, 12, 0)
                 .AddText(L10n.T("backup.link"), UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
-            _linkNote = UiKit.Rect("LinkNote", _card).Place(0.5f, 1f, 0, -1414, 740, 160)
+            _linkNote = UiKit.Rect("LinkNote", _card).Place(0.5f, 1f, 0, -1462, 740, 160)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter).FitBetween(UiKit.TextFloor, UiKit.TextSmall);
 
-            _cloudStatus = UiKit.Rect("CloudStatus", _card).Place(0.5f, 1f, 0, -1552, 740, 96)
+            _cloudStatus = UiKit.Rect("CloudStatus", _card).Place(0.5f, 1f, 0, -1600, 740, 96)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleLeft).FitBetween(UiKit.TextFloor, UiKit.TextBody);
-            var push = UiKit.Rect("CloudPush", _card).Place(0.5f, 1f, -185, -1684, 350, 100);
+            var push = UiKit.Rect("CloudPush", _card).Place(0.5f, 1f, -185, -1732, 350, 100);
             _push = UiKit.Chunky(push, catalog.Panel, () => { Sfx.Blip(); onPushCloud?.Invoke(); });
             UiKit.Rect("Text", _push.FaceRect).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText(L10n.T("cloud.push"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
-            var restore = UiKit.Rect("CloudRestore", _card).Place(0.5f, 1f, 185, -1684, 350, 100);
+            var restore = UiKit.Rect("CloudRestore", _card).Place(0.5f, 1f, 185, -1732, 350, 100);
             _restore = UiKit.Chunky(restore, catalog.Panel, () => { Sfx.Blip(); onRestoreCloud?.Invoke(); });
             UiKit.Rect("Text", _restore.FaceRect).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText(L10n.T("cloud.restore"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
-            var restoreLocal = UiKit.Rect("RestoreLocal", _card).Place(0.5f, 1f, 0, -1818, 740, UiKit.MinTouch);
+            var restoreLocal = UiKit.Rect("RestoreLocal", _card).Place(0.5f, 1f, 0, -1866, 740, UiKit.MinTouch);
             Image restoreHit = restoreLocal.AddImage(null, new Color(0, 0, 0, 0));
             restoreHit.raycastTarget = true;
             var restoreLocalButton = restoreLocal.gameObject.AddComponent<Button>();
@@ -202,9 +199,9 @@ namespace VuonTra.Game.UI
             _restoreLocal = restoreLocal.gameObject;
             _restoreLocal.SetActive(false);
 
-            UiKit.Rect("PrivacyTitle", _card).Place(0.5f, 1f, -140, -1965, 460, 52)
+            UiKit.Rect("PrivacyTitle", _card).Place(0.5f, 1f, -140, -2013, 460, 52)
                 .AddText(L10n.T("privacy.title"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
-            var rate = UiKit.Rect("Rate", _card).Place(0.5f, 1f, 240, -1965, 260, UiKit.MinTouch);
+            var rate = UiKit.Rect("Rate", _card).Place(0.5f, 1f, 240, -2013, 260, UiKit.MinTouch);
             Image rateHit = rate.AddImage(null, new Color(0, 0, 0, 0));
             rateHit.raycastTarget = true;
             var rateButton = rate.gameObject.AddComponent<Button>();
@@ -212,20 +209,20 @@ namespace VuonTra.Game.UI
             rateButton.onClick.AddListener(() => { Sfx.Click(); onRate?.Invoke(); });
             UiKit.Rect("Text", rate).Stretch(0, 0, 1, 1).AddText(L10n.T("review.rate"), UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleRight, FontStyle.Bold)
                 .FitOneLine(260, UiKit.TextFloor);
-            var privacy = UiKit.Rect("Privacy", _card).Place(0.5f, 1f, 0, -2112, 740, UiKit.MinTouch);
+            var privacy = UiKit.Rect("Privacy", _card).Place(0.5f, 1f, 0, -2160, 740, UiKit.MinTouch);
             Image privacyHit = privacy.AddImage(null, new Color(0, 0, 0, 0));
             privacyHit.raycastTarget = true;
             var privacyButton = privacy.gameObject.AddComponent<Button>();
             privacyButton.transition = Selectable.Transition.None;
             privacyButton.onClick.AddListener(() => { Sfx.Click(); OpenUrl(AppInfo.PrivacyUrl); });
             UiKit.Rect("Text", privacy).Stretch(0, 0, 1, 1).AddText(L10n.T("privacy.open"), UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleLeft, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextBody);
-            Text support = UiKit.Rect("Support", _card).Place(0.5f, 1f, 0, -2235, 740, 96)
+            Text support = UiKit.Rect("Support", _card).Place(0.5f, 1f, 0, -2283, 740, 96)
                 .AddText(L10n.T("privacy.support", AppInfo.SupportEmail), UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft);
             support.resizeTextForBestFit = true;
             support.resizeTextMinSize = UiKit.TextFloor;
             support.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             support.verticalOverflow = VerticalWrapMode.Truncate;
-            var delete = UiKit.Rect("DeleteData", _card).Place(0.5f, 1f, 0, -2367, 740, UiKit.MinTouch);
+            var delete = UiKit.Rect("DeleteData", _card).Place(0.5f, 1f, 0, -2415, 740, UiKit.MinTouch);
             Image deleteHit = delete.AddImage(null, new Color(0, 0, 0, 0));
             deleteHit.raycastTarget = true;
             var deleteButton = delete.gameObject.AddComponent<Button>();
@@ -323,8 +320,8 @@ namespace VuonTra.Game.UI
             _scroll.vertical = spare < 0f;
             _card.anchoredPosition = new Vector2(0f, spare < 0f ? -CardHeight / 2f : -_view.rect.height / 2f);
             _scroll.velocity = Vector2.zero;
-            _card.localScale = Vector3.one * 0.85f;
-            _tweens.Add(Motion.Time(0.25f), t => { if (_card != null) _card.localScale = Vector3.one * Mathf.LerpUnclamped(0.85f, 1f, t); }, Motion.Curve(Ease.OutBack));
+            _view.localScale = Vector3.one * 0.85f;
+            _tweens.Add(Motion.Time(0.25f), t => { if (_view != null) _view.localScale = Vector3.one * Mathf.LerpUnclamped(0.85f, 1f, t); }, Motion.Curve(Ease.OutBack));
             Refresh(defs, s, account, cloud);
         }
 
