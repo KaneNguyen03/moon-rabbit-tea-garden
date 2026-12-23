@@ -9,6 +9,7 @@ namespace VuonTra.Game.UI
     {
         public const float CardWidth = 940f, CardHeight = 1220f;
         public const float TileWidth = 436f, TileHeight = 440f, TileGap = 20f;
+        const float BadgeTop = -32f, BadgeHeight = 46f, BadgeStep = 50f;
         public const float ConfirmSeconds = ShopView.ConfirmSeconds;
 
         sealed class Tile
@@ -129,7 +130,7 @@ namespace VuonTra.Game.UI
             var tile = new Tile { Root = UiKit.Rect("Item " + (i + 1), grid).Place(0.5f, 1f, x, y, TileWidth, TileHeight) };
             UiKit.Rect("Lip", tile.Root).Stretch(0, 0, 1, 1).AddImage(_catalog.Panel, Palette.CardLip, true);
             tile.Plate = UiKit.Rect("Face", tile.Root).Stretch(0, 0, 1, 1, 0, 6, 0, 0).AddImage(_catalog.Panel, Palette.Card, true);
-            tile.IconHolder = UiKit.Rect("IconHolder", tile.Root).Place(0.5f, 1f, 0, -152, 104, 104);
+            tile.IconHolder = UiKit.Rect("IconHolder", tile.Root).Place(0.5f, 1f, 0, -155, 98, 98);
             tile.Name = Fit(UiKit.Rect("Name", tile.Root).Place(0.5f, 1f, 0, -228, TileWidth - 36f, 46)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextBody, 14);
             tile.Sub = Fit(UiKit.Rect("Sub", tile.Root).Place(0.5f, 1f, 0, -276, TileWidth - 36f, 46)
@@ -156,10 +157,9 @@ namespace VuonTra.Game.UI
 
         GameObject Badge(RectTransform parent, string name, float side, string text, Color color, Color ink)
         {
-            float width = (TileWidth - 36f) / 2f;
-            var badge = UiKit.Rect(name, parent).Place(side, 1f, side < 0.5f ? 14f + width / 2f : -14f - width / 2f, -52, width, 92);
+            var badge = UiKit.Rect(name, parent).Place(0.5f, 1f, 0f, BadgeTop - side * BadgeStep, TileWidth - 28f, BadgeHeight);
             badge.AddImage(_catalog.Panel, color, true);
-            Fit(UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText(text, UiKit.TextSmall, ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextSmall, 10).lineSpacing = 0.9f;
+            Fit(UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText(text, UiKit.TextSmall, ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextSmall, 10);
             badge.gameObject.SetActive(false);
             return badge.gameObject;
         }
@@ -223,6 +223,7 @@ namespace VuonTra.Game.UI
             tile.Sub.text = SubOf(offer);
             if (tile.Old.activeSelf != offer.OldSeason) tile.Old.SetActive(offer.OldSeason);
             if (tile.Sale.activeSelf != offer.Sale) tile.Sale.SetActive(offer.Sale);
+            ((RectTransform)tile.Sale.transform).anchoredPosition = new Vector2(0f, offer.OldSeason ? BadgeTop - BadgeStep : BadgeTop);
             bool affordable = s.GoldenCarrots >= offer.Price;
             bool can = offer.CanBuy && affordable;
             bool armed = can && _armed == offer.Slot && Time.realtimeSinceStartup - _armedAt < ConfirmSeconds;
