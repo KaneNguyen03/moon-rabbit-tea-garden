@@ -310,6 +310,7 @@ namespace VuonTra.Game.UI
         readonly List<Vector2> _glowSpots = new List<Vector2>(); // lanterns and other lights the fireflies gather round
         RawImage _moonbeams;
         CanvasGroup _hintGroup;
+        const float HintHeight = 112f;
         bool _hintFading;
         readonly List<Image> _fireflyImages = new List<Image>();
         CanvasGroup _sheetGroup;
@@ -1719,7 +1720,7 @@ namespace VuonTra.Game.UI
             // Behind the title the garden shows its moon pond; starting the game glides down from there.
             _street.anchoredPosition = ClampView(new Vector2(ScreenW / 2f, ScreenH * 0.5f) - PondSpot * _zoom, _zoom);
 
-            var hint = UiKit.Rect("Hint", _canvas).Place(0.5f, 1f, 0, -222, 940, 112);
+            var hint = UiKit.Rect("Hint", _canvas).Place(0.5f, 0f, 0, HintHeight, 940, HintHeight);
             hint.AddShadow(14f, 8f, 0.28f);
             UiKit.Rect("Body", hint).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.Paper, true);
             UiKit.Rect("Text", hint).Stretch(0, 0, 1, 1).AddText(L10n.T("hint"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -4292,6 +4293,7 @@ namespace VuonTra.Game.UI
             _perSecond.FitOneLine(_perSecond.rectTransform.rect.size, UiKit.TextFloor);
             // The one-line hint is for gardens from before the guidance; a new garden gets the guidance instead.
             if (!_hintFading) _hint.SetActive(!s.HintSeen && Tutorial.IsDone(s) && Shell.State == ShellState.Playing && !SheetOpen);
+            if (_hint.activeSelf) ((RectTransform)_hint.transform).anchoredPosition = new Vector2(0f, Mathf.Max(DockFloor(), DockedEnergyTop()) + UiKit.TouchGap + HintHeight / 2f);
             if (dt < 0f) _shownCoins = s.Coins.ToDouble();
 
             RefreshEnergy(s, boosting);
