@@ -11,6 +11,7 @@ namespace VuonTra.Game.UI
         public const float PillWidth = 370f, PillHeight = 72f, PillBadgeX = -10f;
         public const float PillX = GardenScreen.HudCornerX, PillY = GardenScreen.HudUnderRowY, PillYUnderOrder = PillY - UiKit.MinTouch - UiKit.TouchGap;
         const float PillTextRight = 36f;
+        const float RowTop = 4f, RowTitleHeight = 56f, RowTextRight = 280f, RowSubFoot = 52f;
 
         sealed class DayCell
         {
@@ -194,16 +195,17 @@ namespace VuonTra.Game.UI
             var row = new TaskRow { Go = plate.gameObject, Slot = slot };
             plate.AddImage(_catalog.Panel, Palette.CardLip, true);
             row.Face = UiKit.Rect("Face", plate).Stretch(0, 0, 1, 1, 0, 6, 0, 0).AddImage(_catalog.Panel, Palette.Card, true);
-            row.Title = Fit(UiKit.Rect("Title", plate).Stretch(0, 0.62f, 1, 1, 30, 0, 280, 4)
-                .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold), UiKit.TextBody, 14);
-            row.Sub = Fit(UiKit.Rect("Sub", plate).Stretch(0, 0.33f, 1, 0.62f, 30, 0, 420, 0)
+            row.Title = UiKit.Rect("Title", plate).Stretch(0, 1, 1, 1, 30, -(RowTop + RowTitleHeight), RowTextRight, RowTop)
+                .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
+            row.Sub = Fit(UiKit.Rect("Sub", plate).Stretch(0, 0, 1, 1, 30, RowSubFoot, RowTextRight, RowTop + RowTitleHeight)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft), UiKit.TextSmall, 12);
-            var track = UiKit.Rect("Track", plate).Band(30, 420, 26, 16);
+            row.Sub.lineSpacing = 0.88f;
+            var track = UiKit.Rect("Track", plate).Band(30, 420, 22, 16);
             track.AddImage(_catalog.Panel, Palette.Track, true);
             row.Track = track.gameObject;
             row.Fill = UiKit.Rect("Fill", track).Stretch(0, 0, 0, 1);
             row.Fill.AddImage(_catalog.Panel, Palette.Moss, true);
-            row.Count = Fit(UiKit.Rect("Count", plate).Place(1f, 0f, -340, 38, 140, 50)
+            row.Count = Fit(UiKit.Rect("Count", plate).Place(1f, 0f, -340, 30, 140, 44)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft, FontStyle.Bold), UiKit.TextSmall, 12);
 
             var claim = UiKit.Rect("Claim", plate).Place(1f, 0.5f, -136, 3, 220, 104);
