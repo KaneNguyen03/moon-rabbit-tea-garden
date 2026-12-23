@@ -66,6 +66,7 @@ namespace VuonTra.Game.UI
             body.AddImage(null, new Color(0, 0, 0, 0)).raycastTarget = true;
             body.gameObject.AddComponent<RectMask2D>();
             var rows = UiKit.Rect("Rows", body).Stretch(0, 1, 1, 1);
+            _rows = rows;
             rows.pivot = new Vector2(0.5f, 1f);
             rows.sizeDelta = new Vector2(0f, RowsHeight);
             _scroll = body.gameObject.AddComponent<ScrollRect>();
@@ -73,8 +74,8 @@ namespace VuonTra.Game.UI
             _scroll.viewport = body;
             _scroll.horizontal = false;
             _scroll.movementType = ScrollRect.MovementType.Clamped;
-            UiKit.Rect("Title", rows).Stretch(0, 1, 1, 1, 40, -80, 40, 0)
-                .AddText(L10n.T("shop.title"), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            _title = UiKit.Rect("Title", rows).Stretch(0, 1, 1, 1, 40, -80, 40, 0);
+            _title.AddText(L10n.T("shop.title"), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             var purse = UiKit.Rect("Have", rows).Stretch(0, 1, 1, 1, 40, -236, 40, 110);
             _purseRow = purse;
             if (catalog.GoldenCarrot != null) UiKit.Rect("Icon", purse).Place(0f, 0.5f, 22, 0, 40, 40).AddImage(catalog.GoldenCarrot, Color.white).preserveAspect = true;
@@ -564,7 +565,7 @@ namespace VuonTra.Game.UI
 
         public void AttachFair(Action onTap)
         {
-            _fairRow = UiKit.Rect("Fair", Sheet.Card).Place(1f, 1f, -40f - OfferWidth - FairGap - FairWidth / 2f, -OfferTop - OfferHeight / 2f, FairWidth, OfferHeight);
+            _fairRow = UiKit.Rect("Fair", _rows).Place(1f, 1f, -40f - OfferWidth - FairGap - FairWidth / 2f, -OfferTop - OfferHeight / 2f, FairWidth, OfferHeight);
             ChunkyButton button = null;
             button = UiKit.Chunky(_fairRow, _catalog.Panel, () => { button.Press(_tweens); Sfx.Click(); onTap?.Invoke(); });
             button.Face.color = Palette.Mix(Palette.Blush, Palette.Paper, 0.35f);
@@ -588,9 +589,25 @@ namespace VuonTra.Game.UI
             bool on = nameKey != null;
             if (_fairRow.gameObject.activeSelf != on) _fairRow.gameObject.SetActive(on);
             if (on && _fairShown.Changes(_fairText, 0L, 0L, nameKey)) _fairText.text = L10n.T(nameKey);
+            MakeRoomForPins();
         }
 
-        public const float OfferWidth = 520f, OfferHeight = UiKit.MinTouch, OfferTop = 12f, OfferTagWidth = 214f;
+        public bool PinsShown => _pinsShown;
+
+        void MakeRoomForPins()
+        {
+            bool shown = FairShown || OfferShown;
+            if (shown == _pinsShown) return;
+            _pinsShown = shown;
+            var by = new Vector2(0f, shown ? -PinRowHeight : PinRowHeight);
+            foreach (RectTransform row in _rows)
+                if (row != _title && row != _fairRow && row != _offerRow) row.anchoredPosition += by;
+            _rows.sizeDelta = new Vector2(0f, RowsHeight + (shown ? PinRowHeight : 0f));
+        }
+
+        public const float OfferWidth = 520f, OfferHeight = UiKit.MinTouch, OfferTop = 96f, OfferTagWidth = 214f, PinRowHeight = OfferTop + OfferHeight - 80f;
+        RectTransform _rows, _title;
+        bool _pinsShown;
         RectTransform _offerRow;
         Text _offerTitle, _offerLeft;
         readonly ShownText _offerTitleShown = new ShownText(), _offerLeftShown = new ShownText(), _fairShown = new ShownText();
@@ -601,7 +618,7 @@ namespace VuonTra.Game.UI
 
         public void AttachOffer(Action onTap)
         {
-            _offerRow = UiKit.Rect("Offer", Sheet.Card).Place(1f, 1f, -40f - OfferWidth / 2f, -OfferTop - OfferHeight / 2f, OfferWidth, OfferHeight);
+            _offerRow = UiKit.Rect("Offer", _rows).Place(1f, 1f, -40f - OfferWidth / 2f, -OfferTop - OfferHeight / 2f, OfferWidth, OfferHeight);
             ChunkyButton button = null;
             button = UiKit.Chunky(_offerRow, _catalog.Panel, () => { button.Press(_tweens); Sfx.Click(); onTap?.Invoke(); });
             button.Face.color = Palette.Mix(Palette.Lantern, Palette.Paper, 0.35f);
@@ -632,6 +649,7 @@ namespace VuonTra.Game.UI
             if (_offerRow == null) return;
             bool on = offer != null && secondsLeft > 0L;
             if (_offerRow.gameObject.activeSelf != on) _offerRow.gameObject.SetActive(on);
+            MakeRoomForPins();
             if (!on) return;
             if (_offerTitleShown.Changes(_offerTitle, offer.Level, 0L, offer.Id)) _offerTitle.text = OfferView.TitleOf(offer);
             if (_offerLeftShown.Changes(_offerLeft, secondsLeft, 0L, "offer.left")) _offerLeft.text = L10n.T("offer.left", OfferView.Countdown(secondsLeft));
