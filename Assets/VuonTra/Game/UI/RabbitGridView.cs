@@ -260,16 +260,21 @@ namespace VuonTra.Game.UI
         {
             var root = UiKit.Rect("Rest", _content);
             root.AddImage(_catalog.Panel, Palette.Track, true);
-            root.gameObject.AddComponent<LayoutElement>().preferredHeight = 60;
+            root.gameObject.AddComponent<LayoutElement>().minHeight = 60;
+            var fit = root.gameObject.AddComponent<VerticalLayoutGroup>();
+            fit.padding = new RectOffset(24, 24, 10, 10);
+            fit.childControlWidth = true;
+            fit.childControlHeight = true;
+            fit.childForceExpandWidth = true;
+            fit.childForceExpandHeight = true;
+            fit.childAlignment = TextAnchor.MiddleLeft;
             int seated = RestSpots.SeatedCount(s);
             string line = seated > 0
                 ? L10n.T("rest.row.share", seated, s.RestSpots, Percent(RestSpots.Bonus(s)))
                 : L10n.T("rest.row", seated, s.RestSpots);
-            Text text = UiKit.Rect("Text", root).Stretch(0, 0, 1, 1, 24, 0, 24, 0)
-                .AddText(line, UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = UiKit.TextFloor;
-            text.resizeTextMaxSize = UiKit.TextSmall;
+            Text text = UiKit.Rect("Text", root).AddText(line, UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
             _dynamic.Add(root.gameObject);
         }
 
@@ -499,7 +504,7 @@ namespace VuonTra.Game.UI
             if (met && _isFresh != null && _isFresh(kind.Id))
             {
                 tile.GetComponent<Image>().color = Palette.Lantern;
-                var fresh = UiKit.Rect("Fresh", cell).Place(1f, 1f, -52, -28, 92, 40);
+                var fresh = UiKit.Rect("Fresh", cell).Place(1f, 1f, -56, -32, 104, 58);
                 fresh.localRotation = Quaternion.Euler(0, 0, -8);
                 fresh.AddImage(_catalog.Panel, Palette.Lantern, true);
                 UiKit.Rect("Text", fresh).Stretch(0, 0, 1, 1).AddText(L10n.T("album.fresh"), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
