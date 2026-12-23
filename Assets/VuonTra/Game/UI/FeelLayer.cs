@@ -7,7 +7,7 @@ namespace VuonTra.Game.UI
     public sealed class FeelLayer
     {
         const int MaxParticles = 90;
-        public const float GainHeight = 64f, GainWidth = 360f, GainRise = 150f, GainSink = 60f, BannerGap = 24f, BannerWidth = 960f, BannerHeight = 230f, BannerTitleHeight = 80f, BannerCompactHeight = 180f, BannerCompactTitle = 58f, BannerTop = 16f, BannerFoot = 20f, BannerCompactEdge = 10f, BannerLeastFit = (float)UiKit.TextFloor / UiKit.TextBody, GainRim = 2f, GainRimAlpha = 0.85f, GainLife = 0.75f;
+        public const float GainHeight = 64f, GainWidth = 360f, GainRise = 150f, GainSink = 60f, BannerGap = 24f, BannerWidth = 960f, BannerHeight = 230f, BannerTitleHeight = 80f, BannerCompactHeight = 180f, BannerCompactTitle = 58f, BannerTop = 16f, BannerFoot = 20f, BannerCompactEdge = 10f, BannerLeastFit = (float)UiKit.TextFloor / UiKit.TextBody, GainWideWidth = 900f, GainEdge = 16f, GainRim = 2f, GainRimAlpha = 0.85f, GainLife = 0.75f;
 
         struct Particle
         {
@@ -80,6 +80,18 @@ namespace VuonTra.Game.UI
             if (_particles.Count >= MaxParticles) return;
             var rt = Spawn("Gain").Place(0.5f, 0.5f, at.x, at.y, GainWidth, GainHeight);
             Text label = rt.AddText(text, size, color, TextAnchor.MiddleCenter, FontStyle.Bold);
+            if (label.preferredWidth > GainWidth)
+            {
+                float room = _root.rect.width > 0f ? _root.rect.width - 2f * GainEdge : GainWideWidth;
+                float wide = Mathf.Min(GainWideWidth, room, label.preferredWidth + 8f);
+                rt.sizeDelta = new Vector2(wide, GainHeight);
+                rt.sizeDelta = new Vector2(wide, Mathf.Max(GainHeight, label.preferredHeight + 4f));
+                if (_root.rect.width > 0f)
+                {
+                    float half = (_root.rect.width - wide) / 2f - GainEdge;
+                    rt.anchoredPosition = new Vector2(Mathf.Clamp(at.x, -half, half), at.y);
+                }
+            }
             label.AddShadow(0.7f);
             Outline rim = label.gameObject.AddComponent<Outline>();
             rim.effectColor = Palette.Alpha(Palette.Ink, GainRimAlpha);

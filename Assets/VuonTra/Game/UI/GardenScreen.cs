@@ -1327,7 +1327,7 @@ namespace VuonTra.Game.UI
                 {
                     Profile.Close();
                     Shell.Resume();
-                    Feel.FloatBelow(UnderHud(_purse), L10n.T(ok ? "privacy.deleted" : "privacy.delete.partly"), Palette.Ink, 34);
+                    SayDataDeleted(ok);
                     Refresh(-1f);
                 }), OnRedeemCode, () => Runner.OpenStorePage(), () => IntroList.Open(Runner.State));
             BuildMail(catalog);
@@ -2404,6 +2404,8 @@ namespace VuonTra.Game.UI
         }
 
         public string PhotoNote => _photoNote.text;
+
+        public void SayDataDeleted(bool ok) => Feel.FloatBelow(UnderHud(_purse), L10n.T(ok ? "privacy.deleted" : "privacy.delete.partly"), Palette.Ink, 34);
 
         public void ShowSavedAs(string path)
         {
