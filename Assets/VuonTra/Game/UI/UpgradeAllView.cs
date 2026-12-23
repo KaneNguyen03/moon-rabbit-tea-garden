@@ -40,7 +40,7 @@ namespace VuonTra.Game.UI
             scrimButton.transition = Selectable.Transition.None;
             scrimButton.onClick.AddListener(Close);
 
-            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, 0, 980, 1000);
+            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, 0, 940, 1000);
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
             UiKit.Rect("Title", _card).Stretch(0, 1, 1, 1, 40, -110, 130, 20)

@@ -480,7 +480,7 @@ namespace VuonTra.Game.UI
         /// <summary>The strip at the top of the sheet: the page name, the buy modes, the close button.</summary>
         const float HeaderHeight = 148f, CloseRight = 8f + UiKit.MinTouch, CloseFace = 88f;
         /// <summary>The station card stands right on the tab bar: the bar's gap and height, plus a thin seam.</summary>
-        const float HudCover = 160f, TabCover = TabBarGap + TabBarHeight + 10f, CardHeight = 480f;
+        const float HudCover = 160f, TabCover = TabBarGap + TabBarHeight + 10f, CardHeight = 480f, CardWidth = 1000f;
 
         public enum ZoomLevel { Far, Default, Near }
 
@@ -1786,7 +1786,7 @@ namespace VuonTra.Game.UI
         /// </summary>
         void BuildStationCard(GameCatalog catalog)
         {
-            _card = UiKit.Rect("Card", _canvas).Place(0.5f, 0f, 0, TabCover + CardHeight / 2f, 1040, CardHeight);
+            _card = UiKit.Rect("Card", _canvas).Place(0.5f, 0f, 0, TabCover + CardHeight / 2f, CardWidth, CardHeight);
             _card.AddShadow(18f, 10f, 0.4f);
             Image face = UiFrames.AddCard(_card, FrameKind.Card, catalog.Panel, 10f);
             face.raycastTarget = true; // a tap on the card is not a tap on the ground behind it
@@ -1809,7 +1809,7 @@ namespace VuonTra.Game.UI
             // The same buy modes as the Stations tab; one choice, remembered in both places.
             _cardModes = UiKit.Rect("Modes", _card).Stretch(0, 1, 1, 1, 0, -202, 0, 142);
             BuildModeBar(_cardModes, catalog, -32, 0, 60);
-            CardScene = new StationSceneView(_card, catalog, 32f, 140f, StationSceneView.WidthBeside(1040f - 64f));
+            CardScene = new StationSceneView(_card, catalog, 32f, 140f, StationSceneView.WidthBeside(CardWidth - 64f));
 
             // Who works here: the rabbit's face, its name, and its kind and trade.
             _cardWorker = UiKit.Rect("Worker", _card).Place(0f, 0f, 262, 74, CardWorkerWidth, UiKit.MinTouch);
