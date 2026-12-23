@@ -179,6 +179,21 @@ namespace VuonTra.Game.UI
             return text.text;
         }
 
+        public static string ShortenKeeping(Text text, string head, string tail, string shortTail, float width)
+        {
+            text.text = head + tail;
+            if (text.preferredWidth <= width) return text.text;
+            text.text = head + shortTail;
+            if (text.preferredWidth <= width || string.IsNullOrEmpty(head)) return text.text;
+            for (int keep = head.Length - 1; keep > 0; keep--)
+            {
+                text.text = head.Substring(0, keep).TrimEnd() + "…" + shortTail;
+                if (text.preferredWidth <= width) return text.text;
+            }
+            text.text = shortTail.TrimStart();
+            return text.text;
+        }
+
         public const float ScrollCueWidth = 10f;
 
         public static Scrollbar AddScrollCue(ScrollRect scroll, RectTransform view, Sprite panel)

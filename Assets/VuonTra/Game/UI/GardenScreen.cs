@@ -4570,7 +4570,7 @@ namespace VuonTra.Game.UI
                 if (!named) continue;
                 _tierChips[i].color = Palette.Tiers[worker.Tier];
                 while (_tierShown.Count <= i) _tierShown.Add(new ShownText());
-                if (_tierShown[i].Changes(_tierLabels[i], worker.Id, Rabbits.Stars(worker), worker.Name)) UiKit.Shorten(_tierLabels[i], worker.Name + L10n.LevelStars(worker), TierTextWidth);
+                if (_tierShown[i].Changes(_tierLabels[i], worker.Id, Rabbits.Stars(worker), worker.Name)) UiKit.ShortenKeeping(_tierLabels[i], worker.Name, L10n.LevelStars(worker), L10n.LevelStarsShort(worker), TierTextWidth);
                 bool inTrade = Rabbits.InTrade(defs, worker);
                 _tierTradeIcons[i].sprite = catalog.TradeIcon(Rabbits.TradeOf(worker));
                 _tierTradeBadges[i].color = inTrade ? Palette.Lantern : Palette.Mix(Palette.Ink, Palette.Paper, 0.6f);
