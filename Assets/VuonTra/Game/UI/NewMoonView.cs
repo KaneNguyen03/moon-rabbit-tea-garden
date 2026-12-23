@@ -68,10 +68,7 @@ namespace VuonTra.Game.UI
             _fill.AddImage(catalog.Panel, Palette.Lantern, true);
             _fill.SetSiblingIndex(0);
             _beginLabel = UiKit.Rect("Text", _begin.FaceRect).Stretch(0, 0, 1, 1, 16, 0, 16, 0)
-                .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _beginLabel.resizeTextForBestFit = true;
-            _beginLabel.resizeTextMinSize = UiKit.TextFloor;
-            _beginLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextTitle);
+                .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextTitle);
             var sensor = begin.gameObject.AddComponent<Sensor>();
             sensor.View = this;
 

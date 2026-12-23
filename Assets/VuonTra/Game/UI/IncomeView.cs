@@ -79,10 +79,7 @@ namespace VuonTra.Game.UI
             _jarSub.resizeTextMaxSize = UiKit.TextSmall;
             var open = UiKit.Rect("Open", _jars).Place(1f, 0.5f, -200, 4, 380, 110);
             _openJar = UiKit.Chunky(open, catalog.Panel, () => { _openJar.Press(tweens); onOpenJar?.Invoke(); });
-            _jarLabel = UiKit.Rect("Text", _openJar.FaceRect).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _jarLabel.resizeTextForBestFit = true;
-            _jarLabel.resizeTextMinSize = UiKit.TextFloor;
-            _jarLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
+            _jarLabel = UiKit.Rect("Text", _openJar.FaceRect).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText("", UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextBody);
             _jars.gameObject.SetActive(false);
 
             _root.SetActive(false);
