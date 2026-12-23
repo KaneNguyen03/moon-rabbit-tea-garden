@@ -102,8 +102,8 @@ namespace VuonTra.Game.UI
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
             _resultCarrots = UiKit.Rect("Carrots", _resultCard).Place(0.5f, 1f, 0, -350, 760, 60)
                 .AddText("", 40, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _resultExtra = UiKit.Rect("Extra", _resultCard).Place(0.5f, 1f, 0, -500, 760, 160)
-                .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperCenter);
+            _resultExtra = UiKit.Rect("Extra", _resultCard).Place(0.5f, 1f, 0, -507, 760, 175)
+                .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperCenter).FitBetween(UiKit.TextFloor, UiKit.TextBody);
             var done = UiKit.Rect("Done", _resultCard).Place(0.5f, 0f, 0, 100, 420, 110);
             ChunkyButton doneButton = null;
             doneButton = UiKit.Chunky(done, catalog.Panel, () => { doneButton.Press(_tweens); Sfx.Blip(); Close(); _onQuit(); });
