@@ -10,7 +10,7 @@ namespace VuonTra.Game.UI
     public sealed class RabbitGridView
     {
         public const int Columns = 3;
-        const float CellW = 318f, CellGap = 15f, CellH = 322f, AlbumH = 290f;
+        const float CellW = 318f, CellGap = 15f, CellH = 380f, AlbumH = 290f, PortraitSize = 200f, PortraitTop = 8f, NameLines = 96f, LevelHeight = 52f;
         const float SetLineH = 56f, SetPad = 10f, SetOutline = 8f;
         const float SummonH = 124f, SummonLuckyH = 224f;
 
@@ -289,7 +289,7 @@ namespace VuonTra.Game.UI
             button.targetGraphic = hit;
             button.onClick.AddListener(() => _onOpen(id));
 
-            RectTransform tile = Portrait(cell, _catalog, s, r, 0, 40, 214);
+            RectTransform tile = Portrait(cell, _catalog, s, r, 0, (CellH - 12f) / 2f - PortraitTop - PortraitSize / 2f, PortraitSize);
             if (Rabbits.FullHearts(r)) TenHeartBadge(tile, _catalog);
 
             bool inTrade = Rabbits.InTrade(defs, r);
@@ -318,11 +318,9 @@ namespace VuonTra.Game.UI
             else
                 UiKit.Rect("Nap", status).Stretch(0, 0, 1, 1).AddText("zz", UiKit.TextSmall, Quiet, TextAnchor.MiddleCenter, FontStyle.Bold);
 
-            Text name = UiKit.Rect("Name", cell).Place(0.5f, 0f, 0, 64, CellW - 24f, 44)
-                .AddText(r.Name, UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            name.horizontalOverflow = HorizontalWrapMode.Overflow;
-            UiKit.Shorten(name, r.Name, CellW - 24f);
-            UiKit.Rect("Level", cell).Place(0.5f, 0f, 0, 24, CellW - 24f, 42)
+            UiKit.Rect("Name", cell).Place(0.5f, 0f, 0, 4f + LevelHeight + NameLines / 2f, CellW - 24f, NameLines)
+                .AddText(r.Name, UiKit.TextSmall, Palette.Ink, TextAnchor.UpperCenter, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextSmall);
+            UiKit.Rect("Level", cell).Place(0.5f, 0f, 0, 4f + LevelHeight / 2f, CellW - 24f, LevelHeight)
                 .AddText(L10n.T("station.level", r.Level) + L10n.LevelStars(r) + L10n.Hearts(r), UiKit.TextSmall, Quiet, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
         }
 

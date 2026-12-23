@@ -283,7 +283,7 @@ namespace VuonTra.Game.UI
             var wash = UiKit.Rect("Wash", dyeRow).Stretch(0.74f, 0, 1, 1);
             Button washButton = UiKit.TextButton(wash, L10n.T("detail.wash"), () => _onWash(id), UiKit.TextBody);
             washButton.interactable = r.Dye >= 0;
-            if (r.Dye < 0) foreach (Graphic g in wash.GetComponentsInChildren<Graphic>()) if (g.transform != wash) g.color = Palette.Alpha(RabbitGridView.Quiet, 0.7f);
+            if (r.Dye < 0) foreach (Graphic g in wash.GetComponentsInChildren<Graphic>()) if (g.transform != wash && g.color.a > 0f) g.color = Palette.Alpha(RabbitGridView.Quiet, 0.7f);
 
             var scrollRt = UiKit.Rect("Stations", _body).Stretch(0, 0, 1, 1, 0, 30, 0, LevelTop + 470);
             scrollRt.AddImage(null, new Color(0, 0, 0, 0)).raycastTarget = true;
