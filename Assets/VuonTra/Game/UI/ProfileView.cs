@@ -136,7 +136,7 @@ namespace VuonTra.Game.UI
             _copyLabel = UiKit.Rect("Text", copyButton.FaceRect).Stretch(0, 0, 1, 1, 8, 0, 8, 0)
                 .AddText(L10n.T("profile.copy"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
 
-            _giftField = UiKit.Rect("GiftCode", _card).Place(0.5f, 1f, -125, -903, 490, UiKit.MinTouch);
+            _giftField = UiKit.Rect("GiftCode", _card).Place(0.5f, 1f, -120, -903, 480, UiKit.MinTouch);
             _giftHome = _giftField.anchoredPosition;
             Image giftPlate = _giftField.AddImage(catalog.Panel, Palette.Card, true);
             giftPlate.raycastTarget = true;

@@ -4902,7 +4902,7 @@ namespace VuonTra.Game.UI
         }
 
         /// <summary>The home button's size: wide enough for its teapot and "Về tiệm trà" or "Back to the tea shop" on two lines.</summary>
-        const float HomeW = 270f, HomeH = 104f;
+        const float HomeW = 270f, HomeH = 92f;
 
         /// <summary>Where the home button looks: the tea shop above the teapot, the middle of the strip.</summary>
         public Vector2 HomeSpot => Heart + new Vector2(0f, 120f);
@@ -6818,7 +6818,7 @@ namespace VuonTra.Game.UI
         /// <summary>Where the line stands from the rabbit's head: straight over it, unless that covers a plate (#16).</summary>
         Vector2 _chatShift;
         /// <summary>The line's paper, as <see cref="BuildChatLine"/> makes it; it stands on its foot.</summary>
-        static readonly Vector2 ChatSize = new Vector2(620f, 140f);
+        static readonly Vector2 ChatSize = new Vector2(620f, 150f);
         /// <summary>The places a line tries from the rabbit's head: over it, a little higher, then to either side, then higher still.</summary>
         static readonly Vector2[] ChatShifts =
         {
@@ -6898,7 +6898,7 @@ namespace VuonTra.Game.UI
             _chatLine.pivot = new Vector2(0.5f, 0f);
             _chatLine.AddShadow(10f, 6f, 0.25f);
             _chatLine.AddImage(Runner.Catalog.Panel, Palette.Paper, true).raycastTarget = false;
-            _chatText = UiKit.Rect("Text", _chatLine).Stretch(0, 0, 1, 1, 20, 8, 20, 8)
+            _chatText = UiKit.Rect("Text", _chatLine).Stretch(0, 0, 1, 1, 20, 4, 20, 4)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _chatText.raycastTarget = false;
             _chatText.resizeTextForBestFit = true; // the longest line in either language stays on its plate
@@ -7629,7 +7629,7 @@ namespace VuonTra.Game.UI
         readonly List<CanvasGroup> _ringGrass = new List<CanvasGroup>();
         /// <summary>The lawn's open segments as last drawn, and the plots the sign was last placed for.</summary>
         int _ringShown = -1, _signPlots = -1;
-        public const float ForestSignW = 260f, ForestSignH = 124f, ForestPostH = 80f, SignW = ForestSignW * WorldScale, SignTall = (ForestSignH + ForestPostH) * WorldScale;
+        public const float ForestSignW = 230f, ForestSignH = 106f, ForestPostH = 80f, SignW = ForestSignW * WorldScale, SignTall = (ForestSignH + ForestPostH) * WorldScale;
         /// <summary>The sign's middle stands this far in from the garden's side, on the edge line where the wood begins, so all of its board is in view.</summary>
         const float ForestSignOut = 50f;
         const float SignInk = 4f;
@@ -7782,8 +7782,9 @@ namespace VuonTra.Game.UI
             var board = UiKit.Rect("Board", _forestSign).Place(0.5f, 1f, 0f, -ForestSignH / 2f, ForestSignW, ForestSignH);
             _forestSignButton = UiKit.Chunky(board, catalog.Panel, OnForestSign);
             UiKit.Touchable(board, ForestSignW, ForestSignH, UiKit.MinTouch + 4f);
-            _forestSignText = UiKit.Rect("Text", _forestSignButton.FaceRect).Stretch(0, 0, 1, 1, 8, 2, 8, 2)
+            _forestSignText = UiKit.Rect("Text", _forestSignButton.FaceRect).Stretch(0, 0, 1, 1, 8, 0, 8, 0)
                 .AddText(L10n.T("garden.expand"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _forestSignText.lineSpacing = 0.85f;
             _forestSignText.resizeTextForBestFit = true;
             _forestSignText.resizeTextMinSize = UiKit.TextFloor;
             _forestSignText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
