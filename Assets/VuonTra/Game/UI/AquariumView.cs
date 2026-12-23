@@ -6,8 +6,8 @@ namespace VuonTra.Game.UI
 {
     public sealed class AquariumView
     {
-        public const float Height = 1380f;
-        const float SlotWidth = 316f, SlotHeight = 300f, SlotStep = 330f;
+        public const float Height = 1460f;
+        const float SlotWidth = 316f, SlotHeight = 340f, SlotStep = 330f;
         const float TankWidth = 900f, TankHeight = 250f;
 
         sealed class Slot
@@ -80,14 +80,14 @@ namespace VuonTra.Game.UI
         {
             int column = fish % 3, row = fish / 3;
             var slot = new Slot();
-            slot.Root = UiKit.Rect("Slot " + fish, card).Place(0.5f, 1f, (column - 1) * SlotStep, -630 - row * (SlotHeight + 24f), SlotWidth, SlotHeight);
+            slot.Root = UiKit.Rect("Slot " + fish, card).Place(0.5f, 1f, (column - 1) * SlotStep, -650 - row * (SlotHeight + 24f), SlotWidth, SlotHeight);
             slot.Back = slot.Root.AddImage(_catalog.Panel, Palette.Card, true);
             slot.Art = FishArt(UiKit.Rect("Art", slot.Root).Place(0.5f, 1f, 0, -60, 138, 96), _catalog, fish);
             Fit(UiKit.Rect("Name", slot.Root).Place(0.5f, 1f, 0, -132, SlotWidth - 24, 48)
                 .AddText(L10n.T("fish." + fish), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextSmall, 12);
             slot.Count = Fit(UiKit.Rect("Count", slot.Root).Place(0.5f, 1f, 0, -181, SlotWidth - 24, 50)
                 .AddText("×0", UiKit.TextTitle, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextTitle, 16);
-            slot.Next = Fit(UiKit.Rect("Next", slot.Root).Place(0.5f, 1f, 0, -230, SlotWidth - 24, 48)
+            slot.Next = Fit(UiKit.Rect("Next", slot.Root).Place(0.5f, 1f, 0, -252, SlotWidth - 24, 92)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter), UiKit.TextSmall, 11);
             int marks = Aquarium.Milestones.Length;
             slot.Pips = new Image[marks];

@@ -39,8 +39,8 @@ namespace VuonTra.Game.UI
             _card.AddShadow(26f, 16f, 0.45f);
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
-            if (catalog.GoldenCarrot != null) UiKit.Rect("Icon", _card).Place(0.5f, 1f, 0, -70, 90, 90).AddImage(catalog.GoldenCarrot, Color.white).preserveAspect = true;
-            UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -150, 800, 64)
+            if (catalog.GoldenCarrot != null) UiKit.Rect("Icon", _card).Place(0.5f, 1f, 0, -66, 82, 82).AddImage(catalog.GoldenCarrot, Color.white).preserveAspect = true;
+            UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -147, 800, 74)
                 .AddText(L10n.T("packs.title"), 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             Text sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -272, 840, 176)
                 .AddText(L10n.T("packs.sub"), UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter).FitBetween(UiKit.TextFloor, UiKit.TextBody);

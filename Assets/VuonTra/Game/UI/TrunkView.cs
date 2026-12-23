@@ -129,10 +129,10 @@ namespace VuonTra.Game.UI
             var tile = new Tile { Root = UiKit.Rect("Item " + (i + 1), grid).Place(0.5f, 1f, x, y, TileWidth, TileHeight) };
             UiKit.Rect("Lip", tile.Root).Stretch(0, 0, 1, 1).AddImage(_catalog.Panel, Palette.CardLip, true);
             tile.Plate = UiKit.Rect("Face", tile.Root).Stretch(0, 0, 1, 1, 0, 6, 0, 0).AddImage(_catalog.Panel, Palette.Card, true);
-            tile.IconHolder = UiKit.Rect("IconHolder", tile.Root).Place(0.5f, 1f, 0, -120, 150, 150);
+            tile.IconHolder = UiKit.Rect("IconHolder", tile.Root).Place(0.5f, 1f, 0, -148, 108, 108);
             tile.Name = Fit(UiKit.Rect("Name", tile.Root).Place(0.5f, 1f, 0, -228, TileWidth - 36f, 46)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextBody, 14);
-            tile.Sub = Fit(UiKit.Rect("Sub", tile.Root).Place(0.5f, 1f, 0, -270, TileWidth - 36f, 38)
+            tile.Sub = Fit(UiKit.Rect("Sub", tile.Root).Place(0.5f, 1f, 0, -276, TileWidth - 36f, 46)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
 
             tile.Old = Badge(tile.Root, "Old", 0f, L10n.T("trunk.old"), Palette.Mix(Palette.Tiers[4], Palette.Ink, 0.45f), Palette.Card);
@@ -146,7 +146,7 @@ namespace VuonTra.Game.UI
             tile.Carrot = carrot.gameObject;
             tile.Label = Fit(UiKit.Rect("Text", tile.Buy.FaceRect).Stretch(0, 0, 1, 1, 76, 0, 20, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextTitle, 16);
-            var was = UiKit.Rect("Was", tile.Buy.FaceRect).Place(1f, 0.5f, -60, 0, 84, 40);
+            var was = UiKit.Rect("Was", tile.Buy.FaceRect).Place(1f, 0.5f, -60, 0, 84, 48);
             tile.Was = Fit(was.AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextBody, 14);
             var line = UiKit.Rect("Line", was).Place(0.5f, 0.5f, 0, 0, 64, 4);
             line.AddImage(null, Palette.Ink);
@@ -157,7 +157,7 @@ namespace VuonTra.Game.UI
         GameObject Badge(RectTransform parent, string name, float side, string text, Color color, Color ink)
         {
             float width = (TileWidth - 36f) / 2f;
-            var badge = UiKit.Rect(name, parent).Place(side, 1f, side < 0.5f ? 14f + width / 2f : -14f - width / 2f, -30, width, 40);
+            var badge = UiKit.Rect(name, parent).Place(side, 1f, side < 0.5f ? 14f + width / 2f : -14f - width / 2f, -50, width, 84);
             badge.AddImage(_catalog.Panel, color, true);
             Fit(UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText(text, UiKit.TextSmall, ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextSmall, 10);
             badge.gameObject.SetActive(false);

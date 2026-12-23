@@ -11,6 +11,7 @@ namespace VuonTra.Core.Tests
     {
         static readonly KeyValuePair<System.Text.RegularExpressions.Regex, string>[] CoverAllowed =
         {
+            new KeyValuePair<System.Text.RegularExpressions.Regex, string>(new System.Text.RegularExpressions.Regex(@"^Canvas/TrunkCard/Card/Goods/Item \d+/Buy/Face/Was/Line$"), "the strike-through on the trunk's old price is drawn across the number on purpose"),
         };
 
         void Card(string where, System.Action<string> measure, System.Action open, System.Action close, System.Func<bool> isOpen)
@@ -201,7 +202,7 @@ namespace VuonTra.Core.Tests
                 int at = order[text];
                 foreach (Graphic other in scope.GetComponentsInChildren<Graphic>(false))
                 {
-                    if (other == text || other == plate || text.transform.IsChildOf(other.transform)) continue;
+                    if (other == text || other == plate || text.transform.IsChildOf(other.transform) || Allowed(CoverAllowed, Path(other.transform))) continue;
                     if (!order.TryGetValue(other, out int otherAt) || otherAt < at || !Drawn(other) || CanvasScale(other.transform) < 0.05f) continue;
                     Rect over;
                     if (other is Text otherText)
