@@ -80,6 +80,7 @@ namespace VuonTra.Core.Tests
             Step(0.2f);
             CloseCards();
             Card("welcome back", measure, () => screen.WelcomeCard.Open(), () => screen.WelcomeCard.Close(), () => screen.WelcomeCard.IsOpen);
+            ViewStates(measure);
         }
 
         void CloseCards()

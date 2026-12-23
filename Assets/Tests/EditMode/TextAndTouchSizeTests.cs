@@ -78,6 +78,7 @@ namespace VuonTra.Core.Tests
             runner.State.Clovers = 7;
             runner.State.GoldenCarrots = 12;
             Rabbits.Assign(runner.State, Rabbits.Arrive(runner.State, 3, "Thỏ Tím Rất Dài Tên", 0.5).Id, 0);
+            LongValues();
             long today = runner.TodayNumber;
             runner.State.PassMonth = MonthPass.MonthOf(today);
             runner.State.PassPoints = 12 * MonthPass.PointsPerTier;
