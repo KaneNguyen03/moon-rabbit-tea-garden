@@ -20,7 +20,7 @@ namespace VuonTra.Game.UI
         float _clock;
         Vector2 _handAt;
         const float Hole = 26f;
-        public const float PlateHeight = 88f, PlateY = GardenScreen.HudChipY - GardenScreen.HudChipHeight / 2f - GardenScreen.ChipGap - UiKit.MinTouch / 2f;
+        public const float PlateHeight = 104f, PlateY = GardenScreen.HudChipY - GardenScreen.HudChipHeight / 2f - GardenScreen.ChipGap - UiKit.MinTouch / 2f;
 
         public TutorialView(RectTransform canvas, GameCatalog catalog, FeelLayer feel, Action onSkip)
         {

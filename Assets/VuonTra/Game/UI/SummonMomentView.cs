@@ -64,7 +64,7 @@ namespace VuonTra.Game.UI
             _newRect = UiKit.Rect("New", overlay).Place(0.5f, 0.5f, 210, 470, 190, 76);
             _newRect.localRotation = Quaternion.Euler(0, 0, -10);
             _newRect.AddImage(catalog.Panel, Palette.Lantern, true);
-            _newText = UiKit.Rect("Text", _newRect).Stretch(0, 0, 1, 1).AddText("", 40, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _newText = UiKit.Rect("Text", _newRect).Stretch(0, 0, 1, 1, 10, 4, 10, 4).AddText("", 40, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, 40);
             _newBadge = _newRect.gameObject;
 
             _texts = UiKit.Rect("Texts", overlay).Place(0.5f, 0.5f, 0, -290, 980, 260);
