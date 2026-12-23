@@ -15,7 +15,7 @@ namespace VuonTra.Core.Tests
     public partial class TextAndTouchSizeTests
     {
         const int WidestMoon = 88;
-        const string FilledMark = " filled \"";
+        const string FilledMark = " filled with its longest messages";
         const string LongAccount = "Nguyễn Thị Thanh Hương";
 
         sealed class Said
@@ -209,32 +209,85 @@ namespace VuonTra.Core.Tests
             return alpha > 0.01f;
         }
 
+        Transform ViewOf(Text text)
+        {
+            Transform view = text.transform;
+            while (view.parent != null && view.parent != Frame) view = view.parent;
+            return view;
+        }
+
+        string Longest(Text text, Said said)
+        {
+            string was = text.text, best = was;
+            float most = text.preferredHeight, widest = text.preferredWidth;
+            foreach (string member in Members(said))
+            {
+                text.text = member;
+                float tall = text.preferredHeight, wide = text.preferredWidth;
+                if (tall > most + 0.5f || (tall > most - 0.5f && wide > widest))
+                {
+                    best = member;
+                    most = Mathf.Max(most, tall);
+                    widest = wide;
+                }
+            }
+            text.text = was;
+            return best;
+        }
+
         System.Action<string> Filled(System.Action<string> measure)
         {
             return where =>
             {
                 measure(where);
+                var views = new List<Transform>();
+                var fills = new Dictionary<Transform, List<KeyValuePair<Text, string>>>();
                 foreach (Text text in root.GetComponentsInChildren<Text>(false))
                 {
                     if (!GroupsShow(text) || CanvasScale(text.transform) < 0.05f) continue;
-                    string path = Path(text.transform);
-                    Said said = SaidBy(path, text.text);
+                    Said said = SaidBy(Path(text.transform), text.text);
                     if (said == null) continue;
                     _filledOnce.Add(said);
-                    string was = text.text;
-                    Color colour = text.color;
-                    if (colour.a < 0.5f) text.color = new Color(colour.r, colour.g, colour.b, 1f);
-                    foreach (string member in Members(said))
+                    string longest = Longest(text, said);
+                    if (longest == text.text) continue;
+                    Transform view = ViewOf(text);
+                    if (!fills.TryGetValue(view, out List<KeyValuePair<Text, string>> list))
                     {
-                        if (member == was) continue;
-                        text.text = member;
+                        fills[view] = list = new List<KeyValuePair<Text, string>>();
+                        views.Add(view);
+                    }
+                    list.Add(new KeyValuePair<Text, string>(text, longest));
+                }
+                foreach (Transform view in views)
+                {
+                    List<KeyValuePair<Text, string>> list = fills[view];
+                    var was = new string[list.Count];
+                    var colours = new Color[list.Count];
+                    try
+                    {
+                        for (int i = 0; i < list.Count; i++)
+                        {
+                            Text text = list[i].Key;
+                            was[i] = text.text;
+                            colours[i] = text.color;
+                            if (colours[i].a < 0.5f) text.color = new Color(colours[i].r, colours[i].g, colours[i].b, 1f);
+                            text.text = list[i].Value;
+                        }
                         LayoutRebuilder.ForceRebuildLayoutImmediate(Frame);
                         Canvas.ForceUpdateCanvases();
-                        measure(where + " with " + path + FilledMark + member.Replace("\n", "⏎") + "\"");
+                        measure(where + " with " + view.name + FilledMark);
                     }
-                    text.text = was;
-                    text.color = colour;
+                    finally
+                    {
+                        for (int i = 0; i < list.Count; i++)
+                        {
+                            if (was[i] == null) continue;
+                            list[i].Key.text = was[i];
+                            list[i].Key.color = colours[i];
+                        }
+                    }
                 }
+                if (views.Count == 0) return;
                 LayoutRebuilder.ForceRebuildLayoutImmediate(Frame);
                 Canvas.ForceUpdateCanvases();
             };
