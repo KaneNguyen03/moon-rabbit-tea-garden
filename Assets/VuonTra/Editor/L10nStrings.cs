@@ -1087,7 +1087,7 @@ namespace VuonTra.EditorTools
             { "newcomer.daygift", "Xong cả 4 việc: {0}", "All four done: {0}" },
             { "newcomer.big", "Quà ngày 7", "Day 7 gift" },
             { "newcomer.big.sub", "{0}: một bé thỏ bậc Tím bạn chưa gặp, kèm {1}", "{0}: a Purple rabbit you have not met yet, with {1}" },
-            { "newcomer.fallback", "Thay cho “{0}” (mở ở cấp vườn {1})", "Replaces “{0}” (garden level {1})" },
+            { "newcomer.fallback", "Thay cho “{0}” (mở ở cấp vườn {1})", "Replaces “{0}” (level {1})" },
             { "newcomer.task.teapot-25", "Nâng Ấm trà lên cấp {0}", "Raise the teapot to level {0}" },
             { "newcomer.task.stations-4", "Mở {0} trạm", "Open {0} stations" },
             { "newcomer.task.call-2", "Gọi {0} bé thỏ", "Call {0} rabbits" },
