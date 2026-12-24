@@ -3359,7 +3359,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 844794363371531
-    m_Localized: "Thay cho \u201C{0}\u201D: tr\xF2 n\xE0y m\u1EDF \u1EDF c\u1EA5p v\u01B0\u1EDDn {1}"
+    m_Localized: "Thay cho \u201C{0}\u201D (m\u1EDF \u1EDF c\u1EA5p v\u01B0\u1EDDn {1})"
     m_Metadata:
       m_Items: []
   - m_Id: 844794363371532

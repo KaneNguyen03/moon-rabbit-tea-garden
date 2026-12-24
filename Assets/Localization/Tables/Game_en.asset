@@ -2455,7 +2455,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 360216435613699
-    m_Localized: "You had the {0}, so +{1} golden carrots instead \xB7 +{2} clover"
+    m_Localized: "Had the {0}: +{1} golden carrots instead \xB7 +{2} clover"
     m_Metadata:
       m_Items: []
   - m_Id: 363105828724736
@@ -3512,7 +3512,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 844794363371531
-    m_Localized: "Instead of \u201C{0}\u201D: that opens at garden level {1}"
+    m_Localized: "Replaces \u201C{0}\u201D (garden level {1})"
     m_Metadata:
       m_Items: []
   - m_Id: 844794363371532
@@ -3604,7 +3604,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 844794363371554
-    m_Localized: Merge rabbits or make a golden call {0} times
+    m_Localized: Merge or make a golden call {0} times
     m_Metadata:
       m_Items: []
   - m_Id: 844794363371555
@@ -3688,7 +3688,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 844794371760140
-    m_Localized: Merge rabbits or make a golden call {0} time
+    m_Localized: Merge or make a golden call {0} time
     m_Metadata:
       m_Items: []
   - m_Id: 844794371760141
