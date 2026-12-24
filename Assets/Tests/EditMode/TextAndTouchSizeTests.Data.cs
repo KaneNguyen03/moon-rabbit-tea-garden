@@ -35,6 +35,15 @@ namespace VuonTra.Core.Tests
                 foreach (Graphic g in scroll.content.GetComponentsInChildren<Graphic>(false))
                     if (order.TryGetValue(g, out int at)) first = Mathf.Min(first, at);
                 if (first == int.MaxValue) continue;
+                if (!scroll.horizontal)
+                    foreach (Text text in scroll.content.GetComponentsInChildren<Text>(false))
+                    {
+                        if (string.IsNullOrWhiteSpace(text.text) || !Visible(text) || CanvasScale(text.transform) < 0.05f || !Ink(text, out Rect ink)) continue;
+                        float past = Mathf.Max(rows.xMin - ink.xMin, ink.xMax - rows.xMax);
+                        string path = Path(text.transform);
+                        if (past > 2f && !Allowed(PinnedAllowed, path) && reported.Add(path + " past the side of " + Path(port)))
+                            found.Add(where + ": " + path + " \"" + text.text.Replace("\n", "⏎") + "\" runs past the side of " + Path(port) + " by " + Mathf.RoundToInt(past));
+                    }
                 Transform view = ViewRoot(port);
                 foreach (Graphic g in view.GetComponentsInChildren<Graphic>(false))
                 {
