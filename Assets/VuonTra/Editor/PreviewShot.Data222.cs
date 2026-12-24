@@ -65,6 +65,17 @@ namespace VuonTra.EditorTools
             Step(screen, 0.6f);
         }
 
+        static void DataScrollTo(GardenScreen screen, string questId)
+        {
+            RectTransform row = screen.GetComponentsInChildren<RectTransform>().FirstOrDefault(r => r.name == "Quest " + questId);
+            ScrollRect scroll = row != null ? row.GetComponentInParent<ScrollRect>() : null;
+            if (scroll == null) return;
+            float y = -scroll.content.InverseTransformPoint(row.position).y;
+            scroll.content.anchoredPosition = new Vector2(scroll.content.anchoredPosition.x, Mathf.Max(0f, y - 260f));
+            scroll.velocity = Vector2.zero;
+            Step(screen, 0.3f);
+        }
+
         static void DataScreens(GameRunner runner, GardenScreen screen, string name)
         {
             long day = FairSaturday();
@@ -146,6 +157,7 @@ namespace VuonTra.EditorTools
                 screen.Refresh();
                 Step(screen, 0.2f);
                 DataFullSheet(screen, 2);
+                DataScrollTo(screen, runner.QuestDefs.First(q => q.Season == season.Key).Id);
                 Capture(screen, name + "nhiem-vu-" + season.Value);
                 screen.CloseSheet();
                 Step(screen, 0.6f);
