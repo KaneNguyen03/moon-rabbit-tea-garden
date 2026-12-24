@@ -11,7 +11,7 @@ namespace VuonTra.Game.UI
         public const float PillWidth = 370f, PillHeight = 72f, PillBadgeX = -10f;
         public const float PillX = GardenScreen.HudCornerX, PillY = GardenScreen.HudUnderRowY, PillYUnderOrder = PillY - UiKit.MinTouch - UiKit.TouchGap;
         const float PillTextRight = 36f;
-        const float RowTop = 4f, RowTitleHeight = 60f, RowTextRight = 260f, RowSubFoot = 52f;
+        const float RowTop = 2f, RowTitleHeight = 64f, RowTextRight = 260f, RowSubFoot = 52f;
 
         sealed class DayCell
         {
