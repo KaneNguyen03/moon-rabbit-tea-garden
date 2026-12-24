@@ -15,13 +15,19 @@ namespace VuonTra.Core.Tests
             TextGenerationSettings settings = InPixels(text, gen);
             settings.verticalOverflow = VerticalWrapMode.Overflow;
             gen.Populate(text.text, settings);
-            float lines = 0f;
-            foreach (UILineInfo line in gen.lines) lines += line.height;
             float unit = Mathf.Max(0.0001f, text.pixelsPerUnit);
-            float fill = lines / unit / r.height;
-            if (text.horizontalOverflow == HorizontalWrapMode.Overflow) fill = Mathf.Max(fill, gen.GetPreferredWidth(text.text, settings) / unit / r.width);
+            float fill;
+            if (text.verticalOverflow == VerticalWrapMode.Truncate)
+            {
+                float lines = 0f;
+                foreach (UILineInfo line in gen.lines) lines += line.height;
+                fill = lines / unit / r.height;
+            }
+            else fill = TextFit.Height(text) / r.height;
+            if (text.horizontalOverflow == HorizontalWrapMode.Overflow && !text.resizeTextForBestFit) fill = Mathf.Max(fill, text.preferredWidth / r.width);
+            float size = text.resizeTextForBestFit ? settings.fontSize / unit : text.fontSize;
             if (_room.TryGetValue(path, out var was) && was.fill >= fill) return;
-            _room[path] = (fill, settings.fontSize / unit * CanvasScale(text.transform), text.text, where, r.width, r.height);
+            _room[path] = (fill, size, text.text, where, r.width, r.height);
         }
 
         void WriteRoom(string name)
