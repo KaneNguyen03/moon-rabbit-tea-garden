@@ -250,6 +250,7 @@ namespace VuonTra.Core.Tests
                 if (r.width <= 0f || r.height <= 0f) continue;
                 string path = Path(text.transform);
                 if (Allowed(CutAllowed, path)) continue;
+                Room(where, path, text, r);
                 if (text.horizontalOverflow == HorizontalWrapMode.Overflow && !text.resizeTextForBestFit)
                 {
                     if (text.preferredWidth > r.width + 1f && reported.Add(path)) cut.Add(where + ": " + path + " wide " + Mathf.RoundToInt(text.preferredWidth) + ">" + Mathf.RoundToInt(r.width) + " \"" + text.text.Replace("\n", "⏎") + "\"");
@@ -547,6 +548,7 @@ namespace VuonTra.Core.Tests
             Build(locale, large, pixelsW, pixelsH);
             var cut = new SortedSet<string>();
             States(where => Scrolled(where, Filled(w => Cut(w, cut))));
+            WriteRoom("fits-" + locale + (large ? "-large-" : "-") + Mathf.RoundToInt(pixelsW) + "x" + Mathf.RoundToInt(pixelsH));
             Assert.IsEmpty(cut, cut.Count + " texts cut or spilling at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + " " + locale + (large ? " large" : "") + ":\n" + string.Join("\n", cut));
         }
 

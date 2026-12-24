@@ -389,6 +389,7 @@ namespace VuonTra.Core.Tests
                 CoveredOrSpilling(w, found);
                 PinnedOver(w, found);
             })));
+            WriteRoom("data-" + locale + (large ? "-large-" : "-") + Mathf.RoundToInt(pixelsW) + "x" + Mathf.RoundToInt(pixelsH));
             Assert.IsEmpty(found, found.Count + " texts cut, covered or pinned over scrolling rows at " + Mathf.RoundToInt(canvasSize.x) + "x" + Mathf.RoundToInt(canvasSize.y) + " " + locale + (large ? " large" : "") + ":\n" + string.Join("\n", found));
         }
     }

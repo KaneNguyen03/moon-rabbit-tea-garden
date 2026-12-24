@@ -186,6 +186,7 @@ namespace VuonTra.Core.Tests
             _shownAs = null;
             _saidFor.Clear();
             _filledOnce.Clear();
+            _room.Clear();
         }
 
         static Regex Template(string template) =>
