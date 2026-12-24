@@ -597,6 +597,7 @@ namespace VuonTra.Game.UI
 
         void MakeRoomForPins()
         {
+            LayOutPins();
             bool shown = FairShown || OfferShown;
             if (shown == _pinsShown) return;
             _pinsShown = shown;
@@ -604,6 +605,23 @@ namespace VuonTra.Game.UI
             foreach (RectTransform row in _rows)
                 if (row != _title && row != _fairRow && row != _offerRow) row.anchoredPosition += by;
             _rows.sizeDelta = new Vector2(0f, RowsHeight + (shown ? PinRowHeight : 0f));
+        }
+
+        public const float FairShare = 0.4f;
+
+        void LayOutPins()
+        {
+            bool both = FairShown && OfferShown;
+            if (_fairRow != null) Pin(_fairRow, both ? 0f : 1f, both ? FairShare : 1f, both ? 40f : -40f - FairWidth, both ? FairGap / 2f : 40f);
+            if (_offerRow != null) Pin(_offerRow, both ? FairShare : 1f, 1f, both ? FairGap / 2f : -40f - OfferWidth, 40f);
+        }
+
+        static void Pin(RectTransform pin, float from, float to, float left, float right)
+        {
+            pin.anchorMin = new Vector2(from, 1f);
+            pin.anchorMax = new Vector2(to, 1f);
+            pin.offsetMin = new Vector2(left, -OfferTop - OfferHeight);
+            pin.offsetMax = new Vector2(-right, -OfferTop);
         }
 
         public const float OfferWidth = 520f, OfferHeight = UiKit.MinTouch, OfferTop = 96f, OfferTagWidth = 214f, PinRowHeight = OfferTop + OfferHeight - 80f;
