@@ -160,7 +160,7 @@ namespace VuonTra.Game.UI
             hatsSub.resizeTextMinSize = UiKit.TextFloor;
             hatsSub.resizeTextMaxSize = UiKit.TextSmall;
             var hatRow = UiKit.Rect("Row", hats).Stretch(0, 0, 1, 1, 0, 8, 0, 150);
-            const float tileH = 310f, gap = 8f, edge = 15f;
+            const float tileW = 160f, tileH = 310f, gap = 8f, edge = 15f;
             int n = 0, count = items != null ? items.Count(d => d.Price > 0) : 0;
             if (items != null)
                 foreach (ItemDef def in items)
