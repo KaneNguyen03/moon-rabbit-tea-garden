@@ -244,7 +244,7 @@ namespace VuonTra.Core.Tests
             GameState s = runner.State;
             long seen = s.MaxDaySeen, giftDay = s.GiftDay, bigDay = s.GiftBigDay, fairDone = s.Fair.Done;
             int streak = s.GiftStreak;
-            bool bigClaimed = s.GiftBigClaimed, bigGolden = s.GiftBigGolden, paid = Features.Monetization;
+            bool bigGolden = s.GiftBigGolden, paid = Features.Monetization;
             System.Func<long> clock = runner.DayClock;
             var records = new List<OfferRecord>(s.OfferRecords);
             try
@@ -254,14 +254,13 @@ namespace VuonTra.Core.Tests
                 {
                     s.GiftDay = today - 1;
                     s.GiftStreak = day - 1;
-                    s.GiftBigClaimed = false;
+                    s.GiftBigDay = -1;
                     InShop("shop with day " + day + "'s gift waiting", measure);
                 }
                 s.GiftDay = today;
                 foreach ((string name, bool claimedBig, bool golden) in new[] { ("an ordinary gift", false, false), ("the big gift's hat", true, false), ("the big gift as golden carrots", true, true) })
                 {
                     s.GiftStreak = Shop.WeekDays;
-                    s.GiftBigClaimed = claimedBig;
                     s.GiftBigDay = claimedBig ? today : -1;
                     s.GiftBigGolden = golden;
                     InShop("shop after collecting " + name, measure);
@@ -293,7 +292,6 @@ namespace VuonTra.Core.Tests
                 runner.DayClock = clock;
                 s.GiftDay = giftDay;
                 s.GiftStreak = streak;
-                s.GiftBigClaimed = bigClaimed;
                 s.GiftBigGolden = bigGolden;
                 s.GiftBigDay = bigDay;
                 s.Fair.Done = fairDone;
