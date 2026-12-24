@@ -3512,7 +3512,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 844794363371531
-    m_Localized: "Replaces \u201C{0}\u201D (garden level {1})"
+    m_Localized: "Replaces \u201C{0}\u201D (level {1})"
     m_Metadata:
       m_Items: []
   - m_Id: 844794363371532
