@@ -22,7 +22,7 @@ namespace VuonTra.Game.UI
         readonly Text _empty, _note;
         readonly List<Row> _rows = new List<Row>();
         readonly RectTransform _list;
-        const float ListTop = 282f, NoteTop = 140f, ListFoot = 110f, LetterTitle = 50f, LetterHeight = 210f, LetterPitch = 226f, LetterGap = LetterPitch - LetterHeight, SubTop = LetterTitle + 14f, SubFoot = 12f;
+        const float ListTop = 296f, NoteTop = 140f, ListFoot = 110f, LetterTitle = 50f, LetterHeight = 210f, LetterPitch = 226f, LetterGap = LetterPitch - LetterHeight, SubTop = LetterTitle + 14f, SubFoot = 12f;
 
         static float SubHeight(Text sub) => TextHeight(sub, sub.resizeTextMaxSize);
 
