@@ -199,7 +199,6 @@ namespace VuonTra.Game.UI
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             row.Sub = Fit(UiKit.Rect("Sub", plate).Stretch(0, 0, 1, 1, 30, RowSubFoot, RowTextRight, RowTop + RowTitleHeight)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft), UiKit.TextSmall, 12);
-            row.Sub.lineSpacing = 0.88f;
             var track = UiKit.Rect("Track", plate).Band(30, 420, 22, 16);
             track.AddImage(_catalog.Panel, Palette.Track, true);
             row.Track = track.gameObject;
