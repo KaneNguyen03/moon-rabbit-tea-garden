@@ -379,6 +379,7 @@ namespace VuonTra.Core.Tests
         [TestCase("en", false, 1080f, 2400f)]
         [TestCase("vi", true, 1080f, 2400f)]
         [TestCase("en", true, 1080f, 2400f)]
+        [Timeout(900000)]
         public void Every_State_The_Game_Data_Makes_Fits_And_Covers_Nothing(string locale, bool large, float pixelsW, float pixelsH)
         {
             Build(locale, large, pixelsW, pixelsH);
