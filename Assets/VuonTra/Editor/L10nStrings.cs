@@ -334,7 +334,7 @@ namespace VuonTra.EditorTools
             { "monthpass.month.10", "10", "October" },
             { "monthpass.month.11", "11", "November" },
             { "monthpass.month.12", "12", "December" },
-            { "monthpass.sub", "Còn {0} ngày · mỗi nấc {1} điểm nhiệm vụ ngày", "{0} days left · {1} daily quest points a tier" },
+            { "monthpass.sub", "Còn {0} ngày · {1} điểm mỗi nấc", "{0} days left · {1} points a tier" },
             { "monthpass.page", "Nấc {0}–{1}", "Tiers {0}–{1}" },
             { "monthpass.free", "Miễn phí", "Free" },
             { "monthpass.premium", "Vé tháng", "Pass" },
