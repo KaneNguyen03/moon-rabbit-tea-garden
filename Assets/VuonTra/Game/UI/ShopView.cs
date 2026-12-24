@@ -504,7 +504,8 @@ namespace VuonTra.Game.UI
         {
             if (!IsOpen) return;
             long day = _today();
-            _have.text = L10n.T("shop.have", s.GoldenCarrots);
+            _haveCount = s.GoldenCarrots;
+            ShowHave();
             bool waiting = Shop.GiftWaiting(s, day);
             int streak = Shop.StreakFor(s, day);
             string hatName = L10n.T("item." + Shop.BigGiftHat);
@@ -680,6 +681,13 @@ namespace VuonTra.Game.UI
             Ad.Root.anchoredPosition = new Vector2(-buyMore - AdWidth / 2f, Ad.Root.anchoredPosition.y);
             float right = Ad.Shown ? buyMore + AdWidth + AdGap : HaveRight;
             _have.rectTransform.offsetMax = new Vector2(-right, _have.rectTransform.offsetMax.y);
+            ShowHave();
         }
+
+        int _haveCount;
+
+        bool HaveIsShort => Ad != null && Ad.Shown;
+
+        void ShowHave() => _have.text = HaveIsShort ? _haveCount.ToString(System.Globalization.CultureInfo.InvariantCulture) : L10n.T("shop.have", _haveCount);
     }
 }
