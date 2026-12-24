@@ -90,6 +90,7 @@ namespace VuonTra.EditorTools
             new Group("dock-222", RenderDock222) { Standalone = true },
             new Group("views-222", RenderViews222) { Standalone = true },
             new Group("fix-222", RenderFix222) { Standalone = true },
+            new Group("data-222", RenderData222) { Standalone = true },
         };
 
         static string _shotFolder;
