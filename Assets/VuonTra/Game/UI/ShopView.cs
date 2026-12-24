@@ -94,7 +94,7 @@ namespace VuonTra.Game.UI
             var today_ = UiKit.Rect("Today", rows).Stretch(0, 1, 1, 1, 40, -606 - TodayGrow, 40, 256);
             today_.AddImage(catalog.Panel, Palette.Card, true);
             if (catalog.GiftBox != null) UiKit.Rect("Icon", today_).Place(0f, 1f, 74, -64, 96, 96).AddImage(catalog.GiftBox, Color.white).preserveAspect = true;
-            _giftTitle = UiKit.Rect("Heading", today_).Stretch(0, 1, 1, 1, 136, -64, 380, 12).AddText(L10n.T("shop.today"), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
+            _giftTitle = UiKit.Rect("Heading", today_).Stretch(0, 1, 1, 1, 136, -64, 380, 12).AddText(L10n.T("shop.today"), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             _giftSub = UiKit.Rect("Sub", today_).Stretch(0, 1, 1, 1, 136, -156 - TodayGrow, 380, 66).AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
             _giftSub.resizeTextForBestFit = true;
             _giftSub.resizeTextMinSize = UiKit.TextFloor;
@@ -556,7 +556,7 @@ namespace VuonTra.Game.UI
             RefreshAd();
         }
 
-        public const float FairWidth = 300f, FairGap = 14f;
+        public const float FairWidth = 400f, FairGap = 14f;
         RectTransform _fairRow;
         Text _fairText;
 
@@ -666,9 +666,7 @@ namespace VuonTra.Game.UI
         {
             var rt = UiKit.Rect("Ad", _purseRow).Place(1f, 0.5f, -BuyMoreWidth - AdGap - AdWidth / 2f, 0, AdWidth, UiKit.MinTouch);
             Ad = new AdButton(rt, _catalog, "ad.shop", "ad.shop.now", offer, busy, onWatch);
-            _have.resizeTextForBestFit = true;
-            _have.resizeTextMinSize = UiKit.TextFloor;
-            _have.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
+            _have.FitBetween(UiKit.TextFloor, UiKit.TextBody);
             RefreshAd();
             return Ad;
         }
