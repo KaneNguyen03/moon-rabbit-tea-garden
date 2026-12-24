@@ -66,7 +66,7 @@ namespace VuonTra.Game.UI
             TrunkCard.Open(Runner.OpenTrunk());
         }
 
-        static string NoteOf(TrunkBuy buy)
+        public static string TrunkNote(TrunkBuy buy)
         {
             switch (buy.Offer.Kind)
             {
@@ -86,7 +86,7 @@ namespace VuonTra.Game.UI
                 Sfx.Deny();
                 return;
             }
-            TrunkCard.ShowNote(NoteOf(buy));
+            TrunkCard.ShowNote(TrunkNote(buy));
             Refresh(-1f);
             RectTransform tile = TrunkCard.TileOf(slot);
             PopChip(tile, 0.08f);

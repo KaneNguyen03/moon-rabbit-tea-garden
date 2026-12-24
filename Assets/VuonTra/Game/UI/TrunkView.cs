@@ -10,6 +10,8 @@ namespace VuonTra.Game.UI
         public const float CardWidth = 940f, CardHeight = 1220f;
         public const float TileWidth = 436f, TileHeight = 440f, TileGap = 20f;
         const float BadgeTop = -32f, BadgeHeight = 46f, BadgeStep = 50f;
+        const float IconSize = 98f;
+        const float HaveShare = 0.62f, HaveBriefShare = 0.22f;
         public const float ConfirmSeconds = ShopView.ConfirmSeconds;
 
         sealed class Tile
@@ -34,6 +36,8 @@ namespace VuonTra.Game.UI
         TrunkShelf _shelf;
         int _armed = -1;
         float _armedAt;
+        int _haveShown = -1;
+        bool _haveBrief;
 
         public bool IsOpen => _root.activeSelf;
         public RectTransform Card => _card;
@@ -76,9 +80,9 @@ namespace VuonTra.Game.UI
 
             var purse = UiKit.Rect("Have", _card).Place(0.5f, 1f, 0, -214, 880, 56);
             if (catalog.GoldenCarrot != null) UiKit.Rect("Icon", purse).Place(0f, 0.5f, 24, 0, 44, 44).AddImage(catalog.GoldenCarrot, Color.white).preserveAspect = true;
-            _have = Fit(UiKit.Rect("Text", purse).Stretch(0, 0, 0.62f, 1, 58, 0, 0, 0)
+            _have = Fit(UiKit.Rect("Text", purse).Stretch(0, 0, HaveShare, 1, 58, 0, 0, 0)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold), UiKit.TextBody, 14);
-            _note = Fit(UiKit.Rect("Note", purse).Stretch(0.62f, 0, 1, 1, 10, 0, 0, 0)
+            _note = Fit(UiKit.Rect("Note", purse).Stretch(HaveShare, 0, 1, 1, 10, 0, 0, 0)
                 .AddText("", UiKit.TextBody, Palette.MossInk, TextAnchor.MiddleRight, FontStyle.Bold), UiKit.TextBody, 12);
 
             var grid = UiKit.Rect("Goods", _card).Stretch(0, 0, 1, 1, 0, 40, 0, 260);
@@ -130,7 +134,7 @@ namespace VuonTra.Game.UI
             var tile = new Tile { Root = UiKit.Rect("Item " + (i + 1), grid).Place(0.5f, 1f, x, y, TileWidth, TileHeight) };
             UiKit.Rect("Lip", tile.Root).Stretch(0, 0, 1, 1).AddImage(_catalog.Panel, Palette.CardLip, true);
             tile.Plate = UiKit.Rect("Face", tile.Root).Stretch(0, 0, 1, 1, 0, 6, 0, 0).AddImage(_catalog.Panel, Palette.Card, true);
-            tile.IconHolder = UiKit.Rect("IconHolder", tile.Root).Place(0.5f, 1f, 0, -155, 98, 98);
+            tile.IconHolder = UiKit.Rect("IconHolder", tile.Root).Place(0.5f, 1f, 0, -155, IconSize, IconSize);
             tile.Name = Fit(UiKit.Rect("Name", tile.Root).Place(0.5f, 1f, 0, -228, TileWidth - 36f, 46)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextBody, 14);
             tile.Sub = Fit(UiKit.Rect("Sub", tile.Root).Place(0.5f, 1f, 0, -276, TileWidth - 36f, 46)
@@ -174,12 +178,30 @@ namespace VuonTra.Game.UI
             else Refresh();
         }
 
-        public void ShowNote(string text) => _note.text = text;
+        public void ShowNote(string text)
+        {
+            _note.text = text ?? "";
+            ShowHave(_runner.State.GoldenCarrots);
+        }
+
+        void ShowHave(int count)
+        {
+            bool brief = _note.text.Length > 0;
+            if (count == _haveShown && brief == _haveBrief) return;
+            _haveShown = count;
+            _haveBrief = brief;
+            float share = brief ? HaveBriefShare : HaveShare;
+            RectTransform have = _have.rectTransform, note = _note.rectTransform;
+            have.anchorMax = new Vector2(share, 1f);
+            note.anchorMin = new Vector2(share, 0f);
+            _have.text = brief ? count.ToString(System.Globalization.CultureInfo.InvariantCulture) : L10n.T("shop.have", count);
+        }
 
         public void Open(TrunkShelf shelf)
         {
             _armed = -1;
             _note.text = "";
+            _haveShown = -1;
             _root.SetActive(true);
             _root.transform.SetAsLastSibling();
             Show(shelf);
@@ -198,7 +220,7 @@ namespace VuonTra.Game.UI
         {
             GameState s = _runner.State;
             _shelf = shelf;
-            _have.text = L10n.T("shop.have", s.GoldenCarrots);
+            ShowHave(s.GoldenCarrots);
             _sub.text = shelf.Open ? L10n.T("trunk.open", shelf.CloseHour) : L10n.T("trunk.closed", shelf.NextHour);
             if (_grid.activeSelf != shelf.Open) _grid.SetActive(shelf.Open);
             if (_closed.activeSelf == shelf.Open) _closed.SetActive(!shelf.Open);
@@ -253,19 +275,19 @@ namespace VuonTra.Game.UI
                     rt.AddImage(_catalog.ItemIcon(offer.Id), Color.white).preserveAspect = true;
                     break;
                 case TrunkKind.Jars:
-                    IncomeView.JarIcon(rt, _catalog, "Jar", 130f, 0.5f, 0.5f, 0, 0);
+                    IncomeView.JarIcon(rt, _catalog, "Jar", IconSize, 0.5f, 0.5f, 0, 0);
                     break;
                 case TrunkKind.Clovers:
                     rt.AddImage(_catalog.Clover, Color.white).preserveAspect = true;
                     break;
                 case TrunkKind.Lantern:
                     UiKit.Rect("Halo", rt).Stretch(0, 0, 1, 1, -10, -10, -10, -10).AddImage(_catalog.Glow, Palette.Alpha(Palette.Hex(LanternHex(offer)), 0.6f));
-                    if (LanternSwatch.Art(_catalog, LanternColor(offer)) == null) UiKit.Rect("Rim", rt).Place(0.5f, 0.5f, 0, 0, 112, 112).AddImage(_catalog.Round, Palette.Mix(Palette.Paper, Palette.Ink, 0.35f));
-                    LanternSwatch.Add(UiKit.Rect("Fill", rt).Place(0.5f, 0.5f, 0, 0, 104, 104), _catalog, LanternColor(offer));
+                    if (LanternSwatch.Art(_catalog, LanternColor(offer)) == null) UiKit.Rect("Rim", rt).Place(0.5f, 0.5f, 0, 0, IconSize, IconSize).AddImage(_catalog.Round, Palette.Mix(Palette.Paper, Palette.Ink, 0.35f));
+                    LanternSwatch.Add(UiKit.Rect("Fill", rt).Place(0.5f, 0.5f, 0, 0, IconSize - 8f, IconSize - 8f), _catalog, LanternColor(offer));
                     break;
                 default:
-                    UiKit.Rect("Carrot", rt).Place(0.5f, 0.5f, -22, 6, 120, 120).AddImage(_catalog.GoldenCarrot, Color.white).preserveAspect = true;
-                    UiKit.Rect("Times", rt).Place(1f, 0f, -24, 24, 80, 56).AddText("×" + offer.Amount, UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                    UiKit.Rect("Carrot", rt).Place(0.5f, 0.5f, -18, 0, IconSize, IconSize).AddImage(_catalog.GoldenCarrot, Color.white).preserveAspect = true;
+                    UiKit.Rect("Times", rt).Place(1f, 0f, -20, 28, 80, 56).AddText("×" + offer.Amount, UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                     break;
             }
             return rt.gameObject;

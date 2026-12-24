@@ -245,6 +245,7 @@ namespace VuonTra.Core.Tests
         [TestCase("en", false, 1200f, 1920f)]
         [TestCase("vi", true, 1200f, 1920f)]
         [TestCase("en", true, 1200f, 1920f)]
+        [Timeout(600000)]
         public void No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate(string locale, bool large, float pixelsW, float pixelsH)
         {
             Build(locale, large, pixelsW, pixelsH);

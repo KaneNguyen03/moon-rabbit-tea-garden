@@ -374,16 +374,14 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Fish", button.FaceRect).Place(0f, 0.5f, 46, 0, 68, 56).AddImage(fish, Color.white).preserveAspect = true;
                 textLeft = 84f;
             }
-            Text label = UiKit.Rect("Top", button.FaceRect).Stretch(0, 1, 1, 1, textLeft, -54, can ? 122 : 12, 6)
+            Text label = UiKit.Rect("Top", button.FaceRect).Stretch(0, 1, 1, 1, textLeft, -54, can ? FeedPointsWidth + 18f : 12, 6)
                 .AddText(L10n.T("feed.button"), UiKit.TextBody, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             label.resizeTextForBestFit = true;
             label.resizeTextMinSize = UiKit.TextFloor;
             label.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
-            Text points = UiKit.Rect("Points", button.FaceRect).Stretch(1, 1, 1, 1, -116, -54, 12, 6)
-                .AddText(can && !leaf ? L10n.T("feed.points", Fishing.Points[best]) : "", UiKit.TextSmall, ink, TextAnchor.MiddleRight, FontStyle.Bold);
-            points.resizeTextForBestFit = true;
-            points.resizeTextMinSize = UiKit.TextFloor;
-            points.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
+            UiKit.Rect("Points", button.FaceRect).Stretch(1, 1, 1, 1, -(FeedPointsWidth + 12f), -54, 12, 6)
+                .AddText(can && !leaf ? L10n.T("feed.points", Fishing.Points[best]) : "", UiKit.TextSmall, ink, TextAnchor.MiddleRight, FontStyle.Bold)
+                .OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             string sub = leaf ? L10n.T("feed.leaf") : full ? L10n.T("feed.full") : best < 0 ? L10n.T("feed.empty") : L10n.T("feed.with", L10n.T("fish." + best), s.Fish[best]);
             Text subText = UiKit.Rect("Sub", button.FaceRect).Stretch(0, 0, 1, 1, textLeft, 6, 12, 56)
                 .AddText(sub, UiKit.TextSmall, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
@@ -463,6 +461,6 @@ namespace VuonTra.Game.UI
         }
 
         public const int TemperSize = UiKit.TextSmall, TemperLeast = UiKit.TextFloor;
-        const float TierPillWidth = 520f, SlotTop = 440f, SlotHatX = 90f, SlotCharmX = 258f, FeedLeft = 346f, FeedHeight = 160f, LevelTop = 610f;
+        const float TierPillWidth = 520f, SlotTop = 440f, SlotHatX = 90f, SlotCharmX = 258f, FeedLeft = 346f, FeedHeight = 160f, FeedPointsWidth = 190f, LevelTop = 610f;
     }
 }

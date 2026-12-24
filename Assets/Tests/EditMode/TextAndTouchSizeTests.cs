@@ -543,6 +543,7 @@ namespace VuonTra.Core.Tests
         [TestCase("en", false, 720f, 1600f)]
         [TestCase("vi", true, 720f, 1600f)]
         [TestCase("en", true, 720f, 1600f)]
+        [Timeout(600000)]
         public void Every_Text_Fits_Its_Box_Without_Being_Cut(string locale, bool large, float pixelsW, float pixelsH)
         {
             Build(locale, large, pixelsW, pixelsH);

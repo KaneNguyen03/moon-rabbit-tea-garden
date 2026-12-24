@@ -2142,7 +2142,7 @@ namespace VuonTra.Game.UI
             var card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, 40, 920, 1360);
             UiKit.Rect("Lip", card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
-            var frame = UiKit.Rect("Frame", card).Place(0.5f, 1f, 0, -40 - 460, 820, 920);
+            var frame = UiKit.Rect("Frame", card).Place(0.5f, 1f, 0, -40 - 440, 820, 880);
             frame.AddImage(catalog.Panel, Palette.Card, true);
             _photoPreview = UiKit.Rect("Picture", frame).Stretch(0, 0, 1, 1, 14, 14, 14, 14).AddImage(null, Color.white);
             _photoPreview.preserveAspect = true;
@@ -2151,11 +2151,9 @@ namespace VuonTra.Game.UI
             _photoNote = UiKit.Rect("Note", card).Stretch(0, 0, 1, 0, 40, 232, 40, -288)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             // #56: the thanks of the rabbit that asked for this picture, and what it paid.
-            _photoAskLine = UiKit.Rect("Ask", card).Stretch(0, 0, 1, 0, 40, 344, 40, -396)
-                .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _photoAskLine.resizeTextForBestFit = true;
-            _photoAskLine.resizeTextMinSize = UiKit.TextFloor;
-            _photoAskLine.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
+            _photoAskLine = UiKit.Rect("Ask", card).Stretch(0, 0, 1, 0, 40, 344, 40, -436)
+                .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold)
+                .FitBetween(UiKit.TextFloor, UiKit.TextBody);
             _photoAskLine.gameObject.SetActive(false);
             var save = UiKit.Rect("Save", card).Place(0f, 0f, 190, 150, 280, UiKit.MinTouch);
             UiKit.Secondary(save, catalog.Panel, L10n.T("photo.save"), () => { Sfx.Click(); RevealPhoto(); });
