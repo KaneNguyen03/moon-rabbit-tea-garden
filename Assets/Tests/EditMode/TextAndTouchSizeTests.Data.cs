@@ -17,6 +17,7 @@ namespace VuonTra.Core.Tests
 
         static readonly KeyValuePair<System.Text.RegularExpressions.Regex, string>[] PinnedAllowed =
         {
+            new KeyValuePair<System.Text.RegularExpressions.Regex, string>(new System.Text.RegularExpressions.Regex(@"^Canvas/Garden/Canopy/(Bush|Shade|Tree)$"), "the garden's foreground leaves are scenery drawn in front of the stations on purpose and take no taps; the garden is a scene to pan, not a list of rows"),
         };
 
         void PinnedOver(string where, SortedSet<string> found)
@@ -379,7 +380,7 @@ namespace VuonTra.Core.Tests
         [TestCase("en", false, 1080f, 2400f)]
         [TestCase("vi", true, 1080f, 2400f)]
         [TestCase("en", true, 1080f, 2400f)]
-        [Timeout(900000)]
+        [Category("Slow"), Timeout(900000)]
         public void Every_State_The_Game_Data_Makes_Fits_And_Covers_Nothing(string locale, bool large, float pixelsW, float pixelsH)
         {
             Build(locale, large, pixelsW, pixelsH);
