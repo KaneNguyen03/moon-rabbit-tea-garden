@@ -94,7 +94,7 @@ namespace VuonTra.Game.UI
             scrim.transition = Selectable.Transition.None;
             scrim.onClick.AddListener(Close);
 
-            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, -20, 940, 1746);
+            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, -20, 940, 1696);
             _card.AddShadow(26f, 16f, 0.45f);
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
@@ -109,12 +109,12 @@ namespace VuonTra.Game.UI
 
             for (int d = 0; d < Newcomer.Days; d++) _days[d] = BuildDay(d + 1);
 
-            _head = Fit(UiKit.Rect("Head", _card).Place(0.5f, 1f, 0, -405, 880, 66)
+            _head = Fit(UiKit.Rect("Head", _card).Place(0.5f, 1f, 0, -400, 880, 66)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold), UiKit.TextTitle, 16);
 
             for (int i = 0; i < Newcomer.TasksPerDay; i++) _rows[i] = BuildRow(i);
 
-            var gift = UiKit.Rect("DayGift", _card).Place(0.5f, 1f, 0, -1338, 900, 96);
+            var gift = UiKit.Rect("DayGift", _card).Place(0.5f, 1f, 0, -1327, 900, 96);
             _dayGiftFace = gift.AddImage(catalog.Panel, Palette.Track, true);
             IncomeView.JarIcon(gift, catalog, "Jar", 64f, 0f, 0.5f, 52, 2);
             _dayGift = Fit(UiKit.Rect("Text", gift).Stretch(0, 0, 1, 1, 100, 0, 110, 0)
@@ -124,15 +124,15 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Mark", tick).Stretch(0, 0, 1, 1).AddText("✓", 38, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             _dayGiftTick = tick.gameObject;
 
-            var big = UiKit.Rect("BigGift", _card).Place(0.5f, 1f, 0, -1526, 900, 230);
+            var big = UiKit.Rect("BigGift", _card).Place(0.5f, 1f, 0, -1492, 900, 210);
             big.AddShadow(14f, 8f, 0.25f);
             _bigFace = big.AddImage(catalog.Panel, Palette.Mix(Palette.Tiers[Newcomer.PurpleTier], Palette.Paper, 0.72f), true);
             UiKit.Rect("Halo", big).Place(0f, 0.5f, 120, 0, 210, 210).AddImage(catalog.Glow, Palette.Alpha(Palette.Tiers[Newcomer.PurpleTier], 0.6f));
             _bigPortrait = UiKit.Rect("Portrait", big).Place(0f, 0.5f, 120, 0, 180, 180).AddImage(catalog.RabbitFor(Newcomer.PurpleTier), Color.white);
             _bigPortrait.preserveAspect = true;
-            UiKit.Rect("Head", big).Stretch(0, 0.66f, 1, 1, 220, 0, 24, 12)
+            UiKit.Rect("Head", big).Stretch(0, 1, 1, 1, 220, -78, 24, 12)
                 .AddText(L10n.T("newcomer.big"), UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-            _bigText = Fit(UiKit.Rect("Text", big).Stretch(0, 0, 1, 0.66f, 220, 12, 24, 2)
+            _bigText = Fit(UiKit.Rect("Text", big).Stretch(0, 0, 1, 1, 220, 12, 24, 80)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.UpperLeft), UiKit.TextBody, 14);
 
             _note = Fit(UiKit.Rect("Note", _card).Place(0.5f, 0f, 0, 62, 880, 50)
@@ -191,7 +191,7 @@ namespace VuonTra.Game.UI
 
         TaskRow BuildRow(int slot)
         {
-            var plate = UiKit.Rect("Task " + slot, _card).Place(0.5f, 1f, 0, -546 - slot * 214, 900, 210);
+            var plate = UiKit.Rect("Task " + slot, _card).Place(0.5f, 1f, 0, -541 - slot * 210, 900, 210);
             var row = new TaskRow { Go = plate.gameObject, Slot = slot };
             plate.AddImage(_catalog.Panel, Palette.CardLip, true);
             row.Face = UiKit.Rect("Face", plate).Stretch(0, 0, 1, 1, 0, 6, 0, 0).AddImage(_catalog.Panel, Palette.Card, true);
