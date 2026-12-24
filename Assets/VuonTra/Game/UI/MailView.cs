@@ -22,7 +22,7 @@ namespace VuonTra.Game.UI
         readonly Text _empty, _note;
         readonly List<Row> _rows = new List<Row>();
         readonly RectTransform _list;
-        const float ListTop = 296f, NoteTop = 140f, ListFoot = 110f, LetterTitle = 50f, LetterHeight = 210f, LetterPitch = 226f, LetterGap = LetterPitch - LetterHeight, SubTop = LetterTitle + 14f, SubFoot = 12f;
+        const float ListTop = 326f, NoteTop = 140f, ListFoot = 110f, LetterTitle = 50f, LetterHeight = 210f, LetterPitch = 226f, LetterGap = LetterPitch - LetterHeight, SubTop = LetterTitle + 14f, SubFoot = 12f;
 
         static float SubHeight(Text sub) => TextHeight(sub, sub.resizeTextMaxSize);
 
@@ -62,7 +62,7 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
             UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -80, 600, 76)
                 .AddText(L10n.T("mail.title"), 52, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _note = UiKit.Rect("Note", _card).Stretch(0, 1, 1, 1, 60, -(ListTop - 6f), 60, NoteTop)
+            _note = UiKit.Rect("Note", _card).Stretch(0, 1, 1, 1, 40, -(ListTop - 6f), 40, NoteTop)
                 .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextBody);
             _note.lineSpacing = 0.9f;
 
