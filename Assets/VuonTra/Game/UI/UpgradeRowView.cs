@@ -48,7 +48,7 @@ namespace VuonTra.Game.UI
                 _dots.Add(dot.AddImage(catalog.Round, Palette.Track));
             }
 
-            Text sub = UiKit.Rect("Sub", root).Stretch(0, 0.43f, 1, 0.74f, 190, 0, 330, 2)
+            Text sub = UiKit.Rect("Sub", root).Stretch(0, 0.43f, 1, 0.74f, 190, 0, 350, 2)
                 .AddText(L10n.T("upgrade." + data.Id + ".desc"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
             sub.resizeTextForBestFit = true;
             sub.verticalOverflow = VerticalWrapMode.Truncate;
