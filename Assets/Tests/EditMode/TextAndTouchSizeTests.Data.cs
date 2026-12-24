@@ -37,7 +37,7 @@ namespace VuonTra.Core.Tests
                 Transform view = ViewRoot(port);
                 foreach (Graphic g in view.GetComponentsInChildren<Graphic>(false))
                 {
-                    if (g.transform.IsChildOf(port) || port.IsChildOf(g.transform) || !order.TryGetValue(g, out int at) || at < first) continue;
+                    if (g.transform.IsChildOf(port) || g.transform.IsChildOf(scroll.content) || port.IsChildOf(g.transform) || !order.TryGetValue(g, out int at) || at < first) continue;
                     if (!Drawn(g) || CanvasScale(g.transform) < 0.05f || g is Text t && string.IsNullOrWhiteSpace(t.text)) continue;
                     string path = Path(g.transform);
                     if (Allowed(PinnedAllowed, path)) continue;
