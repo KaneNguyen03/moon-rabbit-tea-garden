@@ -3748,7 +3748,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 852717999218700
-    m_Localized: "{0} days left \xB7 {1} daily quest points a tier"
+    m_Localized: "{0} days left \xB7 {1} points a tier"
     m_Metadata:
       m_Items: []
   - m_Id: 852717999218701
