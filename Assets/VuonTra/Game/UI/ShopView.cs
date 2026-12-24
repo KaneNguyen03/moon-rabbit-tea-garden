@@ -610,9 +610,14 @@ namespace VuonTra.Game.UI
 
         public const float FairShare = 0.4f;
 
+        int _pinsLaidOut = -1;
+
         void LayOutPins()
         {
-            bool both = FairShown && OfferShown;
+            int state = (FairShown ? 1 : 0) | (OfferShown ? 2 : 0);
+            if (state == _pinsLaidOut) return;
+            _pinsLaidOut = state;
+            bool both = state == 3;
             if (_fairRow != null) Pin(_fairRow, both ? 0f : 1f, both ? FairShare : 1f, both ? 40f : -40f - FairWidth, both ? FairGap / 2f : 40f);
             if (_offerRow != null) Pin(_offerRow, both ? FairShare : 1f, 1f, both ? FairGap / 2f : -40f - OfferWidth, 40f);
         }
@@ -707,6 +712,11 @@ namespace VuonTra.Game.UI
 
         bool HaveIsShort => Ad != null && Ad.Shown;
 
-        void ShowHave() => _have.text = HaveIsShort ? _haveCount.ToString(System.Globalization.CultureInfo.InvariantCulture) : L10n.T("shop.have", _haveCount);
+        readonly ShownText _haveShown = new ShownText();
+
+        void ShowHave()
+        {
+            if (_haveShown.Changes(_have, _haveCount, HaveIsShort ? 1L : 0L, "shop.have")) _have.text = HaveIsShort ? _haveCount.ToString(System.Globalization.CultureInfo.InvariantCulture) : L10n.T("shop.have", _haveCount);
+        }
     }
 }
