@@ -159,15 +159,15 @@ namespace VuonTra.Game.UI
             hatsSub.resizeTextForBestFit = true;
             hatsSub.resizeTextMinSize = UiKit.TextFloor;
             hatsSub.resizeTextMaxSize = UiKit.TextSmall;
-            var hatRow = UiKit.Rect("Row", hats).Stretch(0, 0, 1, 1, 0, 8, 0, 150);
             const float tileW = 160f, tileH = 310f, gap = 8f, edge = 15f;
+            var hatRow = UiKit.Rect("Row", hats).Stretch(0, 0, 1, 1, edge - gap / 2f, 8, edge - gap / 2f, 150);
             int n = 0, count = items != null ? items.Count(d => d.Price > 0) : 0;
             if (items != null)
                 foreach (ItemDef def in items)
                 {
                     if (def.Price <= 0) continue;
                     var tile = new HatTile { Def = def };
-                    var rt = UiKit.Rect("Hat " + def.Id, hatRow).Stretch((float)n / count, 0.5f, (float)(n + 1) / count, 0.5f, n == 0 ? edge : gap / 2f, -tileH / 2f, n == count - 1 ? edge : gap / 2f, -tileH / 2f);
+                    var rt = UiKit.Rect("Hat " + def.Id, hatRow).Stretch((float)n / count, 0.5f, (float)(n + 1) / count, 0.5f, gap / 2f, -tileH / 2f, gap / 2f, -tileH / 2f);
                     tile.Plate = rt.AddImage(catalog.Panel, Palette.Mix(Palette.Paper, Color.white, 0.35f), true);
                     tile.Plate.raycastTarget = true;
                     tile.Button = rt.gameObject.AddComponent<Button>();
@@ -183,7 +183,7 @@ namespace VuonTra.Game.UI
                     name.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
                     name.horizontalOverflow = HorizontalWrapMode.Wrap;
                     name.verticalOverflow = VerticalWrapMode.Truncate;
-                    var price = UiKit.Rect("Price", rt).Stretch(0, 0, 1, 0, 12, 10, 12, -50);
+                    var price = UiKit.Rect("Price", rt).Stretch(0, 0, 1, 0, 4, 10, 4, -50);
                     tile.PriceChip = price.AddImage(catalog.Panel, Palette.Lantern, true);
                     float priceInset = 8f;
                     if (catalog.GoldenCarrot != null)
@@ -195,7 +195,7 @@ namespace VuonTra.Game.UI
                     tile.Price.resizeTextForBestFit = true;
                     tile.Price.resizeTextMinSize = UiKit.TextFloor;
                     tile.Price.resizeTextMaxSize = UiKit.TextSmall;
-                    var owned = UiKit.Rect("Owned", rt).Stretch(0, 0, 1, 0, 12, 10, 12, -50);
+                    var owned = UiKit.Rect("Owned", rt).Stretch(0, 0, 1, 0, 4, 10, 4, -50);
                     owned.AddImage(catalog.Panel, Palette.Moss, true);
                     Text ownedText = UiKit.Rect("Text", owned).Stretch(0, 0, 1, 1, 6, 0, 6, 0).AddText(L10n.T("shop.hats.owned"), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
                     ownedText.resizeTextForBestFit = true;
