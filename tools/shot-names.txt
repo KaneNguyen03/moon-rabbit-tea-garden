@@ -30,6 +30,10 @@ main	32-income
 main	45-gia-1
 main	45-gia-2
 main	45-gia-ket-qua
+main	10-hung-la
+main	10-hung-la-ket-qua
+main	10-dom-dom
+main	10-dom-dom-ket-qua
 main	22-open-0
 main	22-open-1
 main	22-open-2
