@@ -174,9 +174,8 @@ namespace VuonTra.Core.Tests
                     s.PassPoints = 30 * MonthPass.PointsPerTier;
                     MonthPass.Buy(s, Tuesday);
                     screen.Refresh();
-                    Press(Pass + "Next");
-                    Press(Pass + "Next");
-                    Press(Pass + "Premium/Tier 10");
+                    for (int page = 0; page < MonthPassView.Pages - 1; page++) Press(Pass + "Next");
+                    Press(Pass + "Premium/Tier " + MonthPassView.PerPage);
                     Assert.IsTrue(screen.KindChooser.IsOpen);
                     Watch();
                     screen.KindChooser.Pick(0);
@@ -192,7 +191,7 @@ namespace VuonTra.Core.Tests
                     Assert.IsTrue(screen.Mail.IsOpen);
                     Assert.AreEqual(LetterKind.MoonPassDay, runner.Letters[0].Kind);
                     Watch();
-                    Press("Canvas/Mail/Card/Letter 0/Claim");
+                    Press("Canvas/Mail/Card/List/Content/Letter 0/Claim");
                     return Small();
                 }
                 case "NewcomerTask":
@@ -347,7 +346,7 @@ namespace VuonTra.Core.Tests
         void OpenPacks()
         {
             screen.OpenShop();
-            Press("Canvas/Shop/Card/Have/BuyMore");
+            Press("Canvas/Shop/Card/Body/Rows/Have/BuyMore");
             Assert.IsTrue(screen.GoldenPacks.IsOpen);
         }
 

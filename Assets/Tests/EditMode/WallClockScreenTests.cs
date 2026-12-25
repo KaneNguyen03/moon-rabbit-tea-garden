@@ -208,7 +208,7 @@ namespace VuonTra.Core.Tests
         {
             OpenGarden();
             screen.Shop.Open(runner.State);
-            Text sub = root.transform.Find("Canvas/Shop/Card/Visitor/Sub").GetComponent<Text>();
+            Text sub = root.transform.Find("Canvas/Shop/Card/Body/Rows/Visitor/Sub").GetComponent<Text>();
             StringAssert.EndsWith(L10n.T("shop.visitor.hours", 14), sub.text);
 
             now = LateEvening;

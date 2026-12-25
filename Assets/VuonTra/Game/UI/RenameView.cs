@@ -35,7 +35,7 @@ namespace VuonTra.Game.UI
             _title = UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -84, 760, 70)
                 .AddText(L10n.T("rename.title"), 46, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
 
-            var field = UiKit.Rect("Input", _card).Place(0.5f, 1f, 0, -210, 700, 110);
+            var field = UiKit.Rect("Input", _card).Place(0.5f, 1f, 0, -210, 700, UiKit.MinTouch);
             Image fieldImage = field.AddImage(catalog.Panel, Palette.Card, true);
             fieldImage.raycastTarget = true;
             Text text = UiKit.Rect("Text", field).Stretch(0, 0, 1, 1, 32, 0, 32, 0)

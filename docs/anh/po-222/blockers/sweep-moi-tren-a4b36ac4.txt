@@ -1,0 +1,420 @@
+== A_Garden_Name_Plate_Never_Shows_Fewer_Stars_Than_The_Rabbit_Has("vi",True,1080.0f,1920.0f) Failed
+  Thỏ Tím Rất Dài Tên at level 10 shows "Thỏ Tím…" for 1 stars
+Bánh Trôi Bé at level 10 shows "Bánh Tr…" for 1 stars
+Bánh Trôi Bé at level 20 shows "Bánh Tr…" for 2 stars
+Bông at level 30 shows "Bông ☆…" for 3 stars
+Bánh Trôi Bé at level 30 shows "Bánh Tr…" for 3 stars
+Bông at level 30 shows "Bông ☆…" for 3 stars
+Bông at level 50 shows "Bông ☆…" for 5 stars
+Bánh Trôi Bé at level 50 shows "Bánh Tr…" for 5 stars
+Bông at level 50 shows "Bông ☆…" for 5 stars
+
+== A_Garden_Name_Plate_Never_Shows_Fewer_Stars_Than_The_Rabbit_Has("vi",True,720.0f,1600.0f) Failed
+  Thỏ Tím Rất Dài Tên at level 10 shows "Thỏ Tím…" for 1 stars
+Bánh Trôi Bé at level 10 shows "Bánh Tr…" for 1 stars
+Bánh Trôi Bé at level 20 shows "Bánh Tr…" for 2 stars
+Bông at level 30 shows "Bông ☆…" for 3 stars
+Bánh Trôi Bé at level 30 shows "Bánh Tr…" for 3 stars
+Bông at level 30 shows "Bông ☆…" for 3 stars
+Bông at level 50 shows "Bông ☆…" for 5 stars
+Bánh Trôi Bé at level 50 shows "Bánh Tr…" for 5 stars
+Bông at level 50 shows "Bông ☆…" for 5 stars
+
+== Every_Text_Fits_Its_Box_Without_Being_Cut("vi",False,1080.0f,1920.0f) Failed
+  10 texts cut or spilling at 1080x1920 vi:
+arrange: Canvas/LayoutHint/Text truncates lines in 962x76 "Giữ để nhấc lên · thả vào ô trống, lên thứ khác để đổi chỗ, hoặc vào kho"
+cloud choice: Canvas/CloudChoice/Card/Remote/Played tall 86>50 "Đã chơi 123 giờ 0 phút"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 88>70 "Bản trên mây tiến xa hơn. Chọn bản muốn giữ; bản kia vẫn được sao lưu trên máy."
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 57>50 "0 điểm · Bắt được 0 con"
+intro aquarium: Canvas/Garden/Content/ChatLine/Text tall 82>70 "Lát nữa uống trà với mình nha!"
+leaves result: Canvas/Leaves/Result/Card/Score tall 56>50 "9 điểm · Hứng được 9 lá"
+pounding result: Canvas/Pound/Result/Card/Score tall 53>50 "0 điểm"
+profile with seasons: Canvas/Profile/Card/Stats tall 88>44 "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%"
+profile: Canvas/Profile/Card/LinkNote tall 124>60 "Sắp có: Game Center trên iPhone, Google Play trên Android⏎Liên kết lần đầu được tặng 3 cỏ bốn lá"
+profile: Canvas/Profile/Card/Support truncates lines in 740x44 "Cần giúp? Gửi mã người chơi tới hotro@vuontratho.game"
+
+== Every_Text_Fits_Its_Box_Without_Being_Cut("en",False,1080.0f,1920.0f) Failed
+  11 texts cut or spilling at 1080x1920 en:
+arrange scrolled 4/4 in Garden: Canvas/Home/Text tall 79>76 "To the shop"
+arrange: Canvas/LayoutHint/Text truncates lines in 962x76 "Hold to pick up · drop on an empty tile, on something to swap, or in storage"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 84>70 "The cloud copy is further along. Choose the one to keep; the other stays backed up on this device."
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 52>50 "0 points · 0 caught"
+intro aquarium: Canvas/Garden/Content/ChatLine/Text tall 78>70 "Have some tea with me later!"
+leaves result: Canvas/Leaves/Result/Card/Score tall 52>50 "9 points · 9 leaves caught"
+new moon moment: Canvas/NewMoonMoment/Words/Sub tall 109>70 "The moon sets and rises again over the garden"
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text tall 86>84 "Widen the garden"
+profile with seasons: Canvas/Profile/Card/Stats tall 82>44 "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%"
+profile: Canvas/Profile/Card/LinkNote tall 120>60 "Coming soon: Game Center on iPhone, Google Play on Android⏎Linking for the first time brings 3 clovers"
+profile: Canvas/Profile/Card/Support truncates lines in 740x44 "Need help? Send your player code to hotro@vuontratho.game"
+
+== Every_Text_Fits_Its_Box_Without_Being_Cut("vi",True,1080.0f,1920.0f) Failed
+  30 texts cut or spilling at 1080x1920 vi large:
+arrange scrolled 4/4 in Garden: Canvas/Home/Text tall 87>76 "Về tiệm trà"
+arrange: Canvas/LayoutHint/Text truncates lines in 962x76 "Giữ để nhấc lên · thả vào ô trống, lên thứ khác để đổi chỗ, hoặc vào kho"
+cloud choice: Canvas/CloudChoice/Card/Local/Heading tall 62>60 "Trên máy"
+cloud choice: Canvas/CloudChoice/Card/Remote/Heading tall 62>60 "Trên mây"
+cloud choice: Canvas/CloudChoice/Card/Remote/Played tall 103>50 "Đã chơi 123 giờ 0 phút"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 165>70 "Bản trên mây tiến xa hơn. Chọn bản muốn giữ; bản kia vẫn được sao lưu trên máy."
+fireflies playing: Canvas/Fireflies/Hint tall 47>44 "Chạm để bắt đom đóm bay qua vườn"
+fireflies playing: Canvas/Fireflies/Score tall 63>60 "0 điểm"
+fireflies playing: Canvas/Fireflies/Timer tall 63>60 "Còn 20 giây"
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 67>50 "0 điểm · Bắt được 0 con"
+intro aquarium: Canvas/Garden/Content/ChatLine/Text tall 98>70 "Lát nữa uống trà với mình nha!"
+leaves playing: Canvas/Leaves/Hint tall 46>44 "Kéo giỏ hứng lá, né quả thông"
+leaves playing: Canvas/Leaves/Score tall 63>60 "0 điểm"
+leaves playing: Canvas/Leaves/Timer tall 63>60 "Còn 30 giây"
+leaves result: Canvas/Leaves/Result/Card/Score tall 67>50 "9 điểm · Hứng được 9 lá"
+photo mode: Canvas/PhotoFrame/Logo tall 45>42 "Vườn Trà Thỏ Trăng"
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text tall 96>84 "Mở rộng vườn"
+pounding playing: Canvas/Pound/Beats tall 64>60 "Nhịp 0/30"
+pounding playing: Canvas/Pound/Hint tall 46>44 "Chạm đúng lúc vòng chạm bánh"
+pounding playing: Canvas/Pound/Score tall 63>60 "0 điểm"
+pounding result: Canvas/Pound/Result/Card/Score tall 58>50 "0 điểm"
+profile: Canvas/Profile/Card/AvatarHint tall 42>40 "Chạm hình để đổi thỏ đại diện"
+profile: Canvas/Profile/Card/Backup tall 46>44 "Chỉ trên máy này"
+profile: Canvas/Profile/Card/CloudRestore/Face/Text tall 104>90 "Khôi phục từ mây"
+profile: Canvas/Profile/Card/CloudStatus tall 46>44 "Chưa có nơi lưu mây trên bản này"
+profile: Canvas/Profile/Card/CodeRow/Label tall 44>42 "Mã người chơi"
+profile: Canvas/Profile/Card/LinkNote tall 146>60 "Sắp có: Game Center trên iPhone, Google Play trên Android⏎Liên kết lần đầu được tặng 3 cỏ bốn lá"
+profile: Canvas/Profile/Card/PrivacyTitle tall 47>44 "Quyền riêng tư"
+profile: Canvas/Profile/Card/Stats tall 47>44 "Cấp vườn 1 · 2 bé thỏ · 1 trạm"
+profile: Canvas/Profile/Card/Support truncates lines in 740x44 "Cần giúp? Gửi mã người chơi tới hotro@vuontratho.game"
+
+== Every_Text_Fits_Its_Box_Without_Being_Cut("en",True,1080.0f,1920.0f) Failed
+  30 texts cut or spilling at 1080x1920 en large:
+arrange scrolled 4/4 in Garden: Canvas/Home/Text tall 90>76 "To the shop"
+arrange: Canvas/LayoutHint/Text truncates lines in 962x76 "Hold to pick up · drop on an empty tile, on something to swap, or in storage"
+cloud choice: Canvas/CloudChoice/Card/KeepLocal/Face/Text tall 104>100 "Keep this device's copy"
+cloud choice: Canvas/CloudChoice/Card/KeepRemote/Face/Text tall 104>100 "Use the cloud copy"
+cloud choice: Canvas/CloudChoice/Card/Local/Heading tall 123>60 "On this device"
+cloud choice: Canvas/CloudChoice/Card/Local/Rabbits tall 93>50 "Rabbits: 2 · Kinds: 2"
+cloud choice: Canvas/CloudChoice/Card/Remote/Played tall 93>50 "Played 123 h 0 min"
+cloud choice: Canvas/CloudChoice/Card/Remote/Rabbits tall 93>50 "Rabbits: 2 · Kinds: 2"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 160>70 "The cloud copy is further along. Choose the one to keep; the other stays backed up on this device."
+fireflies playing: Canvas/Fireflies/Hint tall 46>44 "Tap the fireflies as they cross the garden"
+fireflies playing: Canvas/Fireflies/Score tall 62>60 "0 points"
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 58>50 "0 points · 0 caught"
+intro aquarium: Canvas/Garden/Content/ChatLine/Text tall 93>70 "Have some tea with me later!"
+leaves playing: Canvas/Leaves/Hint tall 93>44 "Drag the basket under the leaves, dodge the pine cones"
+leaves playing: Canvas/Leaves/Score tall 62>60 "0 points"
+leaves result: Canvas/Leaves/Result/Card/Score tall 58>50 "9 points · 9 leaves caught"
+new moon moment: Canvas/NewMoonMoment/Words/Sub tall 132>70 "The moon sets and rises again over the garden"
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text tall 160>84 "Widen the garden"
+pounding playing: Canvas/Pound/Hint tall 46>44 "Tap when the ring meets the cake"
+pounding playing: Canvas/Pound/Score tall 62>60 "0 points"
+pounding result: Canvas/Pound/Beats tall 125>60 "Beat 30/30"
+pounding result: Canvas/Pound/Result/Card/Score tall 57>50 "0 points"
+profile with seasons: Canvas/Profile/Card/Stats tall 97>44 "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%"
+profile: Canvas/Profile/Card/AvatarHint tall 42>40 "Tap the picture to change your rabbit"
+profile: Canvas/Profile/Card/Backup tall 46>44 "Only on this device"
+profile: Canvas/Profile/Card/BackupTitle tall 46>44 "Backup"
+profile: Canvas/Profile/Card/CloudRestore/Face/Text tall 93>90 "Restore from cloud"
+profile: Canvas/Profile/Card/LinkNote tall 142>60 "Coming soon: Game Center on iPhone, Google Play on Android⏎Linking for the first time brings 3 clovers"
+profile: Canvas/Profile/Card/PrivacyTitle tall 46>44 "Privacy"
+profile: Canvas/Profile/Card/Support truncates lines in 740x44 "Need help? Send your player code to hotro@vuontratho.game"
+
+== Every_Text_Fits_Its_Box_Without_Being_Cut("vi",False,1080.0f,2400.0f) Failed
+  10 texts cut or spilling at 966x2147 vi:
+arrange: Canvas/LayoutHint/Text truncates lines in 962x76 "Giữ để nhấc lên · thả vào ô trống, lên thứ khác để đổi chỗ, hoặc vào kho"
+cloud choice: Canvas/CloudChoice/Card/Remote/Played tall 86>50 "Đã chơi 123 giờ 0 phút"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 88>70 "Bản trên mây tiến xa hơn. Chọn bản muốn giữ; bản kia vẫn được sao lưu trên máy."
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 55>50 "0 điểm · Bắt được 0 con"
+leaves result: Canvas/Leaves/Result/Card/Score tall 55>50 "9 điểm · Hứng được 9 lá"
+pounding result: Canvas/Pound/Result/Card/Score tall 52>50 "0 điểm"
+profile with seasons: Canvas/Profile/Card/Stats tall 88>44 "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%"
+profile: Canvas/Profile/Card/LinkNote tall 120>60 "Sắp có: Game Center trên iPhone, Google Play trên Android⏎Liên kết lần đầu được tặng 3 cỏ bốn lá"
+profile: Canvas/Profile/Card/Support truncates lines in 740x44 "Cần giúp? Gửi mã người chơi tới hotro@vuontratho.game"
+tutorial step 3: Canvas/Tutorial/Plate/Text tall 90>88 "Nhận thưởng nhiệm vụ đầu tiên trong tab Nhiệm vụ"
+
+== Every_Text_Fits_Its_Box_Without_Being_Cut("en",False,1080.0f,2400.0f) Failed
+  10 texts cut or spilling at 966x2147 en:
+arrange scrolled 3/3 in Garden: Canvas/Home/Text tall 77>76 "To the shop"
+arrange: Canvas/LayoutHint/Text truncates lines in 962x76 "Hold to pick up · drop on an empty tile, on something to swap, or in storage"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 84>70 "The cloud copy is further along. Choose the one to keep; the other stays backed up on this device."
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 52>50 "0 points · 0 caught"
+leaves result: Canvas/Leaves/Result/Card/Score tall 52>50 "9 points · 9 leaves caught"
+new moon moment: Canvas/NewMoonMoment/Words/Sub tall 107>70 "The moon sets and rises again over the garden"
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text tall 87>84 "Widen the garden"
+profile with seasons: Canvas/Profile/Card/Stats tall 81>44 "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%"
+profile: Canvas/Profile/Card/LinkNote tall 116>60 "Coming soon: Game Center on iPhone, Google Play on Android⏎Linking for the first time brings 3 clovers"
+profile: Canvas/Profile/Card/Support truncates lines in 740x44 "Need help? Send your player code to hotro@vuontratho.game"
+
+== Every_Text_Fits_Its_Box_Without_Being_Cut("vi",True,1080.0f,2400.0f) Failed
+  30 texts cut or spilling at 966x2147 vi large:
+arrange scrolled 3/3 in Garden: Canvas/Home/Text tall 85>76 "Về tiệm trà"
+arrange: Canvas/LayoutHint/Text truncates lines in 962x76 "Giữ để nhấc lên · thả vào ô trống, lên thứ khác để đổi chỗ, hoặc vào kho"
+cloud choice: Canvas/CloudChoice/Card/Local/Heading tall 61>60 "Trên máy"
+cloud choice: Canvas/CloudChoice/Card/Remote/Heading tall 61>60 "Trên mây"
+cloud choice: Canvas/CloudChoice/Card/Remote/Played tall 101>50 "Đã chơi 123 giờ 0 phút"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 162>70 "Bản trên mây tiến xa hơn. Chọn bản muốn giữ; bản kia vẫn được sao lưu trên máy."
+fireflies playing: Canvas/Fireflies/Hint tall 47>44 "Chạm để bắt đom đóm bay qua vườn"
+fireflies playing: Canvas/Fireflies/Score tall 63>60 "0 điểm"
+fireflies playing: Canvas/Fireflies/Timer tall 61>60 "Còn 20 giây"
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 66>50 "0 điểm · Bắt được 0 con"
+leaves playing: Canvas/Leaves/Hint tall 46>44 "Kéo giỏ hứng lá, né quả thông"
+leaves playing: Canvas/Leaves/Score tall 63>60 "0 điểm"
+leaves playing: Canvas/Leaves/Timer tall 61>60 "Còn 30 giây"
+leaves result: Canvas/Leaves/Result/Card/Score tall 65>50 "9 điểm · Hứng được 9 lá"
+photo mode: Canvas/PhotoFrame/Logo tall 45>42 "Vườn Trà Thỏ Trăng"
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text tall 95>84 "Mở rộng vườn"
+pounding playing: Canvas/Pound/Beats tall 62>60 "Nhịp 0/30"
+pounding playing: Canvas/Pound/Hint tall 46>44 "Chạm đúng lúc vòng chạm bánh"
+pounding playing: Canvas/Pound/Score tall 63>60 "0 điểm"
+pounding result: Canvas/Pound/Result/Card/Score tall 58>50 "0 điểm"
+profile: Canvas/Profile/Card/AvatarHint tall 41>40 "Chạm hình để đổi thỏ đại diện"
+profile: Canvas/Profile/Card/Backup tall 45>44 "Chỉ trên máy này"
+profile: Canvas/Profile/Card/CloudRestore/Face/Text tall 103>90 "Khôi phục từ mây"
+profile: Canvas/Profile/Card/CloudStatus tall 45>44 "Chưa có nơi lưu mây trên bản này"
+profile: Canvas/Profile/Card/CodeRow/Label tall 44>42 "Mã người chơi"
+profile: Canvas/Profile/Card/LinkNote tall 143>60 "Sắp có: Game Center trên iPhone, Google Play trên Android⏎Liên kết lần đầu được tặng 3 cỏ bốn lá"
+profile: Canvas/Profile/Card/PrivacyTitle tall 47>44 "Quyền riêng tư"
+profile: Canvas/Profile/Card/Stats tall 47>44 "Cấp vườn 1 · 2 bé thỏ · 1 trạm"
+profile: Canvas/Profile/Card/Support truncates lines in 740x44 "Cần giúp? Gửi mã người chơi tới hotro@vuontratho.game"
+tutorial step 3: Canvas/Tutorial/Plate/Text tall 90>88 "Nhận thưởng nhiệm vụ đầu tiên trong tab Nhiệm vụ"
+
+== Every_Text_Fits_Its_Box_Without_Being_Cut("en",True,1080.0f,2400.0f) Failed
+  24 texts cut or spilling at 966x2147 en large:
+arrange scrolled 3/3 in Garden: Canvas/Home/Text tall 87>76 "To the shop"
+arrange: Canvas/LayoutHint/Text truncates lines in 962x76 "Hold to pick up · drop on an empty tile, on something to swap, or in storage"
+cloud choice: Canvas/CloudChoice/Card/KeepLocal/Face/Text tall 104>100 "Keep this device's copy"
+cloud choice: Canvas/CloudChoice/Card/KeepRemote/Face/Text tall 104>100 "Use the cloud copy"
+cloud choice: Canvas/CloudChoice/Card/Local/Heading tall 121>60 "On this device"
+cloud choice: Canvas/CloudChoice/Card/Local/Rabbits tall 92>50 "Rabbits: 2 · Kinds: 2"
+cloud choice: Canvas/CloudChoice/Card/Remote/Played tall 92>50 "Played 123 h 0 min"
+cloud choice: Canvas/CloudChoice/Card/Remote/Rabbits tall 92>50 "Rabbits: 2 · Kinds: 2"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 157>70 "The cloud copy is further along. Choose the one to keep; the other stays backed up on this device."
+fireflies playing: Canvas/Fireflies/Hint tall 46>44 "Tap the fireflies as they cross the garden"
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 56>50 "0 points · 0 caught"
+leaves playing: Canvas/Leaves/Hint tall 92>44 "Drag the basket under the leaves, dodge the pine cones"
+leaves result: Canvas/Leaves/Result/Card/Score tall 56>50 "9 points · 9 leaves caught"
+new moon moment: Canvas/NewMoonMoment/Words/Sub tall 130>70 "The moon sets and rises again over the garden"
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text tall 158>84 "Widen the garden"
+pounding playing: Canvas/Pound/Hint tall 46>44 "Tap when the ring meets the cake"
+pounding result: Canvas/Pound/Result/Card/Score tall 55>50 "0 points"
+profile with seasons: Canvas/Profile/Card/Stats tall 97>44 "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%"
+profile: Canvas/Profile/Card/Backup tall 45>44 "Only on this device"
+profile: Canvas/Profile/Card/BackupTitle tall 46>44 "Backup"
+profile: Canvas/Profile/Card/CloudRestore/Face/Text tall 92>90 "Restore from cloud"
+profile: Canvas/Profile/Card/LinkNote tall 138>60 "Coming soon: Game Center on iPhone, Google Play on Android⏎Linking for the first time brings 3 clovers"
+profile: Canvas/Profile/Card/PrivacyTitle tall 46>44 "Privacy"
+profile: Canvas/Profile/Card/Support truncates lines in 740x44 "Need help? Send your player code to hotro@vuontratho.game"
+
+== Every_View_That_Shows_Text_Is_Opened_By_The_Sweep_Or_Named_As_Having_None Failed
+  views the sweep never showed text in:
+ProfileView ^Canvas/Profile/View/Card/Support$
+ProfileView ^Canvas/Profile/View/Card/LinkNote$
+ProfileView ^Canvas/Profile/View/Card/Code$
+SummonMomentView ^Canvas/SummonMoment/
+TrayView ^Canvas/Tray/
+
+shown:
+Canvas/Aquarium/Card
+Canvas/AquariumSetCard/Card
+Canvas/Away/Card
+Canvas/Card/Buy
+Canvas/Card/Dish
+Canvas/Card/Info
+Canvas/Card/Level
+Canvas/Card/Modes
+Canvas/Card/Name
+Canvas/Card/Worker
+Canvas/CloudChoice/Card
+Canvas/Decor/Card
+Canvas/FairCard/Card
+Canvas/Feel/Banner
+Canvas/Fireflies/Hint
+Canvas/Fireflies/Quit
+Canvas/Fireflies/Result
+Canvas/Fireflies/Score
+Canvas/Fireflies/Timer
+Canvas/Fireflies/Title
+Canvas/Garden/Content
+Canvas/GoldenPacks/Card
+Canvas/Hint/Text
+Canvas/Hud/Energy
+Canvas/Hud/Fair
+Canvas/Hud/Golden
+Canvas/Hud/Level
+Canvas/Hud/Newcomer
+Canvas/Hud/Order
+Canvas/Hud/Purse
+Canvas/Hud/Season
+Canvas/Hud/WelcomeBack
+Canvas/Income/Card
+Canvas/Intro/Body
+Canvas/Intro/Later
+Canvas/Intro/Reward
+Canvas/Intro/Tag
+Canvas/Intro/Title
+Canvas/Intro/Try
+Canvas/Intros/Card
+Canvas/LayoutBar/Done
+Canvas/LayoutBar/Store
+Canvas/LayoutHint/Text
+Canvas/Leaves/Hint
+Canvas/Leaves/Quit
+Canvas/Leaves/Result
+Canvas/Leaves/Score
+Canvas/Leaves/Timer
+Canvas/Leaves/Title
+Canvas/Mail/Card
+Canvas/MonthKinds/Card
+Canvas/NewcomerSheet/Card
+Canvas/NewDish/Card
+Canvas/NewMoon/Card
+Canvas/NewMoonMoment/Hint
+Canvas/NewMoonMoment/Words
+Canvas/Offer/Card
+Canvas/Order/Card
+Canvas/Pause/Card
+Canvas/PhotoBar/Album
+Canvas/PhotoBar/Done
+Canvas/PhotoBar/Hint
+Canvas/PhotoBar/Options
+Canvas/PhotoBar/Snap
+Canvas/PhotoFrame/Date
+Canvas/PhotoFrame/GardenName
+Canvas/PhotoFrame/Logo
+Canvas/Picker/Card
+Canvas/Pond/Card
+Canvas/Pound/Beats
+Canvas/Pound/Hint
+Canvas/Pound/Quit
+Canvas/Pound/Result
+Canvas/Pound/Score
+Canvas/Pound/Title
+Canvas/Profile/Card
+Canvas/QuestPrizes/Card
+Canvas/RabbitSheet/Card
+Canvas/RecipeBook/Card
+Canvas/Rename/Card
+Canvas/Review/Card
+Canvas/Sheet/Panel
+Canvas/Shop/Card
+Canvas/TabBar/Badge
+Canvas/TabBar/Layout
+Canvas/TabBar/Open Bùa
+Canvas/TabBar/Open Nhiệm vụ
+Canvas/TabBar/Open Thỏ
+Canvas/TabBar/Open Trạm
+Canvas/TabBar/RabbitsBadge
+Canvas/TabBar/StationsBadge
+Canvas/TrunkCard/Card
+Canvas/Tutorial/Plate
+Canvas/UpgradeAll/Card
+Canvas/WelcomeBackCard/Card
+Canvas/WorkerPicker/Card
+
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("vi",False,1080.0f,1920.0f) Failed
+  6 texts covered or leaving their plate at 1080x1920 vi:
+cloud choice: Canvas/CloudChoice/Card/Remote/Played "Đã chơi 123 giờ 0 phút" is covered by Canvas/CloudChoice/Card/Remote/Seen "Lần cuối —" by 3
+photo mode: Canvas/PhotoBar/Hint "Kéo và zoom để căn khung" is covered by Canvas/PhotoBar/Options by 4
+pounding result scrolled 2/4 in Garden: button Canvas/GoldFirefly leaves the screen by 155
+profile with seasons: Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" is covered by Canvas/Profile/Card/Copy by 7
+profile with seasons: Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" is covered by Canvas/Profile/Card/Copy/Face by 7
+profile: Canvas/Profile/Card/LinkNote "Sắp có: Game Center trên iPhone, Google Play trên Android⏎Liên kết lần đầu được tặng 3 cỏ bốn lá" is covered by Canvas/Profile/Card/CloudStatus "Chưa có nơi lưu mây trên bản này" by 10
+
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("en",False,1080.0f,1920.0f) Failed
+  5 texts covered or leaving their plate at 1080x1920 en:
+pounding result scrolled 2/4 in Garden: button Canvas/GoldFirefly leaves the screen by 155
+profile with seasons: Canvas/Profile/Card/Stats "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%" is covered by Canvas/Profile/Card/Copy by 5
+profile with seasons: Canvas/Profile/Card/Stats "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%" is covered by Canvas/Profile/Card/Copy/Face by 5
+profile: Canvas/Profile/Card/AvatarHint "Tap the picture to change your rabbit" is covered by Canvas/Profile/Card/Rename by 8
+profile: Canvas/Profile/Card/LinkNote "Coming soon: Game Center on iPhone, Google Play on Android⏎Linking for the first time brings 3 clovers" is covered by Canvas/Profile/Card/CloudStatus "No cloud to save to on this build" by 8
+
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("vi",True,1080.0f,1920.0f) Failed
+  16 texts covered or leaving their plate at 1080x1920 vi large:
+cloud choice: Canvas/CloudChoice/Card/Remote/Played "Đã chơi 123 giờ 0 phút" is covered by Canvas/CloudChoice/Card/Remote/Seen "Lần cuối —" by 17
+cloud choice: Canvas/CloudChoice/Card/Remote/Rabbits "2 bé thỏ · 2 loài" is covered by Canvas/CloudChoice/Card/Remote/Played "Đã chơi 123 giờ 0 phút" by 5
+cloud choice: Canvas/CloudChoice/Card/Title "Hai bản vườn khác nhau" is covered by Canvas/CloudChoice/Card/Sub "Bản trên mây tiến xa hơn. Chọn bản muốn giữ; bản kia vẫn được sao lưu trên máy." by 34
+intro aquarium: Canvas/Garden/Content/ChatLine/Text "Lát nữa uống trà với mình nha!" leaves its plate Canvas/Garden/Content/ChatLine by 9
+leaves playing: Canvas/Leaves/Timer "Còn 30 giây" is covered by Canvas/Leaves/Canopy by 3
+photo mode: Canvas/PhotoBar/Hint "Kéo và zoom để căn khung" is covered by Canvas/PhotoBar/Done by 5
+photo mode: Canvas/PhotoBar/Hint "Kéo và zoom để căn khung" is covered by Canvas/PhotoBar/Options by 6
+pounding result scrolled 2/4 in Garden: button Canvas/GoldFirefly leaves the screen by 155
+profile with seasons: Canvas/Profile/Card/Name "Vườn Trà Thỏ Mây" is covered by Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" by 6
+profile with seasons: Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" is covered by Canvas/Profile/Card/CodeRow by 4
+profile with seasons: Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" is covered by Canvas/Profile/Card/Copy by 17
+profile with seasons: Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" is covered by Canvas/Profile/Card/Copy/Face by 17
+profile with seasons: Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" is covered by Canvas/Profile/Card/Copy/Face/Shine by 12
+profile: Canvas/Profile/Card/AvatarHint "Chạm hình để đổi thỏ đại diện" is covered by Canvas/Profile/Card/Rename by 6
+profile: Canvas/Profile/Card/CloudRestore/Face/Text "Khôi phục từ mây" leaves its plate Canvas/Profile/Card/CloudRestore/Face by 9
+profile: Canvas/Profile/Card/LinkNote "Sắp có: Game Center trên iPhone, Google Play trên Android⏎Liên kết lần đầu được tặng 3 cỏ bốn lá" is covered by Canvas/Profile/Card/CloudStatus "Chưa có nơi lưu mây trên bản này" by 24
+
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("en",True,1080.0f,1920.0f) Failed
+  19 texts covered or leaving their plate at 1080x1920 en large:
+cloud choice: Canvas/CloudChoice/Card/KeepLocal/Face/Text "Keep this device's copy" leaves its plate Canvas/CloudChoice/Card/KeepLocal/Face by 4
+cloud choice: Canvas/CloudChoice/Card/KeepRemote/Face/Text "Use the cloud copy" leaves its plate Canvas/CloudChoice/Card/KeepRemote/Face by 4
+cloud choice: Canvas/CloudChoice/Card/Local/Heading "On this device" leaves its plate Canvas/CloudChoice/Card/Local by 12
+cloud choice: Canvas/CloudChoice/Card/Local/Level "Garden level 1" is covered by Canvas/CloudChoice/Card/Local/Rabbits "Rabbits: 2 · Kinds: 2" by 3
+cloud choice: Canvas/CloudChoice/Card/Local/Rabbits "Rabbits: 2 · Kinds: 2" is covered by Canvas/CloudChoice/Card/Local/Played "Played 1 min" by 4
+cloud choice: Canvas/CloudChoice/Card/Remote/Level "Garden level 13" is covered by Canvas/CloudChoice/Card/Remote/Rabbits "Rabbits: 2 · Kinds: 2" by 3
+cloud choice: Canvas/CloudChoice/Card/Remote/Played "Played 123 h 0 min" is covered by Canvas/CloudChoice/Card/Remote/Seen "Last played —" by 4
+cloud choice: Canvas/CloudChoice/Card/Remote/Rabbits "Rabbits: 2 · Kinds: 2" is covered by Canvas/CloudChoice/Card/Remote/Played "Played 123 h 0 min" by 33
+cloud choice: Canvas/CloudChoice/Card/Title "Two copies of the garden" is covered by Canvas/CloudChoice/Card/Sub "The cloud copy is further along. Choose the one to keep; the other stays backed up on this device." by 40
+intro aquarium: Canvas/Garden/Content/ChatLine/Text "Have some tea with me later!" leaves its plate Canvas/Garden/Content/ChatLine by 4
+photo mode: Canvas/PhotoBar/Hint "Drag and zoom to frame it" is covered by Canvas/PhotoBar/Done by 5
+photo mode: Canvas/PhotoBar/Hint "Drag and zoom to frame it" is covered by Canvas/PhotoBar/Options by 3
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text "Widen the garden" leaves its plate Canvas/Garden/Content/Forest Sign/Board/Face by 35
+pounding result scrolled 2/4 in Garden: button Canvas/GoldFirefly leaves the screen by 155
+profile with seasons: Canvas/Profile/Card/Stats "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%" is covered by Canvas/Profile/Card/Copy by 13
+profile with seasons: Canvas/Profile/Card/Stats "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%" is covered by Canvas/Profile/Card/Copy/Face by 13
+profile with seasons: Canvas/Profile/Card/Stats "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%" is covered by Canvas/Profile/Card/Copy/Face/Shine by 8
+profile: Canvas/Profile/Card/AvatarHint "Tap the picture to change your rabbit" is covered by Canvas/Profile/Card/Rename by 11
+profile: Canvas/Profile/Card/LinkNote "Coming soon: Game Center on iPhone, Google Play on Android⏎Linking for the first time brings 3 clovers" is covered by Canvas/Profile/Card/CloudStatus "No cloud to save to on this build" by 22
+
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("vi",False,1080.0f,2400.0f) Failed
+  7 texts covered or leaving their plate at 966x2147 vi:
+cloud choice: Canvas/CloudChoice/Card/Remote/Played "Đã chơi 123 giờ 0 phút" is covered by Canvas/CloudChoice/Card/Remote/Seen "Lần cuối —" by 4
+photo mode: Canvas/PhotoBar/Hint "Kéo và zoom để căn khung" is covered by Canvas/PhotoBar/Options by 3
+profile with seasons: Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" is covered by Canvas/Profile/Card/Copy by 8
+profile with seasons: Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" is covered by Canvas/Profile/Card/Copy/Face by 8
+profile with seasons: Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" is covered by Canvas/Profile/Card/Copy/Face/Shine by 3
+profile: Canvas/Profile/Card/LinkNote "Sắp có: Game Center trên iPhone, Google Play trên Android⏎Liên kết lần đầu được tặng 3 cỏ bốn lá" is covered by Canvas/Profile/Card/CloudStatus "Chưa có nơi lưu mây trên bản này" by 8
+tray: button Canvas/Tray/Slot 0 leaves the screen by 13
+
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("en",False,1080.0f,2400.0f) Failed
+  5 texts covered or leaving their plate at 966x2147 en:
+profile with seasons: Canvas/Profile/Card/Stats "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%" is covered by Canvas/Profile/Card/Copy by 5
+profile with seasons: Canvas/Profile/Card/Stats "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%" is covered by Canvas/Profile/Card/Copy/Face by 5
+profile: Canvas/Profile/Card/AvatarHint "Tap the picture to change your rabbit" is covered by Canvas/Profile/Card/Rename by 7
+profile: Canvas/Profile/Card/LinkNote "Coming soon: Game Center on iPhone, Google Play on Android⏎Linking for the first time brings 3 clovers" is covered by Canvas/Profile/Card/CloudStatus "No cloud to save to on this build" by 6
+tray: button Canvas/Tray/Slot 0 leaves the screen by 13
+
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("vi",True,1080.0f,2400.0f) Failed
+  13 texts covered or leaving their plate at 966x2147 vi large:
+cloud choice: Canvas/CloudChoice/Card/Remote/Played "Đã chơi 123 giờ 0 phút" is covered by Canvas/CloudChoice/Card/Remote/Seen "Lần cuối —" by 15
+cloud choice: Canvas/CloudChoice/Card/Remote/Rabbits "2 bé thỏ · 2 loài" is covered by Canvas/CloudChoice/Card/Remote/Played "Đã chơi 123 giờ 0 phút" by 4
+cloud choice: Canvas/CloudChoice/Card/Title "Hai bản vườn khác nhau" is covered by Canvas/CloudChoice/Card/Sub "Bản trên mây tiến xa hơn. Chọn bản muốn giữ; bản kia vẫn được sao lưu trên máy." by 32
+photo mode: Canvas/PhotoBar/Hint "Kéo và zoom để căn khung" is covered by Canvas/PhotoBar/Done by 4
+photo mode: Canvas/PhotoBar/Hint "Kéo và zoom để căn khung" is covered by Canvas/PhotoBar/Options by 7
+profile with seasons: Canvas/Profile/Card/Name "Vườn Trà Thỏ Mây" is covered by Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" by 6
+profile with seasons: Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" is covered by Canvas/Profile/Card/CodeRow by 4
+profile with seasons: Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" is covered by Canvas/Profile/Card/Copy by 17
+profile with seasons: Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" is covered by Canvas/Profile/Card/Copy/Face by 17
+profile with seasons: Canvas/Profile/Card/Stats "Cấp vườn 1 · 2 bé thỏ · 1 trạm · Trăng 3, thu nhập +75%" is covered by Canvas/Profile/Card/Copy/Face/Shine by 12
+profile: Canvas/Profile/Card/CloudRestore/Face/Text "Khôi phục từ mây" leaves its plate Canvas/Profile/Card/CloudRestore/Face by 9
+profile: Canvas/Profile/Card/LinkNote "Sắp có: Game Center trên iPhone, Google Play trên Android⏎Liên kết lần đầu được tặng 3 cỏ bốn lá" is covered by Canvas/Profile/Card/CloudStatus "Chưa có nơi lưu mây trên bản này" by 22
+tray: button Canvas/Tray/Slot 0 leaves the screen by 13
+
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("en",True,1080.0f,2400.0f) Failed
+  18 texts covered or leaving their plate at 966x2147 en large:
+cloud choice: Canvas/CloudChoice/Card/KeepLocal/Face/Text "Keep this device's copy" leaves its plate Canvas/CloudChoice/Card/KeepLocal/Face by 4
+cloud choice: Canvas/CloudChoice/Card/KeepRemote/Face/Text "Use the cloud copy" leaves its plate Canvas/CloudChoice/Card/KeepRemote/Face by 4
+cloud choice: Canvas/CloudChoice/Card/Local/Heading "On this device" leaves its plate Canvas/CloudChoice/Card/Local by 11
+cloud choice: Canvas/CloudChoice/Card/Local/Level "Garden level 1" is covered by Canvas/CloudChoice/Card/Local/Rabbits "Rabbits: 2 · Kinds: 2" by 3
+cloud choice: Canvas/CloudChoice/Card/Local/Rabbits "Rabbits: 2 · Kinds: 2" is covered by Canvas/CloudChoice/Card/Local/Played "Played 1 min" by 4
+cloud choice: Canvas/CloudChoice/Card/Remote/Level "Garden level 13" is covered by Canvas/CloudChoice/Card/Remote/Rabbits "Rabbits: 2 · Kinds: 2" by 3
+cloud choice: Canvas/CloudChoice/Card/Remote/Played "Played 123 h 0 min" is covered by Canvas/CloudChoice/Card/Remote/Seen "Last played —" by 4
+cloud choice: Canvas/CloudChoice/Card/Remote/Rabbits "Rabbits: 2 · Kinds: 2" is covered by Canvas/CloudChoice/Card/Remote/Played "Played 123 h 0 min" by 32
+cloud choice: Canvas/CloudChoice/Card/Title "Two copies of the garden" is covered by Canvas/CloudChoice/Card/Sub "The cloud copy is further along. Choose the one to keep; the other stays backed up on this device." by 37
+photo mode: Canvas/PhotoBar/Hint "Drag and zoom to frame it" is covered by Canvas/PhotoBar/Done by 4
+photo mode: Canvas/PhotoBar/Hint "Drag and zoom to frame it" is covered by Canvas/PhotoBar/Options by 3
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text "Widen the garden" leaves its plate Canvas/Garden/Content/Forest Sign/Board/Face by 34
+profile with seasons: Canvas/Profile/Card/Stats "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%" is covered by Canvas/Profile/Card/Copy by 13
+profile with seasons: Canvas/Profile/Card/Stats "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%" is covered by Canvas/Profile/Card/Copy/Face by 13
+profile with seasons: Canvas/Profile/Card/Stats "Garden level 1 · Rabbits: 2 · Stations: 1 · Moon 3, income +75%" is covered by Canvas/Profile/Card/Copy/Face/Shine by 8
+profile: Canvas/Profile/Card/AvatarHint "Tap the picture to change your rabbit" is covered by Canvas/Profile/Card/Rename by 10
+profile: Canvas/Profile/Card/LinkNote "Coming soon: Game Center on iPhone, Google Play on Android⏎Linking for the first time brings 3 clovers" is covered by Canvas/Profile/Card/CloudStatus "No cloud to save to on this build" by 19
+tray: button Canvas/Tray/Slot 0 leaves the screen by 13
+

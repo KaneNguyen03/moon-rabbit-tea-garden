@@ -36,7 +36,7 @@ namespace VuonTra.Game.UI
             _portraitHolder = UiKit.Rect("PortraitHolder", guest).Place(0f, 0.5f, 100, 0, 160, 160);
             _guestName = UiKit.Rect("Name", guest).Stretch(0, 0.5f, 1, 1, 200, 0, 30, 24).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
             _guestName.resizeTextForBestFit = true;
-            _guestName.resizeTextMinSize = 15;
+            _guestName.resizeTextMinSize = UiKit.TextFloor;
             _guestName.resizeTextMaxSize = UiKit.TextBody;
             _left = UiKit.Rect("Left", guest).Stretch(0, 0, 1, 0.5f, 200, 24, 30, 0).AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.UpperLeft);
 
@@ -52,23 +52,23 @@ namespace VuonTra.Game.UI
                 _lineIcons[i].preserveAspect = true;
                 _lineNames[i] = UiKit.Rect("Name", row).Stretch(0, 0, 1, 1, 124, 0, 240, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
                 _lineNames[i].resizeTextForBestFit = true;
-                _lineNames[i].resizeTextMinSize = 14;
+                _lineNames[i].resizeTextMinSize = UiKit.TextFloor;
                 _lineNames[i].resizeTextMaxSize = UiKit.TextBody;
                 _lineHave[i] = UiKit.Rect("Have", row).Place(1f, 0.5f, -130, 0, 150, 60).AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleRight, FontStyle.Bold);
                 _lineMarks[i] = UiKit.Rect("Met", row).Place(1f, 0.5f, -36, 0, 40, 40).AddImage(catalog.Round, Palette.Moss);
-                UiKit.Rect("Text", _lineMarks[i].rectTransform).Stretch(0, 0, 1, 1).AddText("✓", 24, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+                UiKit.Rect("Text", _lineMarks[i].rectTransform).Stretch(0, 0, 1, 1).AddText("✓", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             }
 
             _reward = UiKit.Rect("Reward", card).Stretch(0, 1, 1, 1, 40, -720, 40, 660).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _reward.resizeTextForBestFit = true;
-            _reward.resizeTextMinSize = 14;
+            _reward.resizeTextMinSize = UiKit.TextFloor;
             _reward.resizeTextMaxSize = UiKit.TextBody;
 
             var deliverButton = UiKit.Rect("Deliver", card).Place(0.5f, 1f, 0, -800, 460, 110);
             _deliver = UiKit.Chunky(deliverButton, catalog.Panel, () => { Sfx.Blip(); onDeliver(); });
             _deliverLabel = UiKit.Rect("Text", _deliver.FaceRect).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _deliverLabel.resizeTextForBestFit = true;
-            _deliverLabel.resizeTextMinSize = 16;
+            _deliverLabel.resizeTextMinSize = UiKit.TextFloor;
             _deliverLabel.resizeTextMaxSize = UiKit.TextTitle;
             _productSprite = productSprite;
         }

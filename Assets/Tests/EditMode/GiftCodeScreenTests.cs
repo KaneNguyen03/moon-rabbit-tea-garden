@@ -76,14 +76,14 @@ namespace VuonTra.Core.Tests
         public void The_Profile_Has_A_Gift_Code_Field_Under_The_Player_Code()
         {
             OpenProfile();
-            var field = (RectTransform)root.transform.Find("Canvas/Profile/Card/GiftCode");
+            var field = (RectTransform)root.transform.Find("Canvas/Profile/View/Card/GiftCode");
             Assert.IsNotNull(field.GetComponent<InputField>());
-            var code = (RectTransform)root.transform.Find("Canvas/Profile/Card/CodeRow");
+            var code = (RectTransform)root.transform.Find("Canvas/Profile/View/Card/CodeRow");
             Assert.Less(field.anchoredPosition.y, code.anchoredPosition.y, "under the player code");
-            var backup = (RectTransform)root.transform.Find("Canvas/Profile/Card/BackupTitle");
+            var backup = (RectTransform)root.transform.Find("Canvas/Profile/View/Card/BackupTitle");
             Assert.Greater(field.anchoredPosition.y - field.sizeDelta.y / 2f, backup.anchoredPosition.y + backup.sizeDelta.y / 2f, "above the backup rows, not over them");
-            Assert.AreEqual(L10n.T("gift.hint"), T("Canvas/Profile/Card/GiftCode/Hint").text);
-            Assert.AreEqual(L10n.T("gift.redeem"), T("Canvas/Profile/Card/Redeem/Face/Text").text);
+            Assert.AreEqual(L10n.T("gift.hint"), T("Canvas/Profile/View/Card/GiftCode/Hint").text);
+            Assert.AreEqual(L10n.T("gift.redeem"), T("Canvas/Profile/View/Card/Redeem/Face/Text").text);
         }
 
         [Test]
@@ -91,7 +91,7 @@ namespace VuonTra.Core.Tests
         {
             OpenProfile();
             screen.Profile.GiftInput.text = "tratho-2026";
-            Find("Canvas/Profile/Card/Redeem").onClick.Invoke();
+            Find("Canvas/Profile/View/Card/Redeem").onClick.Invoke();
             Assert.AreEqual(5, runner.State.GoldenCarrots);
             Assert.AreEqual(2, runner.State.Clovers);
             Assert.IsFalse(screen.Profile.IsOpen, "the cards step aside so the gift is seen flying to the purse");
@@ -101,10 +101,10 @@ namespace VuonTra.Core.Tests
             OpenProfile();
             Assert.AreEqual("", screen.Profile.GiftInput.text, "the field starts empty");
             screen.Profile.GiftInput.text = "TRATHO-2026";
-            Find("Canvas/Profile/Card/Redeem").onClick.Invoke();
+            Find("Canvas/Profile/View/Card/Redeem").onClick.Invoke();
             Assert.AreEqual(5, runner.State.GoldenCarrots, "once per garden");
             Assert.IsTrue(screen.Profile.IsOpen);
-            Assert.AreEqual(L10n.T("gift.used"), T("Canvas/Profile/Card/GiftNote").text);
+            Assert.AreEqual(L10n.T("gift.used"), T("Canvas/Profile/View/Card/GiftNote").text);
             Assert.AreEqual(1, screen.Profile.Refusals);
         }
 
@@ -113,9 +113,9 @@ namespace VuonTra.Core.Tests
         {
             OpenProfile();
             screen.Profile.GiftInput.text = "KHONG-PHAI-MA";
-            Find("Canvas/Profile/Card/Redeem").onClick.Invoke();
+            Find("Canvas/Profile/View/Card/Redeem").onClick.Invoke();
             Assert.AreEqual(1, screen.Profile.Refusals, "the field shook");
-            Assert.AreEqual(L10n.T("gift.invalid"), T("Canvas/Profile/Card/GiftNote").text);
+            Assert.AreEqual(L10n.T("gift.invalid"), T("Canvas/Profile/View/Card/GiftNote").text);
             Assert.AreEqual(0, runner.State.GoldenCarrots);
             Assert.AreEqual(0, runner.State.CodesUsed.Count);
             Assert.IsTrue(screen.Profile.IsOpen);
@@ -129,7 +129,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(3, screen.Profile.Refusals);
             Assert.AreEqual(0, runner.State.GoldenCarrots);
 
-            var field = (RectTransform)root.transform.Find("Canvas/Profile/Card/GiftCode");
+            var field = (RectTransform)root.transform.Find("Canvas/Profile/View/Card/GiftCode");
             for (int i = 0; i < 30; i++) screen.Advance(1f / 30f);
             Assert.AreEqual(-120f, field.anchoredPosition.x, 0.01f);
         }
@@ -159,7 +159,7 @@ namespace VuonTra.Core.Tests
             Find("Canvas/Pause/Card/Mail").onClick.Invoke();
             Assert.IsTrue(screen.Mail.IsOpen);
             Assert.IsTrue(root.transform.Find("Canvas/Mail/Card/Empty").gameObject.activeSelf);
-            Assert.IsFalse(root.transform.Find("Canvas/Mail/Card/Letter 0").gameObject.activeSelf);
+            Assert.IsFalse(root.transform.Find("Canvas/Mail/Card/List/Content/Letter 0").gameObject.activeSelf);
             Find("Canvas/Mail/Card/Close").onClick.Invoke();
             Assert.IsFalse(screen.Mail.IsOpen);
 
@@ -173,22 +173,22 @@ namespace VuonTra.Core.Tests
 
             Find("Canvas/Pause/Card/Mail").onClick.Invoke();
             Assert.IsFalse(root.transform.Find("Canvas/Mail/Card/Empty").gameObject.activeSelf);
-            Assert.AreEqual(L10n.T("mail.makeup"), T("Canvas/Mail/Card/Letter 0/Title").text);
+            Assert.AreEqual(L10n.T("mail.makeup"), T("Canvas/Mail/Card/List/Content/Letter 0/Title").text);
             Assert.AreEqual(L10n.T("mail.golden", Mailbox.MakeUpGolden) + " · " + L10n.T("mail.clovers", Mailbox.MakeUpClovers) + " · " + L10n.T("mail.days", 30),
-                T("Canvas/Mail/Card/Letter 0/Sub").text);
-            Assert.AreEqual(L10n.T("mail.season", L10n.Season(Season.MidAutumn)), T("Canvas/Mail/Card/Letter 1/Title").text);
-            StringAssert.EndsWith(L10n.T("mail.days", 1), T("Canvas/Mail/Card/Letter 1/Sub").text);
+                T("Canvas/Mail/Card/List/Content/Letter 0/Sub").text);
+            Assert.AreEqual(L10n.T("mail.season", L10n.Season(Season.MidAutumn)), T("Canvas/Mail/Card/List/Content/Letter 1/Title").text);
+            StringAssert.EndsWith(L10n.T("mail.days", 1), T("Canvas/Mail/Card/List/Content/Letter 1/Sub").text);
 
-            Find("Canvas/Mail/Card/Letter 0/Claim").onClick.Invoke();
+            Find("Canvas/Mail/Card/List/Content/Letter 0/Claim").onClick.Invoke();
             Assert.AreEqual(Mailbox.MakeUpGolden, runner.State.GoldenCarrots);
             Assert.AreEqual(Mailbox.MakeUpClovers, runner.State.Clovers);
             Assert.AreEqual(1, runner.State.Letters.Count);
             StringAssert.StartsWith(L10n.T("mail.claimed", ""), T("Canvas/Mail/Card/Note").text);
-            Assert.AreEqual(L10n.T("mail.season", L10n.Season(Season.MidAutumn)), T("Canvas/Mail/Card/Letter 0/Title").text, "the next letter moves up");
-            Assert.IsFalse(root.transform.Find("Canvas/Mail/Card/Letter 1").gameObject.activeSelf);
+            Assert.AreEqual(L10n.T("mail.season", L10n.Season(Season.MidAutumn)), T("Canvas/Mail/Card/List/Content/Letter 0/Title").text, "the next letter moves up");
+            Assert.IsFalse(root.transform.Find("Canvas/Mail/Card/List/Content/Letter 1").gameObject.activeSelf);
             Assert.AreEqual("1", T("Canvas/Pause/Card/Mail/Badge/Text").text, "the badge counts down");
 
-            Find("Canvas/Mail/Card/Letter 0/Claim").onClick.Invoke();
+            Find("Canvas/Mail/Card/List/Content/Letter 0/Claim").onClick.Invoke();
             Assert.AreEqual(Mailbox.MakeUpGolden + Mailbox.SeasonGolden, runner.State.GoldenCarrots);
             Assert.IsTrue(root.transform.Find("Canvas/Mail/Card/Empty").gameObject.activeSelf);
             Assert.IsFalse(badge.gameObject.activeSelf);

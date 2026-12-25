@@ -26,14 +26,14 @@ namespace VuonTra.Game.UI
             _root = overlay.gameObject;
             overlay.AddImage(null, Palette.Scrim).raycastTarget = true;
 
-            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, 0, 900, 980);
+            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, 0, 900, 1100);
             _card.AddShadow(26f, 16f, 0.45f);
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
             UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -80, 800, 70)
-                .AddText(L10n.T("cloud.choice.title"), 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -150, 800, 70)
-                .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
+                .AddText(L10n.T("cloud.choice.title"), 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, 48);
+            _sub = UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -178, 800, 110)
+                .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter).FitBetween(UiKit.TextFloor, UiKit.TextBody);
 
             Column(catalog, "Local", -210, L10n.T("cloud.local"), out _localLevel, out _localRabbits, out _localPlayed, out _localSeen, out _localTip);
             Column(catalog, "Remote", 210, L10n.T("cloud.remote"), out _remoteLevel, out _remoteRabbits, out _remotePlayed, out _remoteSeen, out _remoteTip);
@@ -45,16 +45,16 @@ namespace VuonTra.Game.UI
 
         void Column(GameCatalog catalog, string id, float x, string heading, out Text level, out Text rabbits, out Text played, out Text seen, out GameObject tip)
         {
-            var col = UiKit.Rect(id, _card).Place(0.5f, 1f, x, -480, 380, 460);
+            var col = UiKit.Rect(id, _card).Place(0.5f, 1f, x, -540, 380, 560);
             col.AddImage(catalog.Panel, Palette.Track, true);
-            UiKit.Rect("Heading", col).Place(0.5f, 1f, 0, -50, 340, 60).AddText(heading, UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            level = UiKit.Rect("Level", col).Place(0.5f, 1f, 0, -130, 340, 50).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            rabbits = UiKit.Rect("Rabbits", col).Place(0.5f, 1f, 0, -190, 340, 50).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter);
-            played = UiKit.Rect("Played", col).Place(0.5f, 1f, 0, -250, 340, 50).AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
-            seen = UiKit.Rect("Seen", col).Place(0.5f, 1f, 0, -310, 340, 50).AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter);
-            var pill = UiKit.Rect("Suggested", col).Place(0.5f, 1f, 0, -400, 220, 50);
+            UiKit.Rect("Heading", col).Place(0.5f, 1f, 0, -50, 340, 64).AddText(heading, UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
+            level = UiKit.Rect("Level", col).Place(0.5f, 1f, 0, -125, 340, 70).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
+            rabbits = UiKit.Rect("Rabbits", col).Place(0.5f, 1f, 0, -215, 340, 90).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter).FitBetween(UiKit.TextFloor, UiKit.TextBody);
+            played = UiKit.Rect("Played", col).Place(0.5f, 1f, 0, -315, 340, 90).AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter).FitBetween(UiKit.TextFloor, UiKit.TextBody);
+            seen = UiKit.Rect("Seen", col).Place(0.5f, 1f, 0, -415, 340, 90).AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter).FitBetween(UiKit.TextFloor, UiKit.TextBody);
+            var pill = UiKit.Rect("Suggested", col).Place(0.5f, 1f, 0, -510, 220, 50);
             pill.AddImage(catalog.Panel, Palette.Lantern, true);
-            UiKit.Rect("Text", pill).Stretch(0, 0, 1, 1).AddText(L10n.T("cloud.suggested"), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", pill).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText(L10n.T("cloud.suggested"), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             tip = pill.gameObject;
         }
 
@@ -69,7 +69,7 @@ namespace VuonTra.Game.UI
                 Close();
                 _onChoose(remote);
             });
-            UiKit.Rect("Text", button.FaceRect).Stretch(0, 0, 1, 1, 10, 0, 10, 0).AddText(label, UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", button.FaceRect).Stretch(0, 0, 1, 1, 10, 4, 10, 4).AddText(label, UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold).FitBetween(UiKit.TextFloor, UiKit.TextBody);
             return button;
         }
 

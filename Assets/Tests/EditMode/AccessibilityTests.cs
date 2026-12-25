@@ -64,7 +64,7 @@ namespace VuonTra.Core.Tests
             screen.Shell.OpenPause();
             Text heading = root.transform.Find("Canvas/Pause/Card/Heading").GetComponent<Text>();
             Assert.AreEqual(60, heading.fontSize);
-            Transform pill = root.transform.Find("Canvas/Pause/Card/Text");
+            Transform pill = root.transform.Find("Canvas/Pause/Card/Rows/Content/Text");
             Assert.IsNotNull(pill, "the large-text row on the pause card");
             Assert.AreEqual(L10n.T("toggle.off"), pill.Find("Text").GetComponent<Text>().text);
 
@@ -76,10 +76,10 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(72, heading.fontSize);
             Assert.AreEqual(UiKit.Scaled(UiKit.TextBody), root.transform.Find("Canvas/Sheet/Panel/Scroll/Content/Row am-tra/Name").GetComponent<Text>().fontSize);
             Assert.AreEqual(ShellState.Paused, screen.Shell.State, "still on the card with the switch");
-            Assert.AreEqual(L10n.T("toggle.on"), root.transform.Find("Canvas/Pause/Card/Text/Text").GetComponent<Text>().text);
+            Assert.AreEqual(L10n.T("toggle.on"), root.transform.Find("Canvas/Pause/Card/Rows/Content/Text/Text").GetComponent<Text>().text);
 
             UiKit.SetLargeText(false);
-            Assert.AreEqual(26, UiKit.Scaled(UiKit.TextBody));
+            Assert.AreEqual(UiKit.TextBody, UiKit.Scaled(UiKit.TextBody));
         }
 
         [Test]
@@ -487,7 +487,7 @@ namespace VuonTra.Core.Tests
             screen.OpenShop();
             screen.Refresh();
             Layout();
-            Transform days = root.transform.Find("Canvas/Shop/Card/Today/Days");
+            Transform days = root.transform.Find("Canvas/Shop/Card/Body/Rows/Today/Days");
             var wrong = new List<string>();
             Rect row = WorldRect((RectTransform)days.parent);
             for (int i = 1; i <= VuonTra.Core.Shop.WeekDays; i++)
