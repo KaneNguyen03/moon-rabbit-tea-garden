@@ -12,7 +12,7 @@ namespace VuonTra.Game.UI
         public const int Columns = 3;
         const float CellW = 318f, CellGap = 15f, CellH = 380f, AlbumH = 290f, PortraitSize = 200f, PortraitTop = 8f, NameLines = 96f, LevelHeight = 52f;
         const float SetLineH = 56f, SetPad = 10f, SetOutline = 8f;
-        const float SummonH = 124f, SummonLuckyH = 240f;
+        const float SummonH = 124f, SummonLuckyH = 256f, CardFoot = 8f, LuckyFoot = CardFoot + 14f;
 
         public static readonly Color Quiet = Palette.Mix(Palette.Ink, Palette.Paper, 0.34f);
 
@@ -102,7 +102,7 @@ namespace VuonTra.Game.UI
 
         void BuildLucky(RectTransform root)
         {
-            _lucky = UiKit.Rect("Lucky", root).Stretch(0, 0, 1, 0.56f, 130, 6, 330, 0);
+            _lucky = UiKit.Rect("Lucky", root).Stretch(0, 0, 1, 0.56f, 130, LuckyFoot, 330, 0);
             for (int i = 0; i < _lamps.Length; i++)
             {
                 var lamp = UiKit.Rect("Lamp " + i, _lucky).Place(0f, 1f, 15 + i * 36, -15, 30, 30);
