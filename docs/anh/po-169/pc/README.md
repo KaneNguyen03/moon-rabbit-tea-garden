@@ -1,0 +1,26 @@
+# #169 trên PC, 25/12/2026
+
+Chạy theo [HEAVY-RUN.md](../HEAVY-RUN.md) trên Windows 11 + WSL2, Unity 6000.6.10f1, qua `tools/unity-gate.sh`, mỗi lệnh dài chạy tách và chạy lần lượt.
+
+## Lệnh và mã thoát
+
+| Lệnh | Head | Thoát | Kết quả |
+|---|---|---|---|
+| `tools/ci/core-tests.sh` | `2ea753b9` | 0 | 1099/1099 |
+| `tools/test.sh 'GardenDressingTests\|EarlyGardenLayoutScreenTests\|GardenLightScreenTests\|GardenScreenTests\|TextAndTouchSizeTests'` | `2ea753b9` | 1 | 21 lỗi CS0117: enum `DressingPiece` của Core trùng tên class `DressingPiece` của #275 trong `VuonTra.Game`; nhánh không biên dịch từ lần nhận main đầu |
+| như trên | `98737128` (đổi enum thành `DressingKind`) | 0 | 550/550, 7933 s trong Unity |
+| `tools/shot.sh early-garden $COMMON` (sau) | `98737128` | 0 | 31 khung |
+| `tools/shot.sh $COMMON` không có `146-chieu` (trước, main `c05e4d9c`) | `c05e4d9c` | 0 | 9 khung |
+| `tools/shot.sh early-garden` (sau, chụp lại) | `bbbaa738` | 0 | 21 khung |
+| `tools/verify.sh --fast` | `bbbaa738` | đang chạy | bắt đầu 15:40 |
+
+## Ảnh
+
+Trái là main `c05e4d9c`, phải là #266, cùng seed và giờ: `*-truoc-sau.png`. Chỉ có ảnh sau: `169-ngay-sau.png` (cấp 2, 4, 7 vi và cấp 7 en, 1080x1920), `169-dem-sau.png` (22:00, cấp 2, 4, 7 và cấp 6 ban ngày), `169-cao-sau.png` (1080x2340 cấp 2, 4, 7 và 1080x2400 cấp 7, cắt cho cùng cao), `146-ngay-chieu-dem-sau.png` (2.5D 12:00, 17:00, 22:00).
+
+## Nhìn từng cặp
+
+- #266 gây ra và đã sửa: thẻ "Vườn lên cấp N!" che bãi cỏ dưới và cụm đèn ở ảnh cấp 3–7, ảnh đêm và ảnh máy cao, vì `_shownGardenLevel` giữ qua `runner.Init` và preview chụp sau 0,6 s trong khi thẻ sống khoảng 1,75 s. `bbbaa738` cho preview chờ 2,8 s; ảnh chụp lại không còn thẻ.
+- Đế, biển, cụm đèn và chip của #266 không che nhau. Cụm đèn dưới dời lên gần bồn hoa, không đè đế. Ở 1080x2340 và 2400, đèn đá dưới không còn bị thẻ Trà lực che như trên main.
+- 2.5D ngày, chiều, đêm giống main (#266 không đổi 2.5D ngoài khung `146-chieu`).
+- Main đã có: thẻ "Trà lực 100 / Tăng tốc!" nổi giữa màn ở 1080x1920 khi không tăng tốc, che tên trạm (`115-phut-15` trên main che tên Bông, ảnh cấp 2 ban ngày của #266 cũng vậy). Chip "◀ 1" che tên Khoai ở `11-garden-en` cả hai bên. Ở cấp 7 trạm trái ("răng") và trạm Lam bị cắt ở mép màn vì khung mở đầu canh ngang theo trạm 0 như main (`CenterOn(StationSpot(0))`); chip "1 ▶" báo còn trạm ngoài màn.
