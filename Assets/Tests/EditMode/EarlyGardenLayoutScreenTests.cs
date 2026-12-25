@@ -258,5 +258,24 @@ namespace VuonTra.Core.Tests
                 Assert.AreEqual(StationActorView.FloorSize.x * GardenScreen.PadScale, floors[0].width, 0.5f, "the size three of the four early pads had");
             }
         }
+
+        [Test]
+        public void Every_Rabbit_Stands_On_Its_Pad_Clear_Of_Its_Prop()
+        {
+            foreach (int level in new[] { 2, 7 })
+            {
+                BuildAt(level);
+                for (int i = 0; i < runner.State.Plots; i++)
+                {
+                    Transform station = Street.Find("Station " + runner.Defs[i].Id);
+                    Rect floor = InStreet((RectTransform)station.Find("Floor"));
+                    Rect prop = InStreet((RectTransform)station.Find("Prop"));
+                    Rect feet = InStreet((RectTransform)station.Find("RabbitShade"));
+                    Assert.GreaterOrEqual(feet.xMin, floor.xMin, "level " + level + ": station " + i + "'s rabbit stands inside its pad's left rim");
+                    Assert.LessOrEqual(feet.xMax, prop.xMin, "level " + level + ": station " + i + "'s rabbit stands clear of its prop");
+                    Assert.That(feet.center.y, Is.InRange(floor.yMin, floor.yMax), "level " + level + ": station " + i + "'s rabbit stands on the pad");
+                }
+            }
+        }
     }
 }

@@ -39,6 +39,19 @@ namespace VuonTra.Game.UI
         {
             _floor.transform.localScale = Vector3.one * scale;
             _shadow.transform.localScale = Vector3.one * scale;
+            _rabbitHome = new Vector2(RabbitStandX(scale), RabbitAt.y);
+            _rabbit.anchoredPosition = _rabbitHome;
+            ((RectTransform)_rabbitShade.transform).anchoredPosition = new Vector2(_rabbitHome.x, RabbitShadeY);
+        }
+
+        public static readonly Vector2 RabbitAt = new Vector2(-72f, -112f), PropAt = new Vector2(112f, -122f);
+        public const float PropSize = 168f, RabbitShadeY = -106f;
+
+        public static float RabbitStandX(float floorScale)
+        {
+            if (floorScale >= 1f) return RabbitAt.x;
+            float floorLeft = FloorAt.x - FloorSize.x * floorScale / 2f, propLeft = PropAt.x - PropSize / 2f;
+            return (floorLeft + propLeft) / 2f;
         }
         StationLook _look = StationLook.Open;
         Vector2 _rabbitHome, _chipHome;
@@ -101,7 +114,7 @@ namespace VuonTra.Game.UI
             _rankHalo = rankHalo.gameObject;
             _rankHalo.SetActive(false);
 
-            _prop = UiKit.Rect("Prop", Root).Place(0.5f, 0.5f, 112, -122, 168, 168);
+            _prop = UiKit.Rect("Prop", Root).Place(0.5f, 0.5f, PropAt.x, PropAt.y, PropSize, PropSize);
             _prop.pivot = new Vector2(0.5f, 0f);
             _propImage = _prop.AddImage(data.Prop, Color.white);
             _propImage.preserveAspect = true;
@@ -155,11 +168,11 @@ namespace VuonTra.Game.UI
             FitPadTag(1f);
             _pad.gameObject.SetActive(false);
 
-            Image rabbitShade = UiKit.Rect("RabbitShade", Root).Place(0.5f, 0.5f, -72, -106, GuestBox * 0.6f, GuestBox * 0.16f).AddImage(catalog.Glow, Palette.Alpha(Palette.Ink, 0.3f));
+            Image rabbitShade = UiKit.Rect("RabbitShade", Root).Place(0.5f, 0.5f, RabbitAt.x, RabbitShadeY, GuestBox * 0.6f, GuestBox * 0.16f).AddImage(catalog.Glow, Palette.Alpha(Palette.Ink, 0.3f));
             rabbitShade.raycastTarget = false;
             _rabbitShade = rabbitShade.gameObject;
             _rabbitShade.SetActive(false);
-            _rabbit = UiKit.Rect("Rabbit", Root).Place(0.5f, 0.5f, -72, -112, GuestBox, GuestBox);
+            _rabbit = UiKit.Rect("Rabbit", Root).Place(0.5f, 0.5f, RabbitAt.x, RabbitAt.y, GuestBox, GuestBox);
             _rabbit.pivot = new Vector2(0.5f, 0f);
             _rabbitHome = _rabbit.anchoredPosition;
             _rabbitImage = _rabbit.AddImage(null, Color.white);
