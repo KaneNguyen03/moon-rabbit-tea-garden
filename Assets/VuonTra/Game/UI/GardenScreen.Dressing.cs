@@ -20,6 +20,7 @@ namespace VuonTra.Game.UI
         readonly List<ClusterView> _clusters = new List<ClusterView>();
         DressingBox[] _clusterHomes = new DressingBox[0];
         double?[] _dressingPlaced = new double?[0];
+        int _clusterLayout;
 
         sealed class ClusterView
         {
@@ -217,11 +218,36 @@ namespace VuonTra.Game.UI
             }
             double?[] placed = PlaceClusters();
             for (int n = 0; n < _clusters.Count; n++) SetCluster(_clusters[n], placed[n] != null, placed[n] != null ? (float)placed[n].Value : 0f);
+            _clusterLayout = ClusterLayout(OpenSegments);
+        }
+
+        int ClusterLayout(int segments)
+        {
+            if (Runner == null || Runner.State == null) return 0;
+            GameState s = Runner.State;
+            unchecked
+            {
+                int hash = segments * 31 + s.RestSpots;
+                int stations = GardenStands.Shown(Runner.Defs, s);
+                hash = hash * 31 + stations;
+                for (int i = 0; i < stations && i < Runner.Defs.Count; i++) hash = hash * 31 + StationSpot(i).GetHashCode();
+                bool empties = Decor.ShowEmptySpots(s);
+                for (int i = 0; i < Decor.Spots && i < s.DecorSpots.Length; i++)
+                {
+                    bool drawn = s.DecorSpots[i] != null || empties;
+                    hash = hash * 31 + (drawn ? DecorSpotAt(i).GetHashCode() ^ (s.DecorSpots[i] ?? "").GetHashCode() : 7);
+                }
+                for (int k = 0; k < s.RestSpots && k < RestSpots.Max; k++) hash = hash * 31 + RestSpot(k).GetHashCode();
+                return hash;
+            }
         }
 
         void ShowStoneLanterns(int segments)
         {
             if (_clusters.Count == 0) return;
+            int layout = ClusterLayout(segments);
+            if (layout == _clusterLayout) return;
+            _clusterLayout = layout;
             double?[] placed = PlaceClusters();
             for (int n = 0; n < _clusters.Count; n++)
             {

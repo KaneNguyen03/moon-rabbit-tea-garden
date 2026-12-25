@@ -4444,6 +4444,7 @@ namespace VuonTra.Game.UI
             }
             _shownGardenLevel = gardenLevel;
             RefreshLand(s);
+            ShowStoneLanterns(Expansion.Segments(s));
             RefreshForestRing(Runner.Defs, s); // #53
 
             _energyFill.anchorMax = new Vector2(Mathf.Clamp01((float)(s.Energy / Energy.Max)), 1f);
@@ -4644,7 +4645,6 @@ namespace VuonTra.Game.UI
                 }, t => t);
             }
             RefreshWood(Expansion.Segments(s), growing);
-            ShowStoneLanterns(Expansion.Segments(s));
             ShowRimLanterns();
             _landPlots = plots;
         }
