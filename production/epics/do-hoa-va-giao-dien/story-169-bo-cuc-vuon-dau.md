@@ -55,7 +55,7 @@ Nhãn 2.5D #280; HUD/sheet #192/#195; thay art hoặc đổi tint toàn đèn (#
 
 ## Test Evidence
 
-PENDING: Unity, ảnh trước/sau mới, smoke và QA (Core: CI xanh trên head). Ảnh Mac cũ không chứng minh head mới. Lệnh chạy nặng ghi đủ ở [docs/anh/po-169/HEAVY-RUN.md](../../../docs/anh/po-169/HEAVY-RUN.md), theo `main` `c05e4d9c` (#288): test (gồm `TextAndTouchSizeTests`), `verify --fast` chạy tách khỏi lệnh gọi, ảnh trước/sau cùng seed 2D và 2.5D ở ngày/chiều/đêm. Đã thêm frame `169-dem-cap-2/4/7-vi` (22:00) và `146-chieu` (2.5D, 17:00). Chỉ chạy khi Home nhả heavy slot.
+PC 25/12 trên `bbbaa738`, chi tiết và ảnh ở [docs/anh/po-169/pc](../../../docs/anh/po-169/pc/README.md): Core 1099/1099 (thoát 0); test vùng gồm `TextAndTouchSizeTests` 550/550 (thoát 0, trên `98737128`, sau khi đổi enum Core thành `DressingKind` vì trùng class `DressingPiece` của #275 làm nhánh không biên dịch); `verify --fast` GREEN 2485/2507, bỏ Slow (thoát 0); ảnh trước (main `c05e4d9c`) và sau cùng seed 2D, 2.5D ngày/chiều/đêm, 1080x2340 và 1080x2400 (thoát 0). `bbbaa738` sửa thẻ lên cấp còn che ảnh preview cấp 3–7. Lệnh ở [HEAVY-RUN.md](../../../docs/anh/po-169/HEAVY-RUN.md). PENDING: smoke và QA độc lập.
 
 ## Dependencies
 

@@ -12,7 +12,7 @@ Chạy theo [HEAVY-RUN.md](../HEAVY-RUN.md) trên Windows 11 + WSL2, Unity 6000.
 | `tools/shot.sh early-garden $COMMON` (sau) | `98737128` | 0 | 31 khung |
 | `tools/shot.sh $COMMON` không có `146-chieu` (trước, main `c05e4d9c`) | `c05e4d9c` | 0 | 9 khung |
 | `tools/shot.sh early-garden` (sau, chụp lại) | `bbbaa738` | 0 | 21 khung |
-| `tools/verify.sh --fast` | `bbbaa738` | đang chạy | bắt đầu 15:40 |
+| `tools/verify.sh --fast` | `bbbaa738` | 0 | GREEN: rules, areas, seed, compile ok; test 2485/2507 (bỏ Slow); save không đụng; 15:40–17:15 |
 
 ## Ảnh
 
