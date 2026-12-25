@@ -1507,6 +1507,7 @@ namespace VuonTra.Core.Tests
         [Test]
         public void The_Hud_Purse_And_Energy_Are_Separated()
         {
+            screen.Advance(0.2f);
             var purse = (RectTransform)root.transform.Find("Canvas/Hud/Purse");
             var energy = (RectTransform)root.transform.Find("Canvas/Hud/Energy");
             RectTransform hud = (RectTransform)root.transform.Find("Canvas/Hud");
