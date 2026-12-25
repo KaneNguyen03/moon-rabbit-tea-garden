@@ -12,7 +12,7 @@ namespace VuonTra.Game.UI
         public const int Columns = 3;
         const float CellW = 318f, CellGap = 15f, CellH = 380f, AlbumH = 290f, PortraitSize = 200f, PortraitTop = 8f, NameLines = 96f, LevelHeight = 52f;
         const float SetLineH = 56f, SetPad = 10f, SetOutline = 8f;
-        const float SummonH = 124f, SummonLuckyH = 256f, CardFoot = 8f, LuckyFoot = CardFoot + 14f;
+        const float SummonH = 124f, SummonLuckyH = 276f, CardFoot = 8f, LuckyFoot = CardFoot + 14f;
 
         public static readonly Color Quiet = Palette.Mix(Palette.Ink, Palette.Paper, 0.34f);
 
