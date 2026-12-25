@@ -2155,11 +2155,12 @@ namespace VuonTra.Game.UI
                 .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold)
                 .FitBetween(UiKit.TextFloor, UiKit.TextBody);
             _photoAskLine.gameObject.SetActive(false);
-            var save = UiKit.Rect("Save", card).Place(0f, 0f, 190, 150, 280, UiKit.MinTouch);
+            const float photoButton = 260f, photoButtonStep = photoButton + UiKit.TouchGap, photoButtonY = 150f;
+            var save = UiKit.Rect("Save", card).Place(0.5f, 0f, -photoButtonStep, photoButtonY, photoButton, UiKit.MinTouch);
             UiKit.Secondary(save, catalog.Panel, L10n.T("photo.save"), () => { Sfx.Click(); RevealPhoto(); });
-            var share = UiKit.Rect("Share", card).Place(0.5f, 0f, 0, 150, 280, UiKit.MinTouch);
+            var share = UiKit.Rect("Share", card).Place(0.5f, 0f, 0, photoButtonY, photoButton, UiKit.MinTouch);
             UiKit.Secondary(share, catalog.Panel, L10n.T("photo.share"), () => { Sfx.Click(); CopyPhoto(); });
-            var close = UiKit.Rect("Close", card).Place(1f, 0f, -190, 150, 280, 96);
+            var close = UiKit.Rect("Close", card).Place(0.5f, 0f, photoButtonStep, photoButtonY, photoButton, UiKit.MinTouch);
             ChunkyButton closeButton = UiKit.Chunky(close, catalog.Panel, () => { Sfx.Click(); _photoReview.SetActive(false); _photoBar.SetActive(true); });
             UiKit.Rect("Text", closeButton.FaceRect).Stretch(0, 0, 1, 1).AddText(L10n.T("photo.close"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _photoReview = overlay.gameObject;
