@@ -1494,7 +1494,7 @@ namespace VuonTra.Game.UI
                 standing.Add(new KeyValuePair<float, Transform>(spot.y - 112f * StationSize(i), actor.Root));
 
                 // Every name plate is the same size on screen and floats the same distance above its rabbit.
-                var chip = UiKit.Rect("Tier", actor.Root).Place(0.5f, 0.5f, -72, 122 + 40f / StationSize(i), TierChipWidth, TierChipHeight);
+                var chip = UiKit.Rect("Tier", actor.Root).Place(0.5f, 0.5f, TierChipX, TierChipY + TierChipLift / StationSize(i), TierChipWidth, TierChipHeight);
                 chip.localScale = Vector3.one * (WorldScale / StationSize(i));
                 _tierChips.Add(chip.AddImage(catalog.Panel, Palette.Paper, true));
                 Text tierText = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 50, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);

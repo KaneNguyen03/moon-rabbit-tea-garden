@@ -13,6 +13,7 @@ namespace VuonTra.Game.UI
         public const float LockedBandOverreach = MistEdgeOut;
         const float StoneLanternHeight = 150f, ClusterPlanterHeight = 92f, ClusterMushroomsHeight = 84f * DecorScale, ClusterPoolWidth = 300f, ClusterKeepOff = 160f;
 
+        const float TierChipX = -72f, TierChipY = 122f, TierChipLift = 40f;
         const float ClusterFade = 0.15f, SeatHalfWidth = 80f, SeatBelow = 20f, SeatAbove = 140f, DecorSpotHalfWidth = 70f, DecorSpotHeight = 140f;
 
         RectTransform _stoneLanterns;
@@ -128,7 +129,11 @@ namespace VuonTra.Game.UI
             Vector2 spot = StationSpot(i);
             Rect body = Rect.MinMaxRect(spot.x + local.xMin * size, spot.y + local.yMin * size, spot.x + local.xMax * size, spot.y + local.yMax * size);
             Rect plate = PlateBox(i);
-            return Rect.MinMaxRect(Mathf.Min(body.xMin, plate.xMin), Mathf.Min(body.yMin, plate.yMin), Mathf.Max(body.xMax, plate.xMax), Mathf.Max(body.yMax, plate.yMax));
+            Vector2 tier = spot + new Vector2(TierChipX * size, TierChipY * size + TierChipLift);
+            float tierHalfW = TierChipWidth * WorldScale / 2f, tierHalfH = TierChipHeight * WorldScale / 2f;
+            float xMin = Mathf.Min(body.xMin, plate.xMin, tier.x - tierHalfW), xMax = Mathf.Max(body.xMax, plate.xMax, tier.x + tierHalfW);
+            float yMin = Mathf.Min(body.yMin, plate.yMin, tier.y - tierHalfH), yMax = Mathf.Max(body.yMax, plate.yMax, tier.y + tierHalfH);
+            return Rect.MinMaxRect(xMin, yMin, xMax, yMax);
         }
 
         List<DressingBox> ClusterBlockers()
