@@ -64,7 +64,7 @@ namespace VuonTra.EditorTools
                     screen.Refresh();
                     Step(screen, 0.2f);
                     screen.Shell.StartGame();
-                    Step(screen, Motion.Glide + 0.4f);
+                    Step(screen, VuonTra.Game.UI.Motion.Glide + 0.4f);
                     CloseFirstSessionCard(screen);
                     Step(screen, 2.4f);
                     Capture(screen, EarlyGardenOpeningFrame(level, tray));
