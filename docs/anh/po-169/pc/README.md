@@ -19,10 +19,14 @@ Chạy theo [HEAVY-RUN.md](../HEAVY-RUN.md) trên Windows 11 + WSL2, Unity 6000.
 | `tools/shot.sh early-garden early-opening` (sau) | `c7f458d2` | 1 | 21 khung early-garden; early-opening lỗi null vì runner chưa Init |
 | `tools/shot.sh early-opening` (sau) | `a20962ab` | 0 | 6 khung |
 | `tools/shot.sh early-opening` (trước, main `c05e4d9c` + file preview chép tạm) | `c05e4d9c` | 0 | 6 khung |
+| `tools/test.sh 'EarlyGardenLayoutScreenTests\|GardenDressingTests\|LayoutModeTests\|GardenScreenTests\|GardenLightScreenTests'` (sau luật chỗ trang trí) | `3490b6dd` | 0 | 351/351, 1189 s trong Unity |
+| `tools/shot.sh early-garden early-opening` (sau khi nhận main `8ca25c54`) | `20bf357b` | 0 | 27 khung, 151 s trong Unity |
 
 ## Ảnh
 
 Trái là main `c05e4d9c`, phải là #266, cùng seed và giờ: `*-truoc-sau.png`. Chỉ có ảnh sau: `169-ngay-sau.png` (cấp 2, 4, 7 vi và cấp 7 en, 1080x1920), `169-dem-sau.png` (22:00, cấp 2, 4, 7 và cấp 6 ban ngày), `169-cao-sau.png` (1080x2340 cấp 2, 4, 7 và 1080x2400 cấp 7, cắt cho cùng cao), `146-ngay-chieu-dem-sau.png` (2.5D 12:00, 17:00, 22:00).
+
+Sau khi nhận main `8ca25c54` (#294), head `20bf357b`: `169-gop-main-vi.jpg` (cấp 2–7 vi), `169-gop-main-mo.jpg` (mở vườn cấp 2, 4, 7, không khay và có khay), `169-gop-main-dem.jpg` (22:00 cấp 2, 4, 7), `169-gop-main-tall.jpg` (1080x2400 cấp 2, 4, 7). Mọi cụm đèn ở chỗ nhà như test mới; không cụm nào che trạm, thỏ, đế, biển hay khay hàng. Thẻ Trà lực nằm ở hàng trên cùng ở 1080x1920 và nằm sát trên thanh dưới ở 1080x2400, không còn nổi giữa vườn.
 
 ## Nhìn từng cặp
 
