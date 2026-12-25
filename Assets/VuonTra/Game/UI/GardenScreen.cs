@@ -3059,6 +3059,7 @@ namespace VuonTra.Game.UI
 
         void BuildDecor(GameCatalog catalog, int stations, List<KeyValuePair<float, Transform>> standing)
         {
+            MeasureClusters(catalog);
             Sprite[] d = catalog.Decor;
             if (d == null || d.Length < 9) return;
             const int Tree = 0, Bush = 1, Lantern = GameCatalog.DecorLantern, Mushrooms = 4, Stones = 5, Pond = 6, TeaTable = 7, Stump = 8;

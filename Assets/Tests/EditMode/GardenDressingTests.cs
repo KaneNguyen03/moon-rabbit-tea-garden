@@ -97,5 +97,90 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(180d, GardenDressing.MostApart, 1e-9);
             Assert.AreEqual(120d, GardenDressing.SideInset, 1e-9);
         }
+
+        static DressingBox[] Homes()
+        {
+            var homes = new DressingBox[GardenDressing.Clusters.Length];
+            for (int n = 0; n < homes.Length; n++)
+            {
+                double xMin = double.MaxValue, xMax = double.MinValue, yMin = double.MaxValue, yMax = double.MinValue;
+                foreach (DressingSpot p in GardenDressing.Clusters[n].Pieces)
+                {
+                    xMin = Math.Min(xMin, p.X - 60d); xMax = Math.Max(xMax, p.X + 60d);
+                    yMin = Math.Min(yMin, p.Y); yMax = Math.Max(yMax, p.Y + 150d);
+                }
+                homes[n] = new DressingBox(xMin, yMin, xMax, yMax);
+            }
+            return homes;
+        }
+
+        const double Margin = 29d;
+
+        static DressingBox StationOn(int q, int r) => DressingBox.Around(GardenGrid.LocalX(q, r), GardenGrid.LocalY(q, r), 145d, 170d, 105d);
+
+        [Test]
+        public void With_Nothing_In_The_Way_Every_Open_Cluster_Stands_At_Home_And_Clusters_Of_Unopened_Land_Wait()
+        {
+            for (int segments = 0; segments <= 3; segments++)
+            {
+                double?[] placed = GardenDressing.Place(segments, Homes(), new DressingBox[0], Margin);
+                for (int n = 0; n < placed.Length; n++)
+                {
+                    if (GardenDressing.Clusters[n].Segment <= segments) Assert.AreEqual(0d, placed[n], segments + " segments: cluster " + n + " at home");
+                    else Assert.IsNull(placed[n], segments + " segments: cluster " + n + " waits for its land");
+                }
+            }
+        }
+
+        [Test]
+        public void A_Cluster_Gives_Way_To_Whatever_Stands_On_Any_Lawn_Tile_And_Never_Meets_It_Or_Another_Cluster()
+        {
+            DressingBox[] homes = Homes();
+            for (int segments = 0; segments <= 2; segments++)
+                foreach (Hex h in GardenGrid.Strip(segments))
+                {
+                    var blockers = new[] { StationOn(h.Q, h.R) };
+                    double?[] placed = GardenDressing.Place(segments, homes, blockers, Margin);
+                    var taken = new System.Collections.Generic.List<DressingBox>();
+                    for (int n = 0; n < placed.Length; n++)
+                    {
+                        if (placed[n] == null) continue;
+                        DressingBox at = homes[n].Shifted(placed[n].Value);
+                        Assert.GreaterOrEqual(at.Apart(blockers[0]), Margin, segments + " segments, tile " + h + ": cluster " + n);
+                        foreach (DressingBox other in taken) Assert.GreaterOrEqual(at.Apart(other), Margin, segments + " segments, tile " + h + ": cluster " + n + " and another cluster");
+                        Assert.IsTrue(GardenDressing.FitsLawn(GardenDressing.Clusters[n], segments, placed[n].Value), segments + " segments, tile " + h + ": cluster " + n + " keeps inside the lawn");
+                        taken.Add(at);
+                    }
+                }
+        }
+
+        [Test]
+        public void A_Cluster_In_The_Way_Moves_To_The_Nearest_Free_Place_And_Comes_Home_When_The_Way_Clears()
+        {
+            DressingBox[] homes = Homes();
+            var onIt = new[] { StationOn(-4, 3) };
+            double?[] moved = GardenDressing.Place(1, homes, onIt, Margin);
+            Assert.IsNotNull(moved[0]);
+            Assert.AreNotEqual(0d, moved[0].Value, "the cluster under the station gives way");
+            for (double step = GardenDressing.ShiftStep; step < Math.Abs(moved[0].Value); step += GardenDressing.ShiftStep)
+                foreach (double sign in new[] { -1d, 1d })
+                {
+                    double shift = sign * step;
+                    bool free = GardenDressing.FitsLawn(GardenDressing.Clusters[0], 1, shift) && homes[0].Shifted(shift).Apart(onIt[0]) >= Margin;
+                    Assert.IsFalse(free, "no nearer free place at " + shift);
+                }
+            CollectionAssert.AreEqual(moved, GardenDressing.Place(1, homes, onIt, Margin), "the same garden gives the same places");
+            Assert.AreEqual(0d, GardenDressing.Place(1, homes, new[] { StationOn(-4, -3) }, Margin)[0], "back home once the station moves away");
+        }
+
+        [Test]
+        public void A_Cluster_With_No_Free_Place_On_The_Lower_Edge_Hides()
+        {
+            var row = new System.Collections.Generic.List<DressingBox>();
+            for (int q = -12; q <= 12; q++) row.Add(StationOn(q, 3));
+            double?[] placed = GardenDressing.Place(0, Homes(), row, Margin);
+            Assert.IsNull(placed[0]);
+            Assert.IsNull(placed[1]);
+        }
     }
 }

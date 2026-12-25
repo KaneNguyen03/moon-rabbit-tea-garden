@@ -12,6 +12,15 @@ namespace VuonTra.Core
         public DressingSpot(DressingKind piece, double x, double y) { Piece = piece; X = x; Y = y; }
     }
 
+    public struct DressingBox
+    {
+        public double XMin, YMin, XMax, YMax;
+        public DressingBox(double xMin, double yMin, double xMax, double yMax) { XMin = xMin; YMin = yMin; XMax = xMax; YMax = yMax; }
+        public DressingBox Shifted(double x) => new DressingBox(XMin + x, YMin, XMax + x, YMax);
+        public double Apart(DressingBox o) => Math.Max(Math.Max(XMin - o.XMax, o.XMin - XMax), Math.Max(YMin - o.YMax, o.YMin - YMax));
+        public static DressingBox Around(double x, double y, double halfWidth, double below, double above) => new DressingBox(x - halfWidth, y - below, x + halfWidth, y + above);
+    }
+
     public sealed class LanternCluster
     {
         public readonly int Segment;
@@ -38,6 +47,55 @@ namespace VuonTra.Core
             new DressingSpot(DressingKind.Planter, planter, LanternFoot + 15d),
             new DressingSpot(DressingKind.StoneLantern, lantern, LanternFoot),
             new DressingSpot(DressingKind.Mushrooms, mushrooms, LanternFoot - 28d));
+
+        public const double ShiftStep = GardenGrid.PitchX / 2d;
+        public const int MostShiftSteps = 12;
+
+        public static IEnumerable<double> Shifts(LanternCluster cluster)
+        {
+            double outward = cluster.Pieces.Length > 0 && cluster.Pieces[0].X < 0d ? -1d : 1d;
+            yield return 0d;
+            for (int k = 1; k <= MostShiftSteps; k++)
+            {
+                yield return outward * k * ShiftStep;
+                yield return -outward * k * ShiftStep;
+            }
+        }
+
+        public static bool FitsLawn(LanternCluster cluster, int segments, double shift)
+        {
+            double left = LawnEdgeX(segments, GardenSide.Left) + SideInset, right = LawnEdgeX(segments, GardenSide.Right) - SideInset;
+            foreach (DressingSpot piece in cluster.Pieces)
+                if (piece.X + shift < left || piece.X + shift > right) return false;
+            return true;
+        }
+
+        public static double?[] Place(int segments, IReadOnlyList<DressingBox> homes, IReadOnlyList<DressingBox> blockers, double margin)
+        {
+            var placed = new double?[Clusters.Length];
+            var taken = new List<DressingBox>();
+            for (int n = 0; n < Clusters.Length && n < homes.Count; n++)
+            {
+                LanternCluster cluster = Clusters[n];
+                if (cluster.Segment > segments) continue;
+                foreach (double shift in Shifts(cluster))
+                {
+                    if (!FitsLawn(cluster, segments, shift)) continue;
+                    DressingBox at = homes[n].Shifted(shift);
+                    if (Meets(at, blockers, margin) || Meets(at, taken, margin)) continue;
+                    placed[n] = shift;
+                    taken.Add(at);
+                    break;
+                }
+            }
+            return placed;
+        }
+
+        static bool Meets(DressingBox at, IReadOnlyList<DressingBox> others, double margin)
+        {
+            foreach (DressingBox o in others) if (at.Apart(o) < margin) return true;
+            return false;
+        }
 
         public static IEnumerable<LanternCluster> Shown(int segments)
         {

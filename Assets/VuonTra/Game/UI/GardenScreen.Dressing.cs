@@ -13,8 +13,24 @@ namespace VuonTra.Game.UI
         public const float LockedBandOverreach = MistEdgeOut;
         const float StoneLanternHeight = 150f, ClusterPlanterHeight = 92f, ClusterMushroomsHeight = 84f * DecorScale, ClusterPoolWidth = 300f, ClusterKeepOff = 160f;
 
+        const float ClusterFade = 0.15f, SeatHalfWidth = 80f, SeatBelow = 20f, SeatAbove = 140f, DecorSpotHalfWidth = 70f, DecorSpotHeight = 140f;
+
         RectTransform _stoneLanterns;
-        readonly List<KeyValuePair<LanternCluster, GameObject>> _clusters = new List<KeyValuePair<LanternCluster, GameObject>>();
+        readonly List<ClusterView> _clusters = new List<ClusterView>();
+        DressingBox[] _clusterHomes = new DressingBox[0];
+        double?[] _dressingPlaced = new double?[0];
+
+        sealed class ClusterView
+        {
+            public LanternCluster Def;
+            public RectTransform Group;
+            public CanvasGroup Fade;
+            public bool Shown;
+            public float Shift;
+            public int Run;
+        }
+
+        public static float ClusterMargin => ReadMargin / ZoomDefault;
 
         public Rect BoughtStationsBox
         {
@@ -65,10 +81,95 @@ namespace VuonTra.Game.UI
 
         bool NearStoneLantern(float x, float y)
         {
-            foreach (LanternCluster cluster in GardenDressing.Clusters)
-                foreach (DressingSpot spot in cluster.Pieces)
+            double?[] placed = _dressingPlaced;
+            for (int n = 0; n < GardenDressing.Clusters.Length; n++)
+                foreach (DressingSpot spot in GardenDressing.Clusters[n].Pieces)
+                {
                     if (Vector2.Distance(DressingAt(spot), new Vector2(x, y)) < ClusterKeepOff) return true;
+                    if (n < placed.Length && placed[n] != null && Vector2.Distance(DressingAt(spot) + new Vector2((float)placed[n].Value, 0f), new Vector2(x, y)) < ClusterKeepOff) return true;
+                }
             return false;
+        }
+
+        static float PieceHeight(DressingKind piece) => piece == DressingKind.StoneLantern ? StoneLanternHeight : piece == DressingKind.Planter ? ClusterPlanterHeight : ClusterMushroomsHeight;
+
+        static Sprite PieceSprite(GameCatalog catalog, DressingKind piece)
+        {
+            Sprite mushrooms = catalog.Decor != null && catalog.Decor.Length > 4 ? catalog.Decor[4] : null;
+            return piece == DressingKind.StoneLantern ? catalog.StoneLantern : piece == DressingKind.Planter ? catalog.Planter : mushrooms;
+        }
+
+        void MeasureClusters(GameCatalog catalog)
+        {
+            _clusterHomes = new DressingBox[GardenDressing.Clusters.Length];
+            for (int n = 0; n < _clusterHomes.Length; n++)
+            {
+                bool any = false;
+                var box = new DressingBox();
+                foreach (DressingSpot spot in GardenDressing.Clusters[n].Pieces)
+                {
+                    Sprite sprite = catalog != null ? PieceSprite(catalog, spot.Piece) : null;
+                    float height = PieceHeight(spot.Piece), width = sprite != null ? height * sprite.rect.width / sprite.rect.height : height;
+                    var piece = new DressingBox(spot.X - width / 2d, spot.Y, spot.X + width / 2d, spot.Y + height);
+                    box = any ? new DressingBox(System.Math.Min(box.XMin, piece.XMin), System.Math.Min(box.YMin, piece.YMin), System.Math.Max(box.XMax, piece.XMax), System.Math.Max(box.YMax, piece.YMax)) : piece;
+                    any = true;
+                }
+                _clusterHomes[n] = box;
+            }
+            _dressingPlaced = PlaceClusters();
+        }
+
+        static DressingBox FromHeart(Rect r) => new DressingBox(r.xMin - Heart.x, r.yMin - Heart.y, r.xMax - Heart.x, r.yMax - Heart.y);
+
+        public Rect StationFootprint(int i)
+        {
+            float size = StationSize(i);
+            Rect local = StationActorView.Footprint(PadScale / size);
+            Vector2 spot = StationSpot(i);
+            Rect body = Rect.MinMaxRect(spot.x + local.xMin * size, spot.y + local.yMin * size, spot.x + local.xMax * size, spot.y + local.yMax * size);
+            Rect plate = PlateBox(i);
+            return Rect.MinMaxRect(Mathf.Min(body.xMin, plate.xMin), Mathf.Min(body.yMin, plate.yMin), Mathf.Max(body.xMax, plate.xMax), Mathf.Max(body.yMax, plate.yMax));
+        }
+
+        List<DressingBox> ClusterBlockers()
+        {
+            var blockers = new List<DressingBox>();
+            if (Runner == null || Runner.State == null) return blockers;
+            GameState s = Runner.State;
+            int stations = Mathf.Min(GardenStands.Shown(Runner.Defs, s), _actors.Count > 0 ? _actors.Count : Runner.Defs.Count);
+            for (int i = 0; i < stations; i++) blockers.Add(FromHeart(StationFootprint(i)));
+            bool empties = Decor.ShowEmptySpots(s);
+            for (int i = 0; i < Decor.Spots && i < s.DecorSpots.Length; i++)
+            {
+                if (s.DecorSpots[i] == null && !empties) continue;
+                Vector2 at = DecorSpotAt(i);
+                Vector2 item = DecorItemSize(s.DecorSpots[i]);
+                float half = Mathf.Max(DecorSpotHalfWidth, item.x / 2f);
+                blockers.Add(FromHeart(new Rect(at.x - half, at.y, half * 2f, Mathf.Max(DecorSpotHeight, item.y))));
+            }
+            for (int k = 0; k < s.RestSpots && k < RestSpots.Max; k++)
+            {
+                Vector2 seat = RestSpot(k);
+                blockers.Add(FromHeart(Rect.MinMaxRect(seat.x - SeatHalfWidth, seat.y - SeatBelow, seat.x + SeatHalfWidth, seat.y + SeatAbove)));
+            }
+            return blockers;
+        }
+
+        Vector2 DecorItemSize(string kind)
+        {
+            if (kind == null) return Vector2.zero;
+            int k = Decor.IndexOf(kind);
+            float height = k >= 0 && k < DecorHeights.Length ? DecorHeights[k] : 100f;
+            Sprite sprite = Runner != null && Runner.Catalog != null ? Runner.Catalog.DecorArt(kind) : null;
+            return new Vector2(sprite != null ? height * sprite.rect.width / sprite.rect.height : height, height);
+        }
+
+        double?[] PlaceClusters() => GardenDressing.Place(OpenSegments, _clusterHomes, ClusterBlockers(), ClusterMargin);
+
+        public float? ClusterShift(int n)
+        {
+            if (n < 0 || n >= _clusters.Count || !_clusters[n].Shown) return null;
+            return _clusters[n].Shift;
         }
 
         void BuildStoneLanterns(GameCatalog catalog)
@@ -76,7 +177,6 @@ namespace VuonTra.Game.UI
             _clusters.Clear();
             _stoneLanterns = UiKit.Rect("Stone Lanterns", _street).Stretch(0, 0, 1, 1);
             if (catalog.StoneLantern == null) return;
-            Sprite mushrooms = catalog.Decor != null && catalog.Decor.Length > 4 ? catalog.Decor[4] : null;
             Color soft = Palette.Mix(Color.white, Palette.Night, 0.12f);
             for (int n = 0; n < GardenDressing.Clusters.Length; n++)
             {
@@ -96,9 +196,9 @@ namespace VuonTra.Game.UI
                 foreach (DressingSpot spot in pieces)
                 {
                     Vector2 at = DressingAt(spot);
-                    Sprite sprite = spot.Piece == DressingKind.StoneLantern ? catalog.StoneLantern : spot.Piece == DressingKind.Planter ? catalog.Planter : mushrooms;
+                    Sprite sprite = PieceSprite(catalog, spot.Piece);
                     if (sprite == null) continue;
-                    float height = spot.Piece == DressingKind.StoneLantern ? StoneLanternHeight : spot.Piece == DressingKind.Planter ? ClusterPlanterHeight : ClusterMushroomsHeight;
+                    float height = PieceHeight(spot.Piece);
                     float shade = Mathf.Clamp(height * 0.55f, 50f, 260f);
                     UiKit.Rect("Shade", group).Place(0f, 0f, at.x + 6f, at.y + 4f, shade, shade * 0.34f)
                         .AddImage(catalog.Glow, Palette.Alpha(Palette.Ink, 0.3f)).raycastTarget = false;
@@ -108,18 +208,64 @@ namespace VuonTra.Game.UI
                     art.rectTransform.anchoredPosition = at;
                     art.name = spot.Piece == DressingKind.StoneLantern ? "StoneLantern" : "StoneLantern " + spot.Piece;
                 }
-                _clusters.Add(new KeyValuePair<LanternCluster, GameObject>(cluster, group.gameObject));
+                _clusters.Add(new ClusterView { Def = cluster, Group = group, Fade = group.gameObject.AddComponent<CanvasGroup>(), Shown = group.gameObject.activeSelf });
             }
-            ShowStoneLanterns(OpenSegments);
+            double?[] placed = PlaceClusters();
+            for (int n = 0; n < _clusters.Count; n++) SetCluster(_clusters[n], placed[n] != null, placed[n] != null ? (float)placed[n].Value : 0f);
         }
 
         void ShowStoneLanterns(int segments)
         {
-            foreach (KeyValuePair<LanternCluster, GameObject> cluster in _clusters)
+            if (_clusters.Count == 0) return;
+            double?[] placed = PlaceClusters();
+            for (int n = 0; n < _clusters.Count; n++)
             {
-                bool shown = cluster.Key.Segment <= segments;
-                if (cluster.Value.activeSelf != shown) cluster.Value.SetActive(shown);
+                ClusterView view = _clusters[n];
+                bool shown = placed[n] != null;
+                float shift = shown ? (float)placed[n].Value : view.Shift;
+                if (shown == view.Shown && Mathf.Approximately(shift, view.Shift)) continue;
+                MoveCluster(view, shown, shift);
             }
+        }
+
+        void SetCluster(ClusterView view, bool shown, float shift)
+        {
+            view.Run++;
+            view.Shown = shown;
+            view.Shift = shift;
+            view.Group.anchoredPosition = new Vector2(shift, 0f);
+            view.Fade.alpha = 1f;
+            if (view.Group.gameObject.activeSelf != shown) view.Group.gameObject.SetActive(shown);
+        }
+
+        void MoveCluster(ClusterView view, bool shown, float shift)
+        {
+            bool visible = view.Group.gameObject.activeSelf;
+            if (Motion.Reduced) { SetCluster(view, shown, shift); return; }
+            int run = ++view.Run;
+            view.Shown = shown;
+            view.Shift = shift;
+            if (!visible)
+            {
+                ArriveCluster(view, run);
+                return;
+            }
+            float from = view.Fade.alpha;
+            Tweens.Add(ClusterFade, t => { if (view.Run == run) view.Fade.alpha = from * (1f - t); }, Ease.OutCubic, 0f, () =>
+            {
+                if (view.Run != run) return;
+                if (!view.Shown) { view.Group.gameObject.SetActive(false); view.Fade.alpha = 1f; return; }
+                ArriveCluster(view, run);
+            });
+        }
+
+        void ArriveCluster(ClusterView view, int run)
+        {
+            if (!view.Shown) return;
+            view.Group.anchoredPosition = new Vector2(view.Shift, 0f);
+            view.Fade.alpha = 0f;
+            view.Group.gameObject.SetActive(true);
+            Tweens.Add(ClusterFade, t => { if (view.Run == run) view.Fade.alpha = t; }, Ease.OutCubic, 0f, () => { if (view.Run == run) view.Fade.alpha = 1f; });
         }
 
         void RaiseStoneLanterns()

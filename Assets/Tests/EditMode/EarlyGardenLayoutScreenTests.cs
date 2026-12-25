@@ -259,6 +259,158 @@ namespace VuonTra.Core.Tests
             }
         }
 
+        void Step(float seconds)
+        {
+            for (float t = 0f; t < seconds; t += 1f / 30f) screen.Advance(1f / 30f);
+        }
+
+        string StationId(int i) => GardenGrid.StationId(runner.Defs[i]);
+
+        Rect Shifted(Rect r, Vector2 by) => new Rect(r.position + by, r.size);
+
+        List<KeyValuePair<string, Rect>> PlayerPlaces()
+        {
+            var keep = new List<KeyValuePair<string, Rect>>();
+            for (int i = 0; i < runner.Defs.Count; i++)
+            {
+                Transform station = Street.Find("Station " + runner.Defs[i].Id), front = Street.Find("Station " + runner.Defs[i].Id + " Front");
+                if (station == null || !station.gameObject.activeInHierarchy) continue;
+                Vector2 by = screen.StationSpot(i) - ((RectTransform)station).anchoredPosition;
+                bool bought = i < runner.State.Plots;
+                foreach (Transform t in new[] { station, front })
+                    foreach (RectTransform part in t.GetComponentsInChildren<RectTransform>(true))
+                    {
+                        if (System.Array.IndexOf(StationParts, part.name) < 0) continue;
+                        if (!part.gameObject.activeInHierarchy && !(bought && part.name == "Rabbit")) continue;
+                        keep.Add(new KeyValuePair<string, Rect>("station " + i + " " + part.name, Shifted(InStreet(part), by)));
+                    }
+            }
+            for (int i = 0; i < Decor.Spots; i++)
+            {
+                Transform spot = Street.Find("Spot " + i);
+                if (spot == null || !spot.gameObject.activeInHierarchy) continue;
+                Vector2 by = screen.DecorSpotAt(i) - ((RectTransform)spot).anchoredPosition;
+                foreach (RectTransform part in spot.GetComponentsInChildren<RectTransform>(false))
+                    if (part == spot || part.name == "Item" || part.name == "Plate") keep.Add(new KeyValuePair<string, Rect>("decoration " + i + " " + part.name, Shifted(InStreet(part), by)));
+            }
+            for (int k = 0; k < runner.State.RestSpots && k < RestSpots.Max; k++)
+            {
+                Vector2 seat = screen.RestSpot(k);
+                keep.Add(new KeyValuePair<string, Rect>("rabbit seat " + k, new Rect(seat.x - 80f, seat.y - 20f, 160f, 160f)));
+            }
+            return keep;
+        }
+
+        void AssertClustersClear(string where)
+        {
+            float margin = GardenScreen.ReadMargin / GardenScreen.ZoomDefault;
+            int segments = Expansion.Segments(runner.State);
+            float left = GardenScreen.LawnEdgeX(segments, GardenSide.Left) + (float)GardenDressing.SideInset;
+            float right = GardenScreen.LawnEdgeX(segments, GardenSide.Right) - (float)GardenDressing.SideInset;
+            List<KeyValuePair<string, Rect>> keep = PlayerPlaces();
+            var pieces = StoneLanternPieces();
+            foreach (Image piece in pieces)
+            {
+                Rect at = InStreet(piece.rectTransform);
+                Assert.That(at.center.x, Is.InRange(left, right), where + ": " + piece.name + " keeps inside the lawn's sides");
+                foreach (KeyValuePair<string, Rect> k in keep)
+                    Assert.GreaterOrEqual(Apart(at, k.Value), margin, where + ": " + piece.name + " at " + at + " and " + k.Key + " at " + k.Value);
+                foreach (Image other in pieces)
+                    if (other.transform.parent != piece.transform.parent)
+                        Assert.GreaterOrEqual(Apart(at, InStreet(other.rectTransform)), margin, where + ": two clusters meet");
+            }
+        }
+
+        void SweepEveryTile(string id, int level)
+        {
+            GardenGrid grid = runner.State.Grid;
+            foreach (Hex to in GardenGrid.Strip(grid.Segments))
+            {
+                Hex from = grid.TileOf(id).Value;
+                if (!grid.Move(from, to)) continue;
+                screen.Refresh();
+                Step(0.4f);
+                Assert.AreEqual(to, grid.TileOf(id).Value, "the player's place stays where it was put");
+                AssertClustersClear("level " + level + ", " + id + " on " + to);
+            }
+        }
+
+        [Test]
+        public void Every_Cluster_Gives_Way_To_A_Station_On_Any_Tile_The_Player_Can_Use_At_Every_Early_Level()
+        {
+            foreach (int level in EarlyLevels)
+            {
+                BuildAt(level);
+                for (int i = 0; i < runner.State.Plots; i += 2) SweepEveryTile(StationId(i), level);
+            }
+        }
+
+        [Test]
+        public void Every_Cluster_Gives_Way_To_A_Decoration_And_Its_Empty_Spots_On_Any_Tile_At_Every_Early_Level()
+        {
+            foreach (int level in EarlyLevels)
+            {
+                BuildAt(level);
+                GameState s = runner.State;
+                s.DecorOwned[Decor.IndexOf("tham-picnic")] = 1;
+                s.DecorOwned[Decor.IndexOf("den-da")] = 1;
+                s.DecorSpots[0] = "tham-picnic";
+                GardenGrid.SettleDecor(s);
+                screen.Refresh();
+                Step(0.4f);
+                AssertClustersClear("level " + level + ", a decoration and the empty spots waiting for the other");
+                SweepEveryTile(GardenGrid.DecorId(0), level);
+            }
+        }
+
+        [Test]
+        public void A_Station_Dropped_On_A_Cluster_In_Arrange_Mode_While_The_Garden_Runs_Moves_The_Cluster_Once_And_Keeps_The_Drop()
+        {
+            BuildAt(4);
+            screen.Shell.StartGame();
+            Step(1.2f);
+            float? home = screen.ClusterShift(0);
+            Assert.AreEqual(0f, home, "the cluster stands at home in the default garden");
+            GardenGrid grid = runner.State.Grid;
+            string id = StationId(1);
+            Vector2 lantern = Street.Find("Stone Lanterns/Cluster 0/StoneLantern").GetComponent<RectTransform>().anchoredPosition;
+            Hex target = default;
+            float best = float.MaxValue;
+            foreach (Hex h in screen.LayoutEmptyTiles())
+            {
+                if (!grid.KeepsStationsApart(id, h)) continue;
+                float d = Vector2.Distance(GardenScreen.CellToWorld(h), lantern);
+                if (d < best) { best = d; target = h; }
+            }
+            Assert.Less(best, 300f, "a tile by the cluster to drop on");
+            screen.EnterLayoutMode();
+            Hex from = grid.TileOf(id).Value;
+            screen.LookAt(GardenScreen.CellToWorld(from));
+            screen.SimulateLayoutPress(screen.LayoutViewPoint(from));
+            Step(GardenScreen.LayoutHoldSeconds + 0.05f);
+            Vector2 drop = screen.LayoutViewPoint(target);
+            screen.SimulateLayoutDrag((screen.LayoutViewPoint(from) + drop) / 2f);
+            screen.SimulateLayoutDrag(drop);
+            screen.SimulateLayoutRelease(drop);
+            Step(0.5f);
+            Assert.AreEqual(target, grid.TileOf(id).Value, "the station stands where the player dropped it");
+            float? moved = screen.ClusterShift(0);
+            Assert.AreNotEqual(home, moved, "the cluster gave way");
+            AssertClustersClear("arranging, station 1 on " + target);
+            RectTransform group = (RectTransform)Street.Find("Stone Lanterns/Cluster 0");
+            Vector2 settled = group.anchoredPosition;
+            for (int f = 0; f < 30; f++)
+            {
+                screen.Advance(1f / 30f);
+                Assert.AreEqual(settled, group.anchoredPosition, "the cluster stays put once it has moved");
+            }
+            screen.ExitLayoutMode();
+            Step(0.5f);
+            Assert.AreEqual(target, grid.TileOf(id).Value);
+            Assert.AreEqual(moved, screen.ClusterShift(0), "the same place after Done as while arranging");
+            AssertClustersClear("after Done, station 1 on " + target);
+        }
+
         [Test]
         public void Every_Rabbit_Stands_On_Its_Pad_Clear_Of_Its_Prop()
         {
