@@ -150,6 +150,19 @@ namespace VuonTra.Core.Tests
         void States(System.Action<string> measure)
         {
             measure("garden");
+            BigNum purse = runner.State.Coins;
+            runner.State.Coins = new BigNum(12);
+            screen.Refresh();
+            Step(0.4f);
+            measure("garden, purse short");
+            screen.OpenSheet(0);
+            Step(0.6f);
+            measure("tab 0, purse short");
+            screen.CloseSheet();
+            Step(0.6f);
+            runner.State.Coins = purse;
+            screen.Refresh();
+            Step(0.4f);
             screen.FocusStation(0);
             Step(0.6f);
             measure("station card");
@@ -265,6 +278,8 @@ namespace VuonTra.Core.Tests
                 }
                 else if (TextFit.Height(text) > r.height + 1f)
                     if (reported.Add(path)) cut.Add(where + ": " + path + " tall " + Mathf.RoundToInt(TextFit.Height(text)) + ">" + Mathf.RoundToInt(r.height) + " \"" + text.text.Replace("\n", "⏎") + "\"");
+                if (DropsNumber(text, out string number) && reported.Add(path + " number"))
+                    cut.Add(where + ": " + path + " drops \"" + number + "\" from \"" + text.text.Replace("\n", "⏎") + "\" in " + Mathf.RoundToInt(r.width) + "x" + Mathf.RoundToInt(r.height));
                 if (BreaksWord(text, out string piece) && reported.Add(path + " word"))
                     cut.Add(where + ": " + path + " breaks the word \"" + piece + "\" in " + Mathf.RoundToInt(r.width) + "x" + Mathf.RoundToInt(r.height) + " \"" + text.text.Replace("\n", "⏎") + "\"");
             }

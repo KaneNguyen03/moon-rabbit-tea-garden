@@ -10,7 +10,8 @@ namespace VuonTra.Game.UI
     {
         public static Action<string> Clipboard = text => GUIUtility.systemCopyBuffer = text;
 
-        public const float CardWidth = 860f, CardHeight = 2488f, ViewMargin = 24f;
+        public const float CardWidth = 860f, CardHeight = 2488f, ViewMargin = 24f, CueInset = 16f, CueWidth = 14f, CueEnds = 40f, CloseInset = 70f, CueGap = 8f, CueTop = CloseInset + UiKit.MinTouch / 2f + CueGap;
+        public const float CodeRowHeight = UiKit.MinTouch + 2f * CodeRowPad, CodeRowPad = 8f, CodeRowY = -758f, CodeRowWidth = 740f, CodeInset = 32f, CopyWidth = 190f, CopyX = CodeRowWidth / 2f - CodeRowPad - CopyWidth / 2f;
 
         readonly GameObject _root;
         readonly RectTransform _card, _view;
@@ -61,8 +62,8 @@ namespace VuonTra.Game.UI
             _scroll.viewport = _view;
             _card = UiKit.Rect("Card", _view).Place(0.5f, 1f, 0, -CardHeight / 2f, CardWidth, CardHeight);
             _scroll.content = _card;
-            UiKit.AddScrollCue(_scroll, _view, catalog.Panel);
-            _scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+            Scrollbar cue = UiKit.AddScrollCue(_scroll, _view, catalog.Panel);
+            ((RectTransform)cue.transform).Stretch(0.5f, 0f, 0.5f, 1f, CardWidth / 2f - CueInset - CueWidth, CueEnds, -(CardWidth / 2f - CueInset), CueTop);
             _card.AddShadow(26f, 16f, 0.45f);
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
@@ -117,13 +118,14 @@ namespace VuonTra.Game.UI
             _stats = UiKit.Rect("Stats", _card).Place(0.5f, 1f, 0, -624, 760, 96)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter).FitBetween(UiKit.TextFloor, UiKit.TextBody);
 
-            var codeRow = UiKit.Rect("CodeRow", _card).Place(0.5f, 1f, 0, -756, 740, 100);
+            var codeRow = UiKit.Rect("CodeRow", _card).Place(0.5f, 1f, 0, CodeRowY, CodeRowWidth, CodeRowHeight);
             codeRow.AddImage(catalog.Panel, Palette.Track, true);
-            UiKit.Rect("Label", codeRow).Stretch(0, 0.5f, 0.62f, 1, 32, 0, 0, 4)
+            float words = CodeRowWidth - CodeInset - CopyWidth - 2f * CodeRowPad;
+            UiKit.Rect("Label", codeRow).Stretch(0, 0.5f, 0, 1, CodeInset, 0, -(CodeInset + words), 4)
                 .AddText(L10n.T("profile.code"), UiKit.TextSmall, Palette.InkSoft, TextAnchor.LowerLeft).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
-            _code = UiKit.Rect("Code", _card).Place(0.5f, 1f, -150, -782, 400, 48)
-                .AddText("", 38, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, 38);
-            var copy = UiKit.Rect("Copy", _card).Place(0.5f, 1f, 255, -756, 190, UiKit.MinTouch);
+            _code = UiKit.Rect("Code", _card).Place(0.5f, 1f, -CodeRowWidth / 2f + CodeInset + words / 2f, CodeRowY - CodeRowHeight / 4f, words, CodeRowHeight / 2f - 8f)
+                .AddText("", 38, Palette.Ink, TextAnchor.UpperLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, 38);
+            var copy = UiKit.Rect("Copy", _card).Place(0.5f, 1f, CopyX, CodeRowY, CopyWidth, UiKit.MinTouch);
             ChunkyButton copyButton = null;
             copyButton = UiKit.Chunky(copy, catalog.Panel, () =>
             {
@@ -155,7 +157,7 @@ namespace VuonTra.Game.UI
             _giftInput.lineType = InputField.LineType.SingleLine;
             _giftInput.characterLimit = 24;
             _giftInput.onEndEdit.AddListener(_ => { if (Application.isPlaying && SubmitPressed()) Redeem(); });
-            var redeem = UiKit.Rect("Redeem", _card).Place(0.5f, 1f, 255, -903, 190, UiKit.MinTouch);
+            var redeem = UiKit.Rect("Redeem", _card).Place(0.5f, 1f, CopyX, -903, CopyWidth, UiKit.MinTouch);
             ChunkyButton redeemButton = null;
             redeemButton = UiKit.Chunky(redeem, catalog.Panel, () =>
             {
@@ -246,7 +248,7 @@ namespace VuonTra.Game.UI
             _deleteLabel.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
             _deleteLabel.verticalOverflow = VerticalWrapMode.Truncate;
 
-            var close = UiKit.Rect("Close", _card).Place(1f, 1f, -70, -70, UiKit.MinTouch, UiKit.MinTouch);
+            var close = UiKit.Rect("Close", _card).Place(1f, 1f, -CloseInset, -CloseInset, UiKit.MinTouch, UiKit.MinTouch);
             Image closeImage = close.AddImage(catalog.Round, Palette.Track);
             closeImage.raycastTarget = true;
             var closeButton = close.gameObject.AddComponent<Button>();
