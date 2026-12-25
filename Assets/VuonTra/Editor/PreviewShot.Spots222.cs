@@ -48,6 +48,7 @@ namespace VuonTra.EditorTools
 
         static void SpotScreens(GameRunner runner, GardenScreen screen, string name)
         {
+            FeelLaneGarden(runner, screen, runner.TodayNumber);
             Motion.Reduced = true;
             GameState s = runner.State;
             screen.Refresh();
@@ -65,12 +66,12 @@ namespace VuonTra.EditorTools
                 new TrunkOffer { Slot = 3, Kind = TrunkKind.Lantern, Code = "lantern:0", Id = "lantern:0", Price = Trunk.LanternPrice, FullPrice = Trunk.LanternPrice },
             };
             screen.TrunkCard.Open(new TrunkShelf { Open = true, CloseHour = 13, NextHour = 19, Offers = offers });
-            Step(screen, 0.3f);
+            screen.TrunkCard.Card.localScale = Vector3.one;
             screen.TrunkCard.ShowNote(longest);
-            Step(screen, 0.2f);
+            HoldFrame(screen.Cam);
             Capture(screen, name + "ruong-mua");
             screen.TrunkCard.ShowNote(SpotTrunkNote(new TrunkBuy { Ok = true, Offer = new TrunkOffer { Kind = TrunkKind.Jars, Amount = Trunk.JarsAmount }, Jars = 1, JarClovers = Trunk.JarsAmount - 1 }));
-            Step(screen, 0.2f);
+            HoldFrame(screen.Cam);
             Capture(screen, name + "ruong-hu-trang");
             screen.TrunkCard.Close();
             Step(screen, 0.3f);
@@ -92,7 +93,7 @@ namespace VuonTra.EditorTools
             var gift = (Text)typeof(GardenScreen).GetField("_photoGift", SpotMembers).GetValue(screen);
             var ask = (Text)typeof(GardenScreen).GetField("_photoAskLine", SpotMembers).GetValue(screen);
             gift.text = L10n.T("photo.gift", Photos.GiftGolden);
-            ask.text = L10n.T("photo.ask.paid", L10n.Code.StartsWith("en", System.StringComparison.Ordinal) ? "Strawberries" : "Bánh Trôi", new BigNum(888888888d).Short());
+            ask.text = L10n.T("photo.ask.paid", L10n.Code.StartsWith("en", System.StringComparison.Ordinal) ? "Strawberries" : "Bánh Trôi Ơi", new BigNum(888888888d).Short());
             ask.gameObject.SetActive(true);
             Step(screen, 0.3f);
             Capture(screen, name + "anh-xin");
