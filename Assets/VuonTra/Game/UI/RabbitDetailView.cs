@@ -45,7 +45,8 @@ namespace VuonTra.Game.UI
             Sheet = new BottomSheet(canvas, "RabbitSheet", catalog, tweens, 1520f, OnClosed, 0.6f);
             _root = Sheet.Root;
             _card = Sheet.Card;
-            var close = UiKit.Rect("Close", _card).Place(1f, 1f, -66, -66, UiKit.MinTouch, UiKit.MinTouch);
+            var close = UiKit.Rect("Close", _card).Place(1f, 1f, -CloseInset, -CloseInset, CloseFace, CloseFace);
+            UiKit.Touchable(close, CloseFace, CloseFace);
             Image closeImage = close.AddImage(catalog.Round, Palette.Track);
             closeImage.raycastTarget = true;
             var closeButton = close.gameObject.AddComponent<Button>();
@@ -138,6 +139,8 @@ namespace VuonTra.Game.UI
             return sb.ToString();
         }
 
+        public const float CloseInset = 66f, CloseFace = 100f, RenameX = CloseInset + UiKit.MinTouch + UiKit.TouchGap + 3f;
+
         Text Line(string name, float y, float height, string text, int size, Color color, FontStyle style = FontStyle.Normal, float left = 420f, float right = 110f)
         {
             Text t = UiKit.Rect(name, _body).Stretch(0, 1, 1, 1, left, -(y + height), right, y)
@@ -156,8 +159,8 @@ namespace VuonTra.Game.UI
             var holder = UiKit.Rect("Portrait", _body).Place(0f, 1f, 216, -236, 360, 360);
             RabbitGridView.Portrait(holder, _catalog, s, r, 0, 0, 360);
 
-            Line("Name", 56, 60, r.Name, 46, Palette.Ink, FontStyle.Bold, 420, 200);
-            var pencil = UiKit.Rect("Rename", _body).Place(1f, 1f, -156, -86, 64, 64);
+            Line("Name", 56, 60, r.Name, 46, Palette.Ink, FontStyle.Bold, 420, RenameX + UiKit.MinTouch / 2f);
+            var pencil = UiKit.Rect("Rename", _body).Place(1f, 1f, -RenameX, -86, 64, 64);
             UiKit.Touchable(pencil, 64, 64);
             Image pencilImage = pencil.AddImage(_catalog.Round, Palette.Track);
             pencilImage.raycastTarget = true;
