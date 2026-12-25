@@ -26,6 +26,9 @@ namespace VuonTra.EditorTools
         static readonly Vector2Int WideTabletFrame = new Vector2Int(1200, 1920);
         static float _rainShown;
 
+        public const string AfternoonFrame = "146-chieu";
+        public const double AfternoonHour = 17.0;
+
         [MenuItem("VuonTra/Render 2.5D Stations, Rain, Sizes And Work Loops (#146)")]
         public static void RenderStandsShots()
         {
@@ -54,6 +57,8 @@ namespace VuonTra.EditorTools
                         screen.Raining = null;
                     });
                 }
+                _islandHour = AfternoonHour;
+                ShootGarden(true, "vi", false, false, AfternoonFrame, StandsFolder, -1, true, (runner, screen, eye, rt) => Measure(runner, eye, rt, AfternoonFrame));
                 _islandHour = 22.0;
                 ShootGarden(true, "vi", false, false, "146-dem-day-du", StandsFolder, -1, true, (runner, screen, eye, rt) =>
                 {

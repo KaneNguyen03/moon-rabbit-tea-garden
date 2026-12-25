@@ -89,6 +89,7 @@ namespace VuonTra.Core
         public int PhotoAsksToday;
         public long PhotoAskDay = -1;
         public long PhotoAsksAnswered, DailyPhotoAsksBase;
+        public WishRecord Wishes = new WishRecord();
 
         public int[] DecorOwned = new int[Decor.Kinds.Length];
         public string[] DecorSpots = new string[Decor.Spots];
@@ -144,7 +145,7 @@ namespace VuonTra.Core
         public int[] DishesSeen = new int[0];
 
         public long Pets, Boosts, LayoutMoves, Merges, CloverCalls, GoldenCalls, JarsOpened, DailyGifts;
-        public int DailyQuestsToday, BestFish;
+        public int DailyQuestsToday, BestFish, DupStreak;
         public NewcomerRecord Newcomer = new NewcomerRecord();
         public ReviewRecord Review = new ReviewRecord();
         public WelcomeBackRecord WelcomeBack = new WelcomeBackRecord();

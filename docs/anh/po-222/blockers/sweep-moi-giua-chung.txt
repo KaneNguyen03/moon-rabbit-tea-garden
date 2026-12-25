@@ -1,0 +1,181 @@
+== A_Garden_Name_Plate_Never_Shows_Fewer_Stars_Than_The_Rabbit_Has("vi",True,1080.0f,1920.0f) Passed
+== A_Garden_Name_Plate_Never_Shows_Fewer_Stars_Than_The_Rabbit_Has("vi",True,720.0f,1600.0f) Passed
+== Every_Text_Fits_Its_Box_Without_Being_Cut("vi",False,1080.0f,1920.0f) Failed
+  5 texts cut or spilling at 1080x1920 vi:
+cloud choice: Canvas/CloudChoice/Card/Remote/Played tall 86>50 "Đã chơi 123 giờ 0 phút"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 88>70 "Bản trên mây tiến xa hơn. Chọn bản muốn giữ; bản kia vẫn được sao lưu trên máy."
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 57>50 "0 điểm · Bắt được 0 con"
+leaves result: Canvas/Leaves/Result/Card/Score tall 56>50 "9 điểm · Hứng được 9 lá"
+pounding result: Canvas/Pound/Result/Card/Score tall 53>50 "0 điểm"
+== Every_Text_Fits_Its_Box_Without_Being_Cut("en",False,1080.0f,1920.0f) Failed
+  7 texts cut or spilling at 1080x1920 en:
+arrange scrolled 4/4 in Garden: Canvas/Home/Text tall 79>76 "To the shop"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 84>70 "The cloud copy is further along. Choose the one to keep; the other stays backed up on this device."
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 52>50 "0 points · 0 caught"
+intro rain scrolled 1/4 in Garden: Canvas/Garden/Content/ChatLine/Text tall 78>70 "Lovely sun! Time to dry the leaves."
+leaves result: Canvas/Leaves/Result/Card/Score tall 52>50 "9 points · 9 leaves caught"
+new moon moment: Canvas/NewMoonMoment/Words/Sub tall 109>70 "The moon sets and rises again over the garden"
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text tall 86>84 "Widen the garden"
+== Every_Text_Fits_Its_Box_Without_Being_Cut("vi",True,1080.0f,1920.0f) Failed
+  21 texts cut or spilling at 1080x1920 vi large:
+arrange scrolled 4/4 in Garden: Canvas/Home/Text tall 87>76 "Về tiệm trà"
+cloud choice: Canvas/CloudChoice/Card/Local/Heading tall 62>60 "Trên máy"
+cloud choice: Canvas/CloudChoice/Card/Remote/Heading tall 62>60 "Trên mây"
+cloud choice: Canvas/CloudChoice/Card/Remote/Played tall 103>50 "Đã chơi 123 giờ 0 phút"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 165>70 "Bản trên mây tiến xa hơn. Chọn bản muốn giữ; bản kia vẫn được sao lưu trên máy."
+fireflies playing: Canvas/Fireflies/Hint tall 47>44 "Chạm để bắt đom đóm bay qua vườn"
+fireflies playing: Canvas/Fireflies/Score tall 63>60 "0 điểm"
+fireflies playing: Canvas/Fireflies/Timer tall 63>60 "Còn 20 giây"
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 67>50 "0 điểm · Bắt được 0 con"
+intro rain scrolled 1/4 in Garden: Canvas/Garden/Content/ChatLine/Text tall 98>70 "Nắng đẹp quá, phơi lá thôi!"
+leaves playing: Canvas/Leaves/Hint tall 46>44 "Kéo giỏ hứng lá, né quả thông"
+leaves playing: Canvas/Leaves/Score tall 63>60 "0 điểm"
+leaves playing: Canvas/Leaves/Timer tall 63>60 "Còn 30 giây"
+leaves result: Canvas/Leaves/Result/Card/Score tall 67>50 "9 điểm · Hứng được 9 lá"
+photo mode: Canvas/PhotoFrame/Logo tall 45>42 "Vườn Trà Thỏ Trăng"
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text tall 96>84 "Mở rộng vườn"
+pounding playing: Canvas/Pound/Beats tall 64>60 "Nhịp 0/30"
+pounding playing: Canvas/Pound/Hint tall 46>44 "Chạm đúng lúc vòng chạm bánh"
+pounding playing: Canvas/Pound/Score tall 63>60 "0 điểm"
+pounding result: Canvas/Pound/Result/Card/Score tall 58>50 "0 điểm"
+profile: Canvas/Profile/View/Card/CodeRow/Label tall 44>42 "Mã người chơi"
+== Every_Text_Fits_Its_Box_Without_Being_Cut("en",True,1080.0f,1920.0f) Failed
+  21 texts cut or spilling at 1080x1920 en large:
+arrange scrolled 4/4 in Garden: Canvas/Home/Text tall 90>76 "To the shop"
+cloud choice: Canvas/CloudChoice/Card/KeepLocal/Face/Text tall 104>100 "Keep this device's copy"
+cloud choice: Canvas/CloudChoice/Card/KeepRemote/Face/Text tall 104>100 "Use the cloud copy"
+cloud choice: Canvas/CloudChoice/Card/Local/Heading tall 123>60 "On this device"
+cloud choice: Canvas/CloudChoice/Card/Local/Rabbits tall 93>50 "Rabbits: 2 · Kinds: 2"
+cloud choice: Canvas/CloudChoice/Card/Remote/Played tall 93>50 "Played 123 h 0 min"
+cloud choice: Canvas/CloudChoice/Card/Remote/Rabbits tall 93>50 "Rabbits: 2 · Kinds: 2"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 160>70 "The cloud copy is further along. Choose the one to keep; the other stays backed up on this device."
+fireflies playing: Canvas/Fireflies/Hint tall 46>44 "Tap the fireflies as they cross the garden"
+fireflies playing: Canvas/Fireflies/Score tall 62>60 "0 points"
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 58>50 "0 points · 0 caught"
+intro rain scrolled 1/4 in Garden: Canvas/Garden/Content/ChatLine/Text tall 93>70 "Lovely sun! Time to dry the leaves."
+leaves playing: Canvas/Leaves/Hint tall 93>44 "Drag the basket under the leaves, dodge the pine cones"
+leaves playing: Canvas/Leaves/Score tall 62>60 "0 points"
+leaves result: Canvas/Leaves/Result/Card/Score tall 58>50 "9 points · 9 leaves caught"
+new moon moment: Canvas/NewMoonMoment/Words/Sub tall 132>70 "The moon sets and rises again over the garden"
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text tall 160>84 "Widen the garden"
+pounding playing: Canvas/Pound/Hint tall 46>44 "Tap when the ring meets the cake"
+pounding playing: Canvas/Pound/Score tall 62>60 "0 points"
+pounding result: Canvas/Pound/Beats tall 125>60 "Beat 30/30"
+pounding result: Canvas/Pound/Result/Card/Score tall 57>50 "0 points"
+== Every_Text_Fits_Its_Box_Without_Being_Cut("vi",False,1080.0f,2400.0f) Failed
+  6 texts cut or spilling at 966x2147 vi:
+cloud choice: Canvas/CloudChoice/Card/Remote/Played tall 86>50 "Đã chơi 123 giờ 0 phút"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 88>70 "Bản trên mây tiến xa hơn. Chọn bản muốn giữ; bản kia vẫn được sao lưu trên máy."
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 55>50 "0 điểm · Bắt được 0 con"
+leaves result: Canvas/Leaves/Result/Card/Score tall 55>50 "9 điểm · Hứng được 9 lá"
+pounding result: Canvas/Pound/Result/Card/Score tall 52>50 "0 điểm"
+tutorial step 3: Canvas/Tutorial/Plate/Text tall 90>88 "Nhận thưởng nhiệm vụ đầu tiên trong tab Nhiệm vụ"
+== Every_Text_Fits_Its_Box_Without_Being_Cut("en",False,1080.0f,2400.0f) Failed
+  6 texts cut or spilling at 966x2147 en:
+arrange scrolled 3/3 in Garden: Canvas/Home/Text tall 77>76 "To the shop"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 84>70 "The cloud copy is further along. Choose the one to keep; the other stays backed up on this device."
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 52>50 "0 points · 0 caught"
+leaves result: Canvas/Leaves/Result/Card/Score tall 52>50 "9 points · 9 leaves caught"
+new moon moment: Canvas/NewMoonMoment/Words/Sub tall 107>70 "The moon sets and rises again over the garden"
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text tall 87>84 "Widen the garden"
+== Every_Text_Fits_Its_Box_Without_Being_Cut("vi",True,1080.0f,2400.0f) Failed
+  21 texts cut or spilling at 966x2147 vi large:
+arrange scrolled 3/3 in Garden: Canvas/Home/Text tall 85>76 "Về tiệm trà"
+cloud choice: Canvas/CloudChoice/Card/Local/Heading tall 61>60 "Trên máy"
+cloud choice: Canvas/CloudChoice/Card/Remote/Heading tall 61>60 "Trên mây"
+cloud choice: Canvas/CloudChoice/Card/Remote/Played tall 101>50 "Đã chơi 123 giờ 0 phút"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 162>70 "Bản trên mây tiến xa hơn. Chọn bản muốn giữ; bản kia vẫn được sao lưu trên máy."
+fireflies playing: Canvas/Fireflies/Hint tall 47>44 "Chạm để bắt đom đóm bay qua vườn"
+fireflies playing: Canvas/Fireflies/Score tall 63>60 "0 điểm"
+fireflies playing: Canvas/Fireflies/Timer tall 61>60 "Còn 20 giây"
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 66>50 "0 điểm · Bắt được 0 con"
+leaves playing: Canvas/Leaves/Hint tall 46>44 "Kéo giỏ hứng lá, né quả thông"
+leaves playing: Canvas/Leaves/Score tall 63>60 "0 điểm"
+leaves playing: Canvas/Leaves/Timer tall 61>60 "Còn 30 giây"
+leaves result: Canvas/Leaves/Result/Card/Score tall 65>50 "9 điểm · Hứng được 9 lá"
+photo mode: Canvas/PhotoFrame/Logo tall 45>42 "Vườn Trà Thỏ Trăng"
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text tall 95>84 "Mở rộng vườn"
+pounding playing: Canvas/Pound/Beats tall 62>60 "Nhịp 0/30"
+pounding playing: Canvas/Pound/Hint tall 46>44 "Chạm đúng lúc vòng chạm bánh"
+pounding playing: Canvas/Pound/Score tall 63>60 "0 điểm"
+pounding result: Canvas/Pound/Result/Card/Score tall 58>50 "0 điểm"
+profile: Canvas/Profile/View/Card/CodeRow/Label tall 44>42 "Mã người chơi"
+tutorial step 3: Canvas/Tutorial/Plate/Text tall 90>88 "Nhận thưởng nhiệm vụ đầu tiên trong tab Nhiệm vụ"
+== Every_Text_Fits_Its_Box_Without_Being_Cut("en",True,1080.0f,2400.0f) Failed
+  16 texts cut or spilling at 966x2147 en large:
+arrange scrolled 3/3 in Garden: Canvas/Home/Text tall 87>76 "To the shop"
+cloud choice: Canvas/CloudChoice/Card/KeepLocal/Face/Text tall 104>100 "Keep this device's copy"
+cloud choice: Canvas/CloudChoice/Card/KeepRemote/Face/Text tall 104>100 "Use the cloud copy"
+cloud choice: Canvas/CloudChoice/Card/Local/Heading tall 121>60 "On this device"
+cloud choice: Canvas/CloudChoice/Card/Local/Rabbits tall 92>50 "Rabbits: 2 · Kinds: 2"
+cloud choice: Canvas/CloudChoice/Card/Remote/Played tall 92>50 "Played 123 h 0 min"
+cloud choice: Canvas/CloudChoice/Card/Remote/Rabbits tall 92>50 "Rabbits: 2 · Kinds: 2"
+cloud choice: Canvas/CloudChoice/Card/Sub tall 157>70 "The cloud copy is further along. Choose the one to keep; the other stays backed up on this device."
+fireflies playing: Canvas/Fireflies/Hint tall 46>44 "Tap the fireflies as they cross the garden"
+fireflies result: Canvas/Fireflies/Result/Card/Score tall 56>50 "0 points · 0 caught"
+leaves playing: Canvas/Leaves/Hint tall 92>44 "Drag the basket under the leaves, dodge the pine cones"
+leaves result: Canvas/Leaves/Result/Card/Score tall 56>50 "9 points · 9 leaves caught"
+new moon moment: Canvas/NewMoonMoment/Words/Sub tall 130>70 "The moon sets and rises again over the garden"
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text tall 158>84 "Widen the garden"
+pounding playing: Canvas/Pound/Hint tall 46>44 "Tap when the ring meets the cake"
+pounding result: Canvas/Pound/Result/Card/Score tall 55>50 "0 points"
+== Every_View_That_Shows_Text_Is_Opened_By_The_Sweep_Or_Named_As_Having_None Passed
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("vi",False,1080.0f,1920.0f) Failed
+  2 texts covered or leaving their plate at 1080x1920 vi:
+cloud choice: Canvas/CloudChoice/Card/Remote/Played "Đã chơi 123 giờ 0 phút" is covered by Canvas/CloudChoice/Card/Remote/Seen "Lần cuối —" by 3
+pounding result scrolled 2/4 in Garden: button Canvas/GoldFirefly leaves the screen by 155
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("en",False,1080.0f,1920.0f) Failed
+  1 texts covered or leaving their plate at 1080x1920 en:
+pounding result scrolled 2/4 in Garden: button Canvas/GoldFirefly leaves the screen by 155
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("vi",True,1080.0f,1920.0f) Failed
+  7 texts covered or leaving their plate at 1080x1920 vi large:
+cloud choice: Canvas/CloudChoice/Card/Remote/Played "Đã chơi 123 giờ 0 phút" is covered by Canvas/CloudChoice/Card/Remote/Seen "Lần cuối —" by 17
+cloud choice: Canvas/CloudChoice/Card/Remote/Rabbits "2 bé thỏ · 2 loài" is covered by Canvas/CloudChoice/Card/Remote/Played "Đã chơi 123 giờ 0 phút" by 5
+cloud choice: Canvas/CloudChoice/Card/Title "Hai bản vườn khác nhau" is covered by Canvas/CloudChoice/Card/Sub "Bản trên mây tiến xa hơn. Chọn bản muốn giữ; bản kia vẫn được sao lưu trên máy." by 34
+intro rain scrolled 1/4 in Garden: Canvas/Garden/Content/ChatLine/Text "Nắng đẹp quá, phơi lá thôi!" leaves its plate Canvas/Garden/Content/ChatLine by 9
+leaves playing: Canvas/Leaves/Timer "Còn 30 giây" is covered by Canvas/Leaves/Canopy by 3
+new rabbit: Canvas/SummonMoment/New/Text "Mới!" leaves its plate Canvas/SummonMoment/New by 5
+pounding result scrolled 2/4 in Garden: button Canvas/GoldFirefly leaves the screen by 155
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("en",True,1080.0f,1920.0f) Failed
+  13 texts covered or leaving their plate at 1080x1920 en large:
+cloud choice: Canvas/CloudChoice/Card/KeepLocal/Face/Text "Keep this device's copy" leaves its plate Canvas/CloudChoice/Card/KeepLocal/Face by 4
+cloud choice: Canvas/CloudChoice/Card/KeepRemote/Face/Text "Use the cloud copy" leaves its plate Canvas/CloudChoice/Card/KeepRemote/Face by 4
+cloud choice: Canvas/CloudChoice/Card/Local/Heading "On this device" leaves its plate Canvas/CloudChoice/Card/Local by 12
+cloud choice: Canvas/CloudChoice/Card/Local/Level "Garden level 1" is covered by Canvas/CloudChoice/Card/Local/Rabbits "Rabbits: 2 · Kinds: 2" by 3
+cloud choice: Canvas/CloudChoice/Card/Local/Rabbits "Rabbits: 2 · Kinds: 2" is covered by Canvas/CloudChoice/Card/Local/Played "Played 1 min" by 4
+cloud choice: Canvas/CloudChoice/Card/Remote/Level "Garden level 13" is covered by Canvas/CloudChoice/Card/Remote/Rabbits "Rabbits: 2 · Kinds: 2" by 3
+cloud choice: Canvas/CloudChoice/Card/Remote/Played "Played 123 h 0 min" is covered by Canvas/CloudChoice/Card/Remote/Seen "Last played —" by 4
+cloud choice: Canvas/CloudChoice/Card/Remote/Rabbits "Rabbits: 2 · Kinds: 2" is covered by Canvas/CloudChoice/Card/Remote/Played "Played 123 h 0 min" by 33
+cloud choice: Canvas/CloudChoice/Card/Title "Two copies of the garden" is covered by Canvas/CloudChoice/Card/Sub "The cloud copy is further along. Choose the one to keep; the other stays backed up on this device." by 40
+intro rain scrolled 1/4 in Garden: Canvas/Garden/Content/ChatLine/Text "Lovely sun! Time to dry the leaves." leaves its plate Canvas/Garden/Content/ChatLine by 4
+new rabbit: Canvas/SummonMoment/New/Text "New!" leaves its plate Canvas/SummonMoment/New by 6
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text "Widen the garden" leaves its plate Canvas/Garden/Content/Forest Sign/Board/Face by 35
+pounding result scrolled 2/4 in Garden: button Canvas/GoldFirefly leaves the screen by 155
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("vi",False,1080.0f,2400.0f) Failed
+  2 texts covered or leaving their plate at 966x2147 vi:
+cloud choice: Canvas/CloudChoice/Card/Remote/Played "Đã chơi 123 giờ 0 phút" is covered by Canvas/CloudChoice/Card/Remote/Seen "Lần cuối —" by 4
+tray: button Canvas/Tray/Slot 0 leaves the screen by 13
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("en",False,1080.0f,2400.0f) Failed
+  1 texts covered or leaving their plate at 966x2147 en:
+tray: button Canvas/Tray/Slot 0 leaves the screen by 13
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("vi",True,1080.0f,2400.0f) Failed
+  5 texts covered or leaving their plate at 966x2147 vi large:
+cloud choice: Canvas/CloudChoice/Card/Remote/Played "Đã chơi 123 giờ 0 phút" is covered by Canvas/CloudChoice/Card/Remote/Seen "Lần cuối —" by 15
+cloud choice: Canvas/CloudChoice/Card/Remote/Rabbits "2 bé thỏ · 2 loài" is covered by Canvas/CloudChoice/Card/Remote/Played "Đã chơi 123 giờ 0 phút" by 4
+cloud choice: Canvas/CloudChoice/Card/Title "Hai bản vườn khác nhau" is covered by Canvas/CloudChoice/Card/Sub "Bản trên mây tiến xa hơn. Chọn bản muốn giữ; bản kia vẫn được sao lưu trên máy." by 32
+new rabbit: Canvas/SummonMoment/New/Text "Mới!" leaves its plate Canvas/SummonMoment/New by 5
+tray: button Canvas/Tray/Slot 0 leaves the screen by 13
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("en",True,1080.0f,2400.0f) Failed
+  12 texts covered or leaving their plate at 966x2147 en large:
+cloud choice: Canvas/CloudChoice/Card/KeepLocal/Face/Text "Keep this device's copy" leaves its plate Canvas/CloudChoice/Card/KeepLocal/Face by 4
+cloud choice: Canvas/CloudChoice/Card/KeepRemote/Face/Text "Use the cloud copy" leaves its plate Canvas/CloudChoice/Card/KeepRemote/Face by 4
+cloud choice: Canvas/CloudChoice/Card/Local/Heading "On this device" leaves its plate Canvas/CloudChoice/Card/Local by 11
+cloud choice: Canvas/CloudChoice/Card/Local/Level "Garden level 1" is covered by Canvas/CloudChoice/Card/Local/Rabbits "Rabbits: 2 · Kinds: 2" by 3
+cloud choice: Canvas/CloudChoice/Card/Local/Rabbits "Rabbits: 2 · Kinds: 2" is covered by Canvas/CloudChoice/Card/Local/Played "Played 1 min" by 4
+cloud choice: Canvas/CloudChoice/Card/Remote/Level "Garden level 13" is covered by Canvas/CloudChoice/Card/Remote/Rabbits "Rabbits: 2 · Kinds: 2" by 3
+cloud choice: Canvas/CloudChoice/Card/Remote/Played "Played 123 h 0 min" is covered by Canvas/CloudChoice/Card/Remote/Seen "Last played —" by 4
+cloud choice: Canvas/CloudChoice/Card/Remote/Rabbits "Rabbits: 2 · Kinds: 2" is covered by Canvas/CloudChoice/Card/Remote/Played "Played 123 h 0 min" by 32
+cloud choice: Canvas/CloudChoice/Card/Title "Two copies of the garden" is covered by Canvas/CloudChoice/Card/Sub "The cloud copy is further along. Choose the one to keep; the other stays backed up on this device." by 37
+new rabbit: Canvas/SummonMoment/New/Text "New!" leaves its plate Canvas/SummonMoment/New by 6
+pounding playing: Canvas/Garden/Content/Forest Sign/Board/Face/Text "Widen the garden" leaves its plate Canvas/Garden/Content/Forest Sign/Board/Face by 34
+tray: button Canvas/Tray/Slot 0 leaves the screen by 13

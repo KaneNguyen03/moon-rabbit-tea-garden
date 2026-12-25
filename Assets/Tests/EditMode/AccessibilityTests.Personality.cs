@@ -67,14 +67,14 @@ namespace VuonTra.Core.Tests
                 Layout();
                 Text own = root.transform.Find(Sheet + "Temper").GetComponent<Text>();
                 Assert.AreEqual(RabbitDetailView.TemperText(runner.Likes, kind.Id), own.text);
-                Assert.GreaterOrEqual(DrawnSize(own), RabbitDetailView.TemperLeast, own.text);
+                Assert.GreaterOrEqual(DrawnSize(own), RabbitDetailView.TemperLeast - 1, "the floor, give or take the canvas scale's rounding: " + own.text);
                 if (!large) Assert.GreaterOrEqual(DrawnSize(own), RabbitDetailView.TemperSize - 1, "full size where there is room, give or take the canvas scale's rounding: " + own.text);
                 string line = OneLine(own) ?? Overlaps(own, Sheet + "LevelUp", Sheet + "LevelMax", Sheet + "Rest", Sheet + "Where", Sheet + "LevelBar", Sheet + "Level");
                 if (line != null) wrong.Add(line);
                 screen.Detail.OpenKind(runner.Defs, s, kind.Id);
                 Layout();
                 Text page = root.transform.Find(Sheet + "Temper").GetComponent<Text>();
-                Assert.GreaterOrEqual(DrawnSize(page), RabbitDetailView.TemperLeast, page.text);
+                Assert.GreaterOrEqual(DrawnSize(page), RabbitDetailView.TemperLeast - 1, "the floor, give or take the canvas scale's rounding: " + page.text);
                 line = OneLine(page) ?? Overlaps(page, Sheet + "Trade");
                 if (line != null) wrong.Add(line);
                 Text about = root.transform.Find(Sheet + "About").GetComponent<Text>();

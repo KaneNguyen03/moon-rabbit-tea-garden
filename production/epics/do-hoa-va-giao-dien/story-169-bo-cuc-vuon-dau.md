@@ -43,6 +43,8 @@ Nhãn 2.5D #280; HUD/sheet #192/#195; thay art hoặc đổi tint toàn đèn (#
 - Assets/VuonTra/Game/UI/GardenScreen.Dressing.cs
 - Assets/VuonTra/Game/UI/GardenScreen.cs
 - Assets/VuonTra/Editor/PreviewShot.EarlyGarden.cs
+- Assets/VuonTra/Editor/PreviewShot.Stands25D.cs
+- tools/shot-names.txt
 - Assets/Tests/EditMode/GardenDressingTests.cs
 - Assets/Tests/EditMode/EarlyGardenLayoutScreenTests.cs
 - Assets/Tests/EditMode/GardenLightScreenTests.cs
@@ -53,7 +55,7 @@ Nhãn 2.5D #280; HUD/sheet #192/#195; thay art hoặc đổi tint toàn đèn (#
 
 ## Test Evidence
 
-PENDING: Unity, ảnh trước/sau mới, smoke và QA (Core: CI xanh trên head). Ảnh Mac cũ không chứng minh head mới. Lệnh chạy nặng (test, `verify --fast`, ảnh trước/sau cùng seed 2D và 2.5D) ghi đủ ở [docs/anh/po-169/HEAVY-RUN.md](../../../docs/anh/po-169/HEAVY-RUN.md); chỉ chạy khi Home nhả heavy slot. Chưa có frame 2.5D buổi chiều và frame đêm của vườn đầu game: cần chủ project hoặc QA quyết trước lượt chạy.
+PENDING: Unity, ảnh trước/sau mới, smoke và QA (Core: CI xanh trên head). Ảnh Mac cũ không chứng minh head mới. Lệnh chạy nặng ghi đủ ở [docs/anh/po-169/HEAVY-RUN.md](../../../docs/anh/po-169/HEAVY-RUN.md), theo `main` `c05e4d9c` (#288): test (gồm `TextAndTouchSizeTests`), `verify --fast` chạy tách khỏi lệnh gọi, ảnh trước/sau cùng seed 2D và 2.5D ở ngày/chiều/đêm. Đã thêm frame `169-dem-cap-2/4/7-vi` (22:00) và `146-chieu` (2.5D, 17:00). Chỉ chạy khi Home nhả heavy slot.
 
 ## Dependencies
 

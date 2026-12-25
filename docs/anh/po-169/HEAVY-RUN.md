@@ -1,6 +1,6 @@
 # #169 / PR #266: heavy run, not yet run
 
-Run only after Home has released the heavy slot. Everything below is PENDING until then. WSL git only, outside the Claude Code sandbox, on `D:` worktrees. The images already in this folder are from the old Mac head `37aeb1e`; they are not evidence for the adopted head.
+Run only after Home has released the heavy slot. Everything below is PENDING until then. Written against `main` `c05e4d9c` (#288 merged). WSL git only, outside the Claude Code sandbox, on `D:` worktrees. The images already in this folder are from the old Mac head `37aeb1e`; they are not evidence for the adopted head.
 
 ## 0. Before starting
 
@@ -10,7 +10,19 @@ tools/unity-gate.sh status
 
 Go on only if it prints no `HOLD:` line. Under `GENTLE:` only `tools/test.sh` and `tools/verify.sh --fast` start; the shots wait for `free`.
 
-## 1. Worktrees (same seed: the preview frames pin hour, garden and view in `PreviewShot`)
+Traps from #288:
+- `tools/test.sh` reads an unknown option (`--help`, a typo) as "run everything". Pass only a filter or `--changed`/`--fast`.
+- `tools/verify.sh --fast` now takes about 2 h 20 min. A tool call stopped at its 2-hour limit leaves Unity running and holding the project (#291). Start every long run detached, with its log and exit code in files, as `detached` below does, and read the files later.
+
+```sh
+LOGS=/mnt/d/Projects/mrtg-wt/heavy-266
+mkdir -p $LOGS
+detached() { local name=$1 dir=$2; shift 2; setsid nohup bash -c 'cd "$1" && shift && export UNITY_GATE_MAX_WAIT=1800 && "$@"; echo $? > "'$LOGS'/'$name'.exit"' _ "$dir" "$@" > $LOGS/$name.log 2>&1 < /dev/null & }
+```
+
+`cat $LOGS/<name>.exit` (missing while it runs, then the exit code) and `tail $LOGS/<name>.log`. Run one Unity job at a time per worktree: Unity cannot open the same project twice.
+
+## 1. Worktrees (same seed: the preview frames pin garden, view and hour in `PreviewShot`)
 
 ```sh
 M=/mnt/d/Projects/moon-rabbit-tea-garden
@@ -19,49 +31,53 @@ git -C $M worktree add --detach /mnt/d/Projects/mrtg-wt/adopt-266 origin/KaneNgu
 git -C $M worktree add --detach /mnt/d/Projects/mrtg-wt/adopt-main origin/main
 ```
 
-`adopt-main` is the before. #271 uses the same worktree; skip the second line if it exists.
+`adopt-main` is the before. #271 uses the same worktree; skip the second line if it exists and run `git -C /mnt/d/Projects/mrtg-wt/adopt-main checkout --detach origin/main` so it matches the merged `main`.
 
 ## 2. Tests and verify (PR head)
 
 ```sh
-cd /mnt/d/Projects/mrtg-wt/adopt-266
-export UNITY_GATE_MAX_WAIT=1800
-tools/ci/core-tests.sh
-tools/test.sh --changed
-tools/test.sh 'GardenDressingTests|EarlyGardenLayoutScreenTests|GardenLightScreenTests|GardenScreenTests'
-tools/verify.sh --fast
+A=/mnt/d/Projects/mrtg-wt/adopt-266
+detached core $A tools/ci/core-tests.sh
+detached changed $A tools/test.sh --changed
+detached layout $A tools/test.sh 'GardenDressingTests|EarlyGardenLayoutScreenTests|GardenLightScreenTests|GardenScreenTests|TextAndTouchSizeTests'
+detached verify $A tools/verify.sh --fast
 ```
 
-`EarlyGardenLayoutScreenTests` holds the numbers in the story: 45 % opening, locked band ≤ 360 and ≤ 1/4, cluster spacing, ≤ 100 past the edge, rim lanterns hidden only when cut, one pad size.
+Start each after the one before has written its `.exit`.
+
+- `EarlyGardenLayoutScreenTests` holds the numbers in the story: 45 % opening, locked band ≤ 360 and ≤ 1/4, cluster spacing, ≤ 100 past the edge, rim lanterns hidden only when cut, one pad size.
+- `TextAndTouchSizeTests` (#288) is in the run because this PR moves the opening view and scales the station floors. Its pad-sign, plate and touch cases (`A_Tap_Anywhere_On_A_Pad_Sign_Or_Its_Plus_Opens_The_Rabbit_Picker`, `Garden_Pad_Labels_Keep_Clear_Of_Station_Plates`, `Every_Text_Reads_At_Least_The_Floor_Size`) must stay green. That includes the tea power card above the tab bar on phones taller than 16:9.
 
 ## 3. Shots, before and after
 
 ```sh
-export UNITY_GATE_MAX_WAIT=1800
-COMMON="115-phut-15-vi 115-phut-15-en 11-garden-en 21-ban-ngay 21-hoang-hon 146-ngay 146-dem"
+COMMON="115-phut-15-vi 115-phut-15-en 11-garden-en 21-ban-ngay 21-hoang-hon 146-ngay 146-chieu 146-dem"
+detached shot-after $A tools/shot.sh early-garden $COMMON
+detached shot-before /mnt/d/Projects/mrtg-wt/adopt-main tools/shot.sh 115-phut-15-vi 115-phut-15-en 11-garden-en 21-ban-ngay 21-hoang-hon 146-ngay 146-dem
+```
 
-cd /mnt/d/Projects/mrtg-wt/adopt-266
-tools/shot.sh early-garden $COMMON
-mkdir -p docs/anh/po-169/pc/sau && cp Logs/shot/169-cap-*.png docs/anh/po-169/pc/sau/ && for f in $COMMON; do cp Logs/shot/$f.png docs/anh/po-169/pc/sau/; done
+`146-chieu` does not exist on `main`; it is new on this branch and on #271. Its before is `146-ngay`/`146-dem` on `main`, and its after on #271's head.
 
-cd /mnt/d/Projects/mrtg-wt/adopt-main
-tools/shot.sh $COMMON
-mkdir -p /mnt/d/Projects/mrtg-wt/adopt-266/docs/anh/po-169/pc/truoc && for f in $COMMON; do cp Logs/shot/$f.png /mnt/d/Projects/mrtg-wt/adopt-266/docs/anh/po-169/pc/truoc/; done
+Then copy the pictures:
+
+```sh
+mkdir -p $A/docs/anh/po-169/pc/sau $A/docs/anh/po-169/pc/truoc
+cp $A/Logs/shot/169-*.png $A/docs/anh/po-169/pc/sau/
+for f in $COMMON; do cp $A/Logs/shot/$f.png $A/docs/anh/po-169/pc/sau/; done
+for f in $COMMON; do [ -f /mnt/d/Projects/mrtg-wt/adopt-main/Logs/shot/$f.png ] && cp /mnt/d/Projects/mrtg-wt/adopt-main/Logs/shot/$f.png $A/docs/anh/po-169/pc/truoc/; done
 ```
 
 | Hour | 2D | 2.5D |
 |---|---|---|
-| Day | `115-phut-15-vi/en`, `11-garden-en`, `21-ban-ngay`, `169-cap-2..7-vi/en` (early-garden, after only) | `146-ngay` |
-| Afternoon | `21-hoang-hon` (18:00) | **no frame exists** |
-| Night | **no early-garden frame exists** | `146-dem` |
+| Day | `115-phut-15-vi/en`, `11-garden-en`, `21-ban-ngay` (13:00) | `146-ngay` (12:00) |
+| Afternoon | `21-hoang-hon` (18:00) | `146-chieu` (17:00, new) |
+| Night | `169-dem-cap-2/4/7-vi` (22:00, new, pinned); `169-cap-2..7-vi/en` (the shared screen's hour, 22:00 when the group opens its scene) | `146-dem` (22:00) |
 
-Gaps to settle with the owner or QA before the run:
-- The `169-cap-*` frames exist only on this branch: their preview needs `GardenDressing` and `OpeningSpot`, which `main` does not have. The before for these levels is the shared frames above, plus the old `*-truoc-sau.png` sheets as a reference.
-- No 2.5D afternoon frame and no 2D night frame of the early garden exist. Adding them is an Editor change (`RenderStandsShots`, `RenderEarlyGarden`).
-- With 2.5D on, the 2D street is hidden; `146-ngay`/`146-dem` check that the 2.5D island did not change. They do not test the 2.5D lantern cut reported on #169 on 29 Nov.
+- The `169-*` frames exist only on this branch: their preview needs `GardenDressing` and `OpeningSpot`, which `main` does not have. The before for these levels is the shared frames above, plus the old `*-truoc-sau.png` sheets as a reference.
+- With 2.5D on, the 2D street is hidden. The `146-*` frames check that the 2.5D island did not change. They do not test the 2.5D lantern cut reported on #169 on 29 Nov.
 
 After each Unity run, in each worktree: `git status`, then `git checkout --` each file Unity rewrote that is not part of the change (list in CLAUDE.md).
 
 ## 4. QA
 
-Independent Opus QA takes its own shots into `docs/anh/qa/169/` and runs `visual-critic-gate` on levels 2, 4 and 7 (vi/en), checking no empty area larger than a quarter of the screen, no object cut by the screen edge, and pads within ± 10 %. Design signs the Art director line in `docs/anh/po-169/VERDICT.md`.
+Independent Opus QA takes its own shots into `docs/anh/qa/169/` and runs `visual-critic-gate` on levels 2, 4 and 7 (vi/en and the night frames). It checks no empty area larger than a quarter of the screen, no object cut by the screen edge, pads within ± 10 %, and #288's pad signs, plates and tea power card unchanged. Design signs the Art director line in `docs/anh/po-169/VERDICT.md`.

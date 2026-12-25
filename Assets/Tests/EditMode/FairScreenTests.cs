@@ -155,7 +155,7 @@ namespace VuonTra.Core.Tests
             screen.FairCard.Close();
             screen.OpenShop();
             Assert.IsTrue(screen.Shop.FairShown);
-            Press("Canvas/Shop/Card/Fair");
+            Press("Canvas/Shop/Card/Body/Rows/Fair");
             Assert.IsTrue(screen.FairCard.IsOpen);
             Assert.IsFalse(screen.Shop.IsOpen);
             Object.DestroyImmediate(root);

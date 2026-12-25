@@ -1,0 +1,165 @@
+Same sweep on main f5a01829
+cover 17 Canvas/Feel/Banner/Sub tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | gift card: Canvas/Feel/Banner/Sub tall 85>75 "Bậc Xanh dương ★★★ · +10% thu nhập trạm của bé · gắn ở tab Thỏ"
+cover 24 Canvas/Garden/Content/Station am-tra/Tier/Text "…" leaves its plate Canvas/Garden/Content/Station am-tra/Tier by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | garden: Canvas/Garden/Content/Station am-tra/Tier/Text "Thỏ Tím Rất Dài Tên" leaves its plate Canvas/Garden/Content/Station am-tra/Tier by 6
+cover 23 Canvas/Garden/Content/Station am-tra/Tier/Text tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | garden: Canvas/Garden/Content/Station am-tra/Tier/Text tall 60>44 "Thỏ Tím Rất Dài Tên"
+cover 6 Canvas/Intros/Card/Rows/Content/Row shop/Title "…" is covered by Canvas/Intros/Card/Rows/Content/Row shop/Body "…" by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | intro list: Canvas/Intros/Card/Rows/Content/Row shop/Title "Tiệm và quà ngày" is covered by Canvas/Intros/Card/Rows/Content/Row shop/Body "Chạm tiệm cạnh ao để nhận quà mỗi ngày, ghé liền nhiều ngày quà càng to. Trong tiệm còn mũ, đồ trang trí và khách thăm hô
+cover 48 Canvas/Mail/Card/Letter #/Sub "…" leaves its plate Canvas/Mail/Card/Letter # by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | mail: Canvas/Mail/Card/Letter 3/Sub "+75 cà rốt vàng · +24 hũ trăng · +1 bé thỏ Vàng · +màu đèn lồng · +khung ảnh · còn 6 ngày" leaves its plate Canvas/Mail/Card/Letter 3 by 4
+cover 45 Canvas/Mail/Card/Letter #/Sub tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | mail: Canvas/Mail/Card/Letter 3/Sub tall 58>48 "+75 cà rốt vàng · +24 hũ trăng · +1 bé thỏ Vàng · +màu đèn lồng · +khung ảnh · còn 6 ngày"
+cover 60 Canvas/Mail/Card/Letter #/Title "…" leaves its plate Canvas/Mail/Card/Letter # by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | mail: Canvas/Mail/Card/Letter 3/Title "Quà Vé tháng 12 chưa nhận · hàng Vé tháng" leaves its plate Canvas/Mail/Card/Letter 3 by 12
+cover 57 Canvas/Mail/Card/Letter #/Title tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | mail: Canvas/Mail/Card/Letter 3/Title tall 66>48 "Quà Vé tháng 12 chưa nhận · hàng Vé tháng"
+cover 5 Canvas/Pause/Card/Profile/Name tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | pause: Canvas/Pause/Card/Profile/Name tall 48>45 "Vườn chưa đặt tên"
+cover 3 Canvas/Picker/Card/Title tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | hat picker: Canvas/Picker/Card/Title tall 114>100 "Choose a hat for Thỏ Tím Rất Dài Tên"
+cover 6 Canvas/Pond/Card/Status tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | pond: Canvas/Pond/Card/Status tall 93>64 "Cast, wait for the float to sink, then tap the water"
+cover 24 Canvas/RabbitSheet/Card/Body/Bond/Text "…" is covered by Canvas/RabbitSheet/Card/Body/Bond/Bar by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit detail: Canvas/RabbitSheet/Card/Body/Bond/Text "♡♡♡♡♡♡♡♡♡♡" is covered by Canvas/RabbitSheet/Card/Body/Bond/Bar by 7
+cover 24 Canvas/RabbitSheet/Card/Body/Bond/Text "…" leaves its plate Canvas/RabbitSheet/Card/Body/Bond by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit detail: Canvas/RabbitSheet/Card/Body/Bond/Text "♡♡♡♡♡♡♡♡♡♡" leaves its plate Canvas/RabbitSheet/Card/Body/Bond by 8
+cover 23 Canvas/RabbitSheet/Card/Body/Bond/Text tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit detail: Canvas/RabbitSheet/Card/Body/Bond/Text tall 52>36 "♡♡♡♡♡♡♡♡♡♡"
+cover 24 Canvas/RabbitSheet/Card/Body/Charm/Label "…" leaves its plate Canvas/RabbitSheet/Card/Body/Charm by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit detail: Canvas/RabbitSheet/Card/Body/Charm/Label "phụ kiện" leaves its plate Canvas/RabbitSheet/Card/Body/Charm by 28
+cover 5 Canvas/RabbitSheet/Card/Body/Charm/Label tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit detail: Canvas/RabbitSheet/Card/Body/Charm/Label tall 29>26 "phụ kiện"
+cover 6 Canvas/RabbitSheet/Card/Body/Feed/Face/Sub "…" leaves its plate Canvas/RabbitSheet/Card/Body/Feed/Face by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit detail: Canvas/RabbitSheet/Card/Body/Feed/Face/Sub "Basket empty · fish at the pond" leaves its plate Canvas/RabbitSheet/Card/Body/Feed/Face by 5
+cover 6 Canvas/RabbitSheet/Card/Body/Feed/Face/Sub tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit detail: Canvas/RabbitSheet/Card/Body/Feed/Face/Sub tall 53>26 "Basket empty · fish at the pond"
+cover 24 Canvas/RabbitSheet/Card/Body/Hat/Label "…" leaves its plate Canvas/RabbitSheet/Card/Body/Hat by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit detail: Canvas/RabbitSheet/Card/Body/Hat/Label "mũ" leaves its plate Canvas/RabbitSheet/Card/Body/Hat by 24
+cover 12 Canvas/RabbitSheet/Card/Body/LevelMax/Face/Sub tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit detail: Canvas/RabbitSheet/Card/Body/LevelMax/Face/Sub tall 41>35 "+39 levels · 74.0M"
+cover 12 Canvas/RabbitSheet/Card/Body/Name "…" is covered by Canvas/RabbitSheet/Card/Body/Kind by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit detail: Canvas/RabbitSheet/Card/Body/Name "Thỏ Tím Rất Dài Tên" is covered by Canvas/RabbitSheet/Card/Body/Kind by 8
+cover 12 Canvas/RabbitSheet/Card/Body/Name tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit detail: Canvas/RabbitSheet/Card/Body/Name tall 105>60 "Thỏ Tím Rất Dài Tên"
+cover 5 Canvas/RabbitSheet/Card/Body/Temper tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit detail: Canvas/RabbitSheet/Card/Body/Temper tall 41>38 "Hay hát · Thích: Ấm trà sương"
+cover 7 Canvas/Sheet/Panel/Quests/Content/Quest anh-nghi/Title wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 2: Canvas/Sheet/Panel/Quests/Content/Quest anh-nghi/Title wide 752>698 "Take a photo with all 6 rest spots filled"
+cover 5 Canvas/Sheet/Panel/Quests/Content/Quest anh-vang/Title wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 2: Canvas/Sheet/Panel/Quests/Content/Quest anh-vang/Title wide 606>596 "Take a photo with a Gold rabbit"
+cover 2 Canvas/Sheet/Panel/Quests/Content/Quest loai-vang/Title wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 2: Canvas/Sheet/Panel/Quests/Content/Quest loai-vang/Title wide 587>584 "Gặp loài thỏ bậc Vàng đầu tiên"
+cover 3 Canvas/Sheet/Panel/Quests/Content/Quest mua-anh-noel/Title wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 2: Canvas/Sheet/Panel/Quests/Content/Quest mua-anh-noel/Title wide 656>596 "Take a photo with the Noel Rabbit"
+cover 7 Canvas/Sheet/Panel/Quests/Content/Quest mua-nghe-noel/Title wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 2: Canvas/Sheet/Panel/Quests/Content/Quest mua-nghe-noel/Title wide 753>698 "Put the Noel Rabbit to work in its trade"
+cover 11 Canvas/Sheet/Panel/Quests/Content/QuestWeekRow/Sub "…" is covered by Canvas/Sheet/Panel/Quests/Content/QuestWeekRow/Track/Chest #/Points "…" by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 2: Canvas/Sheet/Panel/Quests/Content/QuestWeekRow/Sub "Mỗi nhiệm vụ ngày +10, hộp quà +10 · còn 5 ngày" is covered by Canvas/Sheet/Panel/Quests/Content/QuestWeekRow/Track/Chest 0/Points "100" by 5
+cover 72 Canvas/Sheet/Panel/Quests/Content/QuestWeekRow/Track/Chest #/Points "…" leaves its plate Canvas/Sheet/Panel/Quests/Content/QuestWeekRow/Track by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 2: Canvas/Sheet/Panel/Quests/Content/QuestWeekRow/Track/Chest 0/Points "100" leaves its plate Canvas/Sheet/Panel/Quests/Content/QuestWeekRow/Track by 42
+cover 11 Canvas/Sheet/Panel/Rabbits/Content/Kinds season-#/Kind tho-trang-non/Name tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | album: Canvas/Sheet/Panel/Rabbits/Content/Kinds season-1/Kind tho-trang-non/Name tall 56>40 "Chỉ đến cùng Mùa trăng mới"
+cover 2 Canvas/Sheet/Panel/Scroll/Content/Row binh-sao/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row binh-sao/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 3/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row binh-sao/Name "Star Brewing Jar" is covered by Canvas/Sheet/Panel/Scroll/Content/Row binh-sao/Level by 10
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row binh-sao/Name wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0: Canvas/Sheet/Panel/Scroll/Content/Row binh-sao/Name wide 238>230 "Star Brewing Jar"
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row binh-sao/PerSec "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row binh-sao/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 3/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row binh-sao/PerSec "+187K/giây" is covered by Canvas/Sheet/Panel/Scroll/Content/Row binh-sao/Level by 4
+cover 2 Canvas/Sheet/Panel/Scroll/Content/Row dai-sao/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row dai-sao/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 4/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row dai-sao/Name "Stargazing Deck" is covered by Canvas/Sheet/Panel/Scroll/Content/Row dai-sao/Level by 8
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row dai-sao/Name wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0: Canvas/Sheet/Panel/Scroll/Content/Row dai-sao/Name wide 238>230 "Stargazing Deck"
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row dai-sao/PerSec "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row dai-sao/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 4/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row dai-sao/PerSec "+18,0M/giây" is covered by Canvas/Sheet/Panel/Scroll/Content/Row dai-sao/Level by 4
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row gian-nho/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row gian-nho/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 3/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row gian-nho/Name "Moon Grape Trellis" is covered by Canvas/Sheet/Panel/Scroll/Content/Row gian-nho/Level by 31
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row gian-nho/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row gian-nho/Level/Text "…" by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 3/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row gian-nho/Name "Moon Grape Trellis" is covered by Canvas/Sheet/Panel/Scroll/Content/Row gian-nho/Level/Text "Locked" by 10
+cover 5 Canvas/Sheet/Panel/Scroll/Content/Row gian-nho/Name wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0: Canvas/Sheet/Panel/Scroll/Content/Row gian-nho/Name wide 276>230 "Moon Grape Trellis"
+cover 2 Canvas/Sheet/Panel/Scroll/Content/Row gio-la/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row gio-la/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0: Canvas/Sheet/Panel/Scroll/Content/Row gio-la/Name "Tea Leaf Basket" is covered by Canvas/Sheet/Panel/Scroll/Content/Row gio-la/Level by 2
+cover 2 Canvas/Sheet/Panel/Scroll/Content/Row gio-la/Name wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0: Canvas/Sheet/Panel/Scroll/Content/Row gio-la/Name wide 230>218 "Tea Leaf Basket"
+cover 6 Canvas/Sheet/Panel/Scroll/Content/Row lo-banh/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row lo-banh/Carrot by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 1/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row lo-banh/Name "Lò bánh hạt dẻ" is covered by Canvas/Sheet/Panel/Scroll/Content/Row lo-banh/Carrot by 2
+cover 2 Canvas/Sheet/Panel/Scroll/Content/Row lo-banh/PerSec "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row lo-banh/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 1/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row lo-banh/PerSec "+541/giây" is covered by Canvas/Sheet/Panel/Scroll/Content/Row lo-banh/Level by 2
+cover 6 Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/Carrot by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 5/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/Name "Lò kẹo mạch nha" is covered by Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/Carrot by 2
+cover 2 Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 5/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/Name "Lò kẹo mạch nha" is covered by Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/Level by 11
+cover 5 Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/Name wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0: Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/Name wide 241>230 "Lò kẹo mạch nha"
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/PerSec "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 5/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/PerSec "+200M/giây" is covered by Canvas/Sheet/Panel/Scroll/Content/Row lo-keo/Level by 4
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row ruong-nep/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row ruong-nep/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 5/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row ruong-nep/Name "Sticky Rice Paddy" is covered by Canvas/Sheet/Panel/Scroll/Content/Row ruong-nep/Level by 15
+cover 2 Canvas/Sheet/Panel/Scroll/Content/Row ruong-nep/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row ruong-nep/Level/Text "…" by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 5/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row ruong-nep/Name "Sticky Rice Paddy" is covered by Canvas/Sheet/Panel/Scroll/Content/Row ruong-nep/Level/Text "Locked" by 2
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row ruong-nep/Name wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0: Canvas/Sheet/Panel/Scroll/Content/Row ruong-nep/Name wide 256>230 "Sticky Rice Paddy"
+cover 2 Canvas/Sheet/Panel/Scroll/Content/Row suoi-hoa/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row suoi-hoa/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 4/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row suoi-hoa/Name "Suối khoáng hoa" is covered by Canvas/Sheet/Panel/Scroll/Content/Row suoi-hoa/Level by 10
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row suoi-hoa/Name wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0: Canvas/Sheet/Panel/Scroll/Content/Row suoi-hoa/Name wide 240>230 "Suối khoáng hoa"
+cover 2 Canvas/Sheet/Panel/Scroll/Content/Row thuyen-tra/Name wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0: Canvas/Sheet/Panel/Scroll/Content/Row thuyen-tra/Name wide 226>218 "Thuyền trà đêm"
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row thuyen-tra/PerSec "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row thuyen-tra/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 6/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row thuyen-tra/PerSec "+2,40B/giây" is covered by Canvas/Sheet/Panel/Scroll/Content/Row thuyen-tra/Level by 4
+cover 6 Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Carrot by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 3/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Name "Tiệm bánh trung thu" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Carrot by 2
+cover 9 Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 3/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Name "Tiệm bánh trung thu" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Level by 5
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Level/Text "…" by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 3/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Name "Tiệm bánh trung thu" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Level/Text "Chưa mở" by 24
+cover 9 Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Name wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0: Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Name wide 247>230 "Tiệm bánh trung thu"
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/PerSec "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 3/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/PerSec "+1,75M/giây" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tiem-banh/Level by 4
+cover 6 Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Carrot by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 2/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Name "Quầy trà sữa trăng" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Carrot by 2
+cover 9 Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 2/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Name "Moon Milk Tea Stand" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Level by 13
+cover 6 Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Name "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Level/Text "…" by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 2/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Name "Quầy trà sữa trăng" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Level/Text "Chưa mở" by 13
+cover 11 Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Name wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0: Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Name wide 256>230 "Moon Milk Tea Stand"
+cover 3 Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/PerSec "…" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Level by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 0 scrolled 2/6 in Scroll: Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/PerSec "+25,0K/giây" is covered by Canvas/Sheet/Panel/Scroll/Content/Row tra-sua/Level by 4
+cover 2 Canvas/Sheet/Panel/Upgrades/Content/Upgrade gio-dem/Name "…" is covered by Canvas/Sheet/Panel/Upgrades/Content/Upgrade gio-dem/Dots/Dot # by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 1: Canvas/Sheet/Panel/Upgrades/Content/Upgrade gio-dem/Name "Night Breeze" is covered by Canvas/Sheet/Panel/Upgrades/Content/Upgrade gio-dem/Dots/Dot 0 by 13
+cover 2 Canvas/Sheet/Panel/Upgrades/Content/Upgrade gio-dem/Name wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 1: Canvas/Sheet/Panel/Upgrades/Content/Upgrade gio-dem/Name wide 249>240 "Night Breeze"
+cover 2 Canvas/Sheet/Panel/Upgrades/Content/Upgrade tay-am/Name "…" is covered by Canvas/Sheet/Panel/Upgrades/Content/Upgrade tay-am/Dots/Dot # by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 1: Canvas/Sheet/Panel/Upgrades/Content/Upgrade tay-am/Name "Warm Hands" is covered by Canvas/Sheet/Panel/Upgrades/Content/Upgrade tay-am/Dots/Dot 0 by 9
+cover 2 Canvas/Sheet/Panel/Upgrades/Content/Upgrade tay-am/Name wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 1: Canvas/Sheet/Panel/Upgrades/Content/Upgrade tay-am/Name wide 245>240 "Warm Hands"
+cover 16 Canvas/Sheet/Panel/Upgrades/Content/Upgrade trang-ram/Name "…" is covered by Canvas/Sheet/Panel/Upgrades/Content/Upgrade trang-ram/Dots/Dot # by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 1: Canvas/Sheet/Panel/Upgrades/Content/Upgrade trang-ram/Name "Ánh trăng rằm" is covered by Canvas/Sheet/Panel/Upgrades/Content/Upgrade trang-ram/Dots/Dot 0 by 16
+cover 6 Canvas/Sheet/Panel/Upgrades/Content/Upgrade trang-ram/Name wide #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 1: Canvas/Sheet/Panel/Upgrades/Content/Upgrade trang-ram/Name wide 277>252 "Ánh trăng rằm"
+cover 12 Canvas/Shop/Card/Golden/Odds "…" leaves its plate Canvas/Shop/Card/Golden by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | shop: Canvas/Shop/Card/Golden/Odds "Gọi bằng cỏ: Bạc 60% · Xanh lá 25% · Xanh dương 10% · Tím 4% · Vàng 0,9% · Đỏ 0,1%⏎Gọi vàng: Bạc 25% · Xanh lá 35% · Xanh dương 22% · Tím 12% · Vàng 5% · Đỏ 1%" leaves its plate Canvas/Shop/Card/Golden by 26
+cover 23 Canvas/Shop/Card/Golden/Odds tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | shop: Canvas/Shop/Card/Golden/Odds tall 56>36 "Gọi bằng cỏ: Bạc 60% · Xanh lá 25% · Xanh dương 10% · Tím 4% · Vàng 0,9% · Đỏ 0,1%⏎Gọi vàng: Bạc 25% · Xanh lá 35% · Xanh dương 22% · Tím 12% · Vàng 5% · Đỏ 1%"
+cover 12 Canvas/Shop/Card/Golden/Sub "…" is covered by Canvas/Shop/Card/Golden/Odds "…" by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | shop: Canvas/Shop/Card/Golden/Sub "Gọi một bé thỏ bằng cà rốt vàng, bậc hiếm dễ ra hơn" is covered by Canvas/Shop/Card/Golden/Odds "Gọi bằng cỏ: Bạc 60% · Xanh lá 25% · Xanh dương 10% · Tím 4% · Vàng 0,9% · Đỏ 0,1%⏎Gọi vàng: Bạc 25% · Xanh lá 35% · Xanh dương 
+cover 4 Canvas/Shop/Card/Title "…" leaves its plate Canvas/Shop by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | shop: Canvas/Shop/Card/Title "Tiệm" leaves its plate Canvas/Shop by 43
+cover 22 Canvas/Shop/Card/Today/Days/Day #/Day "…" leaves its plate Canvas/Shop/Card/Today by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | shop: Canvas/Shop/Card/Today/Days/Day 1/Day "Ngày 1" leaves its plate Canvas/Shop/Card/Today by 3
+cover 12 Canvas/Shop/Card/Today/Gift/Face/Text tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | shop: Canvas/Shop/Card/Today/Gift/Face/Text tall 92>90 "Today's gift collected · tomorrow +1"
+cover 24 Canvas/UpgradeAll/Card/Total "…" is covered by Canvas/UpgradeAll/Card/Cancel by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | upgrade all: Canvas/UpgradeAll/Card/Total "Tổng 0 · còn lại 123M" is covered by Canvas/UpgradeAll/Card/Cancel by 40
+cover 24 Canvas/UpgradeAll/Card/Total "…" is covered by Canvas/UpgradeAll/Card/Cancel/Face by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | upgrade all: Canvas/UpgradeAll/Card/Total "Tổng 0 · còn lại 123M" is covered by Canvas/UpgradeAll/Card/Cancel/Face by 37
+cover 18 Canvas/UpgradeAll/Card/Total "…" is covered by Canvas/UpgradeAll/Card/Cancel/Text "…" by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | upgrade all: Canvas/UpgradeAll/Card/Total "Tổng 0 · còn lại 123M" is covered by Canvas/UpgradeAll/Card/Cancel/Text "Thôi" by 9
+cover 16 Canvas/WorkerPicker/Card/Scroll/Content/Rabbit #/Name "…" leaves its plate Canvas/WorkerPicker/Card/Scroll/Content/Rabbit # by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit picker: Canvas/WorkerPicker/Card/Scroll/Content/Rabbit 1/Name "Thỏ Tím Rất Dài Tên · Thỏ Hoa Nhài" leaves its plate Canvas/WorkerPicker/Card/Scroll/Content/Rabbit 1 by 4
+cover 16 Canvas/WorkerPicker/Card/Scroll/Content/Rabbit #/Name tall #># "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | rabbit picker: Canvas/WorkerPicker/Card/Scroll/Content/Rabbit 1/Name tall 94>53 "Thỏ Tím Rất Dài Tên · Thỏ Hoa Nhài"

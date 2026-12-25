@@ -61,10 +61,10 @@ namespace VuonTra.Game.UI
             _rabbitImage = _rabbit.AddImage(null, Color.black);
             _rabbitImage.preserveAspect = true;
 
-            _newRect = UiKit.Rect("New", overlay).Place(0.5f, 0.5f, 210, 470, 190, 76);
+            _newRect = UiKit.Rect("New", overlay).Place(0.5f, 0.5f, 210, 470, 230, 100);
             _newRect.localRotation = Quaternion.Euler(0, 0, -10);
             _newRect.AddImage(catalog.Panel, Palette.Lantern, true);
-            _newText = UiKit.Rect("Text", _newRect).Stretch(0, 0, 1, 1).AddText("", 40, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _newText = UiKit.Rect("Text", _newRect).Stretch(0, 0, 1, 1, 32, 18, 32, 18).AddText("", 40, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, 40);
             _newBadge = _newRect.gameObject;
 
             _texts = UiKit.Rect("Texts", overlay).Place(0.5f, 0.5f, 0, -290, 980, 260);
@@ -78,11 +78,11 @@ namespace VuonTra.Game.UI
             _plate = plate.AddImage(catalog.Panel, Color.white, true);
             _kind = UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 16, 0, 16, 0).AddText("", 34, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _kind.resizeTextForBestFit = true;
-            _kind.resizeTextMinSize = 20;
+            _kind.resizeTextMinSize = UiKit.TextFloor;
             _kind.resizeTextMaxSize = 34;
 
             var hint = UiKit.Rect("Hint", overlay).Place(0.5f, 0f, 0, 380, 900, 50);
-            _hintText = hint.AddText("", 28, Palette.Alpha(Palette.Paper, 0.75f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            _hintText = hint.AddText("", UiKit.TextSmall, Palette.Alpha(Palette.Paper, 0.75f), TextAnchor.MiddleCenter, FontStyle.Bold);
             _hint = hint.gameObject;
 
             _root.SetActive(false);

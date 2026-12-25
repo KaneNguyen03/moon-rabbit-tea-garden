@@ -301,8 +301,8 @@ namespace VuonTra.Core.Tests
             Find("Canvas/Intro/Later").onClick.Invoke();
             screen.Profile.Open(runner.Defs, S, runner.Account, runner.CloudStatus);
             Step(0.3f);
-            Assert.AreEqual(L10n.T("profile.intros.count", 1, Intros.All.Length), root.transform.Find("Canvas/Profile/Card/Intros/Count").GetComponent<Text>().text);
-            Find("Canvas/Profile/Card/Intros").onClick.Invoke();
+            Assert.AreEqual(L10n.T("profile.intros.count", 1, Intros.All.Length), root.transform.Find("Canvas/Profile/View/Card/Intros/Count").GetComponent<Text>().text);
+            Find("Canvas/Profile/View/Card/Intros").onClick.Invoke();
             Step(0.3f);
             Assert.IsTrue(screen.IntroList.IsOpen);
             Assert.AreEqual(1, screen.IntroList.RowCount);

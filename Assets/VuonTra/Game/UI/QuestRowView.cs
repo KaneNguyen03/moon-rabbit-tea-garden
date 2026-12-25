@@ -27,7 +27,10 @@ namespace VuonTra.Game.UI
         public bool Daily { get; private set; }
         public bool Chained { get; private set; }
 
-        const float EdgeWidth = 6f;
+        const float EdgeWidth = 6f, RowHeight = 176f, TitleTop = 8f, TitleOneLine = 66f, TitleTwoLines = 92f, TitleRight = 290f;
+        LayoutElement _layout;
+        string _titleFitFor;
+        float _titleFitWidth;
 
         public QuestRowView(int index)
         {
@@ -42,9 +45,9 @@ namespace VuonTra.Game.UI
             Root = UiKit.Rect("Quest " + data.Id, parent);
             _root = Root.gameObject;
             Root.AddImage(catalog.Panel, Palette.CardLip, true);
-            var layout = _root.AddComponent<LayoutElement>();
-            layout.preferredHeight = 176;
-            layout.minHeight = 176;
+            _layout = _root.AddComponent<LayoutElement>();
+            _layout.preferredHeight = RowHeight;
+            _layout.minHeight = RowHeight;
             var edge = UiKit.Rect("GoldEdge", Root).Stretch(0, 0, 1, 1);
             edge.AddImage(catalog.Panel, Palette.Lantern, true);
             _edge = edge.gameObject;
@@ -52,17 +55,17 @@ namespace VuonTra.Game.UI
             _faceRect = UiKit.Rect("Card", Root).Stretch(0, 0, 1, 1, 0, 8, 0, 0);
             _face = _faceRect.AddImage(catalog.Panel, Palette.Card, true);
 
-            _title = UiKit.Rect("Title", Root).Stretch(0, 0.58f, 1, 1, 36, 0, 290, 14)
+            _title = UiKit.Rect("Title", Root).Stretch(0, 1, 1, 1, 36, -(TitleTop + TitleOneLine), TitleRight, TitleTop)
                 .AddText(L10n.T("quest." + data.Id), UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-            _title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _title.OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
 
             var track = UiKit.Rect("Track", Root).Band(36, 300, 76, 16);
             track.AddImage(catalog.Panel, Palette.Track, true);
             _track = track.gameObject;
             _fill = UiKit.Rect("Fill", track).Stretch(0, 0, 0, 1);
             _fill.AddImage(catalog.Panel, Palette.Moss, true);
-            _count = UiKit.Rect("Count", Root).Place(1f, 0f, -156, 84, 252, 44)
-                .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleRight, FontStyle.Bold);
+            _count = UiKit.Rect("Count", Root).Place(1f, 0f, -166, 84, 292, 48)
+                .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleRight, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
 
             CarrotChip = Chip(Root, catalog, "Carrots", 36, 224, catalog.Currency, Color.white, out _carrots);
             CloverChip = Chip(Root, catalog, "Clovers", 272, 136, catalog.Clover != null ? catalog.Clover : catalog.Round, catalog.Clover != null ? Color.white : Palette.Moss, out _clovers);
@@ -88,8 +91,31 @@ namespace VuonTra.Game.UI
             chip.AddImage(catalog.Panel, Palette.Track, true);
             UiKit.Rect("Icon", chip).Place(0f, 0.5f, 28, 0, 36, 36).AddImage(icon, tint).preserveAspect = true;
             text = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 52, 0, 12, 0)
-                .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+                .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             return chip;
+        }
+
+        void FitTitle()
+        {
+            float width = _title.rectTransform.rect.width;
+            if (width <= 0f || (_titleFitFor == _title.text && Mathf.Abs(_titleFitWidth - width) < 0.5f)) return;
+            _titleFitFor = _title.text;
+            _titleFitWidth = width;
+            TextGenerationSettings settings = _title.GetGenerationSettings(Vector2.zero);
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = UiKit.TextFloor;
+            settings.horizontalOverflow = HorizontalWrapMode.Overflow;
+            float unit = Mathf.Max(0.0001f, _title.pixelsPerUnit);
+            bool two = _title.cachedTextGeneratorForLayout.GetPreferredWidth(_title.text, settings) / unit > width;
+            float box = two ? TitleTwoLines : TitleOneLine;
+            _title.rectTransform.Stretch(0, 1, 1, 1, 36, -(TitleTop + box), TitleRight, TitleTop);
+            float height = RowHeight + box - TitleOneLine;
+            if (!Mathf.Approximately(_layout.preferredHeight, height))
+            {
+                _layout.preferredHeight = height;
+                _layout.minHeight = height;
+                LayoutRebuilder.MarkLayoutForRebuild(Root);
+            }
         }
 
         public void Refresh(IReadOnlyList<QuestDef> quests, IReadOnlyList<StationDef> defs, GameState s, Modifiers m, float dt)
@@ -117,6 +143,7 @@ namespace VuonTra.Game.UI
                 _count.text = L10n.T("quest." + _id + ".count", new BigNum(progress).Short(), new BigNum(target).Short(), target);
             }
             else _count.text = claimed ? L10n.T("quest.done") : new BigNum(progress).Short() + " / " + new BigNum(target).Short();
+            FitTitle();
 
             bool finished = q.Chained && claimed;
             if (_edge.activeSelf != finished)

@@ -31,18 +31,19 @@ namespace VuonTra.Game.UI
             button.transition = Selectable.Transition.None;
             button.targetGraphic = hit;
             button.onClick.AddListener(OpenTank);
+            UiKit.Touchable(_tankProp, TankPropWidth, TankPropHeight, WorldTouch);
             RectTransform water = AquariumView.DrawTank(UiKit.Rect("Art", _tankProp).Place(0.5f, 0.5f, 0, 0, TankPropWidth, TankPropHeight), catalog);
             for (int k = 0; k < Aquarium.Kinds; k++)
             {
                 _tankFish[k] = AquariumView.FishArt(UiKit.Rect("Fish " + k, water).Place(0.5f, 0.5f, -40f + 16f * k, k % 2 == 0 ? 10f : -10f, 30, 22), catalog, k);
                 _tankFish[k].raycastTarget = false;
             }
-            var fresh = UiKit.Rect("Fresh", _tankProp).Place(1f, 1f, -6, -2, 64, 32);
+            var fresh = ReadsAtDefaultZoom(UiKit.Rect("Fresh", _tankProp).Place(1f, 1f, -6, -2, 84, 48));
             fresh.AddImage(catalog.Panel, Palette.CarrotLip, true).raycastTarget = false;
-            Text freshText = UiKit.Rect("Text", fresh).Stretch(0, 0, 1, 1, 4, 0, 4, 0).AddText(L10n.T("tank.new"), 18, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            Text freshText = UiKit.Rect("Text", fresh).Stretch(0, 0, 1, 1, 4, 0, 4, 0).AddText(L10n.T("tank.new"), UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             freshText.resizeTextForBestFit = true;
-            freshText.resizeTextMinSize = 12;
-            freshText.resizeTextMaxSize = 18;
+            freshText.resizeTextMinSize = UiKit.TextFloor;
+            freshText.resizeTextMaxSize = UiKit.TextSmall;
             _tankFresh = fresh.gameObject;
             _tankFresh.SetActive(false);
             _tankProp.gameObject.SetActive(false);

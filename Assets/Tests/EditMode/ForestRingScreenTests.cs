@@ -78,7 +78,7 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual("Mở rộng vườn", Sign.Find("Board/Face/Text").GetComponent<Text>().text);
             Vector2 at = screen.ForestSignSpot;
             float heart = screen.StationSpot(0).x, edge = (GardenGrid.StartHalfWidth + 1) * (float)GardenGrid.PitchX / 2f;
-            Assert.AreEqual(heart + edge - 125f, at.x, 1f, "just inside the open lawn's end on the side the first segment opens, where the mist begins: " + at);
+            Assert.AreEqual(heart + edge - (GardenScreen.SignW / 2f + 10f), at.x, 1f, "just inside the open lawn's end on the side the first segment opens, where the mist begins: " + at);
             Assert.AreEqual(at, ((RectTransform)Sign).anchoredPosition);
             Assert.AreEqual(screen.StationSpot(runner.State.Plots).x < heart, at.x < heart, "on the side of the land it opens");
 
@@ -120,7 +120,7 @@ namespace VuonTra.Core.Tests
         {
             Motion.SetReduced(true);
             ReadyForTheNextRing();
-            Assert.AreEqual(Vector3.one, Sign.localScale, "the sign is simply there");
+            Assert.AreEqual(Vector3.one * GardenScreen.WorldScale, Sign.localScale, "the sign is simply there, at the size that reads at the usual zoom");
             Sign.Find("Board").GetComponent<Button>().onClick.Invoke();
             screen.Refresh();
             Transform grass = World.Find("Segment Grass 1");

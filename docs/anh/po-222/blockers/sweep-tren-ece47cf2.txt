@@ -1,0 +1,247 @@
+New checks from 788d53e8 run against the game code and string tables of ece47cf2 (tools/test.sh, 24 Dec 2026). 0 of 12 cases pass.
+
+== Every_Scrolling_Card_Opens_At_Its_Top_With_Motion_On("vi",False,1080.0f,1920.0f): Failed
+cards whose top is not on screen once they open with motion on:
+profile at 1/30 s: Canvas/Profile/View/Card/Title "Hồ sơ" is cut or off the screen by 43
+profile at 1/30 s: Canvas/Profile/View/Card/Close is cut or off the screen by 81
+profile at 1/60 s: Canvas/Profile/View/Card/Title "Hồ sơ" is cut or off the screen by 600
+profile at 1/60 s: Canvas/Profile/View/Card/Close is cut or off the screen by 124
+profile at 1/155 s: Canvas/Profile/View/Card/Title "Hồ sơ" is cut or off the screen by 600
+profile at 1/155 s: Canvas/Profile/View/Card/Close is cut or off the screen by 131
+
+== Every_Scrolling_Card_Opens_At_Its_Top_With_Motion_On("en",True,1080.0f,1920.0f): Failed
+cards whose top is not on screen once they open with motion on:
+profile at 1/30 s: Canvas/Profile/View/Card/Title "Profile" is cut or off the screen by 43
+profile at 1/30 s: Canvas/Profile/View/Card/Close is cut or off the screen by 81
+profile at 1/60 s: Canvas/Profile/View/Card/Title "Profile" is cut or off the screen by 600
+profile at 1/60 s: Canvas/Profile/View/Card/Close is cut or off the screen by 124
+profile at 1/155 s: Canvas/Profile/View/Card/Title "Profile" is cut or off the screen by 600
+profile at 1/155 s: Canvas/Profile/View/Card/Close is cut or off the screen by 131
+
+== Every_Scrolling_Card_Opens_At_Its_Top_With_Motion_On("vi",False,1080.0f,2400.0f): Failed
+cards whose top is not on screen once they open with motion on:
+profile at 1/30 s: Canvas/Profile/View/Card/Title "Hồ sơ" is cut or off the screen by 43
+profile at 1/30 s: Canvas/Profile/View/Card/Close is cut or off the screen by 81
+profile at 1/60 s: Canvas/Profile/View/Card/Title "Hồ sơ" is cut or off the screen by 600
+profile at 1/60 s: Canvas/Profile/View/Card/Close is cut or off the screen by 124
+profile at 1/155 s: Canvas/Profile/View/Card/Title "Hồ sơ" is cut or off the screen by 600
+profile at 1/155 s: Canvas/Profile/View/Card/Close is cut or off the screen by 131
+
+== Every_Scrolling_Card_Opens_At_Its_Top_With_Motion_On("en",True,1080.0f,2400.0f): Failed
+cards whose top is not on screen once they open with motion on:
+profile at 1/30 s: Canvas/Profile/View/Card/Title "Profile" is cut or off the screen by 43
+profile at 1/30 s: Canvas/Profile/View/Card/Close is cut or off the screen by 81
+profile at 1/60 s: Canvas/Profile/View/Card/Title "Profile" is cut or off the screen by 600
+profile at 1/60 s: Canvas/Profile/View/Card/Close is cut or off the screen by 124
+profile at 1/155 s: Canvas/Profile/View/Card/Title "Profile" is cut or off the screen by 600
+profile at 1/155 s: Canvas/Profile/View/Card/Close is cut or off the screen by 131
+
+== Every_Text_Fits_Its_Box_Without_Being_Cut("vi",True,1080.0f,1920.0f): Failed
+24 texts cut or spilling at 1080x1920 vi large:
+fair with FairCard filled with its longest messages: Canvas/FairCard/Card/Stall 0/Price/Text truncates lines in 182x48 "Chạm lần nữa"
+fair with FairCard filled with its longest messages: Canvas/FairCard/Card/Stall 1/Price/Text truncates lines in 182x48 "Chạm lần nữa"
+fair with FairCard filled with its longest messages: Canvas/FairCard/Card/Stall 2/Price/Text truncates lines in 182x48 "Chạm lần nữa"
+fair with FairCard filled with its longest messages: Canvas/FairCard/Card/Stall 3/Price/Text truncates lines in 182x48 "Chạm lần nữa"
+fair with FairCard filled with its longest messages: Canvas/FairCard/Card/Stall 4/Price/Text truncates lines in 182x48 "Chạm lần nữa"
+fair with FairCard filled with its longest messages: Canvas/FairCard/Card/Stall 5/Price/Text truncates lines in 182x48 "Chạm lần nữa"
+fireflies result with Fireflies filled with its longest messages: Canvas/Fireflies/Result/Card/Extra tall 171>160 "+3 cỏ bốn lá⏎+1 cà rốt vàng (3 sao)⏎+1 hũ trăng (3 sao)"
+golden packs with GoldenPacks filled with its longest messages: Canvas/GoldenPacks/Card/Status tall 165>70 "Đã cộng 100 cà rốt vàng. Vé còn 30 ngày, mỗi ngày mở game có thư trong hộp thư."
+leaves result with Leaves filled with its longest messages: Canvas/Leaves/Result/Card/Extra tall 112>110 "+1 cỏ bốn lá (lượt đầu trong ngày có sao)"
+new moon with NewMoon filled with its longest messages: Canvas/NewMoon/Card/Begin/Face/Text tall 145>114 "Chạm lần nữa để bắt đầu Trăng 7"
+pause with Pause filled with its longest messages: Canvas/Pause/Card/Reset/Text tall 139>126 "Chạm lần nữa để xoá toàn bộ tiến trình"
+photo mode with PhotoFrame filled with its longest messages: Canvas/PhotoFrame/Date tall 123>70 "28/08/2028 · Trăng 88"
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra tall 230>110 "Thỏ Bếp bánh giã cùng: ×1,5⏎+1 cỏ bốn lá (lượt đầu trong ngày có sao)⏎+1 cà rốt vàng (ván 3 sao đầu ngày)"
+rabbits with lucky lanterns: Canvas/Sheet/Panel/Rabbits/Content/Summon/Lucky/Text tall 94>75 "Đèn may mắn 0/8 · đủ đèn là gặp bạn mới"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price/Text tall 114>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text tall 114>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price/Text tall 114>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price/Text tall 114>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price/Text tall 114>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price/Text tall 114>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price/Text tall 114>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price/Text tall 114>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price/Text tall 114>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Price/Text tall 114>40 "Chạm lần nữa"
+
+== Every_Text_Fits_Its_Box_Without_Being_Cut("en",True,1080.0f,1920.0f): Failed
+29 texts cut or spilling at 1080x1920 en large:
+fireflies result with Fireflies filled with its longest messages: Canvas/Fireflies/Result/Card/Extra tall 171>160 "+3 clovers⏎+1 golden carrot (three stars)⏎+1 moon jar (three stars)"
+golden packs with GoldenPacks filled with its longest messages: Canvas/GoldenPacks/Card/Status tall 160>70 "100 golden carrots added. The pass runs 30 more days, with a letter in the mailbox each day you play."
+income longest with Income filled with its longest messages: Canvas/Income/Card/Jars/Open/Face/Text tall 104>100 "Open a moon jar (9)"
+offer with Offer filled with its longest messages: Canvas/Offer/Card/Status truncates lines in 800x64 "The store is waiting to confirm; the pack arrives by itself once it does"
+pause with Pause filled with its longest messages: Canvas/Pause/Card/Reset/Text tall 135>126 "Tap again to erase all progress"
+photo mode with PhotoFrame filled with its longest messages: Canvas/PhotoFrame/Date tall 123>70 "28/08/2028 · Moon 88"
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra tall 230>110 "A baker pounded along: ×1.5⏎+1 clover (first starred game today)⏎+1 golden carrot (first three-star game today)"
+profile with Profile filled with its longest messages: Canvas/Profile/View/Card/GiftNote tall 90>48 "That code isn't right. Check it and try again."
+rabbits with lucky lanterns: Canvas/Sheet/Panel/Rabbits/Content/Summon/Lucky/Text tall 91>75 "Lucky lanterns 0/8 · all lit brings a new friend"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price/Text tall 114>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text tall 114>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price/Text tall 114>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price/Text tall 114>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price/Text tall 114>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price/Text tall 114>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price/Text tall 114>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price/Text tall 114>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price/Text tall 114>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Price/Text tall 114>40 "Back tomorrow"
+
+== Every_Text_Fits_Its_Box_Without_Being_Cut("vi",True,1080.0f,2400.0f): Failed
+24 texts cut or spilling at 966x2147 vi large:
+fair with FairCard filled with its longest messages: Canvas/FairCard/Card/Stall 0/Price/Text truncates lines in 182x48 "Chạm lần nữa"
+fair with FairCard filled with its longest messages: Canvas/FairCard/Card/Stall 1/Price/Text truncates lines in 182x48 "Chạm lần nữa"
+fair with FairCard filled with its longest messages: Canvas/FairCard/Card/Stall 2/Price/Text truncates lines in 182x48 "Chạm lần nữa"
+fair with FairCard filled with its longest messages: Canvas/FairCard/Card/Stall 3/Price/Text truncates lines in 182x48 "Chạm lần nữa"
+fair with FairCard filled with its longest messages: Canvas/FairCard/Card/Stall 4/Price/Text truncates lines in 182x48 "Chạm lần nữa"
+fair with FairCard filled with its longest messages: Canvas/FairCard/Card/Stall 5/Price/Text truncates lines in 182x48 "Chạm lần nữa"
+fireflies result with Fireflies filled with its longest messages: Canvas/Fireflies/Result/Card/Extra tall 170>160 "+3 cỏ bốn lá⏎+1 cà rốt vàng (3 sao)⏎+1 hũ trăng (3 sao)"
+golden packs with GoldenPacks filled with its longest messages: Canvas/GoldenPacks/Card/Status tall 105>70 "Đã cộng 100 cà rốt vàng. Vé còn 30 ngày, mỗi ngày mở game có thư trong hộp thư."
+leaves result with Leaves filled with its longest messages: Canvas/Leaves/Result/Card/Extra tall 112>110 "+1 cỏ bốn lá (lượt đầu trong ngày có sao)"
+new moon with NewMoon filled with its longest messages: Canvas/NewMoon/Card/Begin/Face/Text tall 143>114 "Chạm lần nữa để bắt đầu Trăng 7"
+pause with Pause filled with its longest messages: Canvas/Pause/Card/Reset/Text tall 136>126 "Chạm lần nữa để xoá toàn bộ tiến trình"
+photo mode with PhotoFrame filled with its longest messages: Canvas/PhotoFrame/Date tall 132>70 "28/08/2028 · Trăng 88"
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra tall 229>110 "Thỏ Bếp bánh giã cùng: ×1,5⏎+1 cỏ bốn lá (lượt đầu trong ngày có sao)⏎+1 cà rốt vàng (ván 3 sao đầu ngày)"
+rabbits with lucky lanterns: Canvas/Sheet/Panel/Rabbits/Content/Summon/Lucky/Text tall 92>75 "Đèn may mắn 0/8 · đủ đèn là gặp bạn mới"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price/Text tall 112>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text tall 112>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price/Text tall 112>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price/Text tall 112>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price/Text tall 112>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price/Text tall 112>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price/Text tall 112>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price/Text tall 112>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price/Text tall 112>40 "Chạm lần nữa"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Price/Text tall 112>40 "Chạm lần nữa"
+
+== Every_Text_Fits_Its_Box_Without_Being_Cut("en",True,1080.0f,2400.0f): Failed
+29 texts cut or spilling at 966x2147 en large:
+fireflies result with Fireflies filled with its longest messages: Canvas/Fireflies/Result/Card/Extra tall 170>160 "+3 clovers⏎+1 golden carrot (three stars)⏎+1 moon jar (three stars)"
+golden packs with GoldenPacks filled with its longest messages: Canvas/GoldenPacks/Card/Status tall 157>70 "100 golden carrots added. The pass runs 30 more days, with a letter in the mailbox each day you play."
+income longest with Income filled with its longest messages: Canvas/Income/Card/Jars/Open/Face/Text tall 104>100 "Open a moon jar (9)"
+offer with Offer filled with its longest messages: Canvas/Offer/Card/Status truncates lines in 800x64 "The store is waiting to confirm; the pack arrives by itself once it does"
+pause with Pause filled with its longest messages: Canvas/Pause/Card/Reset/Text tall 134>126 "Tap again to erase all progress"
+photo mode with PhotoFrame filled with its longest messages: Canvas/PhotoFrame/Date tall 122>70 "28/08/2028 · Moon 88"
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra tall 229>110 "A baker pounded along: ×1.5⏎+1 clover (first starred game today)⏎+1 golden carrot (first three-star game today)"
+profile with Profile filled with its longest messages: Canvas/Profile/View/Card/GiftNote tall 88>48 "That code isn't right. Check it and try again."
+rabbits with lucky lanterns: Canvas/Sheet/Panel/Rabbits/Content/Summon/Lucky/Text tall 89>75 "Lucky lanterns 0/8 · all lit brings a new friend"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price/Text tall 111>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text tall 111>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price/Text tall 111>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price/Text tall 111>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price/Text tall 111>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price/Text tall 111>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price/Text tall 111>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price/Text tall 111>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price/Text tall 111>40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Price/Text breaks the word "tomorrow" in 96x40 "Back tomorrow"
+shop with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Price/Text tall 111>40 "Back tomorrow"
+
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("vi",True,1080.0f,1920.0f): Failed
+20 texts covered or leaving their plate at 1080x1920 vi large:
+golden packs with GoldenPacks filled with its longest messages: Canvas/GoldenPacks/Card/Status "Đã cộng 100 cà rốt vàng. Vé còn 30 ngày, mỗi ngày mở game có thư trong hộp thư." is covered by Canvas/GoldenPacks/Card/Restore/Text "Khôi phục giao dịch" by 7
+new moon with NewMoon filled with its longest messages: Canvas/NewMoon/Card/Begin/Face/Text "Chạm lần nữa để bắt đầu Trăng 7" leaves its plate Canvas/NewMoon/Card/Begin/Face by 16
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "Thỏ Bếp bánh giã cùng: ×1,5⏎+1 cỏ bốn lá (lượt đầu trong ngày có sao)⏎+1 cà rốt vàng (ván 3 sao đầu ngày)" is covered by Canvas/Pound/Result/Card/Done by 50
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "Thỏ Bếp bánh giã cùng: ×1,5⏎+1 cỏ bốn lá (lượt đầu trong ngày có sao)⏎+1 cà rốt vàng (ván 3 sao đầu ngày)" is covered by Canvas/Pound/Result/Card/Done/Face by 50
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "Thỏ Bếp bánh giã cùng: ×1,5⏎+1 cỏ bốn lá (lượt đầu trong ngày có sao)⏎+1 cà rốt vàng (ván 3 sao đầu ngày)" is covered by Canvas/Pound/Result/Card/Done/Face/Shine by 45
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "Thỏ Bếp bánh giã cùng: ×1,5⏎+1 cỏ bốn lá (lượt đầu trong ngày có sao)⏎+1 cà rốt vàng (ván 3 sao đầu ngày)" is covered by Canvas/Pound/Result/Card/Done/Face/Text "Xong" by 17
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Name "Thảm picnic" is covered by Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price/Text "Chạm lần nữa" by 12
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Name "Nơ trăng" is covered by Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price/Text "Chạm lần nữa" by 12
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Name "Vòng hoa tươi" is covered by Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price/Text "Chạm lần nữa" by 5
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Name "Vương miện" is covered by Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Price/Text "Chạm lần nữa" by 12
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Price by 37
+
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("en",True,1080.0f,1920.0f): Failed
+26 texts covered or leaving their plate at 1080x1920 en large:
+golden packs with GoldenPacks filled with its longest messages: Canvas/GoldenPacks/Card/Status "100 golden carrots added. The pass runs 30 more days, with a letter in the mailbox each day you play." is covered by Canvas/GoldenPacks/Card/Restore/Text "Restore purchases" by 3
+income longest with Income filled with its longest messages: Canvas/Income/Card/Jars/Open/Face/Text "Open a moon jar (9)" leaves its plate Canvas/Income/Card/Jars/Open/Face by 4
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "A baker pounded along: ×1.5⏎+1 clover (first starred game today)⏎+1 golden carrot (first three-star game today)" is covered by Canvas/Pound/Result/Card/Done by 50
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "A baker pounded along: ×1.5⏎+1 clover (first starred game today)⏎+1 golden carrot (first three-star game today)" is covered by Canvas/Pound/Result/Card/Done/Face by 50
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "A baker pounded along: ×1.5⏎+1 clover (first starred game today)⏎+1 golden carrot (first three-star game today)" is covered by Canvas/Pound/Result/Card/Done/Face/Shine by 45
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "A baker pounded along: ×1.5⏎+1 clover (first starred game today)⏎+1 golden carrot (first three-star game today)" is covered by Canvas/Pound/Result/Card/Done/Face/Text "Done" by 18
+profile with Profile filled with its longest messages: Canvas/Profile/View/Card/GiftNote "That code isn't right. Check it and try again." is covered by Canvas/Profile/View/Card/BackupTitle "Backup" by 6
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Name "Flower planter" is covered by Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price/Text "Back tomorrow" by 12
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Name "Stone lantern" is covered by Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text "Back tomorrow" by 5
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Name "Picnic mat" is covered by Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price/Text "Back tomorrow" by 5
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Name "Wool Hat" is covered by Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price/Text "Back tomorrow" by 5
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Name "Starry Hat" is covered by Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price/Text "Back tomorrow" by 5
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Name "Conical Hat" is covered by Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price/Text "Back tomorrow" by 5
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Name "Moon Bow" is covered by Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price/Text "Back tomorrow" by 5
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Name "Flower Wreath" is covered by Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price/Text "Back tomorrow" by 5
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price by 37
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Name "Golden Crown" is covered by Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Price/Text "Back tomorrow" by 5
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vuong-mien/Price by 37
+
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("vi",True,1080.0f,2400.0f): Failed
+17 texts covered or leaving their plate at 966x2147 vi large:
+new moon with NewMoon filled with its longest messages: Canvas/NewMoon/Card/Begin/Face/Text "Chạm lần nữa để bắt đầu Trăng 7" leaves its plate Canvas/NewMoon/Card/Begin/Face by 15
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "Thỏ Bếp bánh giã cùng: ×1,5⏎+1 cỏ bốn lá (lượt đầu trong ngày có sao)⏎+1 cà rốt vàng (ván 3 sao đầu ngày)" is covered by Canvas/Pound/Result/Card/Done by 49
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "Thỏ Bếp bánh giã cùng: ×1,5⏎+1 cỏ bốn lá (lượt đầu trong ngày có sao)⏎+1 cà rốt vàng (ván 3 sao đầu ngày)" is covered by Canvas/Pound/Result/Card/Done/Face by 49
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "Thỏ Bếp bánh giã cùng: ×1,5⏎+1 cỏ bốn lá (lượt đầu trong ngày có sao)⏎+1 cà rốt vàng (ván 3 sao đầu ngày)" is covered by Canvas/Pound/Result/Card/Done/Face/Shine by 44
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "Thỏ Bếp bánh giã cùng: ×1,5⏎+1 cỏ bốn lá (lượt đầu trong ngày có sao)⏎+1 cà rốt vàng (ván 3 sao đầu ngày)" is covered by Canvas/Pound/Result/Card/Done/Face/Text "Xong" by 16
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price by 36
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price by 36
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price by 36
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Name "Thảm picnic" is covered by Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price/Text "Chạm lần nữa" by 9
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price by 36
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price by 36
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price by 36
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price by 36
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Name "Nơ trăng" is covered by Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price/Text "Chạm lần nữa" by 9
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price by 36
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Name "Vòng hoa tươi" is covered by Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price/Text "Chạm lần nữa" by 3
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price/Text "Chạm lần nữa" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price by 36
+
+== No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate("en",True,1080.0f,2400.0f): Failed
+16 texts covered or leaving their plate at 966x2147 en large:
+income longest with Income filled with its longest messages: Canvas/Income/Card/Jars/Open/Face/Text "Open a moon jar (9)" leaves its plate Canvas/Income/Card/Jars/Open/Face by 4
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "A baker pounded along: ×1.5⏎+1 clover (first starred game today)⏎+1 golden carrot (first three-star game today)" is covered by Canvas/Pound/Result/Card/Done by 49
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "A baker pounded along: ×1.5⏎+1 clover (first starred game today)⏎+1 golden carrot (first three-star game today)" is covered by Canvas/Pound/Result/Card/Done/Face by 49
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "A baker pounded along: ×1.5⏎+1 clover (first starred game today)⏎+1 golden carrot (first three-star game today)" is covered by Canvas/Pound/Result/Card/Done/Face/Shine by 44
+pounding result with Pound filled with its longest messages: Canvas/Pound/Result/Card/Extra "A baker pounded along: ×1.5⏎+1 clover (first starred game today)⏎+1 golden carrot (first three-star game today)" is covered by Canvas/Pound/Result/Card/Done/Face/Text "Done" by 16
+profile with Profile filled with its longest messages: Canvas/Profile/View/Card/GiftNote "That code isn't right. Check it and try again." is covered by Canvas/Profile/View/Card/BackupTitle "Backup" by 4
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Name "Flower planter" is covered by Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price/Text "Back tomorrow" by 8
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor bon-hoa/Price by 35
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor den-da/Price by 35
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor ghe-nam/Price by 35
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Decor/Row/Decor tham-picnic/Price by 35
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-len/Price by 35
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-mu-sao/Price by 35
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-non-la/Price by 35
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-no-trang/Price by 35
+shop scrolled 1/1 in Body with Shop filled with its longest messages: Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price/Text "Back tomorrow" leaves its plate Canvas/Shop/Card/Body/Rows/Hats/Row/Hat hat-vong-hoa/Price by 35
+

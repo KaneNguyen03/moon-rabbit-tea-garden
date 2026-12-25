@@ -36,7 +36,7 @@ namespace VuonTra.Game.UI
             _label.horizontalOverflow = HorizontalWrapMode.Wrap;
             _label.verticalOverflow = VerticalWrapMode.Truncate;
             _label.resizeTextForBestFit = true;
-            _label.resizeTextMinSize = 14;
+            _label.resizeTextMinSize = UiKit.TextFloor;
             _label.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
             Refresh();
         }
