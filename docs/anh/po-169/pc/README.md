@@ -13,6 +13,12 @@ Chạy theo [HEAVY-RUN.md](../HEAVY-RUN.md) trên Windows 11 + WSL2, Unity 6000.
 | `tools/shot.sh $COMMON` không có `146-chieu` (trước, main `c05e4d9c`) | `c05e4d9c` | 0 | 9 khung |
 | `tools/shot.sh early-garden` (sau, chụp lại) | `bbbaa738` | 0 | 21 khung |
 | `tools/verify.sh --fast` | `bbbaa738` | 0 | GREEN: rules, areas, seed, compile ok; test 2485/2507 (bỏ Slow); save không đụng; 15:40–17:15 |
+| `tools/test.sh 'EarlyGardenLayoutScreenTests\|GardenDressingTests\|LayoutModeTests\|GardenScreenTests'` (sau sửa của QA) | `06014233` | 1 | 308/311: cụm đèn chỉ xếp lại khi mở đất, nên không tránh trạm hay chỗ trang trí vừa dời |
+| như trên | `b378a73d` | 1 | 310/311: lúc bố trí, biển cấp vẫn giữ độ lệch từ lần dựng |
+| như trên | `c7f458d2` | 0 | 311/311, 1112 s trong Unity |
+| `tools/shot.sh early-garden early-opening` (sau) | `c7f458d2` | 1 | 21 khung early-garden; early-opening lỗi null vì runner chưa Init |
+| `tools/shot.sh early-opening` (sau) | `a20962ab` | 0 | 6 khung |
+| `tools/shot.sh early-opening` (trước, main `c05e4d9c` + file preview chép tạm) | `c05e4d9c` | 0 | 6 khung |
 
 ## Ảnh
 
@@ -25,3 +31,4 @@ Trái là main `c05e4d9c`, phải là #266, cùng seed và giờ: `*-truoc-sau.p
 - 2.5D ngày, chiều, đêm giống main (#266 không đổi 2.5D ngoài khung `146-chieu`).
 - Main đã có: thẻ "Trà lực 100 / Tăng tốc!" nổi giữa màn ở 1080x1920 khi không tăng tốc, che tên trạm (`115-phut-15` trên main che tên Bông, ảnh cấp 2 ban ngày của #266 cũng vậy). Chip "◀ 1" che tên Khoai ở `11-garden-en` cả hai bên. Ở cấp 7 trạm trái ("răng") và trạm Lam bị cắt ở mép màn vì khung mở đầu canh ngang theo trạm 0 như main (`CenterOn(StationSpot(0))`); chip "1 ▶" báo còn trạm ngoài màn.
 - Ảnh trước `115-phut-15` của main không giống game thật: preview của main nhìn vào `StationSpot(0) + (0, -120)` (`PreviewShot.FirstSession.cs` trên `c05e4d9c`), còn game của main mở ở `CenterOn(StationSpot(0))`. Vì vậy vườn trong ảnh trước nằm thấp hơn game thật 120 đơn vị vườn, và cặp `115-phut-15-*-truoc-sau.png` không so được vị trí dọc. QA nêu điều này khi đọc `6b3b11c7`. Để so công bằng, nhóm preview `early-opening` mở vườn như một ván mới (màn tiêu đề, bấm bắt đầu, camera trượt xuống) ở cấp 2, 4, 7, có và không có khay hàng; nó chạy được cả trên main, lệnh ở [HEAVY-RUN.md](../HEAVY-RUN.md) mục 3. Chưa chụp: cần Unity.
+- Mở vườn như ván mới (`169-mo-cap-2/4/7-vi[-khay]-truoc-sau.png`, trái main, phải #266): thỏ ở ấm trà đứng trên đế (main: trên mép trái). Cụm đèn cách trạm, thỏ, biển và khay hàng ở cả ba cấp, có và không có khay. Thẻ Trà lực nổi giữa vườn là lỗi preview #294 sửa. Trạm dời xuống hàng dưới: test quét mọi ô ở cấp 2–7 và một lần thả trong chế độ bố trí đều qua; chưa có ảnh riêng.
