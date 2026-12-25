@@ -139,7 +139,7 @@ namespace VuonTra.Game.UI
             return sb.ToString();
         }
 
-        public const float CloseInset = 66f, CloseFace = 100f, RenameFace = 64f, RenameX = 452f, NameLeft = RenameX + RenameFace / 2f + 12f, NameRight = CloseInset + CloseFace / 2f + 12f;
+        public const float CloseInset = 66f, CloseFace = 100f, RenameFace = 64f, RenameX = 306f, NameLeft = 420f, NameRight = CloseInset + CloseFace / 2f + 12f;
 
         Text Line(string name, float y, float height, string text, int size, Color color, FontStyle style = FontStyle.Normal, float left = 420f, float right = 110f)
         {
