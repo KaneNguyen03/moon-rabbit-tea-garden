@@ -1519,8 +1519,10 @@ namespace VuonTra.Core.Tests
             {
                 Assert.IsTrue(screen.EnergyDocked, "off the purse's row the energy bar is docked, never in the middle of the garden");
                 var canvas = (RectTransform)root.transform.Find("Canvas");
-                Bounds energyOnCanvas = RectTransformUtility.CalculateRelativeRectTransformBounds(canvas, energy);
-                Assert.AreEqual(screen.DockedEnergyTop(), energyOnCanvas.max.y - canvas.rect.yMin, 1f, "the docked energy bar stands at the dock, just above the tab bar or tray");
+                var corners = new Vector3[4];
+                energy.GetWorldCorners(corners);
+                float top = canvas.InverseTransformPoint(corners[1]).y;
+                Assert.AreEqual(screen.DockedEnergyTop(), top - canvas.rect.yMin, 1f, "the docked energy bar stands at the dock, just above the tab bar or tray");
             }
         }
 
