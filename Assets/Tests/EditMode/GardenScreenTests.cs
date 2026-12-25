@@ -1515,7 +1515,12 @@ namespace VuonTra.Core.Tests
             if (Mathf.Abs(purseBounds.center.y - energyBounds.center.y) < 0.5f)
                 Assert.LessOrEqual(purseBounds.max.x, energyBounds.min.x + 0.01f, "the one-row layout keeps the purse and energy bar apart");
             else
-                Assert.LessOrEqual(energyBounds.max.y, purseBounds.min.y + 0.01f, "the compact layout puts the energy bar below the purse");
+            {
+                Assert.IsTrue(screen.EnergyDocked, "off the purse's row the energy bar is docked, never in the middle of the garden");
+                var canvas = (RectTransform)root.transform.Find("Canvas");
+                Bounds energyOnCanvas = RectTransformUtility.CalculateRelativeRectTransformBounds(canvas, energy);
+                Assert.Less(energyOnCanvas.center.y, canvas.rect.center.y, "the docked energy bar stands in the lower half, above the tab bar");
+            }
         }
 
         [Test]
