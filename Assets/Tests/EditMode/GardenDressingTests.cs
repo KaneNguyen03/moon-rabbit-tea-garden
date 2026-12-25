@@ -28,7 +28,7 @@ namespace VuonTra.Core.Tests
             foreach (LanternCluster cluster in GardenDressing.Clusters)
             {
                 Assert.That(cluster.Pieces.Length, Is.InRange(2, 3));
-                Assert.AreEqual(1, Array.FindAll(cluster.Pieces, p => p.Piece == DressingPiece.StoneLantern).Length, "one stone lantern a cluster");
+                Assert.AreEqual(1, Array.FindAll(cluster.Pieces, p => p.Piece == DressingKind.StoneLantern).Length, "one stone lantern a cluster");
                 foreach (DressingSpot a in cluster.Pieces)
                     foreach (DressingSpot b in cluster.Pieces)
                         Assert.LessOrEqual(Apart(a, b), GardenDressing.MostApart, a.Piece + " and " + b.Piece);

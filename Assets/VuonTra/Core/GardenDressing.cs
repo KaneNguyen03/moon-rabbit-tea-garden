@@ -3,13 +3,13 @@ using System.Collections.Generic;
 
 namespace VuonTra.Core
 {
-    public enum DressingPiece { StoneLantern, Planter, Mushrooms }
+    public enum DressingKind { StoneLantern, Planter, Mushrooms }
 
     public struct DressingSpot
     {
-        public DressingPiece Piece;
+        public DressingKind Piece;
         public double X, Y;
-        public DressingSpot(DressingPiece piece, double x, double y) { Piece = piece; X = x; Y = y; }
+        public DressingSpot(DressingKind piece, double x, double y) { Piece = piece; X = x; Y = y; }
     }
 
     public sealed class LanternCluster
@@ -35,9 +35,9 @@ namespace VuonTra.Core
         };
 
         static LanternCluster Cluster(int segment, double lantern, double planter, double mushrooms) => new LanternCluster(segment,
-            new DressingSpot(DressingPiece.Planter, planter, LanternFoot + 15d),
-            new DressingSpot(DressingPiece.StoneLantern, lantern, LanternFoot),
-            new DressingSpot(DressingPiece.Mushrooms, mushrooms, LanternFoot - 28d));
+            new DressingSpot(DressingKind.Planter, planter, LanternFoot + 15d),
+            new DressingSpot(DressingKind.StoneLantern, lantern, LanternFoot),
+            new DressingSpot(DressingKind.Mushrooms, mushrooms, LanternFoot - 28d));
 
         public static IEnumerable<LanternCluster> Shown(int segments)
         {

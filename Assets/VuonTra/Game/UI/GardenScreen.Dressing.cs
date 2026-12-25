@@ -86,7 +86,7 @@ namespace VuonTra.Game.UI
                 pieces.Sort((a, b) => b.Y.CompareTo(a.Y));
                 foreach (DressingSpot spot in pieces)
                 {
-                    if (spot.Piece != DressingPiece.StoneLantern) continue;
+                    if (spot.Piece != DressingKind.StoneLantern) continue;
                     Vector2 at = DressingAt(spot);
                     Image pool = UiKit.Rect("LanternPool", group).Place(0f, 0f, at.x, at.y, ClusterPoolWidth, ClusterPoolWidth * 0.45f)
                         .AddImage(catalog.Glow, Palette.Alpha(_lanternGlowColor, SceneOverlays.LanternPoolAlpha));
@@ -96,17 +96,17 @@ namespace VuonTra.Game.UI
                 foreach (DressingSpot spot in pieces)
                 {
                     Vector2 at = DressingAt(spot);
-                    Sprite sprite = spot.Piece == DressingPiece.StoneLantern ? catalog.StoneLantern : spot.Piece == DressingPiece.Planter ? catalog.Planter : mushrooms;
+                    Sprite sprite = spot.Piece == DressingKind.StoneLantern ? catalog.StoneLantern : spot.Piece == DressingKind.Planter ? catalog.Planter : mushrooms;
                     if (sprite == null) continue;
-                    float height = spot.Piece == DressingPiece.StoneLantern ? StoneLanternHeight : spot.Piece == DressingPiece.Planter ? ClusterPlanterHeight : ClusterMushroomsHeight;
+                    float height = spot.Piece == DressingKind.StoneLantern ? StoneLanternHeight : spot.Piece == DressingKind.Planter ? ClusterPlanterHeight : ClusterMushroomsHeight;
                     float shade = Mathf.Clamp(height * 0.55f, 50f, 260f);
                     UiKit.Rect("Shade", group).Place(0f, 0f, at.x + 6f, at.y + 4f, shade, shade * 0.34f)
                         .AddImage(catalog.Glow, Palette.Alpha(Palette.Ink, 0.3f)).raycastTarget = false;
-                    Image art = AddDecor(group, sprite, at.x, at.y, height, spot.Piece == DressingPiece.Mushrooms ? soft : Color.white);
+                    Image art = AddDecor(group, sprite, at.x, at.y, height, spot.Piece == DressingKind.Mushrooms ? soft : Color.white);
                     art.raycastTarget = false;
                     art.rectTransform.pivot = new Vector2(0.5f, 0f);
                     art.rectTransform.anchoredPosition = at;
-                    art.name = spot.Piece == DressingPiece.StoneLantern ? "StoneLantern" : "StoneLantern " + spot.Piece;
+                    art.name = spot.Piece == DressingKind.StoneLantern ? "StoneLantern" : "StoneLantern " + spot.Piece;
                 }
                 _clusters.Add(new KeyValuePair<LanternCluster, GameObject>(cluster, group.gameObject));
             }
