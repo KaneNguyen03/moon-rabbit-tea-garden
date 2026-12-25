@@ -134,6 +134,13 @@ namespace VuonTra.Game.UI
             float tierHalfW = TierChipWidth * WorldScale / 2f, tierHalfH = TierChipHeight * WorldScale / 2f;
             float xMin = Mathf.Min(body.xMin, plate.xMin, tier.x - tierHalfW), xMax = Mathf.Max(body.xMax, plate.xMax, tier.x + tierHalfW);
             float yMin = Mathf.Min(body.yMin, plate.yMin, tier.y - tierHalfH), yMax = Mathf.Max(body.yMax, plate.yMax, tier.y + tierHalfH);
+            if (i < _actors.Count && _actors[i].Plate != null)
+            {
+                RectTransform drawn = _actors[i].Plate;
+                Vector2 at = spot + drawn.anchoredPosition * size, half = Vector2.Scale(drawn.sizeDelta, drawn.localScale) * size / 2f;
+                xMin = Mathf.Min(xMin, at.x - half.x); xMax = Mathf.Max(xMax, at.x + half.x);
+                yMin = Mathf.Min(yMin, at.y - half.y); yMax = Mathf.Max(yMax, at.y + half.y);
+            }
             return Rect.MinMaxRect(xMin, yMin, xMax, yMax);
         }
 
