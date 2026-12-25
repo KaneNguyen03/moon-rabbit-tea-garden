@@ -54,6 +54,7 @@ namespace VuonTra.EditorTools
                     Features.Monetization = true;
                     var runner = Object.FindAnyObjectByType<GameRunner>();
                     var screen = Object.FindAnyObjectByType<GardenScreen>();
+                    runner.Init(GameState.NewGame(runner.Catalog.BuildDefs()));
                     GameState s = EarlyGarden(runner, level);
                     if (tray)
                         for (int k = 0; k < EarlyGardenTrayProducts; k++) Tray.Add(s, k % s.Plots, false);
