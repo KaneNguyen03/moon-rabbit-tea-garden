@@ -77,7 +77,7 @@ namespace VuonTra.EditorTools
 
             int[] fish = (int[])s.Fish.Clone();
             for (int i = 0; i < s.Fish.Length; i++) s.Fish[i] = 9;
-            Rabbit rabbit = s.Rabbits.FirstOrDefault(r => !Rabbits.FullHearts(r)) ?? s.Rabbits[0];
+            Rabbit rabbit = s.Rabbits.FirstOrDefault(r => !Rabbits.FullHearts(r)) ?? Rabbits.Arrive(s, 3, "Bánh Trôi", 0.5);
             screen.Detail.Open(runner.Defs, s, rabbit.Id);
             Step(screen, 0.4f);
             Capture(screen, name + "tho-cho-an");
