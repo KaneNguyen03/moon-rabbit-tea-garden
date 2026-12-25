@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using VuonTra.Core;
 using VuonTra.Game;
@@ -17,6 +18,14 @@ namespace VuonTra.EditorTools
         public const double EarlyGardenNightHour = 22.0;
 
         public static string EarlyGardenNightFrame(int level) => "169-dem-cap-" + level + "-vi";
+
+        static readonly KeyValuePair<string, Vector2Int>[] EarlyGardenTallFrames =
+        {
+            new KeyValuePair<string, Vector2Int>("n2340", new Vector2Int(1080, 2340)),
+            new KeyValuePair<string, Vector2Int>("n2400", new Vector2Int(1080, 2400)),
+        };
+
+        public static string EarlyGardenTallFrame(int level, string size) => "169-cap-" + level + "-vi-" + size;
 
         public static int EarlyGardenSegments(int level) => level >= 6 ? 2 : level >= 3 ? 1 : 0;
 
@@ -77,6 +86,15 @@ namespace VuonTra.EditorTools
                 Capture(screen, EarlyGardenNightFrame(level));
             }
             screen.ClockHours = hoursBefore;
+            foreach (KeyValuePair<string, Vector2Int> size in EarlyGardenTallFrames)
+                AtFrameSize(size.Value, () =>
+                {
+                    foreach (int level in EarlyGardenNightLevels)
+                    {
+                        ShowEarlyGarden(runner, screen, level, "vi");
+                        Capture(screen, EarlyGardenTallFrame(level, size.Key));
+                    }
+                });
             screen.Raining = null;
             L10n.SetLocale("vi");
             screen.RebuildUi();

@@ -51,9 +51,9 @@ Start each after the one before has written its `.exit`.
 ## 3. Shots, before and after
 
 ```sh
-COMMON="115-phut-15-vi 115-phut-15-en 11-garden-en 21-ban-ngay 21-hoang-hon 146-ngay 146-chieu 146-dem"
+COMMON="115-phut-15-vi 115-phut-15-en 11-garden-en 21-ban-ngay 21-hoang-hon 146-ngay 146-chieu 146-dem 222b-n2340-vi-vuon 222b-n2400-vi-vuon"
 detached shot-after $A tools/shot.sh early-garden $COMMON
-detached shot-before /mnt/d/Projects/mrtg-wt/adopt-main tools/shot.sh 115-phut-15-vi 115-phut-15-en 11-garden-en 21-ban-ngay 21-hoang-hon 146-ngay 146-dem
+detached shot-before /mnt/d/Projects/mrtg-wt/adopt-main tools/shot.sh 115-phut-15-vi 115-phut-15-en 11-garden-en 21-ban-ngay 21-hoang-hon 146-ngay 146-dem 222b-n2340-vi-vuon 222b-n2400-vi-vuon
 ```
 
 `146-chieu` does not exist on `main`; it is new on this branch and on #271. Its before is `146-ngay`/`146-dem` on `main`, and its after on #271's head.
@@ -71,6 +71,7 @@ for f in $COMMON; do [ -f /mnt/d/Projects/mrtg-wt/adopt-main/Logs/shot/$f.png ] 
 |---|---|---|
 | Day | `115-phut-15-vi/en`, `11-garden-en`, `21-ban-ngay` (13:00) | `146-ngay` (12:00) |
 | Afternoon | `21-hoang-hon` (18:00) | `146-chieu` (17:00, new) |
+| Tall phones (1080×2340, 1080×2400; #288 moved the tea power card above the tab bar there) | `169-cap-2/4/7-vi-n2340`, `169-cap-2/4/7-vi-n2400` (new, after only); `222b-n2340-vi-vuon`, `222b-n2400-vi-vuon` (#288's garden, before and after) | — |
 | Night | `169-dem-cap-2/4/7-vi` (22:00, new, pinned); `169-cap-2..7-vi/en` (the shared screen's hour, 22:00 when the group opens its scene) | `146-dem` (22:00) |
 
 - The `169-*` frames exist only on this branch: their preview needs `GardenDressing` and `OpeningSpot`, which `main` does not have. The before for these levels is the shared frames above, plus the old `*-truoc-sau.png` sheets as a reference.
