@@ -160,7 +160,8 @@ namespace VuonTra.Game.UI
             RabbitGridView.Portrait(holder, _catalog, s, r, 0, 0, 360);
 
             Line("Name", 56, 60, r.Name, 46, Palette.Ink, FontStyle.Bold, NameLeft, NameRight);
-            var pencil = UiKit.Rect("Rename", _body).Place(0f, 1f, RenameX, -86, RenameFace, RenameFace);
+            float renameX = Mathf.Min(RenameX, (_body.rect.width - BottomSheet.HandleWidth) / 2f - UiKit.TouchGap - UiKit.MinTouch / 2f);
+            var pencil = UiKit.Rect("Rename", _body).Place(0f, 1f, renameX, -86, RenameFace, RenameFace);
             UiKit.Touchable(pencil, RenameFace, RenameFace);
             Image pencilImage = pencil.AddImage(_catalog.Round, Palette.Track);
             pencilImage.raycastTarget = true;
