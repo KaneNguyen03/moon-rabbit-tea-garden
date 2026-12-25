@@ -124,7 +124,7 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Mark", tick).Stretch(0, 0, 1, 1).AddText("✓", 38, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             _dayGiftTick = tick.gameObject;
 
-            var big = UiKit.Rect("BigGift", _card).Place(0.5f, 1f, 0, -1492, 900, 210);
+            var big = UiKit.Rect("BigGift", _card).Place(0.5f, 1f, 0, -1487, 900, 200);
             big.AddShadow(14f, 8f, 0.25f);
             _bigFace = big.AddImage(catalog.Panel, Palette.Mix(Palette.Tiers[Newcomer.PurpleTier], Palette.Paper, 0.72f), true);
             UiKit.Rect("Halo", big).Place(0f, 0.5f, 120, 0, 210, 210).AddImage(catalog.Glow, Palette.Alpha(Palette.Tiers[Newcomer.PurpleTier], 0.6f));
@@ -135,7 +135,7 @@ namespace VuonTra.Game.UI
             _bigText = Fit(UiKit.Rect("Text", big).Stretch(0, 0, 1, 1, 220, 12, 24, 80)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.UpperLeft), UiKit.TextBody, 14);
 
-            _note = Fit(UiKit.Rect("Note", _card).Place(0.5f, 0f, 0, 56, 880, 82)
+            _note = Fit(UiKit.Rect("Note", _card).Place(0.5f, 0f, 0, 58, 880, 92)
                 .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextBody, 14);
 
             var close = UiKit.Rect("Close", _card).Place(1f, 1f, -70, -70, UiKit.MinTouch, UiKit.MinTouch);
