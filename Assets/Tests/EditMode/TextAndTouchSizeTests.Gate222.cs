@@ -93,6 +93,8 @@ namespace VuonTra.Core.Tests
             if (!Holds(row, codeBox)) wrong.Add("the code " + Box(codeBox) + " leaves its row " + Box(row));
             if (codeBox.yMax > labelBox.yMin + 0.5f) wrong.Add("the code " + Box(codeBox) + " is not under its label " + Box(labelBox));
             if (Overlap(codeBox, copy) > 0.01f || Overlap(labelBox, copy) > 0.01f) wrong.Add("the code or its label runs under Copy");
+            Rect redeem = CanvasRect((RectTransform)card.Find("Redeem"));
+            if (Mathf.Abs(redeem.xMax - copy.xMax) > 1f || Mathf.Abs(redeem.width - copy.width) > 1f) wrong.Add("Redeem " + Box(redeem) + " does not line up under Copy " + Box(copy));
             ScrollRect scroll = Frame.Find("Profile/View").GetComponent<ScrollRect>();
             Rect view = CanvasRect(scroll.viewport), whole = CanvasRect((RectTransform)card);
             Assert.Greater(whole.height, view.height, "the profile card is taller than the screen, so it scrolls");
@@ -105,6 +107,11 @@ namespace VuonTra.Core.Tests
                 if (bar.xMin < whole.xMin || bar.xMax > whole.xMax) wrong.Add("the profile's scroll cue " + Box(bar) + " stands off the card " + Box(whole) + ", on the dark scrim");
                 if (cue.handleRect.GetComponent<Image>().color.a < 0.4f) wrong.Add("the profile's scroll cue is fainter than 0.4");
                 if (CanvasRect(cue.handleRect).height >= bar.height - 1f) wrong.Add("the profile's scroll cue handle fills its track, so it shows no scroll");
+                scroll.verticalNormalizedPosition = 1f;
+                Canvas.ForceUpdateCanvases();
+                Rect closeFace = CanvasRect((RectTransform)card.Find("Close"));
+                bar = CanvasRect((RectTransform)cue.transform);
+                if (Overlap(bar, closeFace) > 0.01f) wrong.Add("the profile's scroll cue " + Box(bar) + " runs over the close button " + Box(closeFace));
             }
         }
 
