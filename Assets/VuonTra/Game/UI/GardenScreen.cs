@@ -3811,7 +3811,7 @@ namespace VuonTra.Game.UI
 
             var modes = UiKit.Rect("Modes", bar).Stretch(0, 0, 1, 1);
             _modes = modes.gameObject;
-            _titleBesideModes = CloseRight + UiKit.TouchGap + BuildModeBar(modes, catalog, -(CloseRight + UiKit.TouchGap), -18, 76) + 12f;
+            _titleBesideModes = CloseRight + UiKit.TouchGap + BuildModeBar(modes, catalog, -(CloseRight + UiKit.TouchGap), (UiKit.MinTouch - HeaderHeight) / 2f, 76) + 12f;
 
             var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -(CloseRight - UiKit.MinTouch / 2f), (UiKit.MinTouch - HeaderHeight) / 2f, UiKit.MinTouch, UiKit.MinTouch);
             Image closeImage = close.AddImage(null, new Color(0, 0, 0, 0));
@@ -3826,7 +3826,7 @@ namespace VuonTra.Game.UI
             RectTransform stations = AddList("Scroll", 0);
             _upgradeAllRow = UiKit.Rect("UpgradeAll", stations);
             _upgradeAllRow.AddImage(catalog.Panel, Palette.CardLip, true);
-            _upgradeAllRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 118;
+            _upgradeAllRow.gameObject.AddComponent<LayoutElement>().preferredHeight = UiKit.MinTouch + 16f;
             UiKit.Rect("Card", _upgradeAllRow).Stretch(0, 0, 1, 1, 0, 8, 0, 0).AddImage(catalog.Panel, Palette.Mix(Palette.Lantern, Palette.Paper, 0.7f), true);
             Text upgradeAllNote = UiKit.Rect("Sub", _upgradeAllRow).Stretch(0, 0, 1, 1, 36, 8, 330, 0)
                 .AddText(L10n.T("upgradeall.row"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft);
@@ -3987,7 +3987,7 @@ namespace VuonTra.Game.UI
             const float Pad = 8f, Gap = 6f;
             int[] modes = { Simulation.BuyOne, Simulation.BuyTen, Simulation.BuyToMilestone, Simulation.BuyMax };
             string[] labels = { "×1", "×10", L10n.T("mode.milestone"), L10n.T("mode.max") };
-            float[] widths = { 86f, 98f, 138f, 122f };
+            float[] widths = { UiKit.MinTouch - Gap, UiKit.MinTouch - Gap, 138f, UiKit.MinTouch - Gap };
             for (int i = 0; i < widths.Length; i++) widths[i] *= UiKit.TextScale; // large text: wider pills, never a second line
             float width = Pad * 2f + Gap * (modes.Length - 1);
             foreach (float w in widths) width += w;
