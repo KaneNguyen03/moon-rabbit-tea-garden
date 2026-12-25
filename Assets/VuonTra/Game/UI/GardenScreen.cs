@@ -6614,7 +6614,7 @@ namespace VuonTra.Game.UI
                 float size = StationSize(i);
                 Vector2 feet = StationSpot(i) + _actors[i].RabbitHome * size;
                 body = feet + new Vector2(0, 128f * size);
-                head = feet + new Vector2(0, 350f * size); // above its name plate, clear of a doze's "z z z"
+                head = StationSpot(i) + _actors[i].SpeechHome * size + new Vector2(0, 350f * size); // above its name plate, clear of a doze's "z z z"
                 return true;
             }
             for (int k = 0; k < _seats.Count && k < _seatIds.Length; k++)

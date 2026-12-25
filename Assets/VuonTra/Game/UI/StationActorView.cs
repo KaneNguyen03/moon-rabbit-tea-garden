@@ -450,6 +450,7 @@ namespace VuonTra.Game.UI
 
         public bool HasGuest => _guest;
         public Vector2 RabbitHome => _rabbitHome;
+        public Vector2 SpeechHome => new Vector2(RabbitAt.x, _rabbitHome.y);
         public void SetAway(bool away)
         {
             if (_away == away) return;
