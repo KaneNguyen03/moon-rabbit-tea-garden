@@ -128,6 +128,9 @@ namespace VuonTra.EditorTools
             screen.Detail.Close();
             Step(screen, 0.3f);
 
+            s.Newcomer.Closed = false;
+            s.FirstDaySeen = day - 6;
+            screen.Refresh();
             screen.FirstWeek.Open();
             Step(screen, 0.6f);
             Capture(screen, name + "tuan-dau");
