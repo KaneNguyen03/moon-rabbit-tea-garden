@@ -67,7 +67,7 @@ namespace VuonTra.EditorTools
             screen.Refresh();
             Step(screen, 0.4f);
             CloseFirstSessionCard(screen);
-            Step(screen, 0.2f);
+            Step(screen, 2.4f);
         }
 
         static void RenderEarlyGarden(GameRunner runner, GardenScreen screen)
