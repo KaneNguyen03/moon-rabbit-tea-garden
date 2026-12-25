@@ -28,6 +28,7 @@ namespace VuonTra.Game.UI
         int _wordsState = -1;
         float _wordsHeight = PlateH;
         string _signText;
+        float _signScale;
         GameObject _bar, _glow, _shadow, _ground, _floor;
         public static readonly Vector2 FloorAt = new Vector2(20f, -128f), FloorSize = new Vector2(460f, 230f);
         public const float ShadowAlpha = 0.3f;
@@ -314,7 +315,7 @@ namespace VuonTra.Game.UI
         public void SetSign(string text, bool lit)
         {
             if (_look == StationLook.Open) return;
-            if (!string.Equals(text, _signText))
+            if (!string.Equals(text, _signText) || _label.pixelsPerUnit != _signScale)
             {
                 SizeSign(text);
                 ApplyWords(null);
@@ -328,6 +329,7 @@ namespace VuonTra.Game.UI
         void SizeSign(string text)
         {
             _signText = text;
+            _signScale = _label.pixelsPerUnit;
             if (text != null) _label.text = text;
             float height = text == null ? PlateH : Mathf.Max(PlateH, Mathf.Ceil(WrappedHeight(text)) + SignPad);
             if (height == _wordsHeight) return;
