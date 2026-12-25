@@ -20,7 +20,7 @@ namespace VuonTra.Core.Tests
             float floor = CanvasRect((RectTransform)Frame.Find("TabBar")).yMax;
             Transform tray = Frame.Find("Tray");
             if (tray.gameObject.activeInHierarchy) floor = Mathf.Max(floor, CanvasRect((RectTransform)tray).yMax);
-            bool docked = screen.EnergyDocked && card.yMin >= floor + UiKit.TouchGap - 1f && card.yMin <= floor + UiKit.TouchGap + 1f
+            bool docked = screen.EnergyDocked && card.yMin >= floor + UiKit.TouchGap - 1f && Mathf.Abs(card.yMax - Frame.rect.yMin - screen.DockedEnergyTop()) <= 1f
                 && Mathf.Abs(card.center.x - Frame.rect.center.x) <= 1f;
             return docked ? null : "at " + Box(card) + " with the purse at " + Box(purse) + ", the floor at " + Mathf.RoundToInt(floor) + (screen.EnergyDocked ? ", docked" : ", in the row");
         }

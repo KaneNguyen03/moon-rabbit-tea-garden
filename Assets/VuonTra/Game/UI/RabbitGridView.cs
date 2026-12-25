@@ -53,7 +53,7 @@ namespace VuonTra.Game.UI
         void BuildHeader()
         {
             var top = UiKit.Rect("Count", _content);
-            top.gameObject.AddComponent<LayoutElement>().preferredHeight = 64;
+            top.gameObject.AddComponent<LayoutElement>().preferredHeight = UiKit.MinTouch;
             _count = UiKit.Rect("Text", top).Stretch(0, 0, 1, 1, 8, 0, 90, 0)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             var auto = UiKit.Rect("Auto", top).Place(1f, 0.5f, -36, 0, 64, 64);

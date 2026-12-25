@@ -3813,7 +3813,7 @@ namespace VuonTra.Game.UI
             _modes = modes.gameObject;
             _titleBesideModes = CloseRight + UiKit.TouchGap + BuildModeBar(modes, catalog, -(CloseRight + UiKit.TouchGap), -18, 76) + 12f;
 
-            var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -(CloseRight - UiKit.MinTouch / 2f), -18, UiKit.MinTouch, UiKit.MinTouch);
+            var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -(CloseRight - UiKit.MinTouch / 2f), (UiKit.MinTouch - HeaderHeight) / 2f, UiKit.MinTouch, UiKit.MinTouch);
             Image closeImage = close.AddImage(null, new Color(0, 0, 0, 0));
             closeImage.raycastTarget = true;
             UiKit.Rect("Face", close).Place(0.5f, 0.5f, 0, 0, CloseFace, CloseFace).AddImage(catalog.Round, Palette.Track);
