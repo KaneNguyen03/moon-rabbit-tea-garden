@@ -18,6 +18,8 @@ namespace VuonTra.Core
         public DressingBox(double xMin, double yMin, double xMax, double yMax) { XMin = xMin; YMin = yMin; XMax = xMax; YMax = yMax; }
         public DressingBox Shifted(double x) => new DressingBox(XMin + x, YMin, XMax + x, YMax);
         public double Apart(DressingBox o) => Math.Max(Math.Max(XMin - o.XMax, o.XMin - XMax), Math.Max(YMin - o.YMax, o.YMin - YMax));
+        public double ApartAcross(DressingBox o) => Math.Max(XMin - o.XMax, o.XMin - XMax);
+        public bool OverlapsUpDown(DressingBox o) => YMax > o.YMin && YMin < o.YMax;
         public static DressingBox Around(double x, double y, double halfWidth, double below, double above) => new DressingBox(x - halfWidth, y - below, x + halfWidth, y + above);
     }
 
@@ -70,7 +72,10 @@ namespace VuonTra.Core
             return true;
         }
 
-        public static double?[] Place(int segments, IReadOnlyList<DressingBox> homes, IReadOnlyList<DressingBox> blockers, double margin)
+        public static double?[] Place(int segments, IReadOnlyList<DressingBox> homes, IReadOnlyList<DressingBox> blockers, double margin) =>
+            Place(segments, homes, blockers, new DressingBox[0], margin);
+
+        public static double?[] Place(int segments, IReadOnlyList<DressingBox> homes, IReadOnlyList<DressingBox> blockers, IReadOnlyList<DressingBox> standing, double margin)
         {
             var placed = new double?[Clusters.Length];
             var taken = new List<DressingBox>();
@@ -82,7 +87,7 @@ namespace VuonTra.Core
                 {
                     if (!FitsLawn(cluster, segments, shift)) continue;
                     DressingBox at = homes[n].Shifted(shift);
-                    if (Meets(at, blockers, margin) || Meets(at, taken, margin)) continue;
+                    if (Meets(at, blockers, margin) || Meets(at, taken, margin) || RisesInto(at, standing, margin)) continue;
                     placed[n] = shift;
                     taken.Add(at);
                     break;
@@ -94,6 +99,12 @@ namespace VuonTra.Core
         static bool Meets(DressingBox at, IReadOnlyList<DressingBox> others, double margin)
         {
             foreach (DressingBox o in others) if (at.Apart(o) < margin) return true;
+            return false;
+        }
+
+        public static bool RisesInto(DressingBox at, IReadOnlyList<DressingBox> standing, double margin)
+        {
+            foreach (DressingBox o in standing) if (at.OverlapsUpDown(o) && at.ApartAcross(o) < margin) return true;
             return false;
         }
 

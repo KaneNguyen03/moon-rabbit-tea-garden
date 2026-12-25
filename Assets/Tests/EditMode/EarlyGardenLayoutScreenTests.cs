@@ -285,14 +285,6 @@ namespace VuonTra.Core.Tests
                         keep.Add(new KeyValuePair<string, Rect>("station " + i + " " + part.name, Shifted(InStreet(part), by)));
                     }
             }
-            for (int i = 0; i < Decor.Spots; i++)
-            {
-                Transform spot = Street.Find("Spot " + i);
-                if (spot == null || !spot.gameObject.activeInHierarchy) continue;
-                Vector2 by = screen.DecorSpotAt(i) - ((RectTransform)spot).anchoredPosition;
-                foreach (RectTransform part in spot.GetComponentsInChildren<RectTransform>(false))
-                    if (part == spot || part.name == "Item" || part.name == "Plate") keep.Add(new KeyValuePair<string, Rect>("decoration " + i + " " + part.name, Shifted(InStreet(part), by)));
-            }
             for (int k = 0; k < runner.State.RestSpots && k < RestSpots.Max; k++)
             {
                 Vector2 seat = screen.RestSpot(k);
@@ -300,6 +292,28 @@ namespace VuonTra.Core.Tests
             }
             return keep;
         }
+
+        List<KeyValuePair<string, Rect>> DecorationsStanding()
+        {
+            var standing = new List<KeyValuePair<string, Rect>>();
+            for (int i = 0; i < Decor.Spots; i++)
+            {
+                Transform spot = Street.Find("Spot " + i);
+                if (spot == null || !spot.gameObject.activeInHierarchy) continue;
+                Vector2 by = screen.DecorSpotAt(i) - ((RectTransform)spot).anchoredPosition;
+                float feet = screen.DecorSpotAt(i).y;
+                foreach (RectTransform part in spot.GetComponentsInChildren<RectTransform>(false))
+                {
+                    if (part != spot && part.name != "Item" && part.name != "Plate") continue;
+                    Rect r = Shifted(InStreet(part), by);
+                    standing.Add(new KeyValuePair<string, Rect>("decoration " + i + " " + part.name, Rect.MinMaxRect(r.xMin, Mathf.Max(r.yMin, feet), r.xMax, r.yMax)));
+                }
+            }
+            return standing;
+        }
+
+        static bool RisesInto(Rect piece, Rect standing, float margin) =>
+            piece.yMax > standing.yMin + 0.01f && piece.yMin < standing.yMax && Mathf.Max(piece.xMin - standing.xMax, standing.xMin - piece.xMax) < margin;
 
         void AssertClustersClear(string where)
         {
@@ -315,6 +329,8 @@ namespace VuonTra.Core.Tests
                 Assert.That(at.center.x, Is.InRange(left, right), where + ": " + piece.name + " keeps inside the lawn's sides");
                 foreach (KeyValuePair<string, Rect> k in keep)
                     Assert.GreaterOrEqual(Apart(at, k.Value), margin, where + ": " + piece.name + " at " + at + " and " + k.Key + " at " + k.Value);
+                foreach (KeyValuePair<string, Rect> d in DecorationsStanding())
+                    Assert.IsFalse(RisesInto(at, d.Value, margin), where + ": " + piece.name + " at " + at + " rises into " + d.Key + " standing at " + d.Value);
                 foreach (Image other in pieces)
                     if (other.transform.parent != piece.transform.parent)
                         Assert.GreaterOrEqual(Apart(at, InStreet(other.rectTransform)), margin, where + ": two clusters meet");
@@ -427,6 +443,54 @@ namespace VuonTra.Core.Tests
                     Assert.LessOrEqual(feet.xMax, prop.xMin, "level " + level + ": station " + i + "'s rabbit stands clear of its prop");
                     Assert.That(feet.center.y, Is.InRange(floor.yMin, floor.yMax), "level " + level + ": station " + i + "'s rabbit stands on the pad");
                 }
+            }
+        }
+
+        int[] ShownClustersAt(int level)
+        {
+            int segments = Expansion.Segments(runner.State);
+            var open = new List<int>();
+            for (int n = 0; n < GardenDressing.Clusters.Length; n++) if (GardenDressing.Clusters[n].Segment <= segments) open.Add(n);
+            return open.ToArray();
+        }
+
+        void AssertEveryOpenClusterAtHome(int level, string where)
+        {
+            int[] open = ShownClustersAt(level);
+            Assert.AreEqual(level >= 6 ? 4 : level >= 3 ? 3 : 2, open.Length, "level " + level + ": clusters of the open land");
+            foreach (int n in open)
+            {
+                Assert.AreEqual(0f, screen.ClusterShift(n), "level " + level + ", " + where + ": cluster " + n + " stays at home");
+                Transform lantern = Street.Find("Stone Lanterns/Cluster " + n + "/StoneLantern");
+                Assert.IsTrue(lantern.gameObject.activeInHierarchy, "level " + level + ", " + where + ": cluster " + n + " is drawn");
+                LanternCluster cluster = GardenDressing.Clusters[n];
+                DressingSpot spot = System.Array.Find(cluster.Pieces, p => p.Piece == DressingKind.StoneLantern);
+                Rect at = InStreet((RectTransform)lantern);
+                Assert.AreEqual(GardenScreen.CellToWorld(new Hex(0, 0)).x + (float)spot.X, at.center.x, 0.5f, "level " + level + ", " + where + ": cluster " + n + "'s lantern on its home spot");
+            }
+            AssertClustersClear("level " + level + ", " + where);
+        }
+
+        [Test]
+        public void Decoration_Spots_On_The_Row_Above_Leave_Every_Cluster_At_Home_At_Every_Early_Level()
+        {
+            foreach (int level in EarlyLevels)
+            {
+                BuildAt(level);
+                GameState s = runner.State;
+                s.DecorOwned[Decor.IndexOf("den-da")] = 1;
+                GardenGrid.SettleDecor(s);
+                screen.Refresh();
+                Step(0.4f);
+                Assert.IsTrue(Decor.ShowEmptySpots(s), "a decoration owned but not placed shows every empty spot");
+                AssertEveryOpenClusterAtHome(level, "a decoration owned, every empty spot showing");
+
+                s.DecorSpots[1] = "den-da";
+                GardenGrid.SettleDecor(s);
+                screen.Refresh();
+                Step(0.4f);
+                Assert.AreEqual(GardenGrid.DefaultDecorTile(1), s.Grid.TileOf(GardenGrid.DecorId(1)).Value, "the decoration stands on its default spot");
+                AssertEveryOpenClusterAtHome(level, "a stone lantern placed on default spot 1");
             }
         }
     }

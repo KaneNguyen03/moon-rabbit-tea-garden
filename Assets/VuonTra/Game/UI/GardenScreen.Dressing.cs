@@ -151,6 +151,19 @@ namespace VuonTra.Game.UI
             GameState s = Runner.State;
             int stations = Mathf.Min(GardenStands.Shown(Runner.Defs, s), _actors.Count > 0 ? _actors.Count : Runner.Defs.Count);
             for (int i = 0; i < stations; i++) blockers.Add(FromHeart(StationFootprint(i)));
+            for (int k = 0; k < s.RestSpots && k < RestSpots.Max; k++)
+            {
+                Vector2 seat = RestSpot(k);
+                blockers.Add(FromHeart(Rect.MinMaxRect(seat.x - SeatHalfWidth, seat.y - SeatBelow, seat.x + SeatHalfWidth, seat.y + SeatAbove)));
+            }
+            return blockers;
+        }
+
+        List<DressingBox> DecorationsStanding()
+        {
+            var standing = new List<DressingBox>();
+            if (Runner == null || Runner.State == null) return standing;
+            GameState s = Runner.State;
             bool empties = Decor.ShowEmptySpots(s);
             for (int i = 0; i < Decor.Spots && i < s.DecorSpots.Length; i++)
             {
@@ -158,14 +171,9 @@ namespace VuonTra.Game.UI
                 Vector2 at = DecorSpotAt(i);
                 Vector2 item = DecorItemSize(s.DecorSpots[i]);
                 float half = Mathf.Max(DecorSpotHalfWidth, item.x / 2f);
-                blockers.Add(FromHeart(new Rect(at.x - half, at.y, half * 2f, Mathf.Max(DecorSpotHeight, item.y))));
+                standing.Add(FromHeart(new Rect(at.x - half, at.y, half * 2f, Mathf.Max(DecorSpotHeight, item.y))));
             }
-            for (int k = 0; k < s.RestSpots && k < RestSpots.Max; k++)
-            {
-                Vector2 seat = RestSpot(k);
-                blockers.Add(FromHeart(Rect.MinMaxRect(seat.x - SeatHalfWidth, seat.y - SeatBelow, seat.x + SeatHalfWidth, seat.y + SeatAbove)));
-            }
-            return blockers;
+            return standing;
         }
 
         Vector2 DecorItemSize(string kind)
@@ -177,7 +185,7 @@ namespace VuonTra.Game.UI
             return new Vector2(sprite != null ? height * sprite.rect.width / sprite.rect.height : height, height);
         }
 
-        double?[] PlaceClusters() => GardenDressing.Place(OpenSegments, _clusterHomes, ClusterBlockers(), ClusterMargin);
+        double?[] PlaceClusters() => GardenDressing.Place(OpenSegments, _clusterHomes, ClusterBlockers(), DecorationsStanding(), ClusterMargin);
 
         public float? ClusterShift(int n)
         {

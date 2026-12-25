@@ -182,5 +182,47 @@ namespace VuonTra.Core.Tests
             Assert.IsNull(placed[0]);
             Assert.IsNull(placed[1]);
         }
+
+        static DressingBox[] HomesAtDrawnHeights()
+        {
+            var homes = new DressingBox[GardenDressing.Clusters.Length];
+            for (int n = 0; n < homes.Length; n++)
+            {
+                double xMin = double.MaxValue, xMax = double.MinValue, yMin = double.MaxValue, yMax = double.MinValue;
+                foreach (DressingSpot p in GardenDressing.Clusters[n].Pieces)
+                {
+                    double height = p.Piece == DressingKind.StoneLantern ? 150d : p.Piece == DressingKind.Planter ? 92d : 84d * 0.7d;
+                    xMin = Math.Min(xMin, p.X - 60d); xMax = Math.Max(xMax, p.X + 60d);
+                    yMin = Math.Min(yMin, p.Y); yMax = Math.Max(yMax, p.Y + height);
+                }
+                homes[n] = new DressingBox(xMin, yMin, xMax, yMax);
+            }
+            return homes;
+        }
+
+        static DressingBox SpotOn(int q, int r) => new DressingBox(GardenGrid.LocalX(q, r) - 70d, GardenGrid.LocalY(q, r), GardenGrid.LocalX(q, r) + 70d, GardenGrid.LocalY(q, r) + 140d);
+
+        [Test]
+        public void A_Cluster_Stands_In_Front_Of_Decoration_Spots_On_The_Row_Above_But_Never_Rises_Into_One()
+        {
+            DressingBox[] homes = HomesAtDrawnHeights();
+            foreach (DressingBox home in homes) Assert.AreEqual(GardenDressing.LanternFoot + 150d, home.YMax, 1e-9, "the stone lantern's roof is a cluster's top");
+            var row = new System.Collections.Generic.List<DressingBox>();
+            for (int n = 0; n < Decor.Spots; n++)
+            {
+                Hex h = GardenGrid.DefaultDecorTile(n);
+                row.Add(SpotOn(h.Q, h.R));
+            }
+            for (int segments = 0; segments <= 2; segments++)
+            {
+                double?[] placed = GardenDressing.Place(segments, homes, new DressingBox[0], row, Margin);
+                for (int n = 0; n < placed.Length; n++)
+                    if (GardenDressing.Clusters[n].Segment <= segments) Assert.AreEqual(0d, placed[n], segments + " segments: cluster " + n + " stays at home under the decoration spots");
+            }
+            var sunk = new[] { new DressingBox(-400d, -700d, -300d, -560d) };
+            Assert.IsTrue(GardenDressing.RisesInto(homes[0], sunk, Margin), "a spot reaching down into the cluster's height blocks it");
+            Assert.AreNotEqual(0d, GardenDressing.Place(1, homes, new DressingBox[0], sunk, Margin)[0]);
+            Assert.IsFalse(GardenDressing.RisesInto(homes[0], new[] { new DressingBox(-400d, homes[0].YMax, -300d, homes[0].YMax + 140d) }, Margin), "touching the feet line does not");
+        }
     }
 }
