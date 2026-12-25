@@ -207,7 +207,7 @@ namespace VuonTra.Game.UI
             _wordsGroup = _label.gameObject.AddComponent<CanvasGroup>();
         }
 
-        public const float PlateX = 16f, PlateY = -152f, PlateW = 224f, PlateH = 68f, BarPlateH = 28f, LabelOverBar = 17f, SignPad = 16f, SignSlack = 16f;
+        public const float PlateX = 16f, PlateY = -152f, PlateW = 224f, PlateH = 68f, BarPlateH = 28f, LabelOverBar = 17f, SignPad = 16f, SignSlack = 32f;
         public const int PadHintSize = UiKit.TextSmall;
         const float PadW = 250f, PadTouch = 260f, PadTagMinW = 150f, PadTagPad = 24f, PadTagX = -14f, PadTagBottom = -50f, PadTagLines = 0.9f, PadTagTrim = 6f, PadPlusSize = 56f, PadPlusInset = 10f, PadPlusSeat = 2f, PadTagRoom = 6f;
 
