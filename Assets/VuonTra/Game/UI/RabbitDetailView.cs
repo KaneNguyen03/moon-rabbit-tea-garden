@@ -139,7 +139,7 @@ namespace VuonTra.Game.UI
             return sb.ToString();
         }
 
-        public const float CloseInset = 66f, CloseFace = 100f, RenameFace = 64f, RenameX = 306f, NameLeft = 420f, NameRight = CloseInset + CloseFace / 2f + 12f;
+        public const float CloseInset = 66f, CloseFace = 100f, RenameFace = 64f, RenameX = 84f, RenameY = -336f, NameLeft = 420f, NameRight = CloseInset + CloseFace / 2f + 12f;
 
         Text Line(string name, float y, float height, string text, int size, Color color, FontStyle style = FontStyle.Normal, float left = 420f, float right = 110f)
         {
@@ -160,8 +160,7 @@ namespace VuonTra.Game.UI
             RabbitGridView.Portrait(holder, _catalog, s, r, 0, 0, 360);
 
             Line("Name", 56, 60, r.Name, 46, Palette.Ink, FontStyle.Bold, NameLeft, NameRight);
-            float renameX = Mathf.Min(RenameX, (_body.rect.width - BottomSheet.HandleWidth) / 2f - UiKit.TouchGap - UiKit.MinTouch / 2f);
-            var pencil = UiKit.Rect("Rename", _body).Place(0f, 1f, renameX, -86, RenameFace, RenameFace);
+            var pencil = UiKit.Rect("Rename", _body).Place(0f, 1f, RenameX, RenameY, RenameFace, RenameFace);
             UiKit.Touchable(pencil, RenameFace, RenameFace);
             Image pencilImage = pencil.AddImage(_catalog.Round, Palette.Track);
             pencilImage.raycastTarget = true;

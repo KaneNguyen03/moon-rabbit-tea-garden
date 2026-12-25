@@ -108,6 +108,12 @@ namespace VuonTra.Core.Tests
             Assert.GreaterOrEqual(Mathf.Min(renameArea.width, renameArea.height) + Slack, UiKit.MinTouch, "rename keeps the touch size");
             Assert.AreEqual(0f, Overlap(closeArea, renameArea), 0.01f, "rename's touch area " + renameArea + " stays off close's " + closeArea);
             Assert.GreaterOrEqual(closeArea.xMin - renameArea.xMax + Slack, UiKit.TouchGap, "the two touch areas keep the touch gap apart");
+            Rect face = CanvasRect((RectTransform)rename.transform);
+            Rect art = CanvasRect((RectTransform)rename.transform.parent.Find("Portrait/Tile/Art"));
+            Rect tile = CanvasRect((RectTransform)rename.transform.parent.Find("Portrait/Tile"));
+            Assert.IsTrue(tile.Contains(face.min) && tile.Contains(face.max), "the pencil " + face + " sits on the portrait " + tile);
+            Assert.LessOrEqual(face.yMax, art.center.y + Slack, "the pencil " + face + " stays in the portrait's lower half, clear of the rabbit's head, ears and hat " + art);
+            Assert.LessOrEqual(face.xMax, art.center.x - art.width * 0.25f + Slack, "and left of the rabbit's body " + art);
             var wrong = new List<string>();
             Transform canvas = Frame;
             foreach (Vector2 at in Probes(closeArea, 2f))
