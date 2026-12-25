@@ -13,7 +13,7 @@ namespace VuonTra.Core.Tests
         static readonly Regex Number = new Regex(@"\d[\d.,]*\s?[KMBTkmbt%]?");
         static readonly double[] Shortages = { 7d, 10200d, 184000d, 987654d, 1230000d, 2400000d, 123456789d, 4560000000000d };
 
-        static string Drawn(Text text)
+        static string DrawnWords(Text text)
         {
             var shown = new TextGenerator();
             shown.Populate(text.text, text.GetGenerationSettings(text.rectTransform.rect.size));
@@ -32,7 +32,7 @@ namespace VuonTra.Core.Tests
             number = null;
             string words = text.text;
             if (string.IsNullOrEmpty(words) || words.IndexOfAny(Digits) < 0) return false;
-            string drawn = Drawn(text);
+            string drawn = DrawnWords(text);
             if (drawn.Length == words.Length) return false;
             foreach (Match m in Number.Matches(words))
             {
@@ -62,7 +62,7 @@ namespace VuonTra.Core.Tests
         {
             foreach (Text text in SignLabels())
             {
-                string drawn = Drawn(text), path = Path(text.transform);
+                string drawn = DrawnWords(text), path = Path(text.transform);
                 if (Regex.Replace(drawn, @"\s", "") != Regex.Replace(text.text, @"\s", ""))
                     found.Add(where + ": " + path + " draws \"" + drawn.Replace("\n", "⏎") + "\" of \"" + text.text.Replace("\n", "⏎") + "\" in " + Mathf.RoundToInt(text.rectTransform.rect.width) + "x" + Mathf.RoundToInt(text.rectTransform.rect.height));
             }
@@ -110,7 +110,7 @@ namespace VuonTra.Core.Tests
                 foreach (Text text in SignLabels())
                     if (text.text == expected) sign = text;
                 if (sign == null) found.Add(where + ": no sign reads \"" + expected + "\"");
-                else if (!Drawn(sign).Contains(amount)) found.Add(where + ": the sign draws \"" + Drawn(sign).Replace("\n", "⏎") + "\" and drops " + amount);
+                else if (!DrawnWords(sign).Contains(amount)) found.Add(where + ": the sign draws \"" + DrawnWords(sign).Replace("\n", "⏎") + "\" and drops " + amount);
                 checkedShort++;
             }
             Assert.Greater(checkedShort, 1, "the test covers several amounts still needed");
