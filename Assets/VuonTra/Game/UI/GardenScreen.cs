@@ -325,6 +325,7 @@ namespace VuonTra.Game.UI
         Text _sheetTitle;
         float _titleBesideModes;
         float _sinceRefresh, _clock;
+        Vector2 _laidCanvas;
         double _shownCoins;
         readonly ShownText _walletShown = new ShownText(), _perSecondShown = new ShownText(), _questTodayShown = new ShownText(), _tiersShown = new ShownText(),
             _mortarShown = new ShownText(), _basketShown = new ShownText(), _jarPlateShown = new ShownText(), _barBadgeShown = new ShownText(),
@@ -435,7 +436,7 @@ namespace VuonTra.Game.UI
             _walletShown.Short(_coins, target > 1e15 ? s.Coins : new BigNum(_shownCoins));
 
             _sinceRefresh += dt;
-            if (_sinceRefresh >= RefreshInterval) Refresh(_sinceRefresh);
+            if (_sinceRefresh >= RefreshInterval || _canvas.rect.size != _laidCanvas) Refresh(_sinceRefresh);
             UpdateLayout(dt);
             UpdateRain(dt); // last: over the lanterns' flicker and the seats' poses of this frame (#62)
         }
@@ -3433,7 +3434,7 @@ namespace VuonTra.Game.UI
         public const float HudRowY = -76f, HudRound = 96f, HudGap = 12f, HudLevelX = 79f;
         public const float HudPurseLeft = HudLevelX + UiKit.MinTouch / 2f + 8f, HudPurseWidth = 246f, HudPurseHeight = 122f;
         public const float HudEnergyLeft = HudPurseLeft + HudPurseWidth + HudGap;
-        const float DockAspect = 16f / 9f, HudEnergyMinWidth = 256f, HudEnergyCompactWidth = 600f, HudEnergyRowAt = HudEnergyLeft + HudCornerRight + HudCornerWidth + HudGap + HudEnergyMinWidth;
+        const float HudEnergyMinWidth = 256f, HudEnergyCompactWidth = 600f, HudEnergyRowAt = HudEnergyLeft + HudCornerRight + HudCornerWidth + HudGap + HudEnergyMinWidth;
         public const float HudCornerRight = 16f, HudCornerWidth = UiKit.MinTouch * 3f, HudCornerX = -(HudCornerRight + HudCornerWidth / 2f);
         public const float HudChipY = -172f, HudChipHeight = 56f, HudUnderRowY = HudChipY - HudChipHeight / 2f - 8f - 36f;
         public const float HudCornerHeight = 112f, HudCompactRowY = NewcomerView.PillYUnderOrder - UiKit.MinTouch - UiKit.TouchGap, HudCameraRowAt = HudPurseLeft + HudPurseWidth + UiKit.TouchGap + HudCornerRight + HudCornerWidth;
@@ -4279,6 +4280,7 @@ namespace VuonTra.Game.UI
         {
             if (!_built) return;
             _sinceRefresh = 0f;
+            _laidCanvas = _canvas.rect.size;
             GameState s = Runner.State;
             IReadOnlyList<StationDef> defs = Runner.Defs;
             Modifiers m = Runner.Mods;
@@ -4468,7 +4470,7 @@ namespace VuonTra.Game.UI
             _energyAction.color = boosting ? Palette.Ink : (can ? Palette.CarrotInk : Palette.InkSoft);
         }
 
-        public bool EnergyDocked => _hud != null && _hud.rect.width < HudEnergyRowAt && _canvas.rect.height >= _canvas.rect.width * DockAspect;
+        public bool EnergyDocked => _hud != null && _hud.rect.width < HudEnergyRowAt;
 
         bool TrayWanted(GameState s) => Shell.State == ShellState.Playing && !SheetOpen && Selected < 0 && !PhotoMode && (s.Tray.Count > 0 || Tray.IsFull(s));
 
@@ -4496,8 +4498,6 @@ namespace VuonTra.Game.UI
                 float centre = DockFloor() + UiKit.TouchGap + UiKit.MinTouch / 2f;
                 energy.Place(0.5f, 1f, 0f, centre - (_canvas.rect.height - SafeInsets().y), Mathf.Min(HudEnergyCompactWidth, width - 32f), UiKit.MinTouch);
             }
-            else if (width < HudEnergyRowAt)
-                energy.Place(0.5f, 1f, -beside / 2f, HudCompactRowY, compactWidth, UiKit.MinTouch);
             else
                 energy.Stretch(0f, 1f, 1f, 1f, HudEnergyLeft, HudRowY - UiKit.MinTouch / 2f,
                     HudCornerRight + HudCornerWidth + HudGap, -(HudRowY + UiKit.MinTouch / 2f));
