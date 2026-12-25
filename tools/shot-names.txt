@@ -443,6 +443,12 @@ early-garden	169-cap-7-vi-n2340
 early-garden	169-cap-2-vi-n2400
 early-garden	169-cap-4-vi-n2400
 early-garden	169-cap-7-vi-n2400
+early-opening	169-mo-cap-2-vi
+early-opening	169-mo-cap-2-vi-khay
+early-opening	169-mo-cap-4-vi
+early-opening	169-mo-cap-4-vi-khay
+early-opening	169-mo-cap-7-vi
+early-opening	169-mo-cap-7-vi-khay
 round-two-large-text	121-chu-to-en-tuan-dau
 round-two-large-text	121-chu-to-en-ve-thang
 round-two-large-text	121-chu-to-en-hoi

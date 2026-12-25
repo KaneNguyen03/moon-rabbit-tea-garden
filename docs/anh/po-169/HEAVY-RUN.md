@@ -75,6 +75,18 @@ for f in $COMMON; do [ -f /mnt/d/Projects/mrtg-wt/adopt-main/Logs/shot/$f.png ] 
 | Night | `169-dem-cap-2/4/7-vi` (22:00, new, pinned); `169-cap-2..7-vi/en` (the shared screen's hour, 22:00 when the group opens its scene) | `146-dem` (22:00) |
 
 - The `169-*` frames exist only on this branch: their preview needs `GardenDressing` and `OpeningSpot`, which `main` does not have. The before for these levels is the shared frames above, plus the old `*-truoc-sau.png` sheets as a reference.
+- Fair before/after of the opening (`early-opening` group, `169-mo-cap-2/4/7-vi` and `-khay` with three goods in the tray): each frame opens the scene fresh, starts from the title and lets the new-game glide play, as a player sees it. `Assets/VuonTra/Editor/PreviewShot.EarlyOpening.cs` compiles on `main` too, so the before run copies it there for the run and removes it after:
+
+```sh
+M=/mnt/d/Projects/mrtg-wt/adopt-main
+cp $A/Assets/VuonTra/Editor/PreviewShot.EarlyOpening.cs $A/Assets/VuonTra/Editor/PreviewShot.EarlyOpening.cs.meta $M/Assets/VuonTra/Editor/
+sed -i '/new Group("first-session", RenderFirstSession)/a\            new Group("early-opening", RenderEarlyOpening) { Standalone = true },' $M/Assets/VuonTra/Editor/PreviewShot.Select.cs
+grep "^early-opening" $A/tools/shot-names.txt >> $M/tools/shot-names.txt
+detached opening-after $A tools/shot.sh early-opening
+detached opening-before $M tools/shot.sh early-opening
+git -C $M checkout -- Assets/VuonTra/Editor/PreviewShot.Select.cs tools/shot-names.txt && rm $M/Assets/VuonTra/Editor/PreviewShot.EarlyOpening.cs $M/Assets/VuonTra/Editor/PreviewShot.EarlyOpening.cs.meta
+```
+
 - With 2.5D on, the 2D street is hidden. The `146-*` frames check that the 2.5D island did not change. They do not test the 2.5D lantern cut reported on #169 on 29 Nov.
 
 After each Unity run, in each worktree: `git status`, then `git checkout --` each file Unity rewrote that is not part of the change (list in CLAUDE.md).
