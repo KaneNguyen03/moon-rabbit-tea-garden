@@ -325,6 +325,7 @@ namespace VuonTra.Game.UI
         Text _sheetTitle;
         float _titleBesideModes;
         float _sinceRefresh, _clock;
+        Vector2 _laidCanvas;
         double _shownCoins;
         readonly ShownText _walletShown = new ShownText(), _perSecondShown = new ShownText(), _questTodayShown = new ShownText(), _tiersShown = new ShownText(),
             _mortarShown = new ShownText(), _basketShown = new ShownText(), _jarPlateShown = new ShownText(), _barBadgeShown = new ShownText(),
@@ -435,7 +436,7 @@ namespace VuonTra.Game.UI
             _walletShown.Short(_coins, target > 1e15 ? s.Coins : new BigNum(_shownCoins));
 
             _sinceRefresh += dt;
-            if (_sinceRefresh >= RefreshInterval) Refresh(_sinceRefresh);
+            if (_sinceRefresh >= RefreshInterval || _canvas.rect.size != _laidCanvas) Refresh(_sinceRefresh);
             UpdateLayout(dt);
             UpdateRain(dt); // last: over the lanterns' flicker and the seats' poses of this frame (#62)
         }
@@ -2157,11 +2158,12 @@ namespace VuonTra.Game.UI
                 .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold)
                 .FitBetween(UiKit.TextFloor, UiKit.TextBody);
             _photoAskLine.gameObject.SetActive(false);
-            var save = UiKit.Rect("Save", card).Place(0f, 0f, 190, 150, 280, UiKit.MinTouch);
+            const float photoButton = 260f, photoButtonStep = photoButton + UiKit.TouchGap, photoButtonY = 150f;
+            var save = UiKit.Rect("Save", card).Place(0.5f, 0f, -photoButtonStep, photoButtonY, photoButton, UiKit.MinTouch);
             UiKit.Secondary(save, catalog.Panel, L10n.T("photo.save"), () => { Sfx.Click(); RevealPhoto(); });
-            var share = UiKit.Rect("Share", card).Place(0.5f, 0f, 0, 150, 280, UiKit.MinTouch);
+            var share = UiKit.Rect("Share", card).Place(0.5f, 0f, 0, photoButtonY, photoButton, UiKit.MinTouch);
             UiKit.Secondary(share, catalog.Panel, L10n.T("photo.share"), () => { Sfx.Click(); CopyPhoto(); });
-            var close = UiKit.Rect("Close", card).Place(1f, 0f, -190, 150, 280, 96);
+            var close = UiKit.Rect("Close", card).Place(0.5f, 0f, photoButtonStep, photoButtonY, photoButton, UiKit.MinTouch);
             ChunkyButton closeButton = UiKit.Chunky(close, catalog.Panel, () => { Sfx.Click(); _photoReview.SetActive(false); _photoBar.SetActive(true); });
             UiKit.Rect("Text", closeButton.FaceRect).Stretch(0, 0, 1, 1).AddText(L10n.T("photo.close"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _photoReview = overlay.gameObject;
@@ -3428,7 +3430,7 @@ namespace VuonTra.Game.UI
         public const float HudRowY = -76f, HudRound = 96f, HudGap = 12f, HudLevelX = 79f;
         public const float HudPurseLeft = HudLevelX + UiKit.MinTouch / 2f + 8f, HudPurseWidth = 246f, HudPurseHeight = 122f;
         public const float HudEnergyLeft = HudPurseLeft + HudPurseWidth + HudGap;
-        const float DockAspect = 16f / 9f, HudEnergyMinWidth = 256f, HudEnergyCompactWidth = 600f, HudEnergyRowAt = HudEnergyLeft + HudCornerRight + HudCornerWidth + HudGap + HudEnergyMinWidth;
+        const float HudEnergyMinWidth = 256f, HudEnergyCompactWidth = 600f, HudEnergyRowAt = HudEnergyLeft + HudCornerRight + HudCornerWidth + HudGap + HudEnergyMinWidth;
         public const float HudCornerRight = 16f, HudCornerWidth = UiKit.MinTouch * 3f, HudCornerX = -(HudCornerRight + HudCornerWidth / 2f);
         public const float HudChipY = -172f, HudChipHeight = 56f, HudUnderRowY = HudChipY - HudChipHeight / 2f - 8f - 36f;
         public const float HudCornerHeight = 112f, HudCompactRowY = NewcomerView.PillYUnderOrder - UiKit.MinTouch - UiKit.TouchGap, HudCameraRowAt = HudPurseLeft + HudPurseWidth + UiKit.TouchGap + HudCornerRight + HudCornerWidth;
@@ -3805,9 +3807,9 @@ namespace VuonTra.Game.UI
 
             var modes = UiKit.Rect("Modes", bar).Stretch(0, 0, 1, 1);
             _modes = modes.gameObject;
-            _titleBesideModes = CloseRight + UiKit.TouchGap + BuildModeBar(modes, catalog, -(CloseRight + UiKit.TouchGap), -18, 76) + 12f;
+            _titleBesideModes = CloseRight + UiKit.TouchGap + BuildModeBar(modes, catalog, -(CloseRight + UiKit.TouchGap), (UiKit.MinTouch - HeaderHeight) / 2f, 76) + 12f;
 
-            var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -(CloseRight - UiKit.MinTouch / 2f), -18, UiKit.MinTouch, UiKit.MinTouch);
+            var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -(CloseRight - UiKit.MinTouch / 2f), (UiKit.MinTouch - HeaderHeight) / 2f, UiKit.MinTouch, UiKit.MinTouch);
             Image closeImage = close.AddImage(null, new Color(0, 0, 0, 0));
             closeImage.raycastTarget = true;
             UiKit.Rect("Face", close).Place(0.5f, 0.5f, 0, 0, CloseFace, CloseFace).AddImage(catalog.Round, Palette.Track);
@@ -3820,7 +3822,7 @@ namespace VuonTra.Game.UI
             RectTransform stations = AddList("Scroll", 0);
             _upgradeAllRow = UiKit.Rect("UpgradeAll", stations);
             _upgradeAllRow.AddImage(catalog.Panel, Palette.CardLip, true);
-            _upgradeAllRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 118;
+            _upgradeAllRow.gameObject.AddComponent<LayoutElement>().preferredHeight = UiKit.MinTouch + 16f;
             UiKit.Rect("Card", _upgradeAllRow).Stretch(0, 0, 1, 1, 0, 8, 0, 0).AddImage(catalog.Panel, Palette.Mix(Palette.Lantern, Palette.Paper, 0.7f), true);
             Text upgradeAllNote = UiKit.Rect("Sub", _upgradeAllRow).Stretch(0, 0, 1, 1, 36, 8, 330, 0)
                 .AddText(L10n.T("upgradeall.row"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft);
@@ -3981,7 +3983,7 @@ namespace VuonTra.Game.UI
             const float Pad = 8f, Gap = 6f;
             int[] modes = { Simulation.BuyOne, Simulation.BuyTen, Simulation.BuyToMilestone, Simulation.BuyMax };
             string[] labels = { "×1", "×10", L10n.T("mode.milestone"), L10n.T("mode.max") };
-            float[] widths = { 86f, 98f, 138f, 122f };
+            float[] widths = { UiKit.MinTouch - Gap, UiKit.MinTouch - Gap, 138f, UiKit.MinTouch - Gap };
             for (int i = 0; i < widths.Length; i++) widths[i] *= UiKit.TextScale; // large text: wider pills, never a second line
             float width = Pad * 2f + Gap * (modes.Length - 1);
             foreach (float w in widths) width += w;
@@ -4274,6 +4276,7 @@ namespace VuonTra.Game.UI
         {
             if (!_built) return;
             _sinceRefresh = 0f;
+            _laidCanvas = _canvas.rect.size;
             GameState s = Runner.State;
             IReadOnlyList<StationDef> defs = Runner.Defs;
             Modifiers m = Runner.Mods;
@@ -4464,7 +4467,7 @@ namespace VuonTra.Game.UI
             _energyAction.color = boosting ? Palette.Ink : (can ? Palette.CarrotInk : Palette.InkSoft);
         }
 
-        public bool EnergyDocked => _hud != null && _hud.rect.width < HudEnergyRowAt && _canvas.rect.height >= _canvas.rect.width * DockAspect;
+        public bool EnergyDocked => _hud != null && _hud.rect.width < HudEnergyRowAt;
 
         bool TrayWanted(GameState s) => Shell.State == ShellState.Playing && !SheetOpen && Selected < 0 && !PhotoMode && (s.Tray.Count > 0 || Tray.IsFull(s));
 
@@ -4492,8 +4495,6 @@ namespace VuonTra.Game.UI
                 float centre = DockFloor() + UiKit.TouchGap + UiKit.MinTouch / 2f;
                 energy.Place(0.5f, 1f, 0f, centre - (_canvas.rect.height - SafeInsets().y), Mathf.Min(HudEnergyCompactWidth, width - 32f), UiKit.MinTouch);
             }
-            else if (width < HudEnergyRowAt)
-                energy.Place(0.5f, 1f, -beside / 2f, HudCompactRowY, compactWidth, UiKit.MinTouch);
             else
                 energy.Stretch(0f, 1f, 1f, 1f, HudEnergyLeft, HudRowY - UiKit.MinTouch / 2f,
                     HudCornerRight + HudCornerWidth + HudGap, -(HudRowY + UiKit.MinTouch / 2f));

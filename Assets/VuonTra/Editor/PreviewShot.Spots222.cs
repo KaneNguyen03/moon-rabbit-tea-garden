@@ -85,7 +85,11 @@ namespace VuonTra.EditorTools
             screen.Detail.Close();
             System.Array.Copy(fish, s.Fish, fish.Length);
             Step(screen, 0.3f);
+            SpotPhoto(screen, name + "anh-xin");
+        }
 
+        static void SpotPhoto(GardenScreen screen, string name)
+        {
             var picture = new Texture2D(16, 9);
             screen.EnterPhotoMode();
             Step(screen, 0.4f);
@@ -96,7 +100,7 @@ namespace VuonTra.EditorTools
             ask.text = L10n.T("photo.ask.paid", L10n.Code.StartsWith("en", System.StringComparison.Ordinal) ? "Strawberries" : "Bánh Trôi Ơi", new BigNum(888888888d).Short());
             ask.gameObject.SetActive(true);
             Step(screen, 0.3f);
-            Capture(screen, name + "anh-xin");
+            Capture(screen, name);
             ask.gameObject.SetActive(false);
             screen.ExitPhotoMode();
             Step(screen, 0.4f);

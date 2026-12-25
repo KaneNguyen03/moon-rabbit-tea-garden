@@ -1155,7 +1155,20 @@ namespace VuonTra.EditorTools
         static void Step(GardenScreen screen, float seconds)
         {
             HoldFrame(screen.Cam);
+            SizeCanvas(screen);
             for (float t = 0f; t < seconds; t += 1f / 30f) screen.Advance(1f / 30f);
+        }
+
+        static void SizeCanvas(GardenScreen screen)
+        {
+            Transform found = screen.transform.Find("Canvas");
+            Canvas canvas = found != null ? found.GetComponent<Canvas>() : null;
+            if (canvas == null || screen.Cam == null || canvas.renderMode == RenderMode.WorldSpace) return;
+            Vector2 pixels = ((RectTransform)found).rect.size * canvas.scaleFactor;
+            if (Mathf.RoundToInt(pixels.x) == Width && Mathf.RoundToInt(pixels.y) == Height) return;
+            screen.Cam.Render();
+            Canvas.ForceUpdateCanvases();
+            screen.Refresh();
         }
 
         static void HoldFrame(Camera cam)

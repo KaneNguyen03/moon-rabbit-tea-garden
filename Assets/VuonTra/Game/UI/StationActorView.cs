@@ -26,6 +26,9 @@ namespace VuonTra.Game.UI
         CanvasGroup _plateGroup, _wordsGroup;
         bool _near;
         int _wordsState = -1;
+        float _wordsHeight = PlateH;
+        string _signText;
+        float _signScale;
         GameObject _bar, _glow, _shadow, _ground, _floor;
         public static readonly Vector2 FloorAt = new Vector2(20f, -128f), FloorSize = new Vector2(460f, 230f);
         public const float ShadowAlpha = 0.3f;
@@ -231,7 +234,7 @@ namespace VuonTra.Game.UI
             _bar = barBg.gameObject;
             _fill = UiKit.Rect("Fill", barBg).Stretch(0, 0, 0, 1);
             _fill.AddImage(catalog.Panel, Palette.Carrot, true);
-            _label = UiKit.Rect("Text", _chipRect).Stretch(0, 0, 1, 1, 0, 17, 0, 0)
+            _label = UiKit.Rect("Text", _chipRect).Stretch(0, 0, 1, 1, 0, LabelOverBar, 0, 0)
                 .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _label.resizeTextForBestFit = true;
             _label.resizeTextMinSize = UiKit.TextFloor;
@@ -240,7 +243,7 @@ namespace VuonTra.Game.UI
             _wordsGroup = _label.gameObject.AddComponent<CanvasGroup>();
         }
 
-        public const float PlateX = 16f, PlateY = -152f, PlateW = 224f, PlateH = 68f, BarPlateH = 28f;
+        public const float PlateX = 16f, PlateY = -152f, PlateW = 224f, PlateH = 68f, BarPlateH = 28f, LabelOverBar = 17f, SignPad = 16f, SignSlack = 32f;
         public const int PadHintSize = UiKit.TextSmall;
         const float PadW = 250f, PadTouch = 260f, PadTagMinW = 150f, PadTagPad = 24f, PadTagX = -14f, PadTagBottom = -50f, PadTagLines = 0.9f, PadTagTrim = 6f, PadPlusSize = 56f, PadPlusInset = 10f, PadPlusSeat = 2f, PadTagRoom = 6f;
 
@@ -256,7 +259,7 @@ namespace VuonTra.Game.UI
             int state = (words ? 1 : 0) | (plate ? 2 : 0);
             if (state == _wordsState) return;
             _wordsState = state;
-            float height = words ? PlateH : BarPlateH;
+            float height = words ? _wordsHeight : BarPlateH;
             if (tweens == null || Motion.Reduced)
             {
                 _wordsGroup.alpha = words ? 1f : 0f;
@@ -325,6 +328,9 @@ namespace VuonTra.Game.UI
             _propImage.color = open ? Color.white : Palette.Alpha(Palette.Mix(Palette.Paper, Palette.Ink, 0.25f), 0.55f);
             _glow.SetActive(open);
             _bar.SetActive(open && isBrew);
+            float inset = open ? 0f : SignSlack / 2f;
+            _label.rectTransform.offsetMin = new Vector2(inset, _bar.activeSelf ? LabelOverBar : 0f);
+            _label.rectTransform.offsetMax = new Vector2(-inset, 0f);
             if (open)
             {
                 if (_level < 0 || level < _level || was != look)
@@ -339,6 +345,7 @@ namespace VuonTra.Game.UI
                 _signBob = false;
             }
             else _level = -1;
+            if (open) SizeSign(null);
             ApplyWords(null);
             ShowWho();
         }
@@ -346,11 +353,36 @@ namespace VuonTra.Game.UI
         public void SetSign(string text, bool lit)
         {
             if (_look == StationLook.Open) return;
-            _label.text = text;
+            if (!string.Equals(text, _signText) || _label.pixelsPerUnit != _signScale)
+            {
+                SizeSign(text);
+                ApplyWords(null);
+            }
             _label.color = ChunkyButton.InkFor(lit);
             _chip.color = lit ? Palette.Carrot : Palette.Track;
             _signBob = lit;
             if (!lit) _chipRect.anchoredPosition = _chipHome;
+        }
+
+        void SizeSign(string text)
+        {
+            _signText = text;
+            _signScale = _label.pixelsPerUnit;
+            if (text != null) _label.text = text;
+            float height = text == null ? PlateH : Mathf.Max(PlateH, Mathf.Ceil(WrappedHeight(text)) + SignPad);
+            if (height == _wordsHeight) return;
+            _wordsHeight = height;
+            _wordsState = -1;
+        }
+
+        float WrappedHeight(string text)
+        {
+            TextGenerationSettings settings = _label.GetGenerationSettings(new Vector2(PlateW - SignSlack, 0f));
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = _label.resizeTextMaxSize;
+            settings.horizontalOverflow = HorizontalWrapMode.Wrap;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            return _label.cachedTextGeneratorForLayout.GetPreferredHeight(text, settings) / Mathf.Max(0.0001f, _label.pixelsPerUnit);
         }
 
         const float GuestBox = 256f;

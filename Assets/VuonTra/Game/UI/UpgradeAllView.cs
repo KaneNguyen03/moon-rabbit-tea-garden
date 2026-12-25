@@ -54,9 +54,9 @@ namespace VuonTra.Game.UI
             closeButton.onClick.AddListener(Close);
             UiKit.Rect("Text", close).Stretch(0, 0, 1, 1).AddText("×", 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
 
-            UiKit.Rect("KeepLabel", _card).Stretch(0, 1, 0.42f, 1, 40, -186, 0, 126)
+            UiKit.Rect("KeepLabel", _card).Stretch(0, 1, 0.4f, 1, 40, -186, 0, 126)
                 .AddText(L10n.T("upgradeall.keep"), UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleLeft);
-            var track = UiKit.Rect("Shares", _card).Place(1f, 1f, -230, -156, 400, 64);
+            var track = UiKit.Rect("Shares", _card).Place(1f, 1f, -351, -156, 400, 64);
             track.AddImage(catalog.Panel, Palette.Track, true);
             for (int i = 0; i < Shares.Length; i++)
             {
