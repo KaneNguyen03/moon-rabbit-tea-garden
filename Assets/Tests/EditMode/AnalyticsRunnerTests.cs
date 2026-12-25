@@ -331,7 +331,7 @@ namespace VuonTra.Core.Tests
         {
             screen.OpenShop();
             Assert.AreEqual(0, mem.Count(AnalyticsEvents.GoldenPacksOpened), "the shop alone is not the packs card");
-            root.transform.Find("Canvas/Shop/Card/Have/BuyMore").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            root.transform.Find("Canvas/Shop/Card/Body/Rows/Have/BuyMore").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             Assert.IsTrue(screen.GoldenPacks.IsOpen);
             Assert.AreEqual(1, mem.Count(AnalyticsEvents.GoldenPacksOpened));
             Assert.AreEqual(AnalyticsEvents.FromShop, mem.Last(AnalyticsEvents.GoldenPacksOpened)[AnalyticsEvents.From].Text);

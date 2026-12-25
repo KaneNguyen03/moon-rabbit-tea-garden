@@ -20,6 +20,7 @@ namespace VuonTra.Game.UI
         float _clock;
         Vector2 _handAt;
         const float Hole = 26f;
+        public const float PlateHeight = 104f, PlateY = GardenScreen.HudChipY - GardenScreen.HudChipHeight / 2f - GardenScreen.ChipGap - UiKit.MinTouch / 2f;
 
         public TutorialView(RectTransform canvas, GameCatalog catalog, FeelLayer feel, Action onSkip)
         {
@@ -36,13 +37,13 @@ namespace VuonTra.Game.UI
             _hand.pivot = FingertipPivot;
             _hand.AddImage(catalog.Hand, Color.white).preserveAspect = true;
 
-            _plate = UiKit.Rect("Plate", Root).Place(0.5f, 1f, 0, -196, 1000, 88);
+            _plate = UiKit.Rect("Plate", Root).Place(0.5f, 1f, 0, PlateY, 1000, PlateHeight);
             _plate.AddShadow(14f, 8f, 0.28f);
             UiKit.Rect("Body", _plate).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.Paper, true);
             _progress = UiKit.Rect("Progress", _plate).Place(0f, 0.5f, 56, 0, 80, 40).AddText("", UiKit.TextSmall, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold);
             _text = UiKit.Rect("Text", _plate).Stretch(0, 0, 1, 1, 100, 0, 170, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _text.resizeTextForBestFit = true;
-            _text.resizeTextMinSize = 16;
+            _text.resizeTextMinSize = UiKit.TextFloor;
             _text.resizeTextMaxSize = UiKit.TextBody;
             var skip = UiKit.Rect("Skip", _plate).Place(1f, 0.5f, -80, 0, 130, 56);
             UiKit.Touchable(skip, 130, 56);

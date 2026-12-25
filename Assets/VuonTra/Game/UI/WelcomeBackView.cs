@@ -7,9 +7,9 @@ namespace VuonTra.Game.UI
 {
     public sealed class WelcomeBackView
     {
-        public const float CardWidth = 1010f, CardHeight = 1310f;
+        public const float CardWidth = 940f, CardHeight = 1310f;
         const float PillTextRight = 36f;
-        const float CellWidth = 128f, CellStep = 134f;
+        const float CellWidth = 122f, CellStep = 126f;
 
         sealed class DayCell
         {
@@ -62,7 +62,7 @@ namespace VuonTra.Game.UI
             pillButton.onClick.AddListener(() => { Sfx.Click(); Open(); });
             UiKit.Rect("Icon", _pill).Place(0f, 0.5f, 36, 2, 44, 44).AddImage(catalog.GiftBox != null ? catalog.GiftBox : catalog.Round, catalog.GiftBox != null ? Color.white : Palette.Blush).preserveAspect = true;
             _pillText = UiKit.Rect("Text", _pill).Stretch(0, 0, 1, 1, 64, 0, PillTextRight, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            var badge = UiKit.Rect("Badge", _pill).Place(1f, 1f, -6, -6, 44, 44);
+            var badge = UiKit.Rect("Badge", _pill).Place(1f, 1f, NewcomerView.PillBadgeX, -6, 56, 56);
             badge.AddImage(catalog.Round, Palette.CarrotLip);
             _pillBadgeText = UiKit.Rect("Text", badge).Stretch(0, 0, 1, 1).AddText("1", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             _pillBadge = badge.gameObject;
@@ -83,40 +83,40 @@ namespace VuonTra.Game.UI
 
             Fit(UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -80, 760, 70)
                 .AddText(L10n.T("welcome.title"), 52, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), 52, 28);
-            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -142, 860, 46)
+            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, 0, -160, 820, 46)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextBody, 14);
 
-            var rabbit = UiKit.Rect("Rabbit", _card).Place(0.5f, 1f, 0, -310, 920, 250);
+            var rabbit = UiKit.Rect("Rabbit", _card).Place(0.5f, 1f, 0, -310, 900, 250);
             rabbit.AddImage(catalog.Panel, Palette.Card, true);
             UiKit.Rect("Halo", rabbit).Place(0f, 0.5f, 130, 0, 210, 210).AddImage(catalog.Glow, Palette.Alpha(Palette.Blush, 0.55f));
             _portraitHolder = UiKit.Rect("PortraitHolder", rabbit).Place(0f, 0.5f, 130, 0, 190, 190);
             _name = Fit(UiKit.Rect("Name", rabbit).Stretch(0, 1, 1, 1, 250, -64, 30, 16)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold), UiKit.TextTitle, 16);
-            _hearts = Fit(UiKit.Rect("Hearts", rabbit).Stretch(0, 1, 1, 1, 250, -104, 30, 64)
+            _hearts = Fit(UiKit.Rect("Hearts", rabbit).Stretch(0, 1, 1, 1, 250, -114, 30, 64)
                 .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleLeft), UiKit.TextBody, 12);
-            _line = Fit(UiKit.Rect("Line", rabbit).Stretch(0, 0, 1, 1, 250, 18, 30, 110)
+            _line = Fit(UiKit.Rect("Line", rabbit).Stretch(0, 0, 1, 1, 250, 18, 30, 118)
                 .AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.UpperLeft, FontStyle.Italic), UiKit.TextBody, 14);
             _line.horizontalOverflow = HorizontalWrapMode.Wrap;
 
-            Fit(UiKit.Rect("GiftsHead", _card).Place(0.5f, 1f, 0, -478, 900, 50)
+            Fit(UiKit.Rect("GiftsHead", _card).Place(0.5f, 1f, 0, -478, 880, 50)
                 .AddText(L10n.T("welcome.gifts"), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold), UiKit.TextTitle, 16);
-            var gifts = UiKit.Rect("Gifts", _card).Place(0.5f, 1f, 0, -590, 920, 160);
+            var gifts = UiKit.Rect("Gifts", _card).Place(0.5f, 1f, 0, -590, 900, 160);
             RectTransform jarTile = GiftTile(gifts, "Jars", -310f, out _jars);
             IncomeView.JarIcon(jarTile, catalog, "Icon", 80f, 0.5f, 1f, 0, -52);
             TileIcon(GiftTile(gifts, "Clovers", 0f, out _clovers), catalog.Clover);
             TileIcon(GiftTile(gifts, "Golden", 310f, out _golden), catalog.GoldenCarrot);
 
-            _head = Fit(UiKit.Rect("Head", _card).Place(0.5f, 1f, 0, -730, 900, 50)
+            _head = Fit(UiKit.Rect("Head", _card).Place(0.5f, 1f, 0, -730, 880, 50)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold), UiKit.TextTitle, 16);
             for (int d = 0; d < WelcomeBack.Days; d++) _days[d] = BuildDay(d + 1);
-            Fit(UiKit.Rect("Quests", _card).Place(0.5f, 1f, 0, -1010, 900, 50)
+            Fit(UiKit.Rect("Quests", _card).Place(0.5f, 1f, 0, -1010, 880, 50)
                 .AddText(L10n.T("welcome.quests"), UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextBody, 14);
 
             var claim = UiKit.Rect("Claim", _card).Place(0.5f, 0f, 0, 180, 640, 120);
             _claim = UiKit.Chunky(claim, catalog.Panel, () => { _claim.Press(_tweens); _onCheckIn?.Invoke(); });
             _claimLabel = Fit(UiKit.Rect("Text", _claim.FaceRect).Stretch(0, 0, 1, 1, 20, 0, 20, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextTitle, 16);
-            _note = Fit(UiKit.Rect("Note", _card).Place(0.5f, 0f, 0, 70, 880, 56)
+            _note = Fit(UiKit.Rect("Note", _card).Place(0.5f, 0f, 0, 70, 840, 56)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextBody, 12);
 
             var close = UiKit.Rect("Close", _card).Place(1f, 1f, -70, -70, UiKit.MinTouch, UiKit.MinTouch);
@@ -135,8 +135,7 @@ namespace VuonTra.Game.UI
         {
             text.resizeTextForBestFit = true;
             text.verticalOverflow = VerticalWrapMode.Truncate;
-            text.resizeTextMinSize = least;
-            text.resizeTextMaxSize = UiKit.Scaled(size);
+            text.FitBetween(least, size);
             return text;
         }
 
@@ -184,11 +183,11 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Icon", rt).Place(0.5f, 0.5f, 0, -8, 64, 64).AddImage(_catalog.GoldenCarrot, Color.white).preserveAspect = true;
                 amount = "+" + WelcomeBack.DayGolden[i];
             }
-            Fit(UiKit.Rect("Amount", rt).Stretch(0, 0, 1, 0, 4, 8, 4, -44)
+            Fit(UiKit.Rect("Amount", rt).Stretch(0, 0, 1, 0, 4, 2, 4, -50)
                 .AddText(amount, UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold), UiKit.TextSmall, 12);
             var tick = UiKit.Rect("Tick", rt).Place(1f, 0.5f, -24, 24, 40, 40);
             tick.AddImage(_catalog.Round, Palette.Moss);
-            UiKit.Rect("Mark", tick).Stretch(0, 0, 1, 1).AddText("✓", 30, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Mark", tick).Stretch(0, 0, 1, 1).AddText("✓", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             cell.Tick = tick.gameObject;
             return cell;
         }
@@ -240,7 +239,7 @@ namespace VuonTra.Game.UI
             {
                 _pillText.fontSize = UiKit.Scaled(UiKit.TextBody);
                 _pillText.text = text;
-                _pillText.FitOneLine(NewcomerView.PillWidth - 64f - PillTextRight, 14);
+                _pillText.FitOneLine(NewcomerView.PillWidth - 64f - PillTextRight, UiKit.TextFloor);
             }
             bool waiting = _runner.WelcomeBackCanCheckIn;
             if (_pillBadge.activeSelf != waiting) _pillBadge.SetActive(waiting);

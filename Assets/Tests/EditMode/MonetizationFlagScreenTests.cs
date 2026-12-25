@@ -110,7 +110,7 @@ namespace VuonTra.Core.Tests
             Assert.IsFalse(screen.Shop.BuyMoreShown, "no Buy more card for golden carrot packs");
             Assert.IsFalse(screen.Shop.OfferShown, "no pack waiting at the top of the shop");
             Assert.IsFalse(screen.Shop.Ad.Shown, "no video for a golden carrot");
-            Assert.IsTrue(At("Canvas/Shop/Card/Golden/Call").gameObject.activeInHierarchy, "golden carrots earned in play still call rabbits");
+            Assert.IsTrue(At("Canvas/Shop/Card/Body/Rows/Golden/Call").gameObject.activeInHierarchy, "golden carrots earned in play still call rabbits");
             NoMoneyOnScreen("shop");
 
             screen.GoldenPacks.Open(null);
@@ -193,7 +193,7 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(screen.Shop.Ad.Shown, "the paid pass still pays at once");
             Assert.AreEqual(L10n.T("ad.shop.now"), screen.Shop.Ad.Label);
             Assert.IsFalse(screen.Shop.BuyMoreShown);
-            At("Canvas/Shop/Card/Have/Ad").GetComponent<Button>().onClick.Invoke();
+            At("Canvas/Shop/Card/Body/Rows/Have/Ad").GetComponent<Button>().onClick.Invoke();
             Assert.AreEqual(Ads.ShopGoldenReward, s.GoldenCarrots);
             NoMoneyOnScreen("shop with a no-ads pass");
             NothingSold();
@@ -292,7 +292,7 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(screen.Shop.BuyMoreShown);
             Assert.IsTrue(screen.Shop.OfferShown);
             Assert.IsTrue(screen.Shop.Ad.Shown);
-            At("Canvas/Shop/Card/Have/BuyMore").GetComponent<Button>().onClick.Invoke();
+            At("Canvas/Shop/Card/Body/Rows/Have/BuyMore").GetComponent<Button>().onClick.Invoke();
             Assert.IsTrue(screen.GoldenPacks.IsOpen);
             Assert.IsTrue(At("Canvas/GoldenPacks/Card/Restore").gameObject.activeInHierarchy);
             screen.GoldenPacks.Close();

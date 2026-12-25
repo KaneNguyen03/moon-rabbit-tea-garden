@@ -142,9 +142,7 @@ namespace VuonTra.Game.UI
         {
             Text t = UiKit.Rect(name, _body).Stretch(0, 1, 1, 1, left, -(y + height), right, y)
                 .AddText(text, size, color, TextAnchor.MiddleLeft, style);
-            t.resizeTextForBestFit = true;
-            t.resizeTextMinSize = Mathf.Max(14, size - 12);
-            t.resizeTextMaxSize = size;
+            t.FitBetween(size - 12, size);
             return t;
         }
 
@@ -174,24 +172,25 @@ namespace VuonTra.Game.UI
             tip.localRotation = Quaternion.Euler(0, 0, 45);
             tip.AddImage(null, Palette.CarrotLip);
 
-            var plate = UiKit.Rect("Kind", _body).Place(0f, 1f, 420 + 210, -150, 420, 46);
+            var plate = UiKit.Rect("Kind", _body).Stretch(0f, 1f, 1f, 1f, 420, -176, 20, 124);
             plate.AddImage(_catalog.Panel, tier, true);
-            UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 12, 0, 12, 0)
-                .AddText(L10n.T("detail.kind", L10n.Kind(r), L10n.Rarity(r.Tier)), 24, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold)
-                .FitOneLine(420 - 24, 14);
+            UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 8, 0, 8, 0)
+                .AddText(L10n.T("detail.kind", L10n.Kind(r), L10n.Rarity(r.Tier)), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold)
+                .FitOneLine(_body.rect.width - 440 - 16, UiKit.TextFloor);
 
-            Line("Worth", 186, 54, L10n.T("detail.worth", UiKit.Times(Rabbits.WorkMultiplier(defs, s, r))), 40, Palette.Ink, FontStyle.Bold);
+            Line("Worth", 186, 54, L10n.T("detail.worth", UiKit.Times(Rabbits.WorkMultiplier(defs, s, r))), 40, Palette.Ink, FontStyle.Bold, 420, 30);
 
-            var tradeChip = UiKit.Rect("Trade", _body).Place(0f, 1f, 420 + 150, -272, 300, 44);
+            var tradeChip = UiKit.Rect("Trade", _body).Stretch(0f, 1f, 1f, 1f, 420, -300, 30, 250);
             tradeChip.AddImage(_catalog.Panel, inTrade ? Palette.Lantern : Palette.Track, true);
             Image tradeIcon = UiKit.Rect("Icon", tradeChip).Place(0f, 0.5f, 28, 0, 30, 30).AddImage(_catalog.TradeIcon(trade), Palette.Ink);
             tradeIcon.preserveAspect = true;
             UiKit.Rect("Text", tradeChip).Stretch(0, 0, 1, 1, 52, 0, 10, 0)
-                .AddText(L10n.Trade(trade) + (inTrade ? L10n.T("rabbits.intrade", UiKit.Times(Rabbits.TradeBonus)) : ""), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+                .AddText(L10n.Trade(trade) + (inTrade ? L10n.T("rabbits.intrade", UiKit.Times(Rabbits.TradeBonus)) : ""), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold)
+                .OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
 
-            var bond = UiKit.Rect("Bond", _body).Place(0f, 1f, 420 + 300 + 20 + 110, -272, 220, 44);
+            var bond = UiKit.Rect("Bond", _body).Stretch(0f, 1f, 1f, 1f, 420, -372, 30, 310);
             bond.AddImage(_catalog.Panel, Palette.Alpha(Palette.Paper, 0.92f), true);
-            UiKit.Rect("Text", bond).Stretch(0, 0, 1, 1, 6, 8, 6, 0)
+            UiKit.Rect("Text", bond).Stretch(0, 0, 1, 1, 6, 12, 6, 0)
                 .AddText(Rabbits.Hearts(r.Affection), UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             BondChip = bond;
             BondBar(bond, r);
@@ -201,63 +200,65 @@ namespace VuonTra.Game.UI
             {
                 var names = new StringBuilder();
                 for (int k = 0; k < suited.Count && k < 3; k++) names.Append(k > 0 ? ", " : "").Append(L10n.Station(defs[suited[k]].Id));
-                Line("Suits", 304, 34, L10n.T("rabbits.suits", names.ToString()), 22, RabbitGridView.Quiet, FontStyle.Normal, 420, 40);
+                Line("Suits", 376, 58, L10n.T("rabbits.suits", names.ToString()), UiKit.TextSmall, RabbitGridView.Quiet, FontStyle.Normal, 420, 30);
             }
 
-            AddSlot(s, r, ItemSlot.Hat, 420 + 50);
-            AddSlot(s, r, ItemSlot.Charm, 420 + 180);
+            AddSlot(s, r, ItemSlot.Hat, SlotHatX);
+            AddSlot(s, r, ItemSlot.Charm, SlotCharmX);
             AddFeed(s, r);
 
             bool maxed = Rabbits.IsMaxLevel(r);
             int cap = Rabbits.LevelCaps[r.Tier];
-            Line("Level", 492, 40, L10n.T("detail.level", r.Level, cap) + L10n.LevelStars(r), 30, Palette.Ink, FontStyle.Bold, 44, 520);
-            var track = UiKit.Rect("LevelBar", _body).Stretch(0, 1, 1, 1, 44, -564, 520, 544);
+            Line("Level", LevelTop, 50, L10n.T("detail.level", r.Level, cap) + L10n.LevelStars(r), UiKit.TextBody, Palette.Ink, FontStyle.Bold, 44, 44);
+            var track = UiKit.Rect("LevelBar", _body).Stretch(0, 1, 1, 1, 44, -(LevelTop + 76), 44, LevelTop + 56);
             track.AddImage(_catalog.Panel, Palette.Track, true);
             UiKit.Rect("Fill", track).Stretch(0, 0, Mathf.Clamp01(r.Level / (float)cap), 1).AddImage(_catalog.Panel, tier, true);
             BigNum cost = Rabbits.LevelCost(r);
             bool afford = !maxed && s.Coins >= cost;
-            var up = UiKit.Rect("LevelUp", _body).Place(1f, 1f, -344, -530, 280, 96);
+            float half = (_body.rect.width - 88f - 16f) / 2f;
+            var up = UiKit.Rect("LevelUp", _body).Place(0f, 1f, 44f + half / 2f, -(LevelTop + 90 + UiKit.MinTouch / 2f), half, UiKit.MinTouch);
             ChunkyButton upButton = UiKit.Chunky(up, _catalog.Panel, () => _onLevelUp(id));
             upButton.SetEnabled(afford);
             upButton.SetShort(!maxed && !afford);
             Color ink = ChunkyButton.InkFor(afford);
-            UiKit.Rect("Top", upButton.FaceRect).Stretch(0, 0, 0.5f, 1, 18, 0, 0, 0)
-                .AddText(maxed ? L10n.T("rabbits.maxlevel") : (afford ? L10n.T("rabbits.levelup") : L10n.T("need.more")), UiKit.TextSmall, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            UiKit.Rect("Cost", upButton.FaceRect).Stretch(0.4f, 0, 1, 1, 0, 0, 18, 0)
-                .AddText(maxed ? "" : (afford ? cost.Short() : (cost - s.Coins).Short()), UiKit.TextBody, ink, TextAnchor.MiddleRight, FontStyle.Bold);
+            UiKit.Rect("Top", upButton.FaceRect).Stretch(0, 0, 0.55f, 1, 18, 0, 4, 0)
+                .AddText(maxed ? L10n.T("rabbits.maxlevel") : (afford ? L10n.T("rabbits.levelup") : L10n.T("need.more")), UiKit.TextSmall, ink, TextAnchor.MiddleLeft, FontStyle.Bold)
+                .OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
+            UiKit.Rect("Cost", upButton.FaceRect).Stretch(0.55f, 0, 1, 1, 4, 0, 18, 0)
+                .AddText(maxed ? "" : (afford ? cost.Short() : (cost - s.Coins).Short()), UiKit.TextBody, ink, TextAnchor.MiddleRight, FontStyle.Bold)
+                .OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
 
             BigNum manyCost = BigNum.Zero;
             int many = maxed ? 0 : Rabbits.LevelsAffordable(r, Simulation.Budget(s), out manyCost);
-            var max = UiKit.Rect("LevelMax", _body).Place(1f, 1f, -120, -530, 160, 96);
+            var max = UiKit.Rect("LevelMax", _body).Place(1f, 1f, -(44f + half / 2f), -(LevelTop + 90 + UiKit.MinTouch / 2f), half, UiKit.MinTouch);
             ChunkyButton maxButton = UiKit.Chunky(max, _catalog.Panel, () => _onLevelMax(id));
             maxButton.SetEnabled(many > 1);
             Color maxInk = ChunkyButton.InkFor(many > 1);
-            UiKit.Rect("Top", maxButton.FaceRect).Stretch(0, 0.5f, 1, 1, 8, 0, 8, 6)
-                .AddText(L10n.T("mode.max"), UiKit.TextBody, maxInk, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Text maxSub = UiKit.Rect("Sub", maxButton.FaceRect).Stretch(0, 0, 1, 0.5f, 6, 8, 6, 0)
-                .AddText(many > 1 ? L10n.T("rabbits.levelmax", many, manyCost.Short()) : "", 18, maxInk, TextAnchor.MiddleCenter, FontStyle.Bold);
-            maxSub.resizeTextForBestFit = true;
-            maxSub.resizeTextMinSize = 12;
-            maxSub.resizeTextMaxSize = 18;
+            UiKit.Rect("Top", maxButton.FaceRect).Stretch(0, 0.5f, 1, 1, 8, 0, 8, 2)
+                .AddText(L10n.T("mode.max"), UiKit.TextBody, maxInk, TextAnchor.MiddleCenter, FontStyle.Bold)
+                .OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
+            UiKit.Rect("Sub", maxButton.FaceRect).Stretch(0, 0, 1, 0.5f, 8, 4, 8, 0)
+                .AddText(many > 1 ? L10n.T("rabbits.levelmax", many, manyCost.Short()) : "", UiKit.TextSmall, maxInk, TextAnchor.MiddleCenter, FontStyle.Bold)
+                .OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
 
             bool working = r.Station >= 0 && r.Station < defs.Count;
             string where = working ? L10n.T("detail.working", L10n.Station(defs[r.Station].Id))
                 : RestSpots.IsSeated(s, r) ? L10n.T("detail.resting.share", RabbitGridView.Percent(RestSpots.BonusOf(r)))
                 : L10n.T("detail.resting");
-            TemperLine(Rabbits.KindOf(r), 580, 38, 44, 330, TextAnchor.MiddleLeft);
-            Line("Where", 622, 44, where, 30, Palette.Ink, FontStyle.Bold, 44, 330);
+            TemperLine(Rabbits.KindOf(r), LevelTop + 226, 58, 44, 330, TextAnchor.MiddleLeft);
+            Line("Where", LevelTop + 286, 64, where, UiKit.TextBody, Palette.Ink, FontStyle.Bold, 44, 330);
             if (working)
             {
-                var rest = UiKit.Rect("Rest", _body).Place(1f, 1f, -174, -644, 260, 68);
+                var rest = UiKit.Rect("Rest", _body).Place(1f, 1f, -174, -(LevelTop + 280), 260, 68);
                 UiKit.Secondary(rest, _catalog.Panel, L10n.T("rabbits.rest"), () => _onRest(id));
             }
 
             bool canDye = s.GoldenCarrots >= Shop.DyeCost;
-            var dyeRow = UiKit.Rect("Dye", _body).Stretch(0, 1, 1, 1, 44, -800, 44, 694);
+            var dyeRow = UiKit.Rect("Dye", _body).Stretch(0, 1, 1, 1, 44, -(LevelTop + 460), 44, LevelTop + 354);
             Text dyeLabel = UiKit.Rect("Label", dyeRow).Stretch(0, 0.62f, 0.72f, 1)
                 .AddText(canDye ? L10n.T("detail.dye", Shop.DyeCost) : L10n.T("detail.dye.need", Shop.DyeCost), UiKit.TextSmall, canDye ? Palette.Ink : RabbitGridView.Quiet, TextAnchor.MiddleLeft, FontStyle.Bold);
             dyeLabel.resizeTextForBestFit = true;
-            dyeLabel.resizeTextMinSize = 13;
+            dyeLabel.resizeTextMinSize = UiKit.TextFloor;
             dyeLabel.resizeTextMaxSize = UiKit.TextSmall;
             var dots = UiKit.Rect("Dots", dyeRow).Stretch(0, 0, 0.72f, 0.62f);
             for (int i = 0; i < Shop.Dyes.Length; i++)
@@ -282,9 +283,9 @@ namespace VuonTra.Game.UI
             var wash = UiKit.Rect("Wash", dyeRow).Stretch(0.74f, 0, 1, 1);
             Button washButton = UiKit.TextButton(wash, L10n.T("detail.wash"), () => _onWash(id), UiKit.TextBody);
             washButton.interactable = r.Dye >= 0;
-            if (r.Dye < 0) foreach (Graphic g in wash.GetComponentsInChildren<Graphic>()) if (g.transform != wash) g.color = Palette.Alpha(RabbitGridView.Quiet, 0.7f);
+            if (r.Dye < 0) foreach (Graphic g in wash.GetComponentsInChildren<Graphic>()) if (g.transform != wash && g.color.a > 0f) g.color = Palette.Alpha(RabbitGridView.Quiet, 0.7f);
 
-            var scrollRt = UiKit.Rect("Stations", _body).Stretch(0, 0, 1, 1, 0, 30, 0, 814);
+            var scrollRt = UiKit.Rect("Stations", _body).Stretch(0, 0, 1, 1, 0, 30, 0, LevelTop + 470);
             scrollRt.AddImage(null, new Color(0, 0, 0, 0)).raycastTarget = true;
             var scroll = scrollRt.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;
@@ -327,16 +328,16 @@ namespace VuonTra.Game.UI
                 Text rowName = UiKit.Rect("Name", row).Stretch(0, 0, 0.56f, 1, 100, 0, 0, 0)
                     .AddText(L10n.Station(defs[station].Id), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
                 rowName.resizeTextForBestFit = true;
-                rowName.resizeTextMinSize = 16;
-                rowName.resizeTextMaxSize = 26;
+                rowName.resizeTextMinSize = UiKit.TextFloor;
+                rowName.resizeTextMaxSize = UiKit.TextSmall;
                 string note = here ? L10n.T("detail.here")
                     : (suits ? L10n.T("detail.suits", UiKit.Times(Rabbits.TradeBonus)) + (there != null ? " · " + there.Name : "")
                              : (there != null ? L10n.T("detail.taken", there.Name) : L10n.T("detail.free")));
                 Text rowNote = UiKit.Rect("Note", row).Stretch(0.56f, 0, 1, 1, 8, 0, 20, 0)
                     .AddText(note, UiKit.TextSmall, suits || here ? Palette.Ink : RabbitGridView.Quiet, TextAnchor.MiddleRight, suits ? FontStyle.Bold : FontStyle.Normal);
                 rowNote.resizeTextForBestFit = true;
-                rowNote.resizeTextMinSize = 14;
-                rowNote.resizeTextMaxSize = 22;
+                rowNote.resizeTextMinSize = UiKit.TextFloor;
+                rowNote.resizeTextMaxSize = UiKit.TextSmall;
             }
         }
 
@@ -361,7 +362,7 @@ namespace VuonTra.Game.UI
             bool full = Rabbits.FullHearts(r) || r.Affection >= Rabbits.AffectionMax;
             bool leaf = full && best >= 0 && Fishing.MakesLeaf(best);
             bool can = best >= 0 && Fishing.CanFeed(s, r, best);
-            var feed = UiKit.Rect("Feed", _body).Place(1f, 1f, -194, -394, 300, 100);
+            var feed = UiKit.Rect("Feed", _body).Stretch(0f, 1f, 1f, 1f, FeedLeft, -(SlotTop + FeedHeight), 30, SlotTop);
             FeedButton = feed;
             ChunkyButton button = UiKit.Chunky(feed, _catalog.Panel, () => OnFeed?.Invoke(id));
             button.SetEnabled(can);
@@ -373,29 +374,29 @@ namespace VuonTra.Game.UI
                 UiKit.Rect("Fish", button.FaceRect).Place(0f, 0.5f, 46, 0, 68, 56).AddImage(fish, Color.white).preserveAspect = true;
                 textLeft = 84f;
             }
-            Text label = UiKit.Rect("Top", button.FaceRect).Stretch(0, 1, 1, 1, textLeft, -50, can ? 122 : 12, 8)
+            Text label = UiKit.Rect("Top", button.FaceRect).Stretch(0, 1, 1, 1, textLeft, -54, can ? FeedPointsWidth + 18f : 12, 6)
                 .AddText(L10n.T("feed.button"), UiKit.TextBody, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 16;
+            label.resizeTextMinSize = UiKit.TextFloor;
             label.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
-            Text points = UiKit.Rect("Points", button.FaceRect).Stretch(1, 1, 1, 1, -116, -42, 12, 16)
-                .AddText(can && !leaf ? L10n.T("feed.points", Fishing.Points[best]) : "", UiKit.TextSmall, ink, TextAnchor.MiddleRight, FontStyle.Bold);
-            points.resizeTextForBestFit = true;
-            points.resizeTextMinSize = 13;
-            points.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
+            UiKit.Rect("Points", button.FaceRect).Stretch(1, 1, 1, 1, -(FeedPointsWidth + 12f), -54, 12, 6)
+                .AddText(can && !leaf ? L10n.T("feed.points", Fishing.Points[best]) : "", UiKit.TextSmall, ink, TextAnchor.MiddleRight, FontStyle.Bold)
+                .OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             string sub = leaf ? L10n.T("feed.leaf") : full ? L10n.T("feed.full") : best < 0 ? L10n.T("feed.empty") : L10n.T("feed.with", L10n.T("fish." + best), s.Fish[best]);
-            Text subText = UiKit.Rect("Sub", button.FaceRect).Stretch(0, 0, 1, 0, textLeft, 10, 12, -36)
-                .AddText(sub, 18, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            Text subText = UiKit.Rect("Sub", button.FaceRect).Stretch(0, 0, 1, 1, textLeft, 6, 12, 56)
+                .AddText(sub, UiKit.TextSmall, ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+            subText.verticalOverflow = VerticalWrapMode.Truncate;
             subText.resizeTextForBestFit = true;
-            subText.resizeTextMinSize = 13;
-            subText.resizeTextMaxSize = UiKit.Scaled(18);
+            subText.resizeTextMinSize = UiKit.TextFloor;
+            subText.resizeTextMaxSize = UiKit.Scaled(UiKit.TextSmall);
         }
 
         void AddSlot(GameState s, Rabbit r, ItemSlot slot, float x)
         {
             long id = r.Id;
             Item worn = Items.Worn(s, r.Id, slot);
-            var rt = UiKit.Rect(slot.ToString(), _body).Place(0f, 1f, x, -394, 92, 92);
+            var rt = UiKit.Rect(slot.ToString(), _body).Place(0f, 1f, x, -(SlotTop + 46), 92, 92);
+            UiKit.Touchable(rt, 92, 92);
             Image img = rt.AddImage(_catalog.Round, worn != null ? Palette.Mix(Palette.Tiers[worn.Tier], Palette.Paper, 0.25f) : Palette.Track);
             img.raycastTarget = true;
             var b = rt.gameObject.AddComponent<Button>();
@@ -405,7 +406,7 @@ namespace VuonTra.Game.UI
             Sprite icon = worn != null ? _catalog.ItemIcon(worn.DefId) : null;
             if (icon != null) UiKit.Rect("Icon", rt).Stretch(0, 0, 1, 1, 13, 13, 13, 13).AddImage(icon, Color.white).preserveAspect = true;
             else UiKit.Rect("Plus", rt).Stretch(0, 0, 1, 1).AddText("+", 46, RabbitGridView.Quiet, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UiKit.Rect("Label", rt).Place(0.5f, 0f, 0, -15, 150, 26).AddText(ItemPickerView.SlotName(slot), UiKit.TextSmall, RabbitGridView.Quiet, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect(slot + " Label", _body).Place(0f, 1f, x, -(SlotTop + 122), 160, 52).AddText(ItemPickerView.SlotName(slot), UiKit.TextSmall, RabbitGridView.Quiet, TextAnchor.MiddleCenter, FontStyle.Bold);
         }
 
         void BuildKind(IReadOnlyList<StationDef> defs, RabbitKind kind)
@@ -419,13 +420,13 @@ namespace VuonTra.Game.UI
             Text name = UiKit.Rect("Name", _body).Stretch(0, 1, 1, 1, 60, -650, 60, 580)
                 .AddText(L10n.T("kind." + kind.Id), 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             name.resizeTextForBestFit = true;
-            name.resizeTextMinSize = 28;
+            name.resizeTextMinSize = UiKit.TextFloor;
             name.resizeTextMaxSize = 48;
-            var plate = UiKit.Rect("Tier", _body).Place(0.5f, 1f, 0, -700, 360, 50);
+            var plate = UiKit.Rect("Tier", _body).Place(0.5f, 1f, 0, -700, TierPillWidth, 54);
             plate.AddImage(_catalog.Panel, Palette.Tiers[kind.Tier], true);
             UiKit.Rect("Text", plate).Stretch(0, 0, 1, 1, 12, 0, 12, 0)
                 .AddText(L10n.T("album.kind.tier", L10n.Rarity(kind.Tier), UiKit.Times(Rabbits.Multipliers[kind.Tier])), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold)
-                .FitOneLine(360 - 24, 14);
+                .FitOneLine(TierPillWidth - 24, UiKit.TextFloor);
 
             var tradeChip = UiKit.Rect("Trade", _body).Place(0.5f, 1f, 0, -776, 360, 50);
             tradeChip.AddImage(_catalog.Panel, Palette.Lantern, true);
@@ -459,6 +460,7 @@ namespace VuonTra.Game.UI
             t.resizeTextMaxSize = UiKit.Scaled(TemperSize);
         }
 
-        public const int TemperSize = 24, TemperLeast = 16;
+        public const int TemperSize = UiKit.TextSmall, TemperLeast = UiKit.TextFloor;
+        const float TierPillWidth = 520f, SlotTop = 440f, SlotHatX = 90f, SlotCharmX = 258f, FeedLeft = 346f, FeedHeight = 160f, FeedPointsWidth = 190f, LevelTop = 610f;
     }
 }

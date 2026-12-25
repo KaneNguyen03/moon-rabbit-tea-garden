@@ -167,6 +167,11 @@ namespace VuonTra.Game
             int n = Rabbits.Stars(rabbit);
             return n == 0 ? "" : " " + new string('☆', n);
         }
+        public static string LevelStarsShort(Rabbit rabbit)
+        {
+            int n = Rabbits.Stars(rabbit);
+            return n <= 1 ? LevelStars(rabbit) : " ☆" + n;
+        }
         public static string Hearts(Rabbit rabbit)
         {
             int n = Rabbits.HeartsOf(rabbit);

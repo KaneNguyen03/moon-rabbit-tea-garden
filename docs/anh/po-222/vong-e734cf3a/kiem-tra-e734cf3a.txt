@@ -1,0 +1,209 @@
+Proof that the new note test fails on e734cf3a (QA FAIL round) and passes on 095199d5
+
+Setup on e734cf3a, in the sizes-222 worktree, restored to HEAD afterwards:
+  git checkout e734cf3a -- Assets/VuonTra/Game
+  the tests stay at HEAD; a test-only shim (ProofShim222.cs, not committed) calls e734cf3a's private
+  GardenScreen.NoteOf where the test calls the now public GardenScreen.TrunkNote; nothing else changed,
+  and no existing assertion, threshold or allow list was touched.
+
+Run on e734cf3a:
+  tools/test.sh 'TextAndTouchSizeTests\.Every_Note_After'   rc=1  0/8 passed
+Runs on the fixed code (2a719bf9 + 095199d5):
+  same filter together with NewcomerScreenTests and the Slow data-driven test   rc=0  20/20
+  (Every_Note_After_An_Action... 8/8 in 34 s; Every_State_The_Game_Data... 8/8 in 2021 s; NewcomerScreenTests 4/4)
+  tools/test.sh --fast 'TextAndTouchSizeTests\.Every_Note_After|TrunkScreenTests|PondScreenTests|PhotoAsksTests|
+    NewcomerScreenTests|CardFramesTests|JuiceTests|GardenScreenTests|AccessibilityTests' on 2a719bf9: 496/504, the 8
+    failures were the day-7 first-week note this test found, fixed in 095199d5 and green in the run above.
+
+What the new test reports on e734cf3a (every case vi/en, normal/Large, 1080x1920 and 1080x2400):
+  1 trunk line     Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 (all hats, lantern, jar lines; 54 findings)
+  2 feed points    Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 68-90 > 48
+  3 trunk art      Goods/Item n/IconHolder/... sits 15 into its name (moon jars), 4 (golden call), 2 (lantern)
+  4 photo thanks   Canvas/PhotoReview/Card/Ask tall 78-101 > 52
+  also             Canvas/NewcomerSheet/Card/Note truncates lines in 880x50 on day 7 (not in QA's list)
+
+Pictures: 222s-<1920|2400>-<vi|en>[-large]-<scene>.jpg, left e734cf3a, right the fix, from tools/shot.sh spots-222
+  (one group renders both; it reaches e734cf3a's private members by reflection where names changed).
+  ruong-mua: trunk after buying the hat with the longest note; ruong-hu-trang: the jar line and the moon jar tile;
+  tho-cho-an: rabbit sheet with a fish in the basket; anh-xin: photo card with a 12-letter name's thanks.
+
+Full failure messages on e734cf3a follow.
+Every_Note_After_An_Action_And_Every_Rare_Text_Fits_Its_Longest_String("vi",False,1080.0f,1920.0f) Failed
+  15 texts cut or art over a name at 1080x1920 vi:
+a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 86>52 "WWWWWWWWWWWW cảm ơn vì tấm ảnh! +8,88mm cà rốt"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 hũ trăng +2 cỏ bốn lá"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 hũ trăng +1 cỏ bốn lá"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vòng hoa tươi đã về tủ đồ"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vương miện đã về tủ đồ"
+collecting a first-week task: Canvas/NewcomerSheet/Card/Note truncates lines in 880x50 "Đã nhận +8,88mm cà rốt · +2 cỏ bốn lá + 1 bé thỏ bậc Tím + 3 hũ trăng"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 70>48 "+1 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 70>48 "+12 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 70>48 "+3 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 70>48 "+30 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 70>48 "+5 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 70>48 "+8 điểm"
+trunk GoldenCall: Canvas/TrunkCard/Card/Goods/Item 4/IconHolder/Icon/Carrot sits 4 into its name
+trunk Jars: Canvas/TrunkCard/Card/Goods/Item 1/IconHolder/Icon/Jar/Art sits 15 into its name
+trunk Lantern: Canvas/TrunkCard/Card/Goods/Item 3/IconHolder/Icon/Fill sits 2 into its name
+  Expected: <empty>
+  But was:  < "a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 86>52 "WWWWWWWWWWWW cảm ơn vì tấm ảnh! +8,88mm cà rốt"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 hũ trăng +2 cỏ bốn lá"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 hũ trăng +1 cỏ bốn lá"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vòng hoa tươi đã về tủ đồ"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vương miện đã về tủ đồ"", "collecting a first-week task: Canvas/NewcomerSheet/Card/Note truncates lines in 880x50 "Đã nhận +8,88mm cà rốt · +2 cỏ bốn lá + 1 bé thỏ bậc Tím + 3 hũ trăng"", "feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 70>48 "+1 điểm"", "feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 70>48 "+12 điểm"", "feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 70>48 "+3 điểm"", "feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 70>48 "+30 điểm""... >
+
+Every_Note_After_An_Action_And_Every_Rare_Text_Fits_Its_Longest_String("en",False,1080.0f,1920.0f) Failed
+  17 texts cut or art over a name at 1080x1920 en:
+a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 78>52 "WWWWWWWWWWWW loves the photo! +8.88mm carrots"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 moon jar +2 clovers"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 moon jars +1 clover"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Bought from the trunk"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Conical Hat is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Flower Wreath is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Golden Crown is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Moon Bow is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Starry Hat is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "The lanterns have a new colour"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Wool Hat is in the wardrobe"
+collecting a first-week task: Canvas/NewcomerSheet/Card/Note truncates lines in 880x50 "Claimed +8.88mm carrots · +2 clovers + 1 Purple rabbit + 3 moon jars"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 76>48 "+12 pts"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 76>48 "+30 pts"
+trunk GoldenCall: Canvas/TrunkCard/Card/Goods/Item 4/IconHolder/Icon/Carrot sits 4 into its name
+trunk Jars: Canvas/TrunkCard/Card/Goods/Item 1/IconHolder/Icon/Jar/Art sits 15 into its name
+trunk Lantern: Canvas/TrunkCard/Card/Goods/Item 3/IconHolder/Icon/Fill sits 2 into its name
+  Expected: <empty>
+  But was:  < "a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 78>52 "WWWWWWWWWWWW loves the photo! +8.88mm carrots"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 moon jar +2 clovers"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 moon jars +1 clover"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Bought from the trunk"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Conical Hat is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Flower Wreath is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Golden Crown is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Moon Bow is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Starry Hat is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "The lanterns have a new colour""... >
+
+Every_Note_After_An_Action_And_Every_Rare_Text_Fits_Its_Longest_String("vi",True,1080.0f,1920.0f) Failed
+  17 texts cut or art over a name at 1080x1920 vi large:
+a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 101>52 "WWWWWWWWWWWW cảm ơn vì tấm ảnh! +8,88mm cà rốt"
+a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 98>52 "Bánh Trôi cảm ơn vì tấm ảnh! +8,88mm cà rốt"
+a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 98>52 "Sương cảm ơn vì tấm ảnh! +8,88mm cà rốt"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 hũ trăng +2 cỏ bốn lá"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 hũ trăng +1 cỏ bốn lá"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vòng hoa tươi đã về tủ đồ"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vương miện đã về tủ đồ"
+collecting a first-week task: Canvas/NewcomerSheet/Card/Note truncates lines in 880x50 "Đã nhận +8,88mm cà rốt · +2 cỏ bốn lá + 1 bé thỏ bậc Tím + 3 hũ trăng"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 82>48 "+5 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 83>48 "+1 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 83>48 "+12 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 83>48 "+3 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 83>48 "+30 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 83>48 "+8 điểm"
+trunk GoldenCall: Canvas/TrunkCard/Card/Goods/Item 4/IconHolder/Icon/Carrot sits 4 into its name
+trunk Jars: Canvas/TrunkCard/Card/Goods/Item 1/IconHolder/Icon/Jar/Art sits 15 into its name
+trunk Lantern: Canvas/TrunkCard/Card/Goods/Item 3/IconHolder/Icon/Fill sits 2 into its name
+  Expected: <empty>
+  But was:  < "a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 101>52 "WWWWWWWWWWWW cảm ơn vì tấm ảnh! +8,88mm cà rốt"", "a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 98>52 "Bánh Trôi cảm ơn vì tấm ảnh! +8,88mm cà rốt"", "a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 98>52 "Sương cảm ơn vì tấm ảnh! +8,88mm cà rốt"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 hũ trăng +2 cỏ bốn lá"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 hũ trăng +1 cỏ bốn lá"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vòng hoa tươi đã về tủ đồ"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vương miện đã về tủ đồ"", "collecting a first-week task: Canvas/NewcomerSheet/Card/Note truncates lines in 880x50 "Đã nhận +8,88mm cà rốt · +2 cỏ bốn lá + 1 bé thỏ bậc Tím + 3 hũ trăng"", "feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 82>48 "+5 điểm"", "feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 83>48 "+1 điểm""... >
+
+Every_Note_After_An_Action_And_Every_Rare_Text_Fits_Its_Longest_String("en",True,1080.0f,1920.0f) Failed
+  22 texts cut or art over a name at 1080x1920 en large:
+a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 101>52 "WWWWWWWWWWWW loves the photo! +8.88mm carrots"
+a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 96>52 "Bánh Trôi loves the photo! +8.88mm carrots"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 moon jar +2 clovers"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 moon jars +1 clover"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Bought from the trunk"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Conical Hat is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Flower Wreath is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Golden Crown is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Moon Bow is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Starry Hat is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "The lanterns have a new colour"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Wool Hat is in the wardrobe"
+collecting a first-week task: Canvas/NewcomerSheet/Card/Note truncates lines in 880x50 "Claimed +8.88mm carrots · +2 clovers + 1 Purple rabbit + 3 moon jars"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 89>48 "+5 pts"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 90>48 "+1 pts"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 90>48 "+12 pts"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 90>48 "+3 pts"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 90>48 "+30 pts"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 90>48 "+8 pts"
+trunk GoldenCall: Canvas/TrunkCard/Card/Goods/Item 4/IconHolder/Icon/Carrot sits 4 into its name
+trunk Jars: Canvas/TrunkCard/Card/Goods/Item 1/IconHolder/Icon/Jar/Art sits 15 into its name
+trunk Lantern: Canvas/TrunkCard/Card/Goods/Item 3/IconHolder/Icon/Fill sits 2 into its name
+  Expected: <empty>
+  But was:  < "a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 101>52 "WWWWWWWWWWWW loves the photo! +8.88mm carrots"", "a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 96>52 "Bánh Trôi loves the photo! +8.88mm carrots"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 moon jar +2 clovers"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 moon jars +1 clover"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Bought from the trunk"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Conical Hat is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Flower Wreath is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Golden Crown is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Moon Bow is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Starry Hat is in the wardrobe""... >
+
+Every_Note_After_An_Action_And_Every_Rare_Text_Fits_Its_Longest_String("vi",False,1080.0f,2400.0f) Failed
+  15 texts cut or art over a name at 966x2147 vi:
+a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 86>52 "WWWWWWWWWWWW cảm ơn vì tấm ảnh! +8,88mm cà rốt"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 hũ trăng +2 cỏ bốn lá"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 hũ trăng +1 cỏ bốn lá"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vòng hoa tươi đã về tủ đồ"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vương miện đã về tủ đồ"
+collecting a first-week task: Canvas/NewcomerSheet/Card/Note truncates lines in 880x50 "Đã nhận +8,88mm cà rốt · +2 cỏ bốn lá + 1 bé thỏ bậc Tím + 3 hũ trăng"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 68>48 "+1 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 68>48 "+5 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 69>48 "+12 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 69>48 "+3 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 69>48 "+30 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 69>48 "+8 điểm"
+trunk GoldenCall: Canvas/TrunkCard/Card/Goods/Item 4/IconHolder/Icon/Carrot sits 4 into its name
+trunk Jars: Canvas/TrunkCard/Card/Goods/Item 1/IconHolder/Icon/Jar/Art sits 15 into its name
+trunk Lantern: Canvas/TrunkCard/Card/Goods/Item 3/IconHolder/Icon/Fill sits 2 into its name
+  Expected: <empty>
+  But was:  < "a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 86>52 "WWWWWWWWWWWW cảm ơn vì tấm ảnh! +8,88mm cà rốt"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 hũ trăng +2 cỏ bốn lá"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 hũ trăng +1 cỏ bốn lá"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vòng hoa tươi đã về tủ đồ"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vương miện đã về tủ đồ"", "collecting a first-week task: Canvas/NewcomerSheet/Card/Note truncates lines in 880x50 "Đã nhận +8,88mm cà rốt · +2 cỏ bốn lá + 1 bé thỏ bậc Tím + 3 hũ trăng"", "feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 68>48 "+1 điểm"", "feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 68>48 "+5 điểm"", "feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 69>48 "+12 điểm"", "feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 69>48 "+3 điểm""... >
+
+Every_Note_After_An_Action_And_Every_Rare_Text_Fits_Its_Longest_String("en",False,1080.0f,2400.0f) Failed
+  16 texts cut or art over a name at 966x2147 en:
+a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 78>52 "WWWWWWWWWWWW loves the photo! +8.88mm carrots"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 moon jar +2 clovers"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 moon jars +1 clover"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Conical Hat is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Flower Wreath is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Golden Crown is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Moon Bow is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Starry Hat is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "The lanterns have a new colour"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Wool Hat is in the wardrobe"
+collecting a first-week task: Canvas/NewcomerSheet/Card/Note truncates lines in 880x50 "Claimed +8.88mm carrots · +2 clovers + 1 Purple rabbit + 3 moon jars"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 74>48 "+12 pts"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 74>48 "+30 pts"
+trunk GoldenCall: Canvas/TrunkCard/Card/Goods/Item 4/IconHolder/Icon/Carrot sits 4 into its name
+trunk Jars: Canvas/TrunkCard/Card/Goods/Item 1/IconHolder/Icon/Jar/Art sits 15 into its name
+trunk Lantern: Canvas/TrunkCard/Card/Goods/Item 3/IconHolder/Icon/Fill sits 2 into its name
+  Expected: <empty>
+  But was:  < "a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 78>52 "WWWWWWWWWWWW loves the photo! +8.88mm carrots"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 moon jar +2 clovers"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 moon jars +1 clover"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Conical Hat is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Flower Wreath is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Golden Crown is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Moon Bow is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Starry Hat is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "The lanterns have a new colour"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Wool Hat is in the wardrobe""... >
+
+Every_Note_After_An_Action_And_Every_Rare_Text_Fits_Its_Longest_String("vi",True,1080.0f,2400.0f) Failed
+  16 texts cut or art over a name at 966x2147 vi large:
+a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 100>52 "WWWWWWWWWWWW cảm ơn vì tấm ảnh! +8,88mm cà rốt"
+a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 97>52 "Bánh Trôi cảm ơn vì tấm ảnh! +8,88mm cà rốt"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 hũ trăng +2 cỏ bốn lá"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 hũ trăng +1 cỏ bốn lá"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vòng hoa tươi đã về tủ đồ"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vương miện đã về tủ đồ"
+collecting a first-week task: Canvas/NewcomerSheet/Card/Note truncates lines in 880x50 "Đã nhận +8,88mm cà rốt · +2 cỏ bốn lá + 1 bé thỏ bậc Tím + 3 hũ trăng"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 80>48 "+1 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 80>48 "+5 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 81>48 "+12 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 81>48 "+3 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 81>48 "+30 điểm"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 81>48 "+8 điểm"
+trunk GoldenCall: Canvas/TrunkCard/Card/Goods/Item 4/IconHolder/Icon/Carrot sits 4 into its name
+trunk Jars: Canvas/TrunkCard/Card/Goods/Item 1/IconHolder/Icon/Jar/Art sits 15 into its name
+trunk Lantern: Canvas/TrunkCard/Card/Goods/Item 3/IconHolder/Icon/Fill sits 2 into its name
+  Expected: <empty>
+  But was:  < "a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 100>52 "WWWWWWWWWWWW cảm ơn vì tấm ảnh! +8,88mm cà rốt"", "a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 97>52 "Bánh Trôi cảm ơn vì tấm ảnh! +8,88mm cà rốt"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 hũ trăng +2 cỏ bốn lá"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 hũ trăng +1 cỏ bốn lá"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vòng hoa tươi đã về tủ đồ"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Vương miện đã về tủ đồ"", "collecting a first-week task: Canvas/NewcomerSheet/Card/Note truncates lines in 880x50 "Đã nhận +8,88mm cà rốt · +2 cỏ bốn lá + 1 bé thỏ bậc Tím + 3 hũ trăng"", "feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 80>48 "+1 điểm"", "feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 80>48 "+5 điểm"", "feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 81>48 "+12 điểm""... >
+
+Every_Note_After_An_Action_And_Every_Rare_Text_Fits_Its_Longest_String("en",True,1080.0f,2400.0f) Failed
+  21 texts cut or art over a name at 966x2147 en large:
+a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 100>52 "WWWWWWWWWWWW loves the photo! +8.88mm carrots"
+a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 95>52 "Bánh Trôi loves the photo! +8.88mm carrots"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 moon jar +2 clovers"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 moon jars +1 clover"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Conical Hat is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Flower Wreath is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Golden Crown is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Moon Bow is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Starry Hat is in the wardrobe"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "The lanterns have a new colour"
+after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Wool Hat is in the wardrobe"
+collecting a first-week task: Canvas/NewcomerSheet/Card/Note truncates lines in 880x50 "Claimed +8.88mm carrots · +2 clovers + 1 Purple rabbit + 3 moon jars"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 87>48 "+1 pts"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 87>48 "+5 pts"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 88>48 "+12 pts"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 88>48 "+3 pts"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 88>48 "+30 pts"
+feeding a rabbit: Canvas/RabbitSheet/Card/Body/Feed/Face/Points tall 88>48 "+8 pts"
+trunk GoldenCall: Canvas/TrunkCard/Card/Goods/Item 4/IconHolder/Icon/Carrot sits 4 into its name
+trunk Jars: Canvas/TrunkCard/Card/Goods/Item 1/IconHolder/Icon/Jar/Art sits 15 into its name
+trunk Lantern: Canvas/TrunkCard/Card/Goods/Item 3/IconHolder/Icon/Fill sits 2 into its name
+  Expected: <empty>
+  But was:  < "a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 100>52 "WWWWWWWWWWWW loves the photo! +8.88mm carrots"", "a photo a rabbit asked for: Canvas/PhotoReview/Card/Ask tall 95>52 "Bánh Trôi loves the photo! +8.88mm carrots"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+1 moon jar +2 clovers"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "+2 moon jars +1 clover"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Conical Hat is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Flower Wreath is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Golden Crown is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Moon Bow is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "Starry Hat is in the wardrobe"", "after a trunk purchase: Canvas/TrunkCard/Card/Have/Note truncates lines in 324x56 "The lanterns have a new colour""... >
+

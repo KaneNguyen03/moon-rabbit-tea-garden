@@ -7,8 +7,8 @@ namespace VuonTra.Game
 {
     public sealed class StandLabel : MonoBehaviour
     {
-        public const int TextUnits = 26;
-        public const float PlateHeight = 44f, PlateWidth = 168f, Gap = 6f, Above = 0.12f;
+        public const int TextUnits = UiKit.TextSmall;
+        public const float PlateHeight = 54f, PlateWidth = 200f, Gap = 6f, Above = 0.12f;
         static readonly Color Plate = Palette.Mix(Palette.Ink, Palette.Night, 0.35f);
 
         Canvas _canvas;

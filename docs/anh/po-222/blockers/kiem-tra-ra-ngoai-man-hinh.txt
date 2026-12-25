@@ -1,0 +1,4 @@
+No_Text_Is_Covered (en, Large, 1080x2400) with the fair card of a1428872 (1010 wide) and the off-screen check
+test: FAIL (0/1 passed, see Logs/TestResults-filter.xml)
+cover 1 fair: button Canvas/FairCard/Card/Close leaves the screen by N
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | fair: button Canvas/FairCard/Card/Close leaves the screen by 15

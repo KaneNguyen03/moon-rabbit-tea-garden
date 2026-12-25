@@ -42,12 +42,12 @@ namespace VuonTra.Game.UI
 
             UiKit.Rect("Title", overlay).Place(0.5f, 1f, 0, -230, 900, 70)
                 .AddText(L10n.T("pound.title"), 48, Palette.Paper, TextAnchor.MiddleCenter, FontStyle.Bold).AddShadow();
-            UiKit.Rect("Hint", overlay).Place(0.5f, 1f, 0, -300, 900, 44)
-                .AddText(L10n.T("pound.hint"), UiKit.TextBody, Palette.Alpha(Palette.Paper, 0.85f), TextAnchor.MiddleCenter);
+            UiKit.Rect("Hint", overlay).Stretch(0, 1, 1, 1, 24, -328, 24, 272)
+                .AddText(L10n.T("pound.hint"), UiKit.TextBody, Palette.Alpha(Palette.Paper, 0.85f), TextAnchor.MiddleCenter).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
             _score = UiKit.Rect("Score", overlay).Place(0f, 1f, 164, -400, 280, 60)
-                .AddText("", UiKit.TextTitle, Palette.Lantern, TextAnchor.MiddleLeft, FontStyle.Bold);
+                .AddText("", UiKit.TextTitle, Palette.Lantern, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
             _beats = UiKit.Rect("Beats", overlay).Place(1f, 1f, -164, -400, 280, 60)
-                .AddText("", UiKit.TextTitle, Palette.Paper, TextAnchor.MiddleRight, FontStyle.Bold);
+                .AddText("", UiKit.TextTitle, Palette.Paper, TextAnchor.MiddleRight, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
 
             _shake = UiKit.Rect("Shake", overlay).Stretch(0, 0, 1, 1);
             _mortar = UiKit.Rect("Mortar", _shake).Place(0.5f, 0.5f, 0, -60, 520, 520);
@@ -86,7 +86,7 @@ namespace VuonTra.Game.UI
             _helper = helper.gameObject;
             _helper.SetActive(false);
 
-            var quit = UiKit.Rect("Quit", overlay).Place(0.5f, 0f, 0, 390, 300, 90);
+            var quit = UiKit.Rect("Quit", overlay).Place(0.5f, 0f, 0, 390, 300, UiKit.MinTouch);
             Image quitImage = quit.AddImage(catalog.Panel, Palette.Alpha(Palette.Paper, 0.2f), true);
             quitImage.raycastTarget = true;
             var quitButton = quit.gameObject.AddComponent<Button>();
@@ -109,12 +109,12 @@ namespace VuonTra.Game.UI
             _resultCake = UiKit.Rect("Cake", _resultCard).Place(0f, 1f, 130, -220, 170, 150).AddImage(catalog.Cake, Color.white);
             _resultCake.preserveAspect = true;
             _resultCake.gameObject.SetActive(catalog.Cake != null);
-            _resultScore = UiKit.Rect("Score", _resultCard).Place(0.5f, 1f, 0, -280, 760, 50)
-                .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _resultScore = UiKit.Rect("Score", _resultCard).Place(0.5f, 1f, 0, -280, 760, 56)
+                .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
             _resultCarrots = UiKit.Rect("Carrots", _resultCard).Place(0.5f, 1f, 0, -350, 760, 60)
                 .AddText("", 40, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold);
-            _resultExtra = UiKit.Rect("Extra", _resultCard).Place(0.5f, 1f, 0, -440, 760, 110)
-                .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperCenter);
+            _resultExtra = UiKit.Rect("Extra", _resultCard).Place(0.5f, 1f, 0, -470, 760, 170)
+                .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperCenter).FitBetween(UiKit.TextFloor, UiKit.TextBody);
             var done = UiKit.Rect("Done", _resultCard).Place(0.5f, 0f, 0, 100, 420, 110);
             ChunkyButton doneButton = null;
             doneButton = UiKit.Chunky(done, catalog.Panel, () => { doneButton.Press(_tweens); Sfx.Blip(); Close(); _onQuit(); });
