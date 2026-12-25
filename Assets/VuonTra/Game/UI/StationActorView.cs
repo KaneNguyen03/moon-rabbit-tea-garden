@@ -292,7 +292,9 @@ namespace VuonTra.Game.UI
             _propImage.color = open ? Color.white : Palette.Alpha(Palette.Mix(Palette.Paper, Palette.Ink, 0.25f), 0.55f);
             _glow.SetActive(open);
             _bar.SetActive(open && isBrew);
-            _label.rectTransform.offsetMin = new Vector2(0f, _bar.activeSelf ? LabelOverBar : 0f);
+            float inset = open ? 0f : SignSlack / 2f;
+            _label.rectTransform.offsetMin = new Vector2(inset, _bar.activeSelf ? LabelOverBar : 0f);
+            _label.rectTransform.offsetMax = new Vector2(-inset, 0f);
             if (open)
             {
                 if (_level < 0 || level < _level || was != look)
