@@ -44,7 +44,8 @@ git -C $M show 446c622c --format= -- Assets | git -C /mnt/d/Projects/mrtg-wt/ado
 
 ```sh
 A=/mnt/d/Projects/mrtg-wt/adopt-266
-detached lamps $A tools/test.sh 'DaylightTests|GardenLightScreenTests|RainScreenTests|WeatherTests|FirefliesTests|SeasonSoundTests|StationSoundTests|GardenScreenTests|GardenTouchTests|EarlyGardenLayoutScreenTests|GardenDressingTests|LayoutModeTests|MapViewScreenTests|LuckyLanternTests|Garden25D'
+detached lamps $A tools/test.sh 'DaylightTests|GardenLightScreenTests|RainScreenTests|WeatherTests|FirefliesTests|SeasonSoundTests|StationSoundTests|GardenScreenTests|GardenTouchTests|EarlyGardenLayoutScreenTests|GardenDressingTests|LayoutModeTests|MapViewScreenTests|LuckyLanternTests|Garden25D|ForestRingScreenTests|CardFramesTests|MonthPassScreenTests|MoonPassScreenTests|AllocationTests|AccessibilityTests|WallClockScreenTests|JuiceTests|WorldLabelTiersTests'
+detached changed $A tools/test.sh --changed
 detached text $A tools/test.sh TextAndTouchSizeTests
 detached verify $A tools/verify.sh --fast
 ```
@@ -61,8 +62,12 @@ What each class covers:
 | `EarlyGardenLayoutScreenTests`, `GardenDressingTests`, `LayoutModeTests`, `MapViewScreenTests` | #266's lantern clusters and rim lanterns, whose pools are now lamps |
 | `LuckyLanternTests` | the lucky lanterns, a different light on the same screen |
 | `Garden25D` (all `Garden25D*Tests`) | the 2.5D garden: its lamp posts and pools keep their own night level; this PR must not move them |
+| `ForestRingScreenTests`, `CardFramesTests`, `MonthPassScreenTests`, `MoonPassScreenTests`, `AllocationTests`, `AccessibilityTests`, `WallClockScreenTests`, `JuiceTests`, `WorldLabelTiersTests` | QA's list (2 Dec): the screens and checks around the garden that #299 and #266 touched last, the real clock, and per-frame allocations of the lamp loop |
+| `tools/test.sh --changed` | the story's own area run; `verify --fast` on the final head covers it again |
 
-Start each after the one before has written its `.exit`. `tools/ci/core-tests.sh` runs in CI on every push; run it here only if CI is red. `TextAndTouchSizeTests` (#288) is in the run because this PR changes the light behind world text: lamp glows and pools sit under station plates, pad signs and the forest sign. Its floor-size, plate and cover cases (`Every_Text_Reads_At_Least_The_Floor_Size`, `Garden_Pad_Labels_Keep_Clear_Of_Station_Plates`, `No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate`) must stay green. It has no contrast case; QA judges text on lamplight in the shots.
+The tests run at whatever real hour the PC has. A test that reads a lamp's glow or pool must pin its hour (`OverlaysAt(22.0, false)` or `screen.ClockHours`); `Every_Stone_Lantern_Of_The_Lawns_Edge_Stands_In_A_Cluster_In_Its_Own_Pool_Of_Light` from #266 did not and now does. Every other test that reads `LanternPool` or `LanternGlow` pins its hour or reads only position, size or whether it shows.
+
+Start each after the one before has written its `.exit`. Verify runs once, on the final head, after QA has looked. `tools/ci/core-tests.sh` runs in CI on every push; run it here only if CI is red. `TextAndTouchSizeTests` (#288) is in the run because this PR changes the light behind world text: lamp glows and pools sit under station plates, pad signs and the forest sign. Its floor-size, plate and cover cases (`Every_Text_Reads_At_Least_The_Floor_Size`, `Garden_Pad_Labels_Keep_Clear_Of_Station_Plates`, `No_Text_Is_Covered_By_A_Chip_Button_Or_Badge_Or_Leaves_Its_Plate`) must stay green. It has no contrast case; QA judges text on lamplight in the shots.
 
 ## 3. Shots, before and after
 
@@ -96,33 +101,29 @@ After each Unity run, in each worktree: `git status`, then `git checkout --` eac
 
 ## 4. Measurement (the 29 Nov criteria)
 
-The boxes are the four pools measured on 29 Nov on the Mac. #288 moved HUD pieces, and the view may have moved since. Before using the boxes, open `pc/sau/270-den-1900.png` and check that each box sits on a pool. If not, pick the boxes again on that frame, use the same boxes for `truoc` and `sau`, and write them here.
+The rule is fixed here before any number is read (coordinator and QA, 2 Dec).
 
-WSL's Python here has no PIL, so the measure reads grey pixels through `ffmpeg`:
+**The figure that decides** is the design's own method from 29 Nov: the mean grey of four boxes on lamp pools, at each hour against 15:00. Boxes 1 and 2 stay as they were: (340, 860, 440, 900) and (100, 1020, 190, 1060). Boxes 3 and 4 were on stone lanterns that #266 replaced with lantern clusters. Each keeps its size and its offset from its lamp's feet: old box 3 (570, 1440, 710, 1470) sat at (-70, -15, +70, +15) from feet at (640, 1455), old box 4 (150, 1500, 300, 1525) at (-75, -21, +75, +4) from feet at (225, 1521). On #266's frames the cluster lanterns' feet are at about (814, 1306) and (266, 1306) by QA's calculation, so box 3 is (744, 1291, 884, 1321) and box 4 is (191, 1285, 341, 1310). The feet are checked on `sau/270-den-1900.png` before measuring; if they stand elsewhere, the feet seen there are used and written here, still with the same offsets. The same four boxes serve every hour and the `truoc` frames. A box is dropped only if something covers it at any hour, and the report says which and what covers it.
+
+**Beside it**, for every pool in view that nothing covers: the mean grey of its centre third, its centre half and the whole pool. `WriteLampPools` in `PreviewShot.LampPools.cs` writes each frame's pools as `Logs/shot/270-den-<hour>.pools.txt` (path, screen box in pixels from the top left, scale, alpha). The regions come from the 19:00 file of the head, where every pool is at its widest (scale 1.1), as ellipses with the same centre and a third, half or all of its width and height, so the same pixels are read at every hour and on `truoc`. Pools that something covers are named in the fourth argument and left out, with the reason in the report.
+
+**The comparisons** are the design comment's: 18:00 against 15:00 at least +25 %, 17:00 against 15:00 at least +12 %. If the result depends on which area is measured, or misses, it is reported as it is. The rule does not change after the numbers are seen.
+
+WSL's Python here has no PIL; `docs/anh/po-270/do_vung.py` reads grey pixels through `ffmpeg`:
 
 ```sh
 cd $A
-for side in truoc sau; do echo "== $side"; python3 -I - docs/anh/po-270/pc/$side <<'PY'
-import subprocess, sys
-from pathlib import Path
-folder = Path(sys.argv[1])
-boxes = [(340, 860, 440, 900), (100, 1020, 190, 1060), (570, 1440, 710, 1470), (150, 1500, 300, 1525)]
-def pool(hour):
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(folder / f"270-den-{hour}.png"), "-vf", "scale=1080:1920", "-f", "rawvideo", "-pix_fmt", "gray", "-"], check=True, capture_output=True).stdout
-    means = [sum(sum(raw[y * 1080 + x0:y * 1080 + x1]) for y in range(y0, y1)) / ((x1 - x0) * (y1 - y0)) for x0, y0, x1, y1 in boxes]
-    return sum(means) / len(means)
-base = pool("1500")
-for hour in ("1200", "1500", "1700", "1730", "1800", "1900", "0530", "0600", "0700"):
-    print(hour, round(pool(hour), 1), f"{(pool(hour) / base - 1) * 100:+.1f}%")
-PY
-done
+cp Logs/shot/270-den-1900.pools.txt docs/anh/po-270/pc/sau/
+for side in truoc sau; do echo "== $side"; python3 -I docs/anh/po-270/do_vung.py docs/anh/po-270/pc/$side docs/anh/po-270/pc/sau/270-den-1900.pools.txt "814,1306;266,1306" ""; done
 ```
+
+The third argument is the feet of boxes 3 and 4 (box 3 first), the fourth the pools to leave out, both separated by `;`.
 
 | Criterion (comment on #270, 29 Nov) | Pass when |
 |---|---|
 | Daytime lamp level 0.10 | Core test `By_Day_Every_Lamp_Burns_Low_At_A_Tenth` passes |
-| Pool at 18:00 vs 15:00 | `sau` row `1800` ≥ +25.0 % |
-| Pool at 17:00 vs 15:00 | `sau` row `1700` ≥ +12.0 % |
+| Pool at 18:00 vs 15:00 | `sau` decisive row `1800` ≥ +25.0 % |
+| Pool at 17:00 vs 15:00 | `sau` decisive row `1700` ≥ +12.0 % |
 | Lamp level 17:00 vs 07:00 ≥ 0.25 | Core test `At_Five_In_The_Evening_The_Lamps_Burn_At_Least_A_Quarter_Brighter_Than_At_Seven_In_The_Morning` passes |
 | 12:00 grass `#508164` ± 10 %, pool faintly visible | median colour of (480–620, 1120–1220) in `sau/62-quang-ngay.png` and `sau/270-den-1200.png`; pool boxes at 12:00 above the grass beside them |
 
@@ -131,3 +132,8 @@ Write the numbers into `production/epics/do-hoa-va-giao-dien/story-270-den-theo-
 ## 5. QA
 
 Independent Opus QA takes its own shots into `docs/anh/qa/270/` and runs `visual-critic-gate`. The Art director line is design's. The builder does not grade its own shots.
+
+## 6. Open questions for design (no code change)
+
+- The pool grows in height as well as width (`Lamp.PaintPool` scales both by `Daylight.LampPoolScale`), while the 29 Nov comment names only the width.
+- A rank 3 station's halo and its two small lanterns, the bunting and the firefly jar keep the same light at every hour; only the lanterns, their glows and their pools follow the lamp curve.

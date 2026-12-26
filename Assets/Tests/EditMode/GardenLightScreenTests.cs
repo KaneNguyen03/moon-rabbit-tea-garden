@@ -155,6 +155,7 @@ namespace VuonTra.Core.Tests
         [Test]
         public void Every_Stone_Lantern_Of_The_Lawns_Edge_Stands_In_A_Cluster_In_Its_Own_Pool_Of_Light()
         {
+            OverlaysAt(22.0, false);
             Transform world = Canvas.Find("Garden/Content");
             var lanterns = world.Find("Stone Lanterns").GetComponentsInChildren<Image>(true).Where(i => i.name == "StoneLantern").ToList();
             Assert.Greater(lanterns.Count, 0, "the lawn's edge has stone lanterns");

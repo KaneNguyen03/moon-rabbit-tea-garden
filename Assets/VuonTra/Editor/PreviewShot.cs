@@ -1117,7 +1117,9 @@ namespace VuonTra.EditorTools
                 {
                     screen.ClockHours = () => lampHour;
                     Step(screen, 0.5f);
-                    Capture(screen, "270-den-" + ((int)lampHour).ToString("00") + ((int)System.Math.Round(lampHour % 1d * 60d)).ToString("00"));
+                    string lampFrame = "270-den-" + ((int)lampHour).ToString("00") + ((int)System.Math.Round(lampHour % 1d * 60d)).ToString("00");
+                    Capture(screen, lampFrame);
+                    WriteLampPools(screen, lampFrame);
                 }
                 VuonTra.Game.UI.Motion.Reduced = false;
                 screen.ClockHours = () => 10.5;
