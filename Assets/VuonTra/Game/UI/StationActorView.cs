@@ -37,6 +37,42 @@ namespace VuonTra.Game.UI
         RectTransform _glowRect;
 
         public float BaseScale = 1f;
+
+        public void ShareFloor(float scale)
+        {
+            _floor.transform.localScale = Vector3.one * scale;
+            _shadow.transform.localScale = Vector3.one * scale;
+            _rabbitHome = new Vector2(RabbitStandX(scale), RabbitAt.y);
+            _rabbit.anchoredPosition = _rabbitHome;
+            ((RectTransform)_rabbitShade.transform).anchoredPosition = new Vector2(_rabbitHome.x, RabbitShadeY);
+        }
+
+        public static readonly Vector2 RabbitAt = new Vector2(-72f, -112f), PropAt = new Vector2(112f, -122f);
+        public const float PropSize = 168f, RabbitShadeY = -106f;
+
+        public static float RabbitStandX(float floorScale)
+        {
+            if (floorScale >= 1f) return RabbitAt.x;
+            float floorLeft = FloorAt.x - FloorSize.x * floorScale / 2f, propLeft = PropAt.x - PropSize / 2f;
+            return (floorLeft + propLeft) / 2f;
+        }
+
+        public static Rect Footprint(float floorScale)
+        {
+            Rect box = new Rect(FloorAt - FloorSize * floorScale / 2f, FloorSize * floorScale);
+            box = Grow(box, Rect.MinMaxRect(GroundAt.x - GroundSize.x / 2f, GroundAt.y, GroundAt.x + GroundSize.x / 2f, GroundAt.y + GroundSize.y));
+            box = Grow(box, Rect.MinMaxRect(PropAt.x - PropSize / 2f, PropAt.y, PropAt.x + PropSize / 2f, PropAt.y + PropSize));
+            float rabbitX = RabbitStandX(floorScale);
+            box = Grow(box, Rect.MinMaxRect(rabbitX - GuestBox / 2f, RabbitAt.y, rabbitX + GuestBox / 2f, RabbitAt.y + GuestBox));
+            box = Grow(box, Rect.MinMaxRect(PadAt.x - PadW / 2f, PadAt.y, PadAt.x + PadW / 2f, PadAt.y + PadH));
+            box = Grow(box, new Rect(DozeAt - DozeSize / 2f, DozeSize));
+            return box;
+        }
+
+        static Rect Grow(Rect a, Rect b) => Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
+
+        static readonly Vector2 GroundAt = new Vector2(16f, -156f), GroundSize = new Vector2(380f, 240f), PadAt = new Vector2(-72f, -134f), DozeAt = new Vector2(-150f, 120f), DozeSize = new Vector2(110f, 54f);
+        const float PadH = 156f;
         StationLook _look = StationLook.Open;
         Vector2 _rabbitHome, _chipHome;
         GameObject _upArrow, _dozeBubble, _halo, _rabbitShade;
@@ -84,7 +120,7 @@ namespace VuonTra.Game.UI
             shadow.AddImage(catalog.Glow, Palette.Alpha(Palette.Ink, ShadowAlpha));
             _shadow = shadow.gameObject;
 
-            var ground = UiKit.Rect("Ground", Root).Place(0.5f, 0.5f, 16, -156, 380, 240);
+            var ground = UiKit.Rect("Ground", Root).Place(0.5f, 0.5f, GroundAt.x, GroundAt.y, GroundSize.x, GroundSize.y);
             ground.pivot = new Vector2(0.5f, 0f);
             _groundImage = ground.AddImage(catalog.PlotSign, Color.white);
             _groundImage.preserveAspect = true;
@@ -98,7 +134,7 @@ namespace VuonTra.Game.UI
             _rankHalo = rankHalo.gameObject;
             _rankHalo.SetActive(false);
 
-            _prop = UiKit.Rect("Prop", Root).Place(0.5f, 0.5f, 112, -122, 168, 168);
+            _prop = UiKit.Rect("Prop", Root).Place(0.5f, 0.5f, PropAt.x, PropAt.y, PropSize, PropSize);
             _prop.pivot = new Vector2(0.5f, 0f);
             _propImage = _prop.AddImage(data.Prop, Color.white);
             _propImage.preserveAspect = true;
@@ -130,7 +166,7 @@ namespace VuonTra.Game.UI
             _halo = halo.gameObject;
             _halo.SetActive(false);
 
-            _pad = UiKit.Rect("Pad", Front).Place(0.5f, 0.5f, -72, -134, PadW, 156);
+            _pad = UiKit.Rect("Pad", Front).Place(0.5f, 0.5f, PadAt.x, PadAt.y, PadW, PadH);
             _pad.pivot = new Vector2(0.5f, 0f);
             Image padImage = _pad.AddImage(catalog.Pad, Color.white);
             padImage.preserveAspect = true;
@@ -139,7 +175,7 @@ namespace VuonTra.Game.UI
             padButton.transition = Selectable.Transition.None;
             padButton.targetGraphic = padImage;
             padButton.onClick.AddListener(() => onPad(_index));
-            UiKit.Touchable(_pad, PadW, 156, PadTouch);
+            UiKit.Touchable(_pad, PadW, PadH, PadTouch);
             _padTag = UiKit.Rect("Tag", _pad).Place(0.5f, 0.5f, PadTagX, PadTagBottom, PadTagMinW, PadTagPad);
             _padTag.pivot = new Vector2(0.5f, 0f);
             _padTag.AddImage(catalog.Panel, Palette.Mix(Palette.Ink, Palette.Night, 0.35f), true).raycastTarget = true;
@@ -152,11 +188,11 @@ namespace VuonTra.Game.UI
             FitPadTag(1f);
             _pad.gameObject.SetActive(false);
 
-            Image rabbitShade = UiKit.Rect("RabbitShade", Root).Place(0.5f, 0.5f, -72, -106, GuestBox * 0.6f, GuestBox * 0.16f).AddImage(catalog.Glow, Palette.Alpha(Palette.Ink, 0.3f));
+            Image rabbitShade = UiKit.Rect("RabbitShade", Root).Place(0.5f, 0.5f, RabbitAt.x, RabbitShadeY, GuestBox * 0.6f, GuestBox * 0.16f).AddImage(catalog.Glow, Palette.Alpha(Palette.Ink, 0.3f));
             rabbitShade.raycastTarget = false;
             _rabbitShade = rabbitShade.gameObject;
             _rabbitShade.SetActive(false);
-            _rabbit = UiKit.Rect("Rabbit", Root).Place(0.5f, 0.5f, -72, -112, GuestBox, GuestBox);
+            _rabbit = UiKit.Rect("Rabbit", Root).Place(0.5f, 0.5f, RabbitAt.x, RabbitAt.y, GuestBox, GuestBox);
             _rabbit.pivot = new Vector2(0.5f, 0f);
             _rabbitHome = _rabbit.anchoredPosition;
             _rabbitImage = _rabbit.AddImage(null, Color.white);
@@ -183,7 +219,7 @@ namespace VuonTra.Game.UI
             _upArrow = _upArrowRect.gameObject;
             _upArrow.SetActive(false);
 
-            var doze = UiKit.Rect("Doze", Root).Place(0.5f, 0.5f, -150, 120, 110, 54);
+            var doze = UiKit.Rect("Doze", Root).Place(0.5f, 0.5f, DozeAt.x, DozeAt.y, DozeSize.x, DozeSize.y);
             doze.AddImage(catalog.Panel, Palette.Paper, true);
             UiKit.Rect("Text", doze).Stretch(0, 0, 1, 1).AddText("z z z", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _dozeBubble = doze.gameObject;
@@ -436,6 +472,7 @@ namespace VuonTra.Game.UI
 
         public bool HasGuest => _guest;
         public Vector2 RabbitHome => _rabbitHome;
+        public Vector2 SpeechHome => new Vector2(RabbitAt.x, _rabbitHome.y);
         public void SetAway(bool away)
         {
             if (_away == away) return;
