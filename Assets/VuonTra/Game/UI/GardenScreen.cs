@@ -4473,9 +4473,11 @@ namespace VuonTra.Game.UI
 
         bool TrayWanted(GameState s) => Shell.State == ShellState.Playing && !SheetOpen && Selected < 0 && !PhotoMode && (s.Tray.Count > 0 || Tray.IsFull(s));
 
+        float TabTop() => SafeBottom() + TabBarGap + Mathf.Max(TabBarHeight, TabLiftY + TabLiftSize / 2f);
+
         float DockFloor()
         {
-            float floor = SafeBottom() + TabBarGap + Mathf.Max(TabBarHeight, TabLiftY + TabLiftSize / 2f);
+            float floor = TabTop();
             if (ProductTray != null && TrayWanted(Runner.State)) floor = Mathf.Max(floor, ProductTray.Root.anchoredPosition.y + TrayView.Height);
             return floor;
         }
