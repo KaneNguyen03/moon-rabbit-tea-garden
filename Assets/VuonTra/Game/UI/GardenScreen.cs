@@ -3725,7 +3725,7 @@ namespace VuonTra.Game.UI
             if (Mathf.Approximately(safe, _safeBottom)) return;
             _safeBottom = safe;
             _tabBar.anchoredPosition = new Vector2(0f, safe + TabBarGap);
-            if (ProductTray != null) ProductTray.Root.anchoredPosition = new Vector2(0f, safe + TabBarGap + TabBarHeight + 10f);
+            if (ProductTray != null) ProductTray.Root.anchoredPosition = new Vector2(0f, TabBarTop() + 10f);
             for (int i = 0; i < _lists.Length; i++)
             {
                 if (_lists[i] == null) continue;
@@ -4473,11 +4473,11 @@ namespace VuonTra.Game.UI
 
         bool TrayWanted(GameState s) => Shell.State == ShellState.Playing && !SheetOpen && Selected < 0 && !PhotoMode && (s.Tray.Count > 0 || Tray.IsFull(s));
 
-        float TabTop() => SafeBottom() + TabBarGap + Mathf.Max(TabBarHeight, TabLiftY + TabLiftSize / 2f);
+        float TabBarTop() => SafeBottom() + TabBarGap + TabBarHeight;
 
         float DockFloor()
         {
-            float floor = TabTop();
+            float floor = SafeBottom() + TabBarGap + Mathf.Max(TabBarHeight, TabLiftY + TabLiftSize / 2f);
             if (ProductTray != null && TrayWanted(Runner.State)) floor = Mathf.Max(floor, ProductTray.Root.anchoredPosition.y + TrayView.Height);
             return floor;
         }

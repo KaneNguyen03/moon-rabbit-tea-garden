@@ -55,7 +55,7 @@ namespace VuonTra.Game.UI
         {
             float centred = BoughtStationsBox.center.y + ScreenH * (CentredAt - (1f - (float)GardenDressing.OpeningShare)) / zoom;
             int segments = Runner != null && Runner.State != null ? Expansion.Segments(Runner.State) : 0;
-            float strip = ScreenH * CentredAt - (centred - LawnEdgeY(segments, GardenSide.Down) - LockedBandOverreach) * zoom - TabTop();
+            float strip = ScreenH * CentredAt - (centred - LawnEdgeY(segments, GardenSide.Down) - LockedBandOverreach) * zoom - TabBarTop();
             return new Vector2(StationSpot(0).x, centred + Mathf.Max(0f, strip - (float)GardenDressing.LockedBandMost) / zoom);
         }
 

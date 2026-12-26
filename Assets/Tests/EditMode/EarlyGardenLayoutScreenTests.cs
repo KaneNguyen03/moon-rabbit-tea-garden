@@ -99,6 +99,7 @@ namespace VuonTra.Core.Tests
             foreach (RectTransform part in canvas.Find("TabBar").GetComponentsInChildren<RectTransform>(true))
             {
                 if (part.name != "TabBar" && part.name != "Lift") continue;
+                if (part.name == "Lift" && part.GetComponent<CanvasGroup>().alpha <= 0f) continue;
                 part.GetWorldCorners(corners);
                 top = Mathf.Max(top, canvas.InverseTransformPoint(corners[1]).y - canvas.rect.yMin);
             }
@@ -168,18 +169,25 @@ namespace VuonTra.Core.Tests
             for (int level = 1; level <= 7; level++)
             {
                 BuildAt(level);
+                screen.Shell.StartGame();
+                for (int f = 0; f < 120; f++) screen.Advance(1f / 30f);
                 RectTransform canvas = SizeLikeAPhone();
+                Transform hud = canvas.Find("Hud");
+                Assert.IsTrue(hud.gameObject.activeInHierarchy, "level " + level + ": the game has started and the top cards are up");
                 var shop = (RectTransform)Street.Find("Shop");
                 Rect stall = InCanvas(canvas, shop), badge = InCanvas(canvas, (RectTransform)shop.Find("Badge"));
                 float cover = canvas.rect.yMax;
+                string coveredBy = "nothing";
                 foreach (Graphic g in canvas.GetComponentsInChildren<Graphic>(false))
                 {
                     if (!g.enabled || g.color.a <= 0f || g.name == "Shadow" || g.transform.IsChildOf(Street)) continue;
                     Rect card = InCanvas(canvas, g.rectTransform);
-                    if (card.yMin < canvas.rect.yMax - 500f || card.xMax <= stall.xMin || card.xMin >= stall.xMax) continue;
-                    cover = Mathf.Min(cover, card.yMin);
+                    if (card.yMin < canvas.rect.yMax - 500f || card.xMax <= stall.xMin || card.xMin >= stall.xMax || card.yMin >= cover) continue;
+                    cover = card.yMin;
+                    coveredBy = g.transform.IsChildOf(hud) ? "Hud/" + g.name : g.transform.parent.name + "/" + g.name;
                 }
-                Assert.GreaterOrEqual(Mathf.Min(stall.yMax, cover) - stall.yMin, UiKit.MinTouch, "level " + level + ": the shop stall shows a full touch target below the top cards, cover at " + cover + ", stall " + stall);
+                Assert.IsTrue(coveredBy.StartsWith("Hud/"), "level " + level + ": the lowest cover over the stall is a top card, not " + coveredBy);
+                Assert.GreaterOrEqual(Mathf.Min(stall.yMax, cover) - stall.yMin, UiKit.MinTouch, "level " + level + ": the shop stall shows a full touch target below the top cards, cover at " + cover + " by " + coveredBy + ", stall " + stall);
                 Assert.LessOrEqual(badge.yMax, cover + 0.5f, "level " + level + ": the shop's badge is below the top cards, badge " + badge);
             }
         }
