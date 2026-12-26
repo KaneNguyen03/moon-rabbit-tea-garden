@@ -258,9 +258,13 @@ namespace VuonTra.Core.Tests
         public void The_Guide_Light_Is_Round_For_Round_Targets_And_Hugs_A_Wide_Button()
         {
             foreach (TutorialView.Look round in new[] { TutorialView.Station, TutorialView.Pad, TutorialView.Tab }) Assert.AreEqual(0f, round.Corner);
-            Rect hole = TutorialView.Button.HoleFor(new Rect(-240f, -48f, 480f, 96f));
-            Assert.AreEqual(new Rect(-260f, -68f, 520f, 136f), hole);
-            Assert.GreaterOrEqual(hole.height / 2f, TutorialView.Button.Corner, "the corners fit in the button's light");
+            foreach (TutorialView.Look wide in new[] { TutorialView.Button, TutorialView.CardButton })
+            {
+                Rect hole = wide.HoleFor(new Rect(-240f, -48f, 480f, 96f));
+                Assert.AreEqual(new Rect(-260f, -68f, 520f, 136f), hole);
+                Assert.Greater(wide.Corner, 0f, "an oval would light the button's neighbours");
+                Assert.GreaterOrEqual(hole.height / 2f, wide.Corner, "the corners fit in the button's light");
+            }
             Rect tab = TutorialView.Tab.HoleFor(TutorialView.Tab.Aimed(new Rect(0f, 0f, 200f, 170f)));
             Assert.AreEqual(tab.width, tab.height, 1e-3f);
             Assert.AreEqual(new Vector2(100f, TutorialView.Tab.Seat), tab.center);

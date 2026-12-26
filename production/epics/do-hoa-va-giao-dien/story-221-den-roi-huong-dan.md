@@ -20,7 +20,7 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 **ADR Decision Summary**: Chỉ `Game/UI`, dữ liệu catalog và công cụ Editor đổi; sáu bước trong `Core/Tutorial.cs` không đổi.
 
 **Engine**: Unity 6000.6.10f1, URP 17.6 | **Risk**: LOW
-**Engine Notes**: `RawImage.uvRect` với ảnh `Clamp`: mép ảnh đặc nên phần ngoài ảnh tối đều tới hết màn, một graphic thay bốn.
+**Engine Notes**: `GuideLight` là một `Graphic` vẽ lưới 4×4 từ một ảnh `Clamp`: mép ảnh đặc nên phần ngoài lỗ tối đều tới hết màn, một graphic thay bốn.
 
 **Control Manifest Rules (this layer)** — tạm lấy từ `CLAUDE.md`:
 - Required: phản hồi UI bằng DOTween
@@ -53,7 +53,7 @@ AC-3 (bàn tay thỏ theo thỏ B thay `icon_hand`) đã chuyển sang [#305](ht
 - Bàn tay (việc của #305): `docs/anh/po-221/scripts/ban_tay.py`; chép ảnh chọn vào `Assets/VuonTra/Art/Final/icon_hand.png`, seeder tự lấy.
 
 - ComfyUI chạy bằng `docs/anh/po-221/scripts/mo_comfy.py`: tự thoát khi có tệp dừng, khi có `.pc-busy`, hoặc sau 20 phút; mọi thứ nó ghi nằm ngoài bản cài.
-- WebGL và DOTween (đọc code, chưa build): `VuonTra.Game.asmdef` tham chiếu `DOTween.Modules`, `DOTween.dll` tự tham chiếu và nhập cho mọi nền tảng; define WebGL chỉ có `DOTWEEN`, không có `DOTWEEN_NO*`; `DOScale`, `DOAnchorPos` gọi thẳng nên linker giữ lại, hàm duy nhất DOTween gọi qua reflection (`DOTweenModuleUtils.Init`) có `[Preserve]`. Không đổi sang clip.
+- WebGL và DOTween (đọc code, chưa build): `VuonTra.Game.asmdef` tham chiếu `DOTween.Modules`, `DOTween.dll` tự tham chiếu và nhập cho mọi nền tảng; define WebGL chỉ có `DOTWEEN`, không có `DOTWEEN_NO*`; `DOSizeDelta`, `DOAnchorPos` gọi thẳng nên linker giữ lại, hàm duy nhất DOTween gọi qua reflection (`DOTweenModuleUtils.Init`) có `[Preserve]`. Không đổi sang clip.
 
 ---
 
@@ -66,7 +66,7 @@ AC-3 (bàn tay thỏ theo thỏ B thay `icon_hand`) đã chuyển sang [#305](ht
 
 ## Files
 
-- Assets/VuonTra/Game/UI/TutorialView.cs, GardenScreen.cs; Assets/VuonTra/Game/Data/GameCatalog.cs
+- Assets/VuonTra/Game/UI/TutorialView.cs, GuideLight.cs, GardenScreen.cs, StationActorView.cs; Assets/VuonTra/Game/Data/GameCatalog.cs
 - Assets/VuonTra/Editor/FinalArt.cs, MetaSeeder.cs, PreviewShot.Guide221.cs, PreviewShot.Select.cs
 - Assets/VuonTra/Art/Ui/; Assets/VuonTra/Content/GameCatalog.asset
 - Assets/Tests/EditMode/TextAndTouchSizeTests.Guide221.cs, GardenScreenTests.cs
@@ -99,7 +99,11 @@ AC-3 (bàn tay thỏ theo thỏ B thay `icon_hand`) đã chuyển sang [#305](ht
 **Đã chạy ngày 26/12** (Unity trên PC, qua gate):
 - Test hướng dẫn, `DOTweenInstallTests`, `CardFramesTests`, `AnalyticsRunnerTests`, `AllocationTests`, `TutorialTests`, `GardenScreenTests` ở a254858b: 338/342. Bốn ca đỏ là test từng bước đo trước khi hàng trong tấm được xếp chỗ; sửa test ở 589c5c7a, chạy lại nhóm hướng dẫn: 25/25.
 - Các ca Slow ở trên, ở 802e91b7: 11/11 (1661 s).
-- Ảnh: trước ở `docs/anh/po-221/truoc/` (acb63ddc), sau ở `docs/anh/po-221/sau/`. Ba ảnh `30-buoc` chụp ở 802e91b7, nhóm `guide-221` chụp ở 878761f0.
+- QA không duyệt hình ở 32139291: bước 2 rọi cả nút khoá và thanh tab, vòng ở ba bước tab cắt tên và bàn tay che số. Sửa ở 072c55ea:
+  - Test hướng dẫn và `AllocationTests`: 34/34, gồm ba ca hướng dẫn của `GardenScreenTests`.
+  - Thử ngược: đặt lại tạm các lỗi cũ (không commit) thì ca từng bước đỏ ở cả bốn cỡ và `The_Guide_Ring_Stays_On_The_Screen` đỏ. Elip quá rộng ở nút của thẻ trạm lọt qua, nên ca hình đèn nay kiểm cả `CardButton`.
+  - `30-buoc-1..3` và `guide-221`: 22 khung, builder xem hết. Ca Slow, `GardenScreenTests` đầy đủ và `--changed` chưa chạy lại trên bản sửa.
+- Ảnh: trước ở `docs/anh/po-221/truoc/` (acb63ddc), sau ở `docs/anh/po-221/sau/` (072c55ea).
 
 **Bàn tay**: hai vòng, 12 hình, không hình nào dùng được: sáu hình là cả con thỏ, sáu hình là bàn tay người có móng (`docs/anh/po-221/bang-ban-tay.png`). Làm tiếp ở #305.
 
