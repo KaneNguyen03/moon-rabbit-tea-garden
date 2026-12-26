@@ -264,6 +264,8 @@ namespace VuonTra.EditorTools
             catalog.PlotSign = FinalArt.Load("plot_sign");
             catalog.Clover = FinalArt.Load("icon_clover");
             catalog.Hand = FinalArt.Load("icon_hand");
+            catalog.GuideLight = AssetDatabase.LoadAssetAtPath<Texture2D>(FinalArt.Ui + "/huong-dan_den-roi.png");
+            catalog.GuideRing = AssetDatabase.LoadAssetAtPath<Sprite>(FinalArt.Ui + "/huong-dan_vong.png");
             catalog.Mortar = FinalArt.Find("prop_coi-gia-banh");
             catalog.MortarEmpty = FinalArt.Find("prop_coi-trong");
             catalog.Pestle = FinalArt.Find("prop_chay");

@@ -19,7 +19,7 @@ namespace VuonTra.Game.UI
         public RectTransform Plate => _chipRect;
 
         readonly int _index;
-        RectTransform _rabbit, _fill, _prop, _pad, _padTag, _chipRect;
+        RectTransform _rabbit, _fill, _prop, _pad, _padTag, _padPlus, _chipRect;
         Text _padText;
         Image _rabbitImage, _propImage, _chip, _groundImage;
         Text _label;
@@ -183,6 +183,7 @@ namespace VuonTra.Game.UI
             _padText.lineSpacing = PadTagLines;
             var plus = UiKit.Rect("Plus", _padTag).Place(1f, 1f, -PadPlusInset, -(PadTagPad / 2f + PadPlusSeat - 1f), PadPlusSize, PadPlusSize);
             plus.pivot = new Vector2(0.5f, 0f);
+            _padPlus = plus;
             plus.AddImage(catalog.Round, Palette.Carrot).raycastTarget = true;
             UiKit.Rect("Text", plus).Stretch(0, 0, 1, 1).AddText("+", PadHintSize, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             FitPadTag(1f);
@@ -481,6 +482,7 @@ namespace VuonTra.Game.UI
         }
         bool _away;
         public RectTransform Pad => _pad;
+        public RectTransform PadPlus => _padPlus;
 
         void ShowWho()
         {
