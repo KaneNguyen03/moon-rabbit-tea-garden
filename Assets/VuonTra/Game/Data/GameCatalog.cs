@@ -31,6 +31,10 @@ namespace VuonTra.Game
         public Sprite Clover;
         [Tooltip("The pointing hand of the first minute's guidance.")]
         public Sprite Hand;
+        [Tooltip("The guidance's spotlight (UI-K-18): white, clear in the middle, solid at every edge; tinted with the night.")]
+        public Texture2D GuideLight;
+        [Tooltip("The ring on the spotlight's rim (UI-K-19): white, tinted with the lantern.")]
+        public Sprite GuideRing;
         [Tooltip("The mortar for the mooncake game, beside the teapot.")]
         public Sprite Mortar;
         [Tooltip("A stone lantern and a flower planter: the dressing set around the stations.")]

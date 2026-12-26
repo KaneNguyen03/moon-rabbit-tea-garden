@@ -1,0 +1,96 @@
+# Story 221: Khung hướng dẫn: đèn rọi tròn và bàn tay thỏ
+
+> **GitHub**: KaneNguyen03/moon-rabbit-tea-garden#221
+> **Epic**: Đồ hoạ và giao diện
+> **Status**: In Progress
+> **Layer**: Presentation
+> **Type**: UI
+> **Estimate**: M (1 ngày)
+> **Manifest Version**: none — `docs/architecture/control-manifest.md` chưa có
+> **Last Updated**: 2026-12-26
+
+Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Builder viết tay như story-222, theo lệnh của coordinator ngày 26/12 (issue chưa có story).
+
+## Context
+
+**GDD**: `docs/anh/asset-spec/ui-khung.md` UI-K-18 đến UI-K-20; art bible mục 13 (thỏ B); quyết định Q7 ở `docs/ke-hoach-ui-art.md` §3
+**Requirement**: (chưa cấp TR-ID — `docs/architecture/tr-registry.yaml` chưa dựng)
+
+**ADR Governing Implementation**: ADR-0001: Core thuần C#
+**ADR Decision Summary**: Chỉ `Game/UI`, dữ liệu catalog và công cụ Editor đổi; sáu bước trong `Core/Tutorial.cs` không đổi.
+
+**Engine**: Unity 6000.6.10f1, URP 17.6 | **Risk**: LOW
+**Engine Notes**: `RawImage.uvRect` với ảnh `Clamp`: mép ảnh đặc nên phần ngoài ảnh tối đều tới hết màn, một graphic thay bốn.
+
+**Control Manifest Rules (this layer)** — tạm lấy từ `CLAUDE.md`:
+- Required: phản hồi UI bằng DOTween
+- Forbidden: comment trong code; `Mathf.Sin`/`Lerp` trong `Game`; `Update()` mới; workaround
+- Guardrail: `python3 -I tools/conventions.py` không tăng baseline
+
+---
+
+## Acceptance Criteria
+
+*Từ thân issue #221, comment của art director, quyết định Q7 (29/11) và brief ngày 26/12:*
+
+- [ ] AC-1: Một ảnh đèn rọi mép mềm thay bốn hình chữ nhật: `Palette.Night` alpha 0,55; lỗ bằng thứ cần chạm + 40 đơn vị, elip tối đa 1,4:1; không còn cạnh vuông
+- [ ] AC-2: Vòng `#FFC866` trên mép lỗ, nhịp thở bằng DOTween, không thêm `Update()`; Giảm chuyển động tắt nhịp thở, cả khi bật giữa chừng
+- [ ] AC-3: Bàn tay thỏ theo thỏ B, khoảng 120 đơn vị, chỉ bằng ngón trỏ, thay `icon_hand` giữ chỗ
+- [ ] AC-4: Nút "Bỏ qua" có vùng chạm ≥ 126 × 126 (`UiKit.MinTouch`; con số 112 của issue đã cũ)
+- [ ] AC-5: Chạm vẫn tới đúng chỗ như trước: đèn, vòng, bàn tay không nhận chạm; chỉ "Bỏ qua" nhận
+- [ ] AC-6: Mọi bước đúng chỗ ở 1080×1920, 1080×2400 và 4:3, kể cả thứ cần chạm sát mép; bàn tay không ra ngoài màn
+- [ ] AC-7: `tools/shot.sh 30-buoc-1 30-buoc-2 30-buoc-3` trước/sau; `visual-critic-gate` APPROVED do QA chấm
+- [ ] AC-8: Test hướng dẫn hiện có xanh; `tools/conventions.py` không tăng baseline; `tools/verify.sh --fast` xanh trên head cuối
+
+---
+
+## Implementation Notes
+
+- `Assets/VuonTra/Game/UI/TutorialView.cs`: `HoleFor`, `LightOver`, `HandFor` là hàm thuần để test đo được; `Breathe` giữ hai tween.
+- Hai ảnh trắng có alpha do `docs/anh/asset-spec/cong-cu/den_roi.py` vẽ, game tô màu.
+- Trước đây bốn tấm tối cũng không chặn chạm (test cũ: "but nothing is locked"); giữ nguyên.
+- Bàn tay: `docs/anh/po-221/scripts/ban_tay.py`; chép ảnh chọn vào `Assets/VuonTra/Art/Final/icon_hand.png`, seeder tự lấy.
+
+---
+
+## Out of Scope
+
+- Đổi sáu bước hướng dẫn, chữ, hay chặn chạm ngoài lỗ.
+
+---
+
+## Files
+
+- Assets/VuonTra/Game/UI/TutorialView.cs, GardenScreen.cs; Assets/VuonTra/Game/Data/GameCatalog.cs
+- Assets/VuonTra/Editor/FinalArt.cs, MetaSeeder.cs, PreviewShot.Guide221.cs, PreviewShot.Select.cs
+- Assets/VuonTra/Art/Ui/; Assets/VuonTra/Content/GameCatalog.asset
+- Assets/Tests/EditMode/TextAndTouchSizeTests.Guide221.cs, GardenScreenTests.cs
+
+---
+
+## QA Test Cases
+
+- **AC-1, AC-2, AC-4, AC-5, AC-6**
+  - Setup: canvas 1080×1920, 1080×2400, 1536×2048; vi và en, chữ lớn
+  - Verify: `TextAndTouchSizeTests` các ca `The_Guide_*`; khung `guide-221`
+  - Pass condition: xanh; vòng nằm trên mép lỗ, bàn tay trong màn
+- **AC-3, AC-7**
+  - Setup: `30-buoc-1` đến `30-buoc-3` trên main và trên head
+  - Pass condition: `visual-critic-gate` APPROVED, bàn tay đứng cạnh thỏ B như cùng một người vẽ
+
+---
+
+## Test Evidence
+
+**Story Type**: UI
+**Required evidence**:
+- UI: test EditMode; ảnh builder ở `docs/anh/po-221/`, ảnh QA ở `docs/anh/qa/221/`
+
+**Status**: [ ] NOT ASSESSED: chưa chạy Unity; bàn tay còn là hình giữ chỗ
+
+---
+
+## Dependencies
+
+- Depends on: #222 (`UiKit.MinTouch` 126, đã gộp)
+- Unlocks: không

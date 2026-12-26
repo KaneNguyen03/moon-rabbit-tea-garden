@@ -138,6 +138,8 @@ MonoBehaviour:
   TitleFont: {fileID: 12800000, guid: 93d08621b7ef84350896408b9cedc592, type: 3}
   Clover: {fileID: 21300000, guid: 18a371d3f9b11408899105bcdf27f585, type: 3}
   Hand: {fileID: 21300000, guid: 63355055a10d94d8797f2d657c053943, type: 3}
+  GuideLight: {fileID: 2800000, guid: dc42f3b106165bd29b2fdffc822760db, type: 3}
+  GuideRing: {fileID: 21300000, guid: 472a0779be3e529f992a9d946fad4219, type: 3}
   Mortar: {fileID: 21300000, guid: a8282103e51d547919f3af4b49750b0f, type: 3}
   StoneLantern: {fileID: 21300000, guid: e02d778da5692454baef2db026aba016, type: 3}
   Planter: {fileID: 21300000, guid: ce8713973683243d9a5758b924e7f1f0, type: 3}

@@ -21,7 +21,7 @@ quest-chests	QuestChestsScreenTests	Assets/VuonTra/Game/UI/QuestChestsView.cs
 recipe-book	RecipeBookScreenTests	Assets/VuonTra/Game/UI/RecipeBookView.cs Assets/VuonTra/Game/UI/NewDishView.cs Assets/VuonTra/Game/UI/GardenScreen.RecipeBook.cs	
 wishes	WishScreenTests|WishesTests|AnalyticsTests	Assets/VuonTra/Game/UI/GardenScreen.Wishes.cs Assets/VuonTra/Game/UI/RabbitDetailView.Wishes.cs Assets/VuonTra/Game/GameRunner.Wishes.cs Assets/VuonTra/Core/Wishes.cs	The Slow wish simulation is in EconomySimulationTests: run tools/test.sh Granting_Every_Wish.
 review	ReviewScreenTests	Assets/VuonTra/Game/UI/ReviewView.cs	
-intros	IntrosScreenTests|FirstSessionScreenTests	Assets/VuonTra/Game/UI/IntroView.cs Assets/VuonTra/Game/UI/TutorialView.cs Assets/VuonTra/Game/UI/GardenScreen.Cards.cs	
+intros	IntrosScreenTests|FirstSessionScreenTests|GardenScreenTests|TextAndTouchSizeTests	Assets/VuonTra/Game/UI/IntroView.cs Assets/VuonTra/Game/UI/TutorialView.cs Assets/VuonTra/Game/UI/GardenScreen.Cards.cs	
 mail	GiftCodeScreenTests	Assets/VuonTra/Game/UI/MailView.cs	
 away	AwaySheetFeelTests	Assets/VuonTra/Game/UI/AwayView.cs	
 overnight	OvernightScreenTests|AwaySheetFeelTests	Assets/VuonTra/Game/GameRunner.Overnight.cs Assets/VuonTra/Game/UI/GardenScreen.Overnight.cs	The pure rules are in OvernightTests (Core tests); the pacing simulation is Slow: run tools/test.sh Overnight.

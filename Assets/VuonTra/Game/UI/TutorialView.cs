@@ -1,4 +1,5 @@
 using System;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 using VuonTra.Core;
@@ -7,35 +8,48 @@ namespace VuonTra.Game.UI
 {
     public sealed class TutorialView
     {
-        static readonly Vector2 FingertipPivot = new Vector2(0.15f, 0.9f);
+        public struct Pointing
+        {
+            public Vector2 Tip, Facing;
+        }
+
+        public const float HoleMargin = 40f, MostOval = 1.4f, Dim = 0.55f, HandSize = 120f;
+        public const float LightShare = 400f / 512f, RingShare = 216f / 256f;
+        public const float RingSwell = 1.06f, HalfBreath = 0.6f;
+        const float HandNudge = 18f, HandTilt = 30f, RimDiagonal = 0.3536f;
+        static readonly Vector2 FingertipPivot = new Vector2(0.62f, 0.97f);
+        static readonly Rect HandReach = Rect.MinMaxRect(-67f, -157f, 116f, 26f);
 
         public RectTransform Root { get; private set; }
         public RectTransform Target { get; private set; }
 
-        readonly RectTransform _canvas, _hand, _plate;
-        readonly RectTransform[] _dim = new RectTransform[4];
+        readonly RectTransform _ring, _hand, _handArt, _plate;
+        readonly RawImage _light;
+        readonly GameObject[] _parts;
+        readonly Vector3[] _corners = new Vector3[4];
         readonly Text _text, _progress;
         readonly FeelLayer _feel;
         int _step = -1;
-        float _clock;
-        Vector2 _handAt;
-        const float Hole = 26f;
+        bool _breathing;
         public const float PlateHeight = 104f, PlateY = GardenScreen.HudChipY - GardenScreen.HudChipHeight / 2f - GardenScreen.ChipGap - UiKit.MinTouch / 2f;
 
         public TutorialView(RectTransform canvas, GameCatalog catalog, FeelLayer feel, Action onSkip)
         {
-            _canvas = canvas;
             _feel = feel;
             Root = UiKit.Rect("Tutorial", canvas).Stretch(0, 0, 1, 1);
-            string[] names = { "DimTop", "DimBottom", "DimLeft", "DimRight" };
-            for (int i = 0; i < 4; i++)
-            {
-                _dim[i] = UiKit.Rect(names[i], Root);
-                _dim[i].AddImage(null, Palette.Alpha(Palette.Mix(Palette.Night, Palette.Ink, 0.5f), 0.45f));
-            }
-            _hand = UiKit.Rect("Hand", Root).Place(0.5f, 0.5f, 0, 0, 110, 110);
-            _hand.pivot = FingertipPivot;
-            _hand.AddImage(catalog.Hand, Color.white).preserveAspect = true;
+            _light = UiKit.Rect("Light", Root).Stretch(0, 0, 1, 1).gameObject.AddComponent<RawImage>();
+            _light.texture = catalog.GuideLight;
+            _light.color = Palette.Alpha(Palette.Night, Dim);
+            _light.raycastTarget = false;
+            _ring = UiKit.Rect("Ring", Root).Place(0.5f, 0.5f, 0, 0, HandSize, HandSize);
+            _ring.AddImage(catalog.GuideRing, Palette.Lantern);
+            _hand = UiKit.Rect("Hand", Root).Place(0.5f, 0.5f, 0, 0, 0, 0);
+            _handArt = UiKit.Rect("Art", _hand).Place(0.5f, 0.5f, 0, 0, HandSize, HandSize);
+            _handArt.pivot = FingertipPivot;
+            _handArt.anchoredPosition = Vector2.zero;
+            _handArt.localRotation = Quaternion.Euler(0f, 0f, HandTilt);
+            _handArt.AddImage(catalog.Hand, Color.white).preserveAspect = true;
+            _parts = new[] { _light.gameObject, _ring.gameObject, _hand.gameObject };
 
             _plate = UiKit.Rect("Plate", Root).Place(0.5f, 1f, 0, PlateY, 1000, PlateHeight);
             _plate.AddShadow(14f, 8f, 0.28f);
@@ -63,50 +77,69 @@ namespace VuonTra.Game.UI
         public void Hide()
         {
             if (Root.gameObject.activeSelf) Root.gameObject.SetActive(false);
+            Breathe(false);
             _step = -1;
             Target = null;
         }
 
-        public void Follow(RectTransform target, float dt)
+        public void Follow(RectTransform target)
         {
-            _clock += dt;
             Target = target;
             bool has = target != null && target.gameObject.activeInHierarchy;
-            if (_hand.gameObject.activeSelf != has) _hand.gameObject.SetActive(has);
-            foreach (RectTransform dim in _dim) if (dim.gameObject.activeSelf != has) dim.gameObject.SetActive(has);
+            foreach (GameObject part in _parts) if (part.activeSelf != has) part.SetActive(has);
+            Breathe(has && !Motion.Reduced);
             if (!has) return;
 
-            Vector3[] corners = new Vector3[4];
-            target.GetWorldCorners(corners);
-            Vector2 min = Local(corners[0]), max = Local(corners[2]);
-            min -= new Vector2(Hole, Hole);
-            max += new Vector2(Hole, Hole);
-            float w = _canvas.rect.width, h = _canvas.rect.height;
-            Vector2 centre = new Vector2(0f, 0f);
-            Box(_dim[0], -w / 2f, max.y, w / 2f, h / 2f);
-            Box(_dim[1], -w / 2f, -h / 2f, w / 2f, min.y);
-            Box(_dim[2], -w / 2f, min.y, min.x, max.y);
-            Box(_dim[3], max.x, min.y, w / 2f, max.y);
+            target.GetWorldCorners(_corners);
+            Vector2 min = Local(_corners[0]), max = Local(_corners[2]);
+            Vector2 centre = (min + max) / 2f, hole = HoleFor(max - min);
+            _light.uvRect = LightOver(Root.rect, centre, hole);
+            _ring.anchoredPosition = centre;
+            _ring.sizeDelta = hole / RingShare;
+            Pointing hand = HandFor(Root.rect, centre, hole);
+            _hand.anchoredPosition = hand.Tip;
+            _hand.localScale = new Vector3(hand.Facing.x, hand.Facing.y, 1f);
+        }
 
-            float bob = Motion.Reduced ? 0f : Mathf.Abs(Mathf.Sin(_clock * 3.2f)) * 18f;
-            _handAt = new Vector2(max.x - Hole + 10f, min.y + Hole - 10f) + new Vector2(bob, -bob);
-            _hand.anchoredPosition = _handAt;
+        public static Vector2 HoleFor(Vector2 target)
+        {
+            Vector2 hole = target + new Vector2(HoleMargin, HoleMargin);
+            return Vector2.Max(hole, new Vector2(hole.y, hole.x) / MostOval);
+        }
+
+        public static Rect LightOver(Rect screen, Vector2 centre, Vector2 hole)
+        {
+            Vector2 picture = hole / LightShare;
+            return new Rect(0.5f + (screen.xMin - centre.x) / picture.x, 0.5f + (screen.yMin - centre.y) / picture.y, screen.width / picture.x, screen.height / picture.y);
+        }
+
+        public static Pointing HandFor(Rect screen, Vector2 centre, Vector2 hole)
+        {
+            Vector2 rim = hole * RimDiagonal;
+            bool left = centre.x + rim.x + HandReach.xMax > screen.xMax, above = centre.y - rim.y + HandReach.yMin < screen.yMin;
+            Vector2 tip = centre + new Vector2(left ? -rim.x : rim.x, above ? rim.y : -rim.y);
+            tip.x = Mathf.Clamp(tip.x, screen.xMin - (left ? -HandReach.xMax : HandReach.xMin), screen.xMax - (left ? -HandReach.xMin : HandReach.xMax));
+            tip.y = Mathf.Clamp(tip.y, screen.yMin - (above ? -HandReach.yMax : HandReach.yMin), screen.yMax - (above ? -HandReach.yMin : HandReach.yMax));
+            return new Pointing { Tip = tip, Facing = new Vector2(left ? -1f : 1f, above ? -1f : 1f) };
+        }
+
+        void Breathe(bool on)
+        {
+            if (on == _breathing) return;
+            _breathing = on;
+            _ring.DOKill();
+            _handArt.DOKill();
+            _ring.localScale = Vector3.one;
+            _handArt.anchoredPosition = Vector2.zero;
+            if (!on) return;
+            _ring.DOScale(RingSwell, HalfBreath).SetEase(DG.Tweening.Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(Root.gameObject);
+            _handArt.DOAnchorPos(new Vector2(HandNudge, -HandNudge), HalfBreath).SetEase(DG.Tweening.Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(Root.gameObject);
         }
 
         Vector2 Local(Vector3 world)
         {
             Vector3 local = Root.InverseTransformPoint(world);
             return new Vector2(local.x, local.y);
-        }
-
-        static void Box(RectTransform rt, float x0, float y0, float x1, float y1)
-        {
-            if (x1 < x0) x1 = x0;
-            if (y1 < y0) y1 = y0;
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0f, 0f);
-            rt.anchoredPosition = new Vector2(x0, y0);
-            rt.sizeDelta = new Vector2(x1 - x0, y1 - y0);
         }
     }
 }

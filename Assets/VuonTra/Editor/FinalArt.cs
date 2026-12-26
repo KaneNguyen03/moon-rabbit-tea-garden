@@ -10,6 +10,8 @@ namespace VuonTra.EditorTools
 
         public const string Generated = "Assets/VuonTra/Art/Generated";
 
+        public const string Ui = "Assets/VuonTra/Art/Ui";
+
         static readonly Color32 Ink = new Color32(0x3A, 0x2A, 0x4D, 255);
 
         public static void Import()
@@ -19,6 +21,7 @@ namespace VuonTra.EditorTools
             OutlineKinds();
             ImportFolder(Folder);
             ImportFolder(Generated);
+            ImportFolder(Ui);
             BillboardArt.Import();
             RabbitFrameBuilder.Build();
             StandLoopBuilder.Build();

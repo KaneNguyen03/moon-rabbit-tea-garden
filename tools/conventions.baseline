@@ -28,7 +28,6 @@ procedural-animation	Assets/VuonTra/Game/UI/ShellView.cs	2
 procedural-animation	Assets/VuonTra/Game/UI/StationActorView.cs	17
 procedural-animation	Assets/VuonTra/Game/UI/StationRowView.cs	1
 procedural-animation	Assets/VuonTra/Game/UI/SummonMomentView.cs	10
-procedural-animation	Assets/VuonTra/Game/UI/TutorialView.cs	1
 procedural-animation	Assets/VuonTra/Game/UI/UiKit.cs	1
 procedural-animation	Assets/VuonTra/Game/UI/UpgradeAllView.cs	1
 scene-search	Assets/VuonTra/Game/UI/GardenScreen.cs	1

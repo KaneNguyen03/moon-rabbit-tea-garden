@@ -2884,8 +2884,9 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(L10n.T("tut.0"), text.text);
             Assert.AreEqual("Station am-tra", screen.Guide.Target.name, "the hand points at the teapot");
             Assert.IsTrue(guide.Find("Hand").gameObject.activeSelf);
-            Assert.IsTrue(guide.Find("DimTop").gameObject.activeSelf, "the rest is dimmed");
-            Assert.IsFalse(guide.Find("DimTop").GetComponent<Image>().raycastTarget, "but nothing is locked");
+            Assert.IsTrue(guide.Find("Light").gameObject.activeSelf, "the rest is dimmed");
+            foreach (string part in new[] { "Light", "Ring", "Hand/Art" })
+                Assert.IsFalse(guide.Find(part).GetComponent<Graphic>().raycastTarget, "but nothing is locked: " + part);
             Assert.IsFalse(root.transform.Find("Canvas/Hint").gameObject.activeSelf, "the old one-line hint stays away");
 
             Find("Canvas/Garden/Content/Station am-tra").onClick.Invoke();

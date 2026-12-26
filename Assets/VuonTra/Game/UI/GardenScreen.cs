@@ -422,7 +422,7 @@ namespace VuonTra.Game.UI
             Shell.Update(_clock);
             UpdateWorld(dt);
             UpdateFireflies();
-            UpdateGuide(dt);
+            UpdateGuide();
             UpdateIntros(dt);
             UpdateChatter(dt);
             UpdateBoostEdge(boosting, dt);
@@ -2448,7 +2448,7 @@ namespace VuonTra.Game.UI
         /// Keeps the guidance on the right step and the hand on the right thing: the teapot, then its card's
         /// button, then the tab that leads to the next thing and the button inside it, then the empty pad.
         /// </summary>
-        void UpdateGuide(float dt)
+        void UpdateGuide()
         {
             GameState s = Runner.State;
             bool shown = Shell.State == ShellState.Playing && !PhotoMode && !Tutorial.IsDone(s);
@@ -2472,7 +2472,7 @@ namespace VuonTra.Game.UI
                 if (step == Tutorial.CallRabbit && Runner.GrantTutorialClover())
                     Feel.FloatText(new Vector2(0, 200), L10n.T("tut.clover"), Palette.Lantern, 40);
             }
-            Guide.Follow(GuideTarget(step), dt);
+            Guide.Follow(GuideTarget(step));
         }
 
         RectTransform GuideTarget(int step)
