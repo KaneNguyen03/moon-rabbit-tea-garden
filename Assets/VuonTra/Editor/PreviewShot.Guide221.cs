@@ -12,9 +12,14 @@ namespace VuonTra.EditorTools
             screen.Raining = () => false;
             foreach (int height in new[] { 1920, 2400 })
                 AtFrameSize(new Vector2Int(1080, height), () => GuideSteps(runner, screen, "221-" + height + "-"));
+            AtFrameSize(new Vector2Int(1536, 2048), () =>
+            {
+                GuideGarden(runner, screen).Levels[1] = 1;
+                GuideFrame(runner, screen, Tutorial.CollectQuest, 2, -1, "221-4x3-4-nhan-thuong");
+            });
         }
 
-        static void GuideSteps(GameRunner runner, GardenScreen screen, string name)
+        static GameState GuideGarden(GameRunner runner, GardenScreen screen)
         {
             GameState s = GameState.NewGame(runner.Catalog.BuildDefs());
             Rabbits.GiftFirst(s, "Bông");
@@ -23,6 +28,12 @@ namespace VuonTra.EditorTools
             if (screen.Shell.State == ShellState.Title) screen.Shell.StartGame();
             else if (screen.Shell.State != ShellState.Playing) screen.Shell.Resume();
             s.Coins = new BigNum(1000);
+            return s;
+        }
+
+        static void GuideSteps(GameRunner runner, GardenScreen screen, string name)
+        {
+            GameState s = GuideGarden(runner, screen);
             GuideFrame(runner, screen, Tutorial.TapRabbit, -1, -1, name + "1-cham-tho");
             GuideFrame(runner, screen, Tutorial.RaiseTeapot, -1, 0, name + "2-nang-am");
             GuideFrame(runner, screen, Tutorial.OpenSecond, -1, -1, name + "3-tab-tram");

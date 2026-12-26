@@ -52,6 +52,7 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 - Bàn tay: `docs/anh/po-221/scripts/ban_tay.py`; chép ảnh chọn vào `Assets/VuonTra/Art/Final/icon_hand.png`, seeder tự lấy.
 
 - ComfyUI chạy bằng `docs/anh/po-221/scripts/mo_comfy.py`: tự thoát khi có tệp dừng, khi có `.pc-busy`, hoặc sau 20 phút; mọi thứ nó ghi nằm ngoài bản cài.
+- WebGL và DOTween (đọc code, chưa build): `VuonTra.Game.asmdef` tham chiếu `DOTween.Modules`, `DOTween.dll` tự tham chiếu và nhập cho mọi nền tảng; define WebGL chỉ có `DOTWEEN`, không có `DOTWEEN_NO*`; `DOScale`, `DOAnchorPos` gọi thẳng nên linker giữ lại, hàm duy nhất DOTween gọi qua reflection (`DOTweenModuleUtils.Init`) có `[Preserve]`. Không đổi sang clip.
 
 ---
 
@@ -87,6 +88,11 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 **Story Type**: UI
 **Required evidence**:
 - UI: test EditMode; ảnh builder ở `docs/anh/po-221/`, ảnh QA ở `docs/anh/qa/221/`
+
+**Lệnh Unity** (qua gate, khi có lượt):
+- `tools/test.sh --changed` (gồm cả `DOTweenInstallTests`, `CardFramesTests`, `AnalyticsRunnerTests`)
+- Slow, `--changed` và `verify --fast` đều bỏ qua: `tools/test.sh 'Every_State_The_Game_Data_Makes_Fits_And_Covers_Nothing|AccessibilityTests.*(No_Decoration_On_Any_Tile_By_A_Station|After_Any_Station_Move|No_Decoration_On_Any_Droppable_Tile)'`. Ba ca `AccessibilityTests` chạy khi hướng dẫn đang mở ở bước 1; ca `TextAndTouchSizeTests` chạy khi hướng dẫn đã xong, nên chỉ kiểm phần còn lại của màn hình.
+- Bản web: mở và nhìn vòng thở.
 
 **Status**: [ ] NOT ASSESSED: chưa chạy Unity; bàn tay còn là hình giữ chỗ
 

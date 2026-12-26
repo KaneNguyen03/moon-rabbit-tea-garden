@@ -5,6 +5,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
 using VuonTra.Game.UI;
+using L10n = VuonTra.Game.L10n;
 using Motion = VuonTra.Game.UI.Motion;
 
 namespace VuonTra.Core.Tests
@@ -74,16 +75,44 @@ namespace VuonTra.Core.Tests
                 if (graphic.raycastTarget && !graphic.transform.IsChildOf(skip.transform)) found.Add(where + ": " + Path(graphic.transform) + " takes taps meant for the garden");
         }
 
-        void GuideStep(int step, int sheet, int station, string where, Texture2D picture, ICollection<string> found)
+        GameState Learner(int step)
+        {
+            GameState s = GameState.NewGame(runner.Catalog.BuildDefs());
+            Rabbits.GiftFirst(s, "Bông");
+            s.Coins = new BigNum(1000);
+            if (step > Tutorial.TapRabbit) s.TotalTaps = 1;
+            if (step > Tutorial.RaiseTeapot) s.Levels[0] = 2;
+            if (step > Tutorial.OpenSecond) s.Levels[1] = 1;
+            if (step > Tutorial.CollectQuest) s.Claimed.Add("mo-2");
+            if (step > Tutorial.CallRabbit) Rabbits.Arrive(s, 0, "Mây", 0d);
+            s.FreshKinds.Clear();
+            s.FirstDaySeen = runner.TodayNumber;
+            s.GiftDay = runner.TodayNumber;
+            s.GiftStreak = 1;
+            s.IntrosSeen.UnionWith(Intros.All);
+            s.IntrosTried.UnionWith(Intros.All);
+            Tutorial.Advance(s);
+            Assert.AreEqual(step, s.TutorialStep, "a player who has done " + step + " steps is on the next one");
+            return s;
+        }
+
+        void GuideStep(int step, int sheet, int station, string control, string size, Texture2D picture, ICollection<string> found)
         {
             screen.CloseSheet();
             screen.SelectStation(-1);
+            runner.Init(Learner(step));
+            screen.Refresh();
             screen.LookAt(screen.StationSpot(step == Tutorial.PlaceRabbit ? 1 : 0));
-            runner.State.TutorialStep = step;
             if (sheet >= 0) screen.OpenSheet(sheet);
             if (station >= 0) screen.SelectStation(station);
             screen.Refresh();
             Step(1.2f);
+            string where = "step " + step + " " + control + size;
+            if (runner.State.TutorialStep != step) found.Add(where + ": the tutorial moved on to step " + runner.State.TutorialStep);
+            if (Guide.Find("Plate/Text").GetComponent<Text>().text != L10n.T("tut." + step)) found.Add(where + ": the plate tells another step");
+            RectTransform target = screen.Guide.Target;
+            string aimed = target == null ? "nothing" : Path(target);
+            if (aimed != "Canvas/" + control) found.Add(where + ": the light points at " + aimed);
             CheckGuide(where, picture, found);
         }
 
@@ -91,24 +120,25 @@ namespace VuonTra.Core.Tests
         [TestCase("en", true, 1080f, 2400f)]
         [TestCase("vi", false, 1080f, 2400f)]
         [TestCase("vi", false, 1536f, 2048f)]
-        public void The_Guide_Lights_Every_Step_And_Blocks_No_Tap(string locale, bool large, float pixelsW, float pixelsH)
+        public void The_Guide_Lights_The_Right_Control_At_Every_Step_And_Blocks_No_Tap(string locale, bool large, float pixelsW, float pixelsH)
         {
             var picture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
             try
             {
                 Assert.IsTrue(picture.LoadImage(File.ReadAllBytes(LightPicture)), LightPicture);
                 Build(locale, large, pixelsW, pixelsH);
-                runner.State.Levels[1] = System.Math.Max(1, runner.State.Levels[1]);
                 var found = new SortedSet<string>();
                 string size = " " + locale + " " + pixelsW + "x" + pixelsH;
-                GuideStep(Tutorial.TapRabbit, -1, -1, "tap the rabbit" + size, picture, found);
-                GuideStep(Tutorial.RaiseTeapot, -1, 0, "raise the teapot, card open" + size, picture, found);
-                GuideStep(Tutorial.OpenSecond, -1, -1, "stations tab" + size, picture, found);
-                GuideStep(Tutorial.OpenSecond, 0, -1, "second station's button" + size, picture, found);
-                GuideStep(Tutorial.CollectQuest, -1, -1, "quests tab" + size, picture, found);
-                GuideStep(Tutorial.CallRabbit, -1, -1, "rabbits tab" + size, picture, found);
-                GuideStep(Tutorial.CallRabbit, 3, -1, "call button" + size, picture, found);
-                GuideStep(Tutorial.PlaceRabbit, -1, -1, "empty pad" + size, picture, found);
+                GuideStep(Tutorial.TapRabbit, -1, -1, "Garden/Content/Station am-tra", size, picture, found);
+                GuideStep(Tutorial.RaiseTeapot, -1, -1, "Garden/Content/Station am-tra", size, picture, found);
+                GuideStep(Tutorial.RaiseTeapot, -1, 0, "Card/Buy", size, picture, found);
+                GuideStep(Tutorial.OpenSecond, -1, -1, "TabBar/Open Trạm/Icon", size, picture, found);
+                GuideStep(Tutorial.OpenSecond, 0, -1, "Sheet/Panel/Scroll/Content/Row gio-la/Buy", size, picture, found);
+                GuideStep(Tutorial.CollectQuest, -1, -1, "TabBar/Open Nhiệm vụ/Icon", size, picture, found);
+                GuideStep(Tutorial.CollectQuest, 2, -1, "Sheet/Panel/Quests/Content/Quest mo-2/Claim", size, picture, found);
+                GuideStep(Tutorial.CallRabbit, -1, -1, "TabBar/Open Thỏ/Icon", size, picture, found);
+                GuideStep(Tutorial.CallRabbit, 3, -1, "Sheet/Panel/Rabbits/Content/Summon/Button", size, picture, found);
+                GuideStep(Tutorial.PlaceRabbit, -1, -1, "Garden/Content/Station gio-la Front/Pad", size, picture, found);
                 Assert.IsEmpty(found, found.Count + " guidance faults:\n" + string.Join("\n", found));
             }
             finally
