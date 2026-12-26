@@ -90,13 +90,13 @@ stories:
     blocker: "cần Unity cho test màn hình và tools/shot.sh; light mode"
     completed: "2026-12-26"
   - id: "do-hoa-221"
-    name: "Khung hướng dẫn: đèn rọi tròn và bàn tay thỏ"
+    name: "Khung hướng dẫn: đèn rọi tròn và vòng sáng thở"
     file: "production/epics/do-hoa-va-giao-dien/story-221-den-roi-huong-dan.md"
     priority: should-have
     status: in-progress
     owner: "builder spotlight-221"
     estimate_days: 1
-    blocker: "bàn tay cần GPU (SDXL); test màn hình và ảnh cần Unity; chờ lượt heavy"
+    blocker: "test màn hình và ảnh cần Unity; chờ lượt heavy"
     completed: ""
   - id: "2.5d-146"
     name: "Trạm, đồ và thỏ dựng đứng có bóng, bảng tỉ lệ, vòng làm việc ba trạm mẫu"
@@ -142,4 +142,12 @@ stories:
     owner: "builder adoption PR #266"
     estimate_days: 1
     blocker: "Home chưa nhả heavy slot; visual PENDING"
+  - id: "do-hoa-270"
+    name: "Đèn bật dần lúc chiều, tắt dần lúc sáng"
+    file: "production/epics/do-hoa-va-giao-dien/story-270-den-theo-gio.md"
+    priority: should-have
+    status: in-progress
+    owner: "builder adoption PR #271"
+    estimate_days: 0.5
+    blocker: "Home chưa nhả heavy slot; số đo vũng sáng PENDING"
     completed: ""

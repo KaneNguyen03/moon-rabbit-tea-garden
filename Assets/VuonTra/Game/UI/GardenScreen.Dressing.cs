@@ -217,7 +217,9 @@ namespace VuonTra.Game.UI
                     Image pool = UiKit.Rect("LanternPool", group).Place(0f, 0f, at.x, at.y, ClusterPoolWidth, ClusterPoolWidth * 0.45f)
                         .AddImage(catalog.Glow, Palette.Alpha(_lanternGlowColor, SceneOverlays.LanternPoolAlpha));
                     pool.raycastTarget = false;
-                    _lanternPools.Add(pool);
+                    var lamp = new Lamp { Pool = pool };
+                    lamp.PaintPool();
+                    _lamps.Add(lamp);
                 }
                 foreach (DressingSpot spot in pieces)
                 {
