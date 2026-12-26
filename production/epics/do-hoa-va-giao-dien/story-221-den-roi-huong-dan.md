@@ -33,11 +33,11 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 
 *Từ thân issue #221, comment của art director, quyết định Q7 (29/11) và brief ngày 26/12:*
 
-- [ ] AC-1: Một ảnh đèn rọi mép mềm thay bốn hình chữ nhật: `Palette.Night` alpha 0,55; lỗ bằng thứ cần chạm + 40 đơn vị, elip tối đa 1,4:1; không còn cạnh vuông
+- [ ] AC-1: Một ảnh đèn rọi mép mềm thay bốn hình chữ nhật: `Palette.Night` alpha 0,55; đèn tròn cho trạm, tấm đệm và tab, chữ nhật bo góc mềm rộng hơn 40 đơn vị cho nút; thứ cần chạm sáng trọn, hàng xóm vẫn tối (coordinator bỏ giới hạn elip 1,4:1 ngày 26/12 theo lỗi QA tìm ra)
 - [ ] AC-2: Vòng `#FFC866` trên mép lỗ, nhịp thở bằng DOTween, không thêm `Update()`; Giảm chuyển động tắt nhịp thở, cả khi bật giữa chừng
 - [ ] AC-4: Nút "Bỏ qua" có vùng chạm ≥ 126 × 126 (`UiKit.MinTouch`; con số 112 của issue đã cũ)
 - [ ] AC-5: Chạm vẫn tới đúng chỗ như trước: đèn, vòng, bàn tay không nhận chạm; chỉ "Bỏ qua" nhận
-- [ ] AC-6: Mọi bước đúng chỗ ở 1080×1920, 1080×2400 và 4:3, kể cả thứ cần chạm sát mép; bàn tay không ra ngoài màn
+- [ ] AC-6: Mọi bước đúng chỗ ở 1080×1920, 1080×2400 và 4:3, kể cả thứ cần chạm sát mép; vòng và bàn tay không ra ngoài màn, không che tên hay số đếm của thứ cần chạm
 - [ ] AC-7: `tools/shot.sh 30-buoc-1 30-buoc-2 30-buoc-3` trước/sau; `visual-critic-gate` APPROVED do QA chấm
 - [ ] AC-8: Test hướng dẫn hiện có xanh; `tools/conventions.py` không tăng baseline; `tools/verify.sh --fast` xanh trên head cuối
 
@@ -47,7 +47,7 @@ AC-3 (bàn tay thỏ theo thỏ B thay `icon_hand`) đã chuyển sang [#305](ht
 
 ## Implementation Notes
 
-- `Assets/VuonTra/Game/UI/TutorialView.cs`: `HoleFor`, `LightOver`, `HandFor` là hàm thuần để test đo được; `Breathe` giữ hai tween.
+- `Assets/VuonTra/Game/UI/TutorialView.cs`: mỗi loại thứ cần chạm có một `Look` (lề, góc, chỗ đặt ngón tay); `RimFor`, `HandFor` là hàm thuần để test đo được; `Breathe` giữ hai tween. `GuideLight.cs` vẽ lớp tối và lỗ.
 - Hai ảnh trắng có alpha do `docs/anh/asset-spec/cong-cu/den_roi.py` vẽ, game tô màu.
 - Trước đây bốn tấm tối cũng không chặn chạm (test cũ: "but nothing is locked"); giữ nguyên.
 - Bàn tay (việc của #305): `docs/anh/po-221/scripts/ban_tay.py`; chép ảnh chọn vào `Assets/VuonTra/Art/Final/icon_hand.png`, seeder tự lấy.

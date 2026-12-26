@@ -254,7 +254,8 @@ namespace VuonTra.Core.Tests
             GardenScreen screen = RoundTwoGarden();
             var target = (UnityEngine.RectTransform)root.transform.Find("Canvas/Hud/Golden");
             screen.Guide.Show(Tutorial.TapRabbit);
-            screen.Guide.Follow(target);
+            var aim = new TutorialView.Aim(target, TutorialView.Button);
+            screen.Guide.Follow(aim);
             Assert.IsTrue(root.transform.Find("Canvas/Tutorial/Light").gameObject.activeInHierarchy, "the light shows");
             float x = target.anchoredPosition.x;
             Action second = () =>
@@ -262,7 +263,7 @@ namespace VuonTra.Core.Tests
                 for (int f = 0; f < 60; f++)
                 {
                     target.anchoredPosition = new UnityEngine.Vector2(x + f, target.anchoredPosition.y);
-                    screen.Guide.Follow(target);
+                    screen.Guide.Follow(aim);
                 }
             };
             second();
