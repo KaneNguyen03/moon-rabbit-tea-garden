@@ -7,6 +7,8 @@ namespace VuonTra.EditorTools
 {
     public static partial class PreviewShot
     {
+        const float GuideCatchUp = 1f / 30f;
+
         static void RenderGuide221(GameRunner runner, GardenScreen screen)
         {
             screen.Raining = () => false;
@@ -56,6 +58,7 @@ namespace VuonTra.EditorTools
             if (station >= 0) screen.SelectStation(station);
             screen.Refresh();
             Step(screen, 1.2f);
+            Step(screen, GuideCatchUp);
             Capture(screen, name);
         }
     }
