@@ -33,6 +33,7 @@ Chưa có TR-ID (`docs/architecture/tr-registry.yaml` chưa dựng). Yêu cầu 
 
 | [story-169](story-169-bo-cuc-vuon-dau.md) | #169 | Bố cục vườn đầu game | Visual/Feel | Ready |
 | [story-270](story-270-den-theo-gio.md) | #270 | Đèn bật dần lúc chiều, tắt dần lúc sáng | Visual/Feel | In Progress |
+| [story-221](story-221-den-roi-huong-dan.md) | #221 | Khung hướng dẫn: đèn rọi tròn và vòng sáng thở | UI | In Progress |
 
 Issue còn lại của epic chưa có story file: chỉ tạo khi vào sprint (`docs/studio/HUONG-DAN-STUDIO.md` §3).
 

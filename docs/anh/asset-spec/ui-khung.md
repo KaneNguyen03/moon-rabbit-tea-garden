@@ -53,19 +53,22 @@ Nhiều khung đơn giản (thanh, chip, viên) làm bằng script nhanh và ch�
 | UI-K-15 | Thẻ quà / khoảnh khắc | — | 512×256 + ruy băng 512×96 | 80,64,80,96 | SDXL | `a cream paper card with a soft blush pink #F6A5B8 ribbon banner across the top, ribbon tails folded` |
 | UI-K-16 | Bong bóng thỏ (zzz, nốt nhạc, gọi món) | — | 128×112 | 40,48,40,32 | SDXL | `a small round cream speech bubble with a short soft tail at the bottom left` |
 | UI-K-17 | Lớp tối (scrim) | — | không ảnh | — | màu `Palette.Scrim` | |
-| UI-K-18 | Khung hướng dẫn: đèn rọi tròn | — | 512×512 | không cắt | script | xem dưới |
-| UI-K-19 | Khung hướng dẫn: vòng sáng | — | 256×256 | không cắt | script | vòng `#FFC866` mép mềm, dày 8 đơn vị, nhịp thở bằng Animator |
+| UI-K-18 | Khung hướng dẫn: đèn rọi tròn | — | 512×512 | không cắt | script `cong-cu/den_roi.py` | xem dưới |
+| UI-K-19 | Khung hướng dẫn: vòng sáng | — | 256×256 | không cắt | script `cong-cu/den_roi.py` | vòng trắng mép mềm, game tô `#FFC866`; nét mảnh có quầng để không thành viền sticker trên lỗ lớn; nhịp thở bằng DOTween |
 | UI-K-20 | Bàn tay chỉ | — | 256×256 | — | SDXL loại H | `a chubby cream bunny paw pointing with one soft finger, watercolor` (thay `icon_hand` placeholder) |
 
 ## UI-K-18 — Đèn rọi hướng dẫn (thay khung vuông hiện tại; chủ dự án chốt 29/11, Q7)
 
 Hiện tại (`TutorialView.cs:33`) lớp tối là **bốn hình chữ nhật** quanh một lỗ vuông, nên chỗ được chỉ là một ô vuông cứng (ảnh `docs/anh/ke-hoach-ui-art/ban-web-webgpu.png`, quanh thỏ ở ấm trà). Đã chốt (Q7, code ở #221):
 
-- Một sprite mặt nạ tròn mềm: tâm trong suốt, mép mềm 40 % bán kính, ngoài là `Scrim` 45 %. Kéo giãn theo bề ngang thứ cần chạm + 40 đơn vị, giữ tròn (elip tối đa 1,4:1).
-- Vòng sáng UI-K-19 trên mép lỗ, nhịp thở 1,2 s (clip, tắt khi Giảm chuyển động).
-- Bàn tay UI-K-20 thay `icon_hand`.
+- Một sprite mặt nạ tròn mềm: tâm trong suốt, mép mềm 40 % bán kính, ngoài là `Palette.Night` 55 % (art director, #221). Hình theo thứ cần chạm (coordinator quyết định ngày 26/12 sau khi QA trả PR #302: elip 1,4:1 quanh nút rộng rọi luôn nút khoá bên trên và thanh tab, vòng cắt qua tên tab):
+  - Trạm, tấm đệm, tab: giữ đèn **tròn**. Tab rọi cả hình lẫn tên và số đếm (đường kính 224); trạm rộng thêm 22 × 100, tấm đệm (kể cả dấu +) thêm 100 đơn vị.
+  - Nút: chữ nhật bo góc mềm (góc 50), rộng hơn nút 40 đơn vị; bỏ giới hạn 1,4:1.
+  - Thứ cần chạm sáng trọn; vòng luôn nằm trong màn; đầu ngón tay nằm trên thứ cần chạm, bàn tay không che tên hay số đếm. Ở tab, bàn tay ở phía trên bên trái.
+- Vòng sáng UI-K-19 trên mép lỗ, nở đều 6 đơn vị mỗi phía, nhịp thở 1,2 s (DOTween, tắt khi Giảm chuyển động).
+- Bàn tay UI-K-20 thay `icon_hand`: lưu `Art/Final/icon_hand.png` (seeder tự lấy thay hình giữ chỗ), đầu ngón trỏ ở (0,62; 0,97) của ô 256×256, ngón thẳng lên; game nghiêng 30° về phía lỗ. Lệnh sinh: `docs/anh/po-221/scripts/ban_tay.py`. **Đã thử hai vòng ngày 26/12, chưa hình nào đạt** (`docs/anh/po-221/bang-ban-tay.png`): vòng 1 (SDXL) vẽ ra cả con thỏ; vòng 2 (Qwen tô lên hình bàn tay vẽ sẵn) đúng dáng và qua cổng nét, nhưng là bàn tay người có móng, không có lông thỏ B. Game còn dùng hình giữ chỗ; vẽ tiếp ở [#305](https://github.com/KaneNguyen03/moon-rabbit-tea-garden/issues/305).
 - Ra: `Art/Ui/huong-dan_den-roi.png` 512×512 (script, ✅ chế độ nhẹ), `huong-dan_vong.png`.
-- Code: thay bốn `_dim` bằng một `Image` dùng sprite này; không thêm `Update()`.
+- Code: thay bốn `_dim` bằng một `GuideLight` phủ màn: lưới chín ô từ cùng một ảnh đèn, góc giữ độ mềm, mép ảnh (đặc) kéo ra tới hết màn; không thêm `Update()`.
 
 ## Toast và thẻ quà (#170)
 

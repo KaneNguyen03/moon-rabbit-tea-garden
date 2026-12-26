@@ -423,7 +423,7 @@ namespace VuonTra.Game.UI
             Shell.Update(_clock);
             UpdateWorld(dt);
             UpdateFireflies();
-            UpdateGuide(dt);
+            UpdateGuide();
             UpdateIntros(dt);
             UpdateChatter(dt);
             UpdateBoostEdge(boosting, dt);
@@ -2473,7 +2473,7 @@ namespace VuonTra.Game.UI
         /// Keeps the guidance on the right step and the hand on the right thing: the teapot, then its card's
         /// button, then the tab that leads to the next thing and the button inside it, then the empty pad.
         /// </summary>
-        void UpdateGuide(float dt)
+        void UpdateGuide()
         {
             GameState s = Runner.State;
             bool shown = Shell.State == ShellState.Playing && !PhotoMode && !Tutorial.IsDone(s);
@@ -2497,33 +2497,37 @@ namespace VuonTra.Game.UI
                 if (step == Tutorial.CallRabbit && Runner.GrantTutorialClover())
                     Feel.FloatText(new Vector2(0, 200), L10n.T("tut.clover"), Palette.Lantern, 40);
             }
-            Guide.Follow(GuideTarget(step), dt);
+            Guide.Follow(GuideTarget(step));
         }
 
-        RectTransform GuideTarget(int step)
+        TutorialView.Aim GuideTarget(int step)
         {
             switch (step)
             {
                 case Tutorial.TapRabbit:
-                    return _actors.Count > 0 ? _actors[0].Root : null;
+                    return FirstStation();
                 case Tutorial.RaiseTeapot:
-                    return Selected == 0 ? _cardBuy.Root : (_actors.Count > 0 ? _actors[0].Root : null);
+                    return Selected == 0 ? new TutorialView.Aim(_cardBuy.Root, TutorialView.CardButton) : FirstStation();
                 case Tutorial.OpenSecond:
-                    return SheetOpen && Tab == 0 && _rows.Count > 1 ? _rows[1].Buy.Root : _tabIcons[0].rectTransform;
+                    return SheetOpen && Tab == 0 && _rows.Count > 1 ? new TutorialView.Aim(_rows[1].Buy.Root, TutorialView.Button) : TabAim(0);
                 case Tutorial.CollectQuest:
-                    if (!SheetOpen || Tab != 2) return _tabIcons[2].rectTransform;
-                    foreach (QuestRowView row in _questRows) if (row.CanClaim) return row.Claim.Root;
-                    return _questReady;
+                    if (!SheetOpen || Tab != 2) return TabAim(2);
+                    foreach (QuestRowView row in _questRows) if (row.CanClaim) return new TutorialView.Aim(row.Claim.Root, TutorialView.Button);
+                    return new TutorialView.Aim(_questReady, TutorialView.Button);
                 case Tutorial.CallRabbit:
-                    return SheetOpen && Tab == 3 ? _rabbitList.Summon.Root : _tabIcons[3].rectTransform;
+                    return SheetOpen && Tab == 3 ? new TutorialView.Aim(_rabbitList.Summon.Root, TutorialView.Button) : TabAim(3);
                 case Tutorial.PlaceRabbit:
                     for (int i = 0; i < _actors.Count; i++)
-                        if (Runner.State.Levels[i] > 0 && !_actors[i].HasGuest && _actors[i].Root.gameObject.activeSelf) return _actors[i].Pad;
-                    return null;
+                        if (Runner.State.Levels[i] > 0 && !_actors[i].HasGuest && _actors[i].Root.gameObject.activeSelf) return new TutorialView.Aim(_actors[i].Pad, TutorialView.Pad, _actors[i].PadPlus);
+                    return default;
                 default:
-                    return null;
+                    return default;
             }
         }
+
+        TutorialView.Aim FirstStation() => _actors.Count > 0 ? new TutorialView.Aim(_actors[0].Root, TutorialView.Station) : default;
+
+        TutorialView.Aim TabAim(int tab) => new TutorialView.Aim((RectTransform)_tabIcons[tab].rectTransform.parent, TutorialView.Tab);
 
         /// <summary>Moonlight and darkened corners over the garden, under the HUD.</summary>
         /// <summary>The hour of the day the garden is lit for. Tests and previews set their own.</summary>

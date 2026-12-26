@@ -89,6 +89,15 @@ stories:
     estimate_days: 3
     blocker: "cần Unity cho test màn hình và tools/shot.sh; light mode"
     completed: "2026-12-26"
+  - id: "do-hoa-221"
+    name: "Khung hướng dẫn: đèn rọi tròn và vòng sáng thở"
+    file: "production/epics/do-hoa-va-giao-dien/story-221-den-roi-huong-dan.md"
+    priority: should-have
+    status: in-progress
+    owner: "builder spotlight-221"
+    estimate_days: 1
+    blocker: "test màn hình và ảnh cần Unity; chờ lượt heavy"
+    completed: ""
   - id: "2.5d-146"
     name: "Trạm, đồ và thỏ dựng đứng có bóng, bảng tỉ lệ, vòng làm việc ba trạm mẫu"
     file: "production/epics/vuon-2-5d/story-146-dung-dung-billboard.md"
