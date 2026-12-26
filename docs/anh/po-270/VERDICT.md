@@ -44,3 +44,5 @@ Gate cũng ghi: phần lớn độ tương phản ngày–đêm của bản mớ
 Phần code làm đúng giá trị trong issue. Mục 3(a) và 3(d) là phần chọn lại hệ số của design: chẳng hạn hạ mức ban ngày dưới 0,25, tăng `LanternPoolAlpha` hoặc kích thước vũng sáng về đêm, hoặc bắt đầu tăng sớm hơn 16:00.
 
 Art director:
+
+Không art director nào ký dòng trên. Quyết định của coordinator thay cho nó ghi ở [story-270, mục "Thay cho dòng Art director"](../../../production/epics/do-hoa-va-giao-dien/story-270-den-theo-gio.md).

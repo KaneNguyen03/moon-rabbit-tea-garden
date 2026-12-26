@@ -30,10 +30,10 @@ Chưa có TR-ID (`docs/architecture/tr-registry.yaml` chưa dựng). Yêu cầu 
 |-------|-------|-------|------|--------|
 | [story-212](story-212-lop-sang-ban-ngay.md) | #212 | Lớp sáng ban ngày không làm vườn 2D trắng đục | Visual/Feel | Complete |
 | [story-198](story-198-lop-mua-ban-ngay.md) | #198 | Lớp mưa ban ngày không làm vườn 2D trắng đục | Visual/Feel | Complete |
-
-| [story-169](story-169-bo-cuc-vuon-dau.md) | #169 | Bố cục vườn đầu game | Visual/Feel | Ready |
-| [story-270](story-270-den-theo-gio.md) | #270 | Đèn bật dần lúc chiều, tắt dần lúc sáng | Visual/Feel | In Progress |
-| [story-221](story-221-den-roi-huong-dan.md) | #221 | Khung hướng dẫn: đèn rọi tròn và vòng sáng thở | UI | In Progress |
+| [story-222](story-222-co-chu-vung-cham.md) | #222 | Cỡ chữ và vùng chạm theo pt thật | UI | Complete |
+| [story-169](story-169-bo-cuc-vuon-dau.md) | #169 | Bố cục vườn đầu game | Visual/Feel | In Progress |
+| [story-270](story-270-den-theo-gio.md) | #270 | Đèn bật dần lúc chiều, tắt dần lúc sáng | Visual/Feel | Complete |
+| [story-221](story-221-den-roi-huong-dan.md) | #221 | Khung hướng dẫn: đèn rọi tròn và vòng sáng thở | UI | Complete |
 | [story-306](story-306-den-roi-khi-bi-che.md) | #306 | Đèn hướng dẫn chỉ đường ra khi thứ cần chạm bị che | UI | In Progress |
 
 Issue còn lại của epic chưa có story file: chỉ tạo khi vào sprint (`docs/studio/HUONG-DAN-STUDIO.md` §3).
