@@ -41,6 +41,7 @@ namespace VuonTra.Game.UI
         public static readonly Look Tab = new Look { Margin = new Vector2(224f, 224f), Seat = 99f, TipOff = new Vector2(-34f, 22f), Facing = -Vector2.one };
         public static readonly Look Button = new Look { Margin = new Vector2(40f, 40f), Corner = 50f, TipAt = new Vector2(0.3f, 0f), TipOff = new Vector2(0f, 20f) };
         public static readonly Look CardButton = new Look { Margin = new Vector2(40f, 40f), Corner = 50f, TipAt = new Vector2(0.2f, 0f), TipOff = new Vector2(0f, 20f) };
+        public static readonly Look Close = new Look { Margin = new Vector2(30f, 30f), TipAt = new Vector2(0.5f, 0.5f), TipOff = new Vector2(-26f, -34f), Facing = new Vector2(-1f, 1f) };
 
         public const float Dim = 0.55f, HandSize = 120f, Swell = 6f, HalfBreath = 0.6f;
         public const float RingPicture = 256f, RingRadius = 108f, RingLine = 4f;

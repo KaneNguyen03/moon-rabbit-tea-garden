@@ -21,6 +21,7 @@ namespace VuonTra.Game.UI
         string _signature;
 
         public bool IsOpen => Sheet.IsOpen;
+        public RectTransform CloseButton { get; }
         public BottomSheet Sheet { get; private set; }
 
         public ItemPickerView(RectTransform canvas, GameCatalog catalog, Tweens tweens, Action<long, long> onEquip, Action<long> onUnequip)
@@ -37,6 +38,7 @@ namespace VuonTra.Game.UI
                 .AddText("", 42, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).FitBetween(UiKit.TextFloor, 42);
 
             var close = UiKit.Rect("Close", _card).Place(1f, 1f, -70, -70, UiKit.MinTouch, UiKit.MinTouch);
+            CloseButton = close;
             Image closeImage = close.AddImage(catalog.Round, Palette.Track);
             closeImage.raycastTarget = true;
             var closeButton = close.gameObject.AddComponent<Button>();
