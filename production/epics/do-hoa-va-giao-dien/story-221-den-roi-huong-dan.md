@@ -1,4 +1,4 @@
-# Story 221: Khung hướng dẫn: đèn rọi tròn và bàn tay thỏ
+# Story 221: Khung hướng dẫn: đèn rọi tròn và vòng sáng thở
 
 > **GitHub**: KaneNguyen03/moon-rabbit-tea-garden#221
 > **Epic**: Đồ hoạ và giao diện
@@ -35,12 +35,13 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 
 - [ ] AC-1: Một ảnh đèn rọi mép mềm thay bốn hình chữ nhật: `Palette.Night` alpha 0,55; lỗ bằng thứ cần chạm + 40 đơn vị, elip tối đa 1,4:1; không còn cạnh vuông
 - [ ] AC-2: Vòng `#FFC866` trên mép lỗ, nhịp thở bằng DOTween, không thêm `Update()`; Giảm chuyển động tắt nhịp thở, cả khi bật giữa chừng
-- [ ] AC-3: Bàn tay thỏ theo thỏ B, khoảng 120 đơn vị, chỉ bằng ngón trỏ, thay `icon_hand` giữ chỗ
 - [ ] AC-4: Nút "Bỏ qua" có vùng chạm ≥ 126 × 126 (`UiKit.MinTouch`; con số 112 của issue đã cũ)
 - [ ] AC-5: Chạm vẫn tới đúng chỗ như trước: đèn, vòng, bàn tay không nhận chạm; chỉ "Bỏ qua" nhận
 - [ ] AC-6: Mọi bước đúng chỗ ở 1080×1920, 1080×2400 và 4:3, kể cả thứ cần chạm sát mép; bàn tay không ra ngoài màn
 - [ ] AC-7: `tools/shot.sh 30-buoc-1 30-buoc-2 30-buoc-3` trước/sau; `visual-critic-gate` APPROVED do QA chấm
 - [ ] AC-8: Test hướng dẫn hiện có xanh; `tools/conventions.py` không tăng baseline; `tools/verify.sh --fast` xanh trên head cuối
+
+AC-3 (bàn tay thỏ theo thỏ B thay `icon_hand`) đã chuyển sang [#305](https://github.com/KaneNguyen03/moon-rabbit-tea-garden/issues/305): coordinator quyết định ngày 26/12, vì hai vòng vẽ, 12 hình, không hình nào đạt. Game vẫn dùng hình giữ chỗ như hiện nay, nay luôn nằm trong màn. Các AC còn lại giữ nguyên số.
 
 ---
 
@@ -49,7 +50,7 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 - `Assets/VuonTra/Game/UI/TutorialView.cs`: `HoleFor`, `LightOver`, `HandFor` là hàm thuần để test đo được; `Breathe` giữ hai tween.
 - Hai ảnh trắng có alpha do `docs/anh/asset-spec/cong-cu/den_roi.py` vẽ, game tô màu.
 - Trước đây bốn tấm tối cũng không chặn chạm (test cũ: "but nothing is locked"); giữ nguyên.
-- Bàn tay: `docs/anh/po-221/scripts/ban_tay.py`; chép ảnh chọn vào `Assets/VuonTra/Art/Final/icon_hand.png`, seeder tự lấy.
+- Bàn tay (việc của #305): `docs/anh/po-221/scripts/ban_tay.py`; chép ảnh chọn vào `Assets/VuonTra/Art/Final/icon_hand.png`, seeder tự lấy.
 
 - ComfyUI chạy bằng `docs/anh/po-221/scripts/mo_comfy.py`: tự thoát khi có tệp dừng, khi có `.pc-busy`, hoặc sau 20 phút; mọi thứ nó ghi nằm ngoài bản cài.
 - WebGL và DOTween (đọc code, chưa build): `VuonTra.Game.asmdef` tham chiếu `DOTween.Modules`, `DOTween.dll` tự tham chiếu và nhập cho mọi nền tảng; define WebGL chỉ có `DOTWEEN`, không có `DOTWEEN_NO*`; `DOScale`, `DOAnchorPos` gọi thẳng nên linker giữ lại, hàm duy nhất DOTween gọi qua reflection (`DOTweenModuleUtils.Init`) có `[Preserve]`. Không đổi sang clip.
@@ -59,6 +60,7 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 ## Out of Scope
 
 - Đổi sáu bước hướng dẫn, chữ, hay chặn chạm ngoài lỗ.
+- Vẽ bàn tay thỏ (UI-K-20): [#305](https://github.com/KaneNguyen03/moon-rabbit-tea-garden/issues/305).
 
 ---
 
@@ -77,9 +79,9 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
   - Setup: canvas 1080×1920, 1080×2400, 1536×2048; vi và en, chữ lớn
   - Verify: `TextAndTouchSizeTests` các ca `The_Guide_*`; khung `guide-221`
   - Pass condition: xanh; vòng nằm trên mép lỗ, bàn tay trong màn
-- **AC-3, AC-7**
+- **AC-7**
   - Setup: `30-buoc-1` đến `30-buoc-3` trên main và trên head
-  - Pass condition: `visual-critic-gate` APPROVED, bàn tay đứng cạnh thỏ B như cùng một người vẽ
+  - Pass condition: `visual-critic-gate` APPROVED; nét vẽ của bàn tay thuộc #305
 
 ---
 
@@ -99,9 +101,9 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 - Các ca Slow ở trên, ở 802e91b7: 11/11 (1661 s).
 - Ảnh: trước ở `docs/anh/po-221/truoc/` (acb63ddc), sau ở `docs/anh/po-221/sau/`. Ba ảnh `30-buoc` chụp ở 802e91b7, nhóm `guide-221` chụp ở 878761f0.
 
-**Bàn tay (AC-3) chưa đạt**: hai vòng, 12 hình, không hình nào dùng được (`docs/anh/po-221/bang-ban-tay.png`); còn hình giữ chỗ.
+**Bàn tay**: hai vòng, 12 hình, không hình nào dùng được: sáu hình là cả con thỏ, sáu hình là bàn tay người có móng (`docs/anh/po-221/bang-ban-tay.png`). Làm tiếp ở #305.
 
-**Status**: [ ] Còn thiếu: bàn tay thỏ, `verify --fast` chung với #271 và #303, QA và `visual-critic-gate`, bản web
+**Status**: [ ] Còn thiếu: `verify --fast` chung với #271 và #303, QA và `visual-critic-gate`, bản web
 
 ---
 

@@ -63,7 +63,7 @@ Hiện tại (`TutorialView.cs:33`) lớp tối là **bốn hình chữ nhật**
 
 - Một sprite mặt nạ tròn mềm: tâm trong suốt, mép mềm 40 % bán kính, ngoài là `Palette.Night` 55 % (art director, #221). Kéo giãn theo bề ngang thứ cần chạm + 40 đơn vị, giữ tròn (elip tối đa 1,4:1).
 - Vòng sáng UI-K-19 trên mép lỗ, nhịp thở 1,2 s (DOTween, tắt khi Giảm chuyển động).
-- Bàn tay UI-K-20 thay `icon_hand`: lưu `Art/Final/icon_hand.png` (seeder tự lấy thay hình giữ chỗ), đầu ngón trỏ ở (0,62; 0,97) của ô 256×256, ngón thẳng lên; game nghiêng 30° về phía lỗ. Lệnh sinh: `docs/anh/po-221/scripts/ban_tay.py`. **Đã thử hai vòng ngày 26/12, chưa hình nào đạt** (`docs/anh/po-221/bang-ban-tay.png`): vòng 1 (SDXL) vẽ ra cả con thỏ; vòng 2 (Qwen tô lên hình bàn tay vẽ sẵn) đúng dáng và qua cổng nét, nhưng là bàn tay người có móng, không có lông thỏ B. Game còn dùng hình giữ chỗ.
+- Bàn tay UI-K-20 thay `icon_hand`: lưu `Art/Final/icon_hand.png` (seeder tự lấy thay hình giữ chỗ), đầu ngón trỏ ở (0,62; 0,97) của ô 256×256, ngón thẳng lên; game nghiêng 30° về phía lỗ. Lệnh sinh: `docs/anh/po-221/scripts/ban_tay.py`. **Đã thử hai vòng ngày 26/12, chưa hình nào đạt** (`docs/anh/po-221/bang-ban-tay.png`): vòng 1 (SDXL) vẽ ra cả con thỏ; vòng 2 (Qwen tô lên hình bàn tay vẽ sẵn) đúng dáng và qua cổng nét, nhưng là bàn tay người có móng, không có lông thỏ B. Game còn dùng hình giữ chỗ; vẽ tiếp ở [#305](https://github.com/KaneNguyen03/moon-rabbit-tea-garden/issues/305).
 - Ra: `Art/Ui/huong-dan_den-roi.png` 512×512 (script, ✅ chế độ nhẹ), `huong-dan_vong.png`.
 - Code: thay bốn `_dim` bằng một `RawImage` phủ màn, `uvRect` đặt lỗ vào chỗ cần chạm và mép ảnh (đặc) kéo ra tới hết màn; không thêm `Update()`.
 
