@@ -43,7 +43,10 @@ Lớp màu toàn màn (#212, xong); ánh sáng 2.5D (#147); quầng đèn màu (
 - Assets/VuonTra/Game/UI/GardenScreen.cs
 - Assets/Tests/EditMode/DaylightTests.cs
 - Assets/Tests/EditMode/GardenLightScreenTests.cs
-- Assets/VuonTra/Editor/PreviewShot.Stands25D.cs
+- Assets/VuonTra/Game/UI/GardenScreen.Dressing.cs
+- Assets/VuonTra/Editor/PreviewShot.cs
+- Assets/Tests/EditMode/GardenScreenTests.cs
+- Assets/Tests/EditMode/RainScreenTests.cs
 - tools/shot-names.txt
 
 ## QA Test Cases
@@ -52,7 +55,7 @@ Lớp màu toàn màn (#212, xong); ánh sáng 2.5D (#147); quầng đèn màu (
 
 ## Test Evidence
 
-PENDING: chưa có số đo nào cho giá trị mới. Ảnh trong `docs/anh/po-270/` là của giá trị cũ (0,25 / 18:30) trên Mac, gate REJECTED theo tiêu chí cũ; không dùng làm bằng chứng cho head mới. Lệnh chạy nặng ghi đủ ở [docs/anh/po-270/HEAVY-RUN.md](../../../docs/anh/po-270/HEAVY-RUN.md), theo `main` `c05e4d9c` (#288): test (gồm `TextAndTouchSizeTests`), `verify --fast` chạy tách khỏi lệnh gọi, ảnh trước/sau cùng seed 2D và 2.5D ở ngày/chiều/đêm (thêm frame `146-chieu`, 2.5D 17:00), đo vũng sáng theo tiêu chí 29/11. Chỉ chạy khi Home nhả heavy slot, sau #266.
+PENDING: chưa có số đo nào cho giá trị mới. Ảnh trong `docs/anh/po-270/` là của giá trị cũ (0,25 / 18:30) trên Mac, gate REJECTED theo tiêu chí cũ; không dùng làm bằng chứng cho head mới. Lệnh chạy nặng ghi đủ ở [docs/anh/po-270/HEAVY-RUN.md](../../../docs/anh/po-270/HEAVY-RUN.md), theo `main` `8459d3ff` (#288, #266, #299): test ánh sáng, đèn, ngày đêm, cụm đèn đá và 2.5D (gồm `TextAndTouchSizeTests`), `verify --fast` chạy tách khỏi lệnh gọi, ảnh trước/sau cùng seed 2D và 2.5D ở ngày/chiều/đêm (`146-chieu` 2.5D 17:00 đã lên main cùng #266; thêm ảnh cụm đèn của #266 ngày và đêm), đo vũng sáng theo tiêu chí 29/11. Chỉ chạy khi coordinator giao heavy slot.
 
 ## Dependencies
 
