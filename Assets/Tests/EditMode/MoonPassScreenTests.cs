@@ -60,6 +60,21 @@ namespace VuonTra.Core.Tests
             return t.GetComponent<Button>();
         }
 
+        RectTransform SizeLikeAScreen(int width, int height)
+        {
+            var frame = (RectTransform)root.transform.Find("Canvas");
+            float scale = Mathf.Sqrt(width / 1080f * (height / 1920f));
+            frame.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            frame.GetComponent<CanvasScaler>().enabled = false;
+            frame.localScale = Vector3.one;
+            frame.sizeDelta = new Vector2(width / scale, height / scale);
+            Canvas.ForceUpdateCanvases();
+            screen.Advance(0f);
+            screen.Refresh();
+            Canvas.ForceUpdateCanvases();
+            return frame;
+        }
+
         static Rect Own(RectTransform space, RectTransform rt)
         {
             var corners = new Vector3[4];
@@ -129,6 +144,7 @@ namespace VuonTra.Core.Tests
         [Test]
         public void The_Pill_Stands_Beside_The_Golden_Chips_And_Clear_Of_The_Bars_Above()
         {
+            SizeLikeAScreen(1080, 1920);
             Assert.IsFalse(screen.MoonPassPill.gameObject.activeSelf, "no pass, no pill");
             MoonPass.Grant(runner.State, runner.TodayNumber);
             screen.Refresh();
@@ -185,16 +201,7 @@ namespace VuonTra.Core.Tests
         public void At_Player_Screens_The_Tea_Power_Bar_Keeps_Off_The_Middle_And_Clear_Of_The_Pass_Pill(int width, int height)
         {
             MoonPass.Grant(runner.State, runner.TodayNumber);
-            var frame = (RectTransform)root.transform.Find("Canvas");
-            float scale = Mathf.Sqrt(width / 1080f * (height / 1920f));
-            frame.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-            frame.GetComponent<CanvasScaler>().enabled = false;
-            frame.localScale = Vector3.one;
-            frame.sizeDelta = new Vector2(width / scale, height / scale);
-            Canvas.ForceUpdateCanvases();
-            screen.Advance(0f);
-            screen.Refresh();
-            Canvas.ForceUpdateCanvases();
+            RectTransform frame = SizeLikeAScreen(width, height);
             var energy = (RectTransform)root.transform.Find("Canvas/Hud/Energy");
             Rect bar = Own(frame, energy), pill = Own(frame, screen.MoonPassPill);
             string at = width + "x" + height + (screen.EnergyDocked ? ", docked" : ", in the row") + ", bar " + bar + ", pill " + pill;
