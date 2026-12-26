@@ -42,23 +42,57 @@ namespace VuonTra.EditorTools
                 for (int i = 0; i < s.Plots; i++) if (s.Levels[i] <= 0) s.Levels[i] = 1;
             }
             s.Coins = new BigNum(1e300);
+            s.HintSeen = true;
+            s.IntrosKnown = true;
+            s.IntrosSeen.UnionWith(Intros.All);
+            s.IntrosTried.UnionWith(Intros.All);
+            s.TutorialStep = Tutorial.Steps;
             PhotoAsks.Decline(s);
             int highest = Mathf.FloorToInt((5400f - GardenScreen.CellToWorld(new Hex(0, 0)).y - 100f) / (float)GardenGrid.PitchY);
-            StandOnOutermostRow(runner, 1, -Mathf.Min(GardenGrid.Reach(0, GardenSide.Up), highest));
-            StandOnOutermostRow(runner, 2, GardenGrid.Reach(0, GardenSide.Down));
+            for (int pass = 0; pass < TeapotSpeaksPasses; pass++)
+            {
+                StandOnOutermostRow(runner, 1, -Mathf.Min(GardenGrid.Reach(0, GardenSide.Up), highest));
+                StandOnOutermostRow(runner, 2, GardenGrid.Reach(0, GardenSide.Down));
+            }
+            Debug.Log("[PreviewShot] " + TeapotSpeaksFrame + ": gio-la on " + s.Grid.TileOf(GardenGrid.StationId(runner.Defs[1])) + ", third station on " + s.Grid.TileOf(GardenGrid.StationId(runner.Defs[2])));
             screen.RebuildUi();
             screen.Shell.StartGame();
             screen.Refresh();
             screen.SetZoom(GardenScreen.ZoomLevel.Default, false);
             Step(screen, VuonTra.Game.UI.Motion.Glide + 0.4f);
             CloseFirstSessionCard(screen);
-            screen.LookAt(screen.StationSpot(0) + new Vector2(0f, 500f));
-            Step(screen, 0.2f);
-            TeapotSpoke = screen.ChatterBy(s.Rabbits[0].Id);
-            Debug.Log("[PreviewShot] " + TeapotSpeaksFrame + ": Bông spoke " + TeapotSpoke);
+            TeapotSpoke = false;
+            Vector2 span = screen.OpenSpan(), rows = screen.OpenRows();
+            Vector2 look = TeapotSpeaksView;
+            foreach (float fx in TeapotSpeaksSteps)
+            {
+                foreach (float fy in TeapotSpeaksSteps)
+                {
+                    screen.LookAt(TeapotSpeaksPoint(span, rows, new Vector2(fx, fy)));
+                    screen.Advance(0f);
+                    if (!screen.ChatterBy(s.Rabbits[0].Id)) continue;
+                    TeapotSpoke = true;
+                    look = new Vector2(fx, fy);
+                    break;
+                }
+                if (TeapotSpoke) break;
+            }
+            if (!TeapotSpoke)
+            {
+                screen.LookAt(TeapotSpeaksPoint(span, rows, look));
+                screen.Advance(0f);
+            }
+            Debug.Log("[PreviewShot] " + TeapotSpeaksFrame + ": Bông spoke " + TeapotSpoke + " looking at " + look);
             Step(screen, 0.6f);
             Capture(screen, TeapotSpeaksFrame);
         }
+
+        const int TeapotSpeaksPasses = 2;
+        static readonly float[] TeapotSpeaksSteps = { 0f, 0.25f, 0.5f, 0.75f, 1f };
+        static readonly Vector2 TeapotSpeaksView = new Vector2(0f, 0.5f);
+
+        static Vector2 TeapotSpeaksPoint(Vector2 span, Vector2 rows, Vector2 at) =>
+            new Vector2(at.x == 0f ? -99999f : at.x == 1f ? 99999f : Mathf.Lerp(span.x, span.y, at.x), at.y == 0f ? -99999f : at.y == 1f ? 99999f : Mathf.Lerp(rows.x, rows.y, at.y));
 
         static void StandOnOutermostRow(GameRunner runner, int station, int r)
         {
