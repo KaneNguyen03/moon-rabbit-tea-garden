@@ -224,7 +224,6 @@ namespace VuonTra.Game.UI
 
         // The card that appears over the station the player tapped.
         RectTransform _card, _sheetClose, _layoutDone;
-        int _cardSlides;
         Text _cardName, _cardLevel, _cardInfo, _cardBuyTop, _cardBuyCost;
         ChunkyButton _cardBuy;
         GameObject _cardBuyCarrot;
@@ -1201,7 +1200,6 @@ namespace VuonTra.Game.UI
             Vector2 streetAt = _street.anchoredPosition;
 
             Tweens.Clear(); // running tweens point at objects that are about to be destroyed
-            _cardSlides = 0;
             GameObject old = _canvas.gameObject;
             old.name = "Canvas (old)"; // so lookups by path find the new one straight away
             old.SetActive(false);
@@ -1994,8 +1992,7 @@ namespace VuonTra.Game.UI
                 Vector2 target = ClampView(from + move, _zoom, floor);
                 if (_scroll != null) _scroll.StopMovement();
                 _glideRun++;
-                _cardSlides++;
-                Tweens.Add(Motion.Time(Motion.Panel), t => { if (_street != null) _street.anchoredPosition = Vector2.LerpUnclamped(from, target, t); }, Ease.InOutCubic, 0f, () => _cardSlides--);
+                Tweens.Add(Motion.Time(Motion.Panel), t => { if (_street != null) _street.anchoredPosition = Vector2.LerpUnclamped(from, target, t); }, Ease.InOutCubic);
                 Tweens.Add(0.22f, t => { if (_card != null) _card.localScale = Vector3.one * Mathf.LerpUnclamped(0.92f, 1f, t); }, Ease.OutBack);
             }
             RefreshCard(Runner.Defs, Runner.State, Runner.Mods);
@@ -2500,9 +2497,7 @@ namespace VuonTra.Game.UI
                 if (step == Tutorial.CallRabbit && Runner.GrantTutorialClover())
                     Feel.FloatText(new Vector2(0, 200), L10n.T("tut.clover"), Palette.Lantern, 40);
             }
-            TutorialView.Aim aim = GuideAim(step);
-            if (CardHides(aim.Target)) SelectStation(-1);
-            Guide.Follow(aim);
+            Guide.Follow(GuideAim(step));
         }
 
         TutorialView.Aim GuideAim(int step)
@@ -2511,21 +2506,28 @@ namespace VuonTra.Game.UI
             if (AwayCard.IsOpen) return new TutorialView.Aim(AwayCard.OkButton, TutorialView.Button);
             if (UpgradeAll.IsOpen) return new TutorialView.Aim(UpgradeAll.CloseButton, TutorialView.Close);
             if (Workers.IsOpen)
-                return step == Tutorial.PlaceRabbit && Workers.PutResting != null
-                    ? new TutorialView.Aim(Workers.PutResting, TutorialView.Button)
-                    : new TutorialView.Aim(Workers.CloseButton, TutorialView.Close);
+            {
+                if (step != Tutorial.PlaceRabbit || Workers.PutResting == null) return new TutorialView.Aim(Workers.CloseButton, TutorialView.Close);
+                return Workers.InList(Workers.PutResting) ? new TutorialView.Aim(Workers.PutResting, TutorialView.Button) : default;
+            }
             if (Picker.IsOpen) return new TutorialView.Aim(Picker.CloseButton, TutorialView.Close);
             if (Detail.IsOpen) return new TutorialView.Aim(Detail.CloseButton, TutorialView.Close);
             if (LayoutMode) return new TutorialView.Aim(_layoutDone, TutorialView.Button);
             TutorialView.Aim aim = GuideTarget(step);
-            return SheetOpen && GardenBelow(aim.Target, SheetHeight) ? new TutorialView.Aim(_sheetClose, TutorialView.Close) : aim;
+            if (aim.Target == null || !aim.Target.IsChildOf(_street)) return aim;
+            if (SheetOpen && UnderSheet(aim.Target)) return new TutorialView.Aim(_sheetClose, TutorialView.Close);
+            return Selected >= 0 && UnderCard(aim) ? default : aim;
         }
 
-        bool CardHides(RectTransform target) =>
-            Selected >= 0 && _cardSlides == 0 && !_dragging && Runner.Garden25D == null && GardenBelow(target, _card.anchoredPosition.y + CardHeight / 2f);
+        bool UnderSheet(RectTransform target) =>
+            _canvas.InverseTransformPoint(target.TransformPoint(target.rect.min)).y < _canvas.rect.yMin + SheetHeight;
 
-        bool GardenBelow(RectTransform target, float height) =>
-            target != null && target.IsChildOf(_street) && _canvas.InverseTransformPoint(target.TransformPoint(target.rect.min)).y < _canvas.rect.yMin + height;
+        bool UnderCard(TutorialView.Aim aim)
+        {
+            Rect target = aim.Target.rect;
+            Vector2 fingertip = target.min + Vector2.Scale(target.size, aim.Look.TipAt);
+            return _card.rect.Contains(_card.InverseTransformPoint(aim.Target.TransformPoint(fingertip)));
+        }
 
         TutorialView.Aim GuideTarget(int step)
         {

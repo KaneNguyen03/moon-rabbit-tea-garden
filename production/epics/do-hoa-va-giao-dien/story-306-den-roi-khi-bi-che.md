@@ -33,13 +33,14 @@ Builder viết tay như story-221, theo lệnh của coordinator ngày 26/12 (is
 - `GardenScreen.GuideAim` hỏi "có gì đang che không" trước `GuideTarget`. Thẻ vẽ dưới đèn (chi tiết thỏ, chọn đồ, chọn thỏ, nâng tất cả, lúc vắng nhà): chỉ nút đóng của thẻ trên cùng. Đang bày vườn: chỉ nút "Xong".
 - Tấm dưới đáy: chỉ nút đóng khi mép dưới của trạm hay tấm đệm thấp hơn mép trên của tấm; tab không bị tấm che nên vẫn chỉ tab.
 - Bước 6, thẻ chọn thỏ của trạm trống: chỉ nút xếp của bé đang nghỉ. Trạm đã có thỏ thì chỉ nút đóng, vì đổi thỏ không làm xong bước này.
-- Thẻ trạm không có nút đóng: khi nó che thứ cần chạm trong vườn và vườn đã trượt xong thì nó tự đóng. Không áp dụng ở vườn 2.5D.
+- Thẻ trạm không bao giờ tự đóng: khi nó che chỗ đầu ngón tay thì tắt đèn, giữ dòng chữ của bước (QA trả bản 97f475ab vì thẻ tự đóng).
+- Thẻ chọn thỏ: khi nút xếp của bé đang nghỉ bị cuộn ra khỏi danh sách thì tắt đèn, cuộn lại thì đèn sáng lại.
 - Thẻ đổi tên và thẻ chọn bản lưu vẽ trên đèn và chạm ra ngoài không đóng: tắt đèn, giữ dòng chữ của bước.
 - Các thẻ khác vẽ trên đèn (cửa hàng, đơn khách, ao...) không đổi: chúng che luôn đèn, và chạm ra ngoài thẻ thì đóng.
 
 ## Out of Scope
 
-- Thứ cần chạm bị kéo ra ngoài màn; tab con "Sổ thỏ" trong tấm Thỏ; đổi sáu bước hay chữ hướng dẫn.
+- Thứ cần chạm bị kéo ra ngoài màn; tab con "Sổ thỏ" trong tấm Thỏ ở bước 5 (ghi thành việc sau ở issue #306); đổi sáu bước hay chữ hướng dẫn.
 
 ## Files
 
@@ -50,7 +51,7 @@ Builder viết tay như story-221, theo lệnh của coordinator ngày 26/12 (is
 ## QA Test Cases
 
 - **AC-1, AC-3**: `The_Guide_Leads_From_The_Open_Rabbits_Sheet_To_The_Last_Step_By_Taps_On_Its_Light` ở ba cỡ màn; ảnh `221-1920-6-dong-tam`, `221-1920-6-xep-tho`, `221-2400-6-dong-tam`, `221-2400-6-xep-tho`
-- **AC-2**: `At_Every_Step_Taps_On_The_Light_Clear_Whatever_The_Player_Opened`; `The_Guide_Puts_Its_Light_Out_Under_The_Rename_Card`
+- **AC-2**: `At_Every_Step_Taps_On_The_Light_Clear_Whatever_The_Player_Opened` ở 1080×1920 và 1080×2400; ba ca `The_Guide_Puts_Its_Light_Out_*`
 
 ## Test Evidence
 
@@ -58,6 +59,7 @@ Builder viết tay như story-221, theo lệnh của coordinator ngày 26/12 (is
 
 **Lệnh Unity còn lại** (qua gate):
 - `tools/test.sh 'The_Guide_|The_Guidance_|At_Every_Step_Taps_On|AllocationTests'`
+- `tools/test.sh GardenScreenTests` (cả lớp: test bắt đầu khi hướng dẫn đang mở và có mở thẻ trạm)
 - `tools/test.sh --changed`
 - `tools/test.sh 'AccessibilityTests.*(No_Decoration_On_Any_Tile_By_A_Station|After_Any_Station_Move|No_Decoration_On_Any_Droppable_Tile)'`
 - `tools/shot.sh guide-221`

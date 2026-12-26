@@ -43,15 +43,18 @@ namespace VuonTra.Core.Tests
 
         GameObject UnderTheFinger() => GardenTop(Frame.InverseTransformPoint(Guide.Find("Hand").position), Frame);
 
-        void TapTheLight(string where)
+        GameObject CheckTheLightIsOnTop(string where)
         {
             RectTransform target = screen.Guide.Target;
             Assert.IsNotNull(target, where + ": the light points at nothing");
             GameObject hit = UnderTheFinger();
             Assert.IsNotNull(hit, where + ": nothing takes a tap at " + LightAt());
             Assert.IsTrue(hit.transform.IsChildOf(target), where + ": a tap on " + LightAt() + " lands on " + Path(hit.transform));
-            ExecuteEvents.Execute(hit, new PointerEventData(null), ExecuteEvents.pointerClickHandler);
+            return hit;
         }
+
+        void TapTheLight(string where) =>
+            ExecuteEvents.Execute(CheckTheLightIsOnTop(where), new PointerEventData(null), ExecuteEvents.pointerClickHandler);
 
         long Resting() => runner.State.Rabbits.Find(r => r.Station < 0).Id;
 
@@ -116,44 +119,95 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(Tutorial.IsDone(runner.State), "the last tap on the light ends the guidance");
         }
 
-        [Test]
-        public void At_Every_Step_Taps_On_The_Light_Clear_Whatever_The_Player_Opened()
+        [TestCase(1080f, 1920f)]
+        [TestCase(1080f, 2400f)]
+        public void At_Every_Step_Taps_On_The_Light_Clear_Whatever_The_Player_Opened(float pixelsW, float pixelsH)
         {
-            Build("vi", false, 1080f, 1920f);
-            var opened = new List<(string Name, int Tab, Action Open)>();
-            for (int tab = 0; tab < 4; tab++) opened.Add(("sheet " + tab, tab, () => { }));
-            opened.Add(("rabbit detail", 3, () => screen.Detail.Open(runner.Defs, runner.State, runner.State.Rabbits[0].Id)));
+            const string Detail = "RabbitSheet/Card/Close", Sheet = "Sheet/Panel/Bar/Close";
+            Build("vi", false, pixelsW, pixelsH);
+            var opened = new List<(string Name, int Tab, Action Open, string[] WaysOut)>();
+            for (int tab = 0; tab < 4; tab++) opened.Add(("sheet " + tab, tab, () => { }, new string[0]));
+            opened.Add(("rabbit detail", 3, () => screen.Detail.Open(runner.Defs, runner.State, runner.State.Rabbits[0].Id), new[] { Detail }));
             opened.Add(("item picker", 3, () =>
             {
                 screen.Detail.Open(runner.Defs, runner.State, runner.State.Rabbits[0].Id);
                 screen.Picker.Open(runner.State, runner.State.Rabbits[0].Id, ItemSlot.Hat);
-            }));
-            opened.Add(("upgrade all", 0, () => screen.UpgradeAll.Open(runner.Defs, runner.State)));
-            opened.Add(("worker picker", -1, () => screen.Workers.Open(runner.Defs, runner.State, 0)));
-            opened.Add(("away card", -1, () => screen.AwayCard.Open(new AwayReport { Paid = new BigNum(50), Seconds = 3600 }, runner.State)));
-            opened.Add(("station card", -1, () => screen.SelectStation(2)));
-            opened.Add(("arranging mode", -1, () => screen.EnterLayoutMode()));
+            }, new[] { "Picker/Card/Close", Detail }));
+            opened.Add(("upgrade all", 0, () => screen.UpgradeAll.Open(runner.Defs, runner.State), new[] { "UpgradeAll/Card/Close" }));
+            opened.Add(("worker picker", -1, () => screen.Workers.Open(runner.Defs, runner.State, 0), new[] { "WorkerPicker/Card/Close" }));
+            opened.Add(("away card", -1, () => screen.AwayCard.Open(new AwayReport { Paid = new BigNum(50), Seconds = 3600 }, runner.State), new[] { "Away/Card/Ok" }));
+            opened.Add(("station card", -1, () => screen.SelectStation(2), new string[0]));
+            opened.Add(("arranging mode", -1, () => screen.EnterLayoutMode(), new[] { "LayoutBar/Done" }));
 
             for (int step = 0; step < Tutorial.Steps; step++)
-                foreach ((string name, int tab, Action open) in opened)
+                foreach ((string name, int tab, Action open, string[] waysOut) in opened)
                 {
                     Learn(step);
                     if (tab >= 0) screen.OpenSheet(tab);
                     open();
                     Settle();
                     string where = "step " + (step + 1) + ", " + name, wanted = tab >= 0 && tab == OwnTab[step] ? InSheet[step] : OpenGround[step];
-                    for (int tap = 0; tap < 4 && LightAt() != wanted; tap++)
+                    if (name == "station card") Assert.AreEqual(2, screen.Selected, where + ": the card is open");
+                    var ways = new List<string>(waysOut);
+                    if (tab >= 0 && wanted.StartsWith("Garden/")) ways.Add(Sheet);
+                    foreach (string way in ways)
                     {
+                        Assert.AreEqual(way, LightAt(), where);
                         TapTheLight(where);
                         Settle();
-                        if (!screen.SheetOpen) wanted = OpenGround[step];
                     }
                     Assert.AreEqual(wanted, LightAt(), where);
-                    GameObject hit = UnderTheFinger();
-                    Assert.IsNotNull(hit, where + ": nothing takes a tap at " + wanted);
-                    string top = wanted.Substring(0, wanted.IndexOf('/'));
-                    StringAssert.StartsWith("Canvas/" + top + "/", Path(hit.transform), where + ": something still covers " + wanted);
+                    CheckTheLightIsOnTop(where);
                 }
+        }
+
+        [Test]
+        public void The_Guide_Puts_Its_Light_Out_While_The_Station_Card_Covers_The_Target_And_Leaves_The_Card_Open()
+        {
+            Build("vi", false, 1080f, 1920f);
+            foreach ((int step, int station) in new[] { (Tutorial.TapRabbit, 1), (Tutorial.RaiseTeapot, 1), (Tutorial.PlaceRabbit, 0) })
+            {
+                string where = "step " + (step + 1);
+                Learn(step);
+                screen.SelectStation(station);
+                Settle();
+                Assert.AreEqual(OpenGround[step], LightAt(), where + ": the card stands clear of the target");
+
+                float down = CanvasRect((RectTransform)Frame.Find("Card")).center.y - Frame.InverseTransformPoint(Guide.Find("Hand").position).y;
+                screen.SimulateGardenDrag(new Vector2(0f, down), false);
+                Settle();
+                Assert.AreEqual(station, screen.Selected, where + ": the card stays open while the garden is dragged");
+                Assert.AreEqual("nothing", LightAt(), where);
+                Assert.IsFalse(Guide.Find("Light").gameObject.activeSelf, where);
+                Assert.IsTrue(Guide.Find("Plate").gameObject.activeInHierarchy, where + ": the step's words stay");
+
+                screen.SimulateGardenDrag(new Vector2(0f, -down));
+                Settle();
+                Assert.AreEqual(station, screen.Selected, where + ": the card stays open when the garden is let go");
+                Assert.AreEqual(OpenGround[step], LightAt(), where + ": the target is in view again");
+            }
+        }
+
+        [Test]
+        public void The_Guide_Puts_Its_Light_Out_When_The_Resting_Rabbit_Is_Scrolled_Out_Of_The_Picker()
+        {
+            Build("vi", false, 1080f, 1920f);
+            Learn(Tutorial.PlaceRabbit);
+            screen.Workers.Open(runner.Defs, runner.State, 1);
+            Settle();
+            string put = "WorkerPicker/Card/Scroll/Content/Rabbit " + Resting() + "/Put";
+            Assert.AreEqual(put, LightAt());
+
+            var content = (RectTransform)Frame.Find("WorkerPicker/Card/Scroll/Content");
+            Vector2 home = content.anchoredPosition;
+            content.anchoredPosition = home + new Vector2(0f, 900f);
+            Step(OneFrame);
+            Assert.AreEqual("nothing", LightAt());
+            Assert.IsFalse(Guide.Find("Light").gameObject.activeSelf);
+
+            content.anchoredPosition = home;
+            Step(OneFrame);
+            Assert.AreEqual(put, LightAt());
         }
 
         [Test]

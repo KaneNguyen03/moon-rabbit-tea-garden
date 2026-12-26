@@ -10,7 +10,7 @@ namespace VuonTra.Game.UI
     {
         const float RowHeight = 236f, NameBottom = 112f;
         readonly GameObject _root;
-        readonly RectTransform _card, _content;
+        readonly RectTransform _card, _content, _list;
         readonly GameCatalog _catalog;
         readonly Tweens _tweens;
         readonly Action<long, int> _onAssign;
@@ -49,6 +49,7 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Text", close).Stretch(0, 0, 1, 1).AddText("×", 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
 
             var scrollRt = UiKit.Rect("Scroll", _card).Stretch(0, 0, 1, 1, 0, 28, 0, 130);
+            _list = scrollRt;
             scrollRt.AddTapCatcher();
             var scroll = scrollRt.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;
@@ -83,6 +84,9 @@ namespace VuonTra.Game.UI
         public void Close() => Sheet.Close();
 
         void OnClosed() { }
+
+        public bool InList(RectTransform row) =>
+            _list.rect.Contains(_list.InverseTransformPoint(row.TransformPoint(row.rect.min))) && _list.rect.Contains(_list.InverseTransformPoint(row.TransformPoint(row.rect.max)));
 
         public void Refresh(IReadOnlyList<StationDef> defs, GameState s)
         {
