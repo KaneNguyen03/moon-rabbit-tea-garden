@@ -326,6 +326,7 @@ namespace VuonTra.Game.UI
         Text _sheetTitle;
         float _titleBesideModes;
         float _sinceRefresh, _clock;
+        Vector2 _laidCanvas;
         double _shownCoins;
         readonly ShownText _walletShown = new ShownText(), _perSecondShown = new ShownText(), _questTodayShown = new ShownText(), _tiersShown = new ShownText(),
             _mortarShown = new ShownText(), _basketShown = new ShownText(), _jarPlateShown = new ShownText(), _barBadgeShown = new ShownText(),
@@ -436,7 +437,7 @@ namespace VuonTra.Game.UI
             _walletShown.Short(_coins, target > 1e15 ? s.Coins : new BigNum(_shownCoins));
 
             _sinceRefresh += dt;
-            if (_sinceRefresh >= RefreshInterval) Refresh(_sinceRefresh);
+            if (_sinceRefresh >= RefreshInterval || _canvas.rect.size != _laidCanvas) Refresh(_sinceRefresh);
             UpdateLayout(dt);
             UpdateRain(dt); // last: over the lanterns' flicker and the seats' poses of this frame (#62)
         }
@@ -862,7 +863,7 @@ namespace VuonTra.Game.UI
         void CenterOn(Vector2 point)
         {
             _glideRun++;
-            _street.anchoredPosition = ClampView(new Vector2(ScreenW / 2f, ScreenH * 0.6f) - point * _zoom, _zoom);
+            _street.anchoredPosition = ClampView(new Vector2(ScreenW / 2f, ScreenH * CentredAt) - point * _zoom, _zoom);
         }
 
         /// <summary>The grass follows the drag, the walkers walk, and ingredients travel to where they are used.</summary>
@@ -1510,6 +1511,7 @@ namespace VuonTra.Game.UI
                 actor.Root.Place(0f, 0f, spot.x, spot.y, 440, 360);
                 actor.BaseScale = StationSize(i);
                 actor.Root.localScale = Vector3.one * StationSize(i);
+                actor.ShareFloor(PadScale / StationSize(i));
                 actor.SyncFront();
                 // Every station's level reads at the same size, clear of the rabbit's feet and the prop, and whole in the opening view.
                 actor.PlacePlate(PlateScale / StationSize(i), new Vector2(PlateNudge(spot, StationSize(i)) / StationSize(i), -26f));
@@ -1518,7 +1520,7 @@ namespace VuonTra.Game.UI
                 standing.Add(new KeyValuePair<float, Transform>(spot.y - 112f * StationSize(i), actor.Root));
 
                 // Every name plate is the same size on screen and floats the same distance above its rabbit.
-                var chip = UiKit.Rect("Tier", actor.Root).Place(0.5f, 0.5f, -72, 122 + 40f / StationSize(i), TierChipWidth, TierChipHeight);
+                var chip = UiKit.Rect("Tier", actor.Root).Place(0.5f, 0.5f, TierChipX, TierChipY + TierChipLift / StationSize(i), TierChipWidth, TierChipHeight);
                 chip.localScale = Vector3.one * (WorldScale / StationSize(i));
                 _tierChips.Add(chip.AddImage(catalog.Panel, Palette.Paper, true));
                 Text tierText = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 50, 0, 8, 0).AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -1736,12 +1738,13 @@ namespace VuonTra.Game.UI
             }
             // What must be read stays over the mist's thick edge (#16): the firefly jar, whose plate reaches to the lawn's left
             // end, and every station's front (its level plate) and the sign.
+            RaiseStoneLanterns();
             if (_jarProp != null) _jarProp.SetAsLastSibling();
             foreach (StationActorView actor in _actors) actor.Front.SetAsLastSibling();
             if (_forestSign != null) _forestSign.SetAsLastSibling();
 
             BuildFireflies(catalog);
-            CenterOn(StationSpot(0));
+            CenterOn(OpeningSpot);
             // Behind the title the garden shows its moon pond; starting the game glides down from there.
             _street.anchoredPosition = ClampView(new Vector2(ScreenW / 2f, ScreenH * 0.5f) - PondSpot * _zoom, _zoom);
 
@@ -1780,19 +1783,19 @@ namespace VuonTra.Game.UI
             return Rect.MinMaxRect(spot.x - 160f * size, spot.y - 215f * size, spot.x + 178f * size, spot.y + 196f * size);
         }
 
-        Rect PlateBox(int i)
+        Rect PlateBox(int i, float height = StationActorView.PlateH)
         {
             float size = StationSize(i);
             Vector2 spot = StationSpot(i);
             float x = spot.x + StationActorView.PlateX * size + PlateNudge(spot, size), y = spot.y + (StationActorView.PlateY - 26f) * size;
-            float halfW = StationActorView.PlateW * PlateScale / 2f, halfH = StationActorView.PlateH * PlateScale / 2f;
+            float halfW = StationActorView.PlateW * PlateScale / 2f, halfH = height * PlateScale / 2f;
             return Rect.MinMaxRect(x - halfW, y - halfH, x + halfW, y + halfH);
         }
 
-        bool OnAPlate(Vector2 foot, int stations)
+        bool OnAPlate(Vector2 foot, int stations, float plateHeight)
         {
             var tuft = new Rect(foot.x - TuftW / 2f, foot.y, TuftW, TuftH);
-            for (int i = 0; i < stations; i++) if (PlateBox(i).Overlaps(tuft)) return true;
+            for (int i = 0; i < stations; i++) if (PlateBox(i, plateHeight).Overlaps(tuft)) return true;
             return false;
         }
 
@@ -2180,11 +2183,12 @@ namespace VuonTra.Game.UI
                 .AddText("", UiKit.TextBody, Palette.CarrotInk, TextAnchor.MiddleCenter, FontStyle.Bold)
                 .FitBetween(UiKit.TextFloor, UiKit.TextBody);
             _photoAskLine.gameObject.SetActive(false);
-            var save = UiKit.Rect("Save", card).Place(0f, 0f, 190, 150, 280, UiKit.MinTouch);
+            const float photoButton = 260f, photoButtonStep = photoButton + UiKit.TouchGap, photoButtonY = 150f;
+            var save = UiKit.Rect("Save", card).Place(0.5f, 0f, -photoButtonStep, photoButtonY, photoButton, UiKit.MinTouch);
             UiKit.Secondary(save, catalog.Panel, L10n.T("photo.save"), () => { Sfx.Click(); RevealPhoto(); });
-            var share = UiKit.Rect("Share", card).Place(0.5f, 0f, 0, 150, 280, UiKit.MinTouch);
+            var share = UiKit.Rect("Share", card).Place(0.5f, 0f, 0, photoButtonY, photoButton, UiKit.MinTouch);
             UiKit.Secondary(share, catalog.Panel, L10n.T("photo.share"), () => { Sfx.Click(); CopyPhoto(); });
-            var close = UiKit.Rect("Close", card).Place(1f, 0f, -190, 150, 280, 96);
+            var close = UiKit.Rect("Close", card).Place(0.5f, 0f, photoButtonStep, photoButtonY, photoButton, UiKit.MinTouch);
             ChunkyButton closeButton = UiKit.Chunky(close, catalog.Panel, () => { Sfx.Click(); _photoReview.SetActive(false); _photoBar.SetActive(true); });
             UiKit.Rect("Text", closeButton.FaceRect).Stretch(0, 0, 1, 1).AddText(L10n.T("photo.close"), UiKit.TextBody, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _photoReview = overlay.gameObject;
@@ -3086,6 +3090,7 @@ namespace VuonTra.Game.UI
 
         void BuildDecor(GameCatalog catalog, int stations, List<KeyValuePair<float, Transform>> standing)
         {
+            MeasureClusters(catalog);
             Sprite[] d = catalog.Decor;
             if (d == null || d.Length < 9) return;
             const int Tree = 0, Bush = 1, Lantern = GameCatalog.DecorLantern, Mushrooms = 4, Stones = 5, Pond = 6, TeaTable = 7, Stump = 8;
@@ -3381,7 +3386,7 @@ namespace VuonTra.Game.UI
                 if (Vector2.Distance(new Vector2(x, y), pondAt) < 250f) return false;
                 if (Vector2.Distance(new Vector2(x, y), TankSpot) < 160f) return false;
                 if (Vector2.Distance(new Vector2(x, y), MortarSpot) < 170f || Vector2.Distance(new Vector2(x, y), ShopSpot) < 220f) return false;
-                if (OnDecorSpot(x, y)) return false; // the player's own spots stay clear for what they buy (#11)
+                if (OnDecorSpot(x, y) || NearStoneLantern(x, y)) return false; // the player's own spots stay clear for what they buy (#11)
                 for (int k = 0; k < RestSpots.Max; k++)
                 {
                     Vector2 seat = RestSpot(k);
@@ -3423,14 +3428,7 @@ namespace VuonTra.Game.UI
                 Dress(i, d[Mushrooms], "Mushrooms", 84f * DecorScale, mushroomsAt, true);
                 Dress(i, d[Stones], "Stones", 62f * DecorScale, stonesAt, false);
             }
-            // Two stone lanterns mark the way into the corner where the rabbits rest.
-            foreach (Vector2 o in new[] { new Vector2(-380f, -1010f), new Vector2(120f, -930f) })
-            {
-                Vector2 at = Heart + o;
-                if (catalog.StoneLantern == null || !Free(at.x, at.y, 150f, 230f, 240f)) continue;
-                LightPool(at.x, at.y, 300f);
-                Stand(catalog.StoneLantern, "StoneLantern", at.x, at.y, 150f, Color.white, false, true);
-            }
+            BuildStoneLanterns(catalog);
 
             // Inside: a few small things wherever there is still room that is not a station, a seat or the pond.
             // All of it low (#50): no tree stands on the lawn, so nothing hides a station or a rabbit.
@@ -3441,7 +3439,7 @@ namespace VuonTra.Game.UI
                 if (!Free(x, y, 230f, 220f, 240f)) continue; // nothing may cover a level plate or a name
                 if (Vector2.Distance(new Vector2(x, y), pondAt) < 240f) continue;
                 if (Vector2.Distance(new Vector2(x, y), TankSpot) < 160f) continue;
-                if (OnDecorSpot(x, y)) continue;
+                if (OnDecorSpot(x, y) || NearStoneLantern(x, y)) continue;
                 // Keep the places to rest in the open: nothing grows on a seat or in front of the tea table.
                 bool onSeat = false;
                 for (int k = 0; k < RestSpots.Max; k++)
@@ -3464,7 +3462,7 @@ namespace VuonTra.Game.UI
         public const float HudRowY = -76f, HudRound = 96f, HudGap = 12f, HudLevelX = 79f;
         public const float HudPurseLeft = HudLevelX + UiKit.MinTouch / 2f + 8f, HudPurseWidth = 246f, HudPurseHeight = 122f;
         public const float HudEnergyLeft = HudPurseLeft + HudPurseWidth + HudGap;
-        const float DockAspect = 16f / 9f, HudEnergyMinWidth = 256f, HudEnergyCompactWidth = 600f, HudEnergyRowAt = HudEnergyLeft + HudCornerRight + HudCornerWidth + HudGap + HudEnergyMinWidth;
+        const float HudEnergyMinWidth = 256f, HudEnergyCompactWidth = 600f, HudEnergyRowAt = HudEnergyLeft + HudCornerRight + HudCornerWidth + HudGap + HudEnergyMinWidth;
         public const float HudCornerRight = 16f, HudCornerWidth = UiKit.MinTouch * 3f, HudCornerX = -(HudCornerRight + HudCornerWidth / 2f);
         public const float HudChipY = -172f, HudChipHeight = 56f, HudUnderRowY = HudChipY - HudChipHeight / 2f - 8f - 36f;
         public const float HudCornerHeight = 112f, HudCompactRowY = NewcomerView.PillYUnderOrder - UiKit.MinTouch - UiKit.TouchGap, HudCameraRowAt = HudPurseLeft + HudPurseWidth + UiKit.TouchGap + HudCornerRight + HudCornerWidth;
@@ -3841,9 +3839,9 @@ namespace VuonTra.Game.UI
 
             var modes = UiKit.Rect("Modes", bar).Stretch(0, 0, 1, 1);
             _modes = modes.gameObject;
-            _titleBesideModes = CloseRight + UiKit.TouchGap + BuildModeBar(modes, catalog, -(CloseRight + UiKit.TouchGap), -18, 76) + 12f;
+            _titleBesideModes = CloseRight + UiKit.TouchGap + BuildModeBar(modes, catalog, -(CloseRight + UiKit.TouchGap), (UiKit.MinTouch - HeaderHeight) / 2f, 76) + 12f;
 
-            var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -(CloseRight - UiKit.MinTouch / 2f), -18, UiKit.MinTouch, UiKit.MinTouch);
+            var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -(CloseRight - UiKit.MinTouch / 2f), (UiKit.MinTouch - HeaderHeight) / 2f, UiKit.MinTouch, UiKit.MinTouch);
             Image closeImage = close.AddImage(null, new Color(0, 0, 0, 0));
             closeImage.raycastTarget = true;
             UiKit.Rect("Face", close).Place(0.5f, 0.5f, 0, 0, CloseFace, CloseFace).AddImage(catalog.Round, Palette.Track);
@@ -3856,7 +3854,7 @@ namespace VuonTra.Game.UI
             RectTransform stations = AddList("Scroll", 0);
             _upgradeAllRow = UiKit.Rect("UpgradeAll", stations);
             _upgradeAllRow.AddImage(catalog.Panel, Palette.CardLip, true);
-            _upgradeAllRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 118;
+            _upgradeAllRow.gameObject.AddComponent<LayoutElement>().preferredHeight = UiKit.MinTouch + 16f;
             UiKit.Rect("Card", _upgradeAllRow).Stretch(0, 0, 1, 1, 0, 8, 0, 0).AddImage(catalog.Panel, Palette.Mix(Palette.Lantern, Palette.Paper, 0.7f), true);
             Text upgradeAllNote = UiKit.Rect("Sub", _upgradeAllRow).Stretch(0, 0, 1, 1, 36, 8, 330, 0)
                 .AddText(L10n.T("upgradeall.row"), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft);
@@ -4008,19 +4006,21 @@ namespace VuonTra.Game.UI
                 TextAnchor.MiddleLeft, heading ? FontStyle.Bold : FontStyle.Normal).OneLineBetween(UiKit.TextFloor, size);
         }
 
+        public const float ModePad = 8f, ModeGap = 6f, ModePill = UiKit.MinTouch - ModeGap, ModeMilestonePill = 138f;
+        public static float ModeTrackWidth => ModePad * 2f + ModeGap * 3f + (ModePill * 3f + ModeMilestonePill) * UiKit.TextScale;
+
         /// <summary>
         /// The four buy modes in one plate, its right edge at <paramref name="right"/> of the parent: ×1, ×10,
         /// to the next milestone, and as many as the purse allows. The same plate is on the sheet and the card.
         /// </summary>
         float BuildModeBar(RectTransform parent, GameCatalog catalog, float right, float y, float height)
         {
-            const float Pad = 8f, Gap = 6f;
+            const float Pad = ModePad;
             int[] modes = { Simulation.BuyOne, Simulation.BuyTen, Simulation.BuyToMilestone, Simulation.BuyMax };
             string[] labels = { "×1", "×10", L10n.T("mode.milestone"), L10n.T("mode.max") };
-            float[] widths = { 86f, 98f, 138f, 122f };
+            float[] widths = { ModePill, ModePill, ModeMilestonePill, ModePill };
             for (int i = 0; i < widths.Length; i++) widths[i] *= UiKit.TextScale; // large text: wider pills, never a second line
-            float width = Pad * 2f + Gap * (modes.Length - 1);
-            foreach (float w in widths) width += w;
+            float width = ModeTrackWidth;
             var track = UiKit.Rect("Track", parent).Place(1f, 0.5f, right - width / 2f, y, width, height);
             track.AddImage(catalog.Panel, Palette.Track, true);
             float x = right - width + Pad;
@@ -4041,7 +4041,7 @@ namespace VuonTra.Game.UI
                 });
                 _modeLabels.Add(new KeyValuePair<int, Text>(mode, UiKit.Rect("Text", rt).Stretch(0, 0, 1, 1).AddText(labels[i], UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold)));
                 _modeButtons.Add(new KeyValuePair<int, Image>(mode, img));
-                x += widths[i] + Gap;
+                x += widths[i] + ModeGap;
             }
             return width;
         }
@@ -4293,7 +4293,7 @@ namespace VuonTra.Game.UI
             }
             else
             {
-                Vector2 from = _street.anchoredPosition, home = ClampView(new Vector2(ScreenW / 2f, ScreenH * 0.6f) - StationSpot(0) * _zoom, _zoom);
+                Vector2 from = _street.anchoredPosition, home = ClampView(new Vector2(ScreenW / 2f, ScreenH * CentredAt) - OpeningSpot * _zoom, _zoom);
                 Tweens.Add(Motion.Time(Motion.Glide), t => { if (run == _glideRun && _street != null) _street.anchoredPosition = Vector2.LerpUnclamped(from, home, t); }, Ease.InOutCubic);
             }
             Refresh(-1f);
@@ -4310,6 +4310,7 @@ namespace VuonTra.Game.UI
         {
             if (!_built) return;
             _sinceRefresh = 0f;
+            _laidCanvas = _canvas.rect.size;
             GameState s = Runner.State;
             IReadOnlyList<StationDef> defs = Runner.Defs;
             Modifiers m = Runner.Mods;
@@ -4480,6 +4481,7 @@ namespace VuonTra.Game.UI
             }
             _shownGardenLevel = gardenLevel;
             RefreshLand(s);
+            ShowStoneLanterns(Expansion.Segments(s));
             RefreshForestRing(Runner.Defs, s); // #53
 
             _energyFill.anchorMax = new Vector2(Mathf.Clamp01((float)(s.Energy / Energy.Max)), 1f);
@@ -4499,7 +4501,7 @@ namespace VuonTra.Game.UI
             _energyAction.color = boosting ? Palette.Ink : (can ? Palette.CarrotInk : Palette.InkSoft);
         }
 
-        public bool EnergyDocked => _hud != null && _hud.rect.width < HudEnergyRowAt && _canvas.rect.height >= _canvas.rect.width * DockAspect;
+        public bool EnergyDocked => _hud != null && _hud.rect.width < HudEnergyRowAt;
 
         bool TrayWanted(GameState s) => Shell.State == ShellState.Playing && !SheetOpen && Selected < 0 && !PhotoMode && (s.Tray.Count > 0 || Tray.IsFull(s));
 
@@ -4527,8 +4529,6 @@ namespace VuonTra.Game.UI
                 float centre = DockFloor() + UiKit.TouchGap + UiKit.MinTouch / 2f;
                 energy.Place(0.5f, 1f, 0f, centre - (_canvas.rect.height - SafeInsets().y), Mathf.Min(HudEnergyCompactWidth, width - 32f), UiKit.MinTouch);
             }
-            else if (width < HudEnergyRowAt)
-                energy.Place(0.5f, 1f, -beside / 2f, HudCompactRowY, compactWidth, UiKit.MinTouch);
             else
                 energy.Stretch(0f, 1f, 1f, 1f, HudEnergyLeft, HudRowY - UiKit.MinTouch / 2f,
                     HudCornerRight + HudCornerWidth + HudGap, -(HudRowY + UiKit.MinTouch / 2f));
@@ -4680,6 +4680,7 @@ namespace VuonTra.Game.UI
                 }, t => t);
             }
             RefreshWood(Expansion.Segments(s), growing);
+            ShowRimLanterns();
             _landPlots = plots;
         }
 
@@ -5425,7 +5426,7 @@ namespace VuonTra.Game.UI
             NewMoonMoment.Open(season, () =>
             {
                 SelectStation(-1);
-                LookAt(StationSpot(0));
+                LookAt(OpeningSpot);
                 Refresh(-1f);
                 Sfx.Sting();
                 if (gift != null) Welcome(gift);
@@ -6647,7 +6648,7 @@ namespace VuonTra.Game.UI
                 float size = StationSize(i);
                 Vector2 feet = StationSpot(i) + _actors[i].RabbitHome * size;
                 body = feet + new Vector2(0, 128f * size);
-                head = feet + new Vector2(0, 350f * size); // above its name plate, clear of a doze's "z z z"
+                head = StationSpot(i) + _actors[i].SpeechHome * size + new Vector2(0, 350f * size); // above its name plate, clear of a doze's "z z z"
                 return true;
             }
             for (int k = 0; k < _seats.Count && k < _seatIds.Length; k++)
@@ -7688,7 +7689,7 @@ namespace VuonTra.Game.UI
         /// </summary>
         const float TuftW = 80f, TuftH = 50f;
 
-        List<Vector2> RingGrassSpots(int segment, int stations)
+        List<Vector2> RingGrassSpots(int segment, int stations, float plateHeight)
         {
             var spots = new List<Vector2>();
             GardenSide band = GardenGrid.SideOf(segment);
@@ -7696,7 +7697,7 @@ namespace VuonTra.Game.UI
             void Add(Vector2 at)
             {
                 if (aside ? Mathf.Abs(at.y - Heart.y) > StripHalfH - RingGrassBand : at.y < RingGrassBand || at.y > WorldH - RingGrassBand) return;
-                if (OnAPlate(at, stations)) return;
+                if (OnAPlate(at, stations, plateHeight)) return;
                 foreach (Vector2 other in spots) if (Vector2.Distance(other, at) < 60f) return;
                 spots.Add(at);
             }
@@ -7791,7 +7792,7 @@ namespace VuonTra.Game.UI
             return new Vector2(start, y);
         }
 
-        static float LawnEdgeX(int segments, GardenSide side)
+        public static float LawnEdgeX(int segments, GardenSide side)
         {
             float half = (GardenGrid.Reach(segments, side == GardenSide.Left ? GardenSide.Left : GardenSide.Right) + 1) * (float)GardenGrid.PitchX / 2f;
             return Heart.x + (side == GardenSide.Left ? -half : half);
@@ -7802,9 +7803,10 @@ namespace VuonTra.Game.UI
             _ringGrass.Clear();
             _ringShown = _signPlots = -1;
             _mist.Clear();
+            float plateHeight = StationActorView.SignMostHeight();
             for (int n = 1; n <= Expansion.LastSegments(Runner.Defs); n++)
             {
-                _ringGrass.Add(BuildRingGrass(catalog, n, stations));
+                _ringGrass.Add(BuildRingGrass(catalog, n, stations, plateHeight));
                 _mist.Add(BuildMist(catalog, n));
             }
 
@@ -7951,14 +7953,14 @@ namespace VuonTra.Game.UI
         public CanvasGroup MistOf(int segment) => segment >= 1 && segment <= _mist.Count ? _mist[segment - 1] : null;
 
         /// <summary>A few blades of fresh grass and now and then a flower on each of a segment's grass spots: hidden until the segment opens, and then they stay.</summary>
-        CanvasGroup BuildRingGrass(GameCatalog catalog, int segment, int stations)
+        CanvasGroup BuildRingGrass(GameCatalog catalog, int segment, int stations, float plateHeight)
         {
             var ring = UiKit.Rect("Segment Grass " + segment, _street).Stretch(0, 0, 1, 1);
             CanvasGroup group = ring.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             Color[] blades = { Palette.Alpha(Palette.Moss, 0.8f), Palette.Alpha(Palette.Mix(Palette.Moss, Palette.Paper, 0.3f), 0.75f), Palette.Alpha(Palette.Mix(Palette.Moss, Palette.Grass, 0.4f), 0.85f) };
             Color[] petals = { Palette.Blush, Palette.Lantern, Palette.Paper };
-            List<Vector2> spots = RingGrassSpots(segment, stations);
+            List<Vector2> spots = RingGrassSpots(segment, stations, plateHeight);
             for (int n = 0; n < spots.Count; n++)
             {
                 Vector2 at = spots[n];

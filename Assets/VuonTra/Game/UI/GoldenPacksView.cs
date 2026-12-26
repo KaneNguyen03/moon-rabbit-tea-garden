@@ -35,7 +35,7 @@ namespace VuonTra.Game.UI
             scrim.transition = Selectable.Transition.None;
             scrim.onClick.AddListener(Close);
 
-            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, 0, 900, 1180);
+            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, 0, 900, CardHeight);
             _card.AddShadow(26f, 16f, 0.45f);
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
@@ -86,7 +86,7 @@ namespace VuonTra.Game.UI
             _status.resizeTextMinSize = UiKit.TextFloor;
             _status.resizeTextMaxSize = UiKit.Scaled(UiKit.TextBody);
 
-            var restore = UiKit.Rect("Restore", _card).Place(0.5f, 0f, 0, 180, 700, UiKit.MinTouch);
+            var restore = UiKit.Rect("Restore", _card).Place(0.5f, 0f, 0, RestoreY, 700, UiKit.MinTouch);
             Image restoreHit = restore.AddImage(null, new Color(0, 0, 0, 0));
             restoreHit.raycastTarget = true;
             _restore = restore.gameObject.AddComponent<Button>();
@@ -94,7 +94,7 @@ namespace VuonTra.Game.UI
             _restore.onClick.AddListener(OnRestore);
             UiKit.Rect("Text", restore).Stretch(0, 0, 1, 1).AddText(L10n.T("packs.restore"), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
 
-            var close = UiKit.Rect("Close", _card).Place(0.5f, 0f, 0, 80, 700, UiKit.MinTouch);
+            var close = UiKit.Rect("Close", _card).Place(0.5f, 0f, 0, CloseY, 700, UiKit.MinTouch);
             Image closeHit = close.AddImage(null, new Color(0, 0, 0, 0));
             closeHit.raycastTarget = true;
             var closeButton = close.gameObject.AddComponent<Button>();
@@ -175,7 +175,7 @@ namespace VuonTra.Game.UI
 
         public void Close() => _root.SetActive(false);
 
-        public const float CardHeight = 1180f, PassExtra = 150f, PassY = -870f, StatusY = -860f, StatusHeight = 150f;
+        public const float StatusGap = 16f, CardHeight = -StatusY + StatusHeight / 2f + StatusGap + RestoreY + UiKit.MinTouch / 2f, PassExtra = 150f, PassY = -870f, StatusY = -846f, StatusHeight = 122f, CloseY = UiKit.MinTouch / 2f, RestoreY = CloseY + UiKit.MinTouch + UiKit.TouchGap;
         RectTransform _passRow;
         ChunkyButton _passButton;
         Text _passLabel, _passPrice;

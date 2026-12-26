@@ -1507,6 +1507,7 @@ namespace VuonTra.Core.Tests
         [Test]
         public void The_Hud_Purse_And_Energy_Are_Separated()
         {
+            screen.Advance(0.2f);
             var purse = (RectTransform)root.transform.Find("Canvas/Hud/Purse");
             var energy = (RectTransform)root.transform.Find("Canvas/Hud/Energy");
             RectTransform hud = (RectTransform)root.transform.Find("Canvas/Hud");
@@ -1515,7 +1516,14 @@ namespace VuonTra.Core.Tests
             if (Mathf.Abs(purseBounds.center.y - energyBounds.center.y) < 0.5f)
                 Assert.LessOrEqual(purseBounds.max.x, energyBounds.min.x + 0.01f, "the one-row layout keeps the purse and energy bar apart");
             else
-                Assert.LessOrEqual(energyBounds.max.y, purseBounds.min.y + 0.01f, "the compact layout puts the energy bar below the purse");
+            {
+                Assert.IsTrue(screen.EnergyDocked, "off the purse's row the energy bar is docked, never in the middle of the garden");
+                var canvas = (RectTransform)root.transform.Find("Canvas");
+                var corners = new Vector3[4];
+                energy.GetWorldCorners(corners);
+                float top = canvas.InverseTransformPoint(corners[1]).y;
+                Assert.AreEqual(screen.DockedEnergyTop(), top - canvas.rect.yMin, 1f, "the docked energy bar stands at the dock, just above the tab bar or tray");
+            }
         }
 
         [Test]
@@ -5109,7 +5117,7 @@ namespace VuonTra.Core.Tests
             Transform world = root.transform.Find("Canvas/Garden/Content");
             int planters = CountNamed(world, "Planter");
             Assert.GreaterOrEqual(planters, 4, "a planter by most stations");
-            Assert.GreaterOrEqual(CountNamed(world, "StoneLantern"), 1, "a stone lantern by the resting corner");
+            Assert.GreaterOrEqual(CountNamed(world.Find("Stone Lanterns/Cluster 0"), "StoneLantern"), 1, "a stone lantern at the lawn's lower edge");
             for (int k = 0; k < world.childCount; k++)
             {
                 Transform child = world.GetChild(k);

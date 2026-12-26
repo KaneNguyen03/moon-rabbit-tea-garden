@@ -68,6 +68,9 @@ namespace VuonTra.EditorTools
             new Group("juice", RenderJuice) { Standalone = true },
             new Group("intros", RenderIntros),
             new Group("first-session", RenderFirstSession) { Standalone = true },
+            new Group("early-garden", RenderEarlyGarden) { Standalone = true },
+            new Group("early-opening", RenderEarlyOpening) { Standalone = true },
+            new Group("teapot-speaks", RenderTeapotSpeaks) { Standalone = true },
             new Group("round-two-large-text", RenderRoundTwoLargeText) { Standalone = true },
             new Group("qa-nits-2", RenderQaNits2),
             new Group("reserved-props", RenderReservedProps),
@@ -92,6 +95,7 @@ namespace VuonTra.EditorTools
             new Group("fix-222", RenderFix222) { Standalone = true },
             new Group("data-222", RenderData222) { Standalone = true },
             new Group("spots-222", RenderSpots222) { Standalone = true },
+            new Group("gate-222", RenderGate222) { Standalone = true },
         };
 
         static string _shotFolder;

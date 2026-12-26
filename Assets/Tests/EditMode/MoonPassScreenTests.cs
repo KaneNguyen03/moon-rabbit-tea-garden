@@ -60,6 +60,31 @@ namespace VuonTra.Core.Tests
             return t.GetComponent<Button>();
         }
 
+        RectTransform SizeLikeAScreen(int width, int height)
+        {
+            var frame = (RectTransform)root.transform.Find("Canvas");
+            float scale = Mathf.Sqrt(width / 1080f * (height / 1920f));
+            frame.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            frame.GetComponent<CanvasScaler>().enabled = false;
+            frame.localScale = Vector3.one;
+            frame.sizeDelta = new Vector2(width / scale, height / scale);
+            Canvas.ForceUpdateCanvases();
+            screen.Advance(0f);
+            screen.Refresh();
+            Canvas.ForceUpdateCanvases();
+            return frame;
+        }
+
+        static Rect Own(RectTransform space, RectTransform rt)
+        {
+            var corners = new Vector3[4];
+            rt.GetWorldCorners(corners);
+            Vector2 a = space.InverseTransformPoint(corners[0]), b = space.InverseTransformPoint(corners[2]);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+
+        static bool Apart(Rect a, Rect b) => a.yMax <= b.yMin + 0.01f || b.yMax <= a.yMin + 0.01f || a.xMax <= b.xMin + 0.01f || b.xMax <= a.xMin + 0.01f;
+
         static float Top(RectTransform rt) => rt.anchoredPosition.y + rt.sizeDelta.y / 2f;
         static float Bottom(RectTransform rt) => rt.anchoredPosition.y - rt.sizeDelta.y / 2f;
         static float Left(RectTransform rt) => rt.anchoredPosition.x - rt.sizeDelta.x / 2f;
@@ -119,6 +144,7 @@ namespace VuonTra.Core.Tests
         [Test]
         public void The_Pill_Stands_Beside_The_Golden_Chips_And_Clear_Of_The_Bars_Above()
         {
+            SizeLikeAScreen(1080, 1920);
             Assert.IsFalse(screen.MoonPassPill.gameObject.activeSelf, "no pass, no pill");
             MoonPass.Grant(runner.State, runner.TodayNumber);
             screen.Refresh();
@@ -129,11 +155,7 @@ namespace VuonTra.Core.Tests
             RectTransform hud = (RectTransform)root.transform.Find("Canvas/Hud");
             Assert.IsTrue(pill.gameObject.activeSelf);
             Assert.GreaterOrEqual(Left(pill), Right(golden), "right of the golden carrots");
-            Bounds pillBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(hud, pill);
-            Bounds energyBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(hud, energy);
-            bool clearOfEnergy = pillBounds.max.y <= energyBounds.min.y + 0.01f || energyBounds.max.y <= pillBounds.min.y + 0.01f
-                || pillBounds.max.x <= energyBounds.min.x + 0.01f || energyBounds.max.x <= pillBounds.min.x + 0.01f;
-            Assert.IsTrue(clearOfEnergy, "the pass pill stays clear of the tea-power bar");
+            Assert.IsTrue(Apart(Own(hud, pill), Own(hud, energy)), "the pass pill stays clear of the tea-power bar");
             Assert.AreEqual(240f, golden.anchoredPosition.x, "the golden chip keeps its place");
 
             runner.State.MoonJars = 2;
@@ -167,6 +189,25 @@ namespace VuonTra.Core.Tests
             screen.Refresh();
             Assert.IsFalse(leaves.gameObject.activeSelf);
             Assert.GreaterOrEqual(Top(pill), Bottom(golden), "back on the chip row once the leaves are gone");
+        }
+
+        [TestCase(1080, 1920)]
+        [TestCase(824, 1464)]
+        [TestCase(1080, 2340)]
+        [TestCase(1080, 2400)]
+        [TestCase(1170, 2532)]
+        [TestCase(1440, 3200)]
+        [TestCase(1536, 2048)]
+        public void At_Player_Screens_The_Tea_Power_Bar_Keeps_Off_The_Middle_And_Clear_Of_The_Pass_Pill(int width, int height)
+        {
+            MoonPass.Grant(runner.State, runner.TodayNumber);
+            RectTransform frame = SizeLikeAScreen(width, height);
+            var energy = (RectTransform)root.transform.Find("Canvas/Hud/Energy");
+            Rect bar = Own(frame, energy), pill = Own(frame, screen.MoonPassPill);
+            string at = width + "x" + height + (screen.EnergyDocked ? ", docked" : ", in the row") + ", bar " + bar + ", pill " + pill;
+            Assert.IsTrue(energy.gameObject.activeInHierarchy && screen.MoonPassPill.gameObject.activeInHierarchy, at);
+            Assert.IsFalse(bar.Contains(frame.rect.center), "the tea power bar keeps off the middle at " + at);
+            Assert.IsTrue(Apart(pill, bar), "the pass pill stays clear of the tea power bar at " + at);
         }
     }
 }

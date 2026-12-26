@@ -98,12 +98,12 @@ namespace VuonTra.Game.UI
             _card.AddShadow(26f, 16f, 0.45f);
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
-            Text title = UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -74, 700, 70)
+            Text title = UiKit.Rect("Title", _card).Place(0.5f, 1f, 0, -62, 700, 70)
                 .AddText(L10n.T("newcomer.title"), 52, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             title.resizeTextForBestFit = true;
             title.resizeTextMinSize = UiKit.TextFloor;
             title.resizeTextMaxSize = UiKit.Scaled(52);
-            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, -60, -150, 790, 104)
+            _sub = Fit(UiKit.Rect("Sub", _card).Place(0.5f, 1f, -60, -138, 790, 104)
                 .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleCenter), UiKit.TextSmall, 12);
             _sub.lineSpacing = 0.88f;
 
