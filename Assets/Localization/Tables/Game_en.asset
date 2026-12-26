@@ -5614,7 +5614,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498183
-    m_Localized: "Open a new station: {0}"
+    m_Localized: 'Open a new station: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498184
@@ -5622,15 +5622,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498185
-    m_Localized: "New land needs rabbits: {0}"
+    m_Localized: 'New land needs rabbits: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498186
-    m_Localized: "New land needs rabbit kinds met: {0}"
+    m_Localized: 'New land needs rabbit kinds met: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498187
-    m_Localized: "New land opens after play days: {0}"
+    m_Localized: 'New land opens after play days: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498188
@@ -5642,7 +5642,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498190
-    m_Localized: "{2} {1} set: {0} kinds to go"
+    m_Localized: '{2} {1} set: {0} kinds to go'
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498191
@@ -5650,11 +5650,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498192
-    m_Localized: "Daily: {0}"
+    m_Localized: 'Daily: {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498193
-    m_Localized: "{0} has a wish"
+    m_Localized: '{0} has a wish'
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498194
