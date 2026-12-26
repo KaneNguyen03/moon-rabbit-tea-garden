@@ -24,6 +24,7 @@ namespace VuonTra.Game.UI
         string _signature;
 
         public bool IsOpen => _root.activeSelf;
+        public RectTransform CloseButton { get; }
         public List<UpgradeStep> Plan { get; private set; } = new List<UpgradeStep>();
 
         public UpgradeAllView(RectTransform canvas, GameCatalog catalog, Tweens tweens, Action<double> onShare, Action onConfirm)
@@ -47,6 +48,7 @@ namespace VuonTra.Game.UI
                 .AddText(L10n.T("upgradeall.title"), UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
 
             var close = UiKit.Rect("Close", _card).Place(1f, 1f, -70, -66, UiKit.MinTouch, UiKit.MinTouch);
+            CloseButton = close;
             Image closeImage = close.AddImage(catalog.Round, Palette.Track);
             closeImage.raycastTarget = true;
             var closeButton = close.gameObject.AddComponent<Button>();

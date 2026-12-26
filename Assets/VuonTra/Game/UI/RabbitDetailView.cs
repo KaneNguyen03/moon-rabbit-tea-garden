@@ -21,6 +21,7 @@ namespace VuonTra.Game.UI
         string _kindId, _signature;
 
         public bool IsOpen => Sheet.IsOpen;
+        public RectTransform CloseButton { get; }
         public BottomSheet Sheet { get; private set; }
         public long RabbitId => _rabbitId;
         public Action<long> OnFeed;
@@ -46,6 +47,7 @@ namespace VuonTra.Game.UI
             _root = Sheet.Root;
             _card = Sheet.Card;
             var close = UiKit.Rect("Close", _card).Place(1f, 1f, -CloseInset, -CloseInset, CloseFace, CloseFace);
+            CloseButton = close;
             UiKit.Touchable(close, CloseFace, CloseFace);
             Image closeImage = close.AddImage(catalog.Round, Palette.Track);
             closeImage.raycastTarget = true;

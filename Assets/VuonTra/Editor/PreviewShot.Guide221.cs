@@ -46,6 +46,15 @@ namespace VuonTra.EditorTools
             GuideFrame(runner, screen, Tutorial.CallRabbit, -1, -1, name + "5-tab-tho");
             GuideFrame(runner, screen, Tutorial.CallRabbit, 3, -1, name + "5-goi-tho");
             GuideFrame(runner, screen, Tutorial.PlaceRabbit, -1, -1, name + "6-tam-dem");
+            Rabbits.Arrive(s, 0, "Mây", 0d);
+            GuideFrame(runner, screen, Tutorial.PlaceRabbit, 3, -1, name + "6-dong-tam");
+            screen.CloseSheet();
+            screen.Workers.Open(runner.Defs, s, 1);
+            Step(screen, 1.2f);
+            Step(screen, GuideCatchUp);
+            Capture(screen, name + "6-xep-tho");
+            screen.Workers.Close();
+            Step(screen, 1.2f);
         }
 
         static void GuideFrame(GameRunner runner, GardenScreen screen, int step, int sheet, int station, string name)

@@ -223,7 +223,8 @@ namespace VuonTra.Game.UI
         int _nextRoute;
 
         // The card that appears over the station the player tapped.
-        RectTransform _card;
+        RectTransform _card, _sheetClose, _layoutDone;
+        int _cardSlides;
         Text _cardName, _cardLevel, _cardInfo, _cardBuyTop, _cardBuyCost;
         ChunkyButton _cardBuy;
         GameObject _cardBuyCarrot;
@@ -1200,6 +1201,7 @@ namespace VuonTra.Game.UI
             Vector2 streetAt = _street.anchoredPosition;
 
             Tweens.Clear(); // running tweens point at objects that are about to be destroyed
+            _cardSlides = 0;
             GameObject old = _canvas.gameObject;
             old.name = "Canvas (old)"; // so lookups by path find the new one straight away
             old.SetActive(false);
@@ -1992,7 +1994,8 @@ namespace VuonTra.Game.UI
                 Vector2 target = ClampView(from + move, _zoom, floor);
                 if (_scroll != null) _scroll.StopMovement();
                 _glideRun++;
-                Tweens.Add(Motion.Time(Motion.Panel), t => { if (_street != null) _street.anchoredPosition = Vector2.LerpUnclamped(from, target, t); }, Ease.InOutCubic);
+                _cardSlides++;
+                Tweens.Add(Motion.Time(Motion.Panel), t => { if (_street != null) _street.anchoredPosition = Vector2.LerpUnclamped(from, target, t); }, Ease.InOutCubic, 0f, () => _cardSlides--);
                 Tweens.Add(0.22f, t => { if (_card != null) _card.localScale = Vector3.one * Mathf.LerpUnclamped(0.92f, 1f, t); }, Ease.OutBack);
             }
             RefreshCard(Runner.Defs, Runner.State, Runner.Mods);
@@ -2497,8 +2500,32 @@ namespace VuonTra.Game.UI
                 if (step == Tutorial.CallRabbit && Runner.GrantTutorialClover())
                     Feel.FloatText(new Vector2(0, 200), L10n.T("tut.clover"), Palette.Lantern, 40);
             }
-            Guide.Follow(GuideTarget(step));
+            TutorialView.Aim aim = GuideAim(step);
+            if (CardHides(aim.Target)) SelectStation(-1);
+            Guide.Follow(aim);
         }
+
+        TutorialView.Aim GuideAim(int step)
+        {
+            if (Rename.IsOpen || CloudChoice.IsOpen) return default;
+            if (AwayCard.IsOpen) return new TutorialView.Aim(AwayCard.OkButton, TutorialView.Button);
+            if (UpgradeAll.IsOpen) return new TutorialView.Aim(UpgradeAll.CloseButton, TutorialView.Close);
+            if (Workers.IsOpen)
+                return step == Tutorial.PlaceRabbit && Workers.PutResting != null
+                    ? new TutorialView.Aim(Workers.PutResting, TutorialView.Button)
+                    : new TutorialView.Aim(Workers.CloseButton, TutorialView.Close);
+            if (Picker.IsOpen) return new TutorialView.Aim(Picker.CloseButton, TutorialView.Close);
+            if (Detail.IsOpen) return new TutorialView.Aim(Detail.CloseButton, TutorialView.Close);
+            if (LayoutMode) return new TutorialView.Aim(_layoutDone, TutorialView.Button);
+            TutorialView.Aim aim = GuideTarget(step);
+            return SheetOpen && GardenBelow(aim.Target, SheetHeight) ? new TutorialView.Aim(_sheetClose, TutorialView.Close) : aim;
+        }
+
+        bool CardHides(RectTransform target) =>
+            Selected >= 0 && _cardSlides == 0 && !_dragging && Runner.Garden25D == null && GardenBelow(target, _card.anchoredPosition.y + CardHeight / 2f);
+
+        bool GardenBelow(RectTransform target, float height) =>
+            target != null && target.IsChildOf(_street) && _canvas.InverseTransformPoint(target.TransformPoint(target.rect.min)).y < _canvas.rect.yMin + height;
 
         TutorialView.Aim GuideTarget(int step)
         {
@@ -3846,6 +3873,7 @@ namespace VuonTra.Game.UI
             _titleBesideModes = CloseRight + UiKit.TouchGap + BuildModeBar(modes, catalog, -(CloseRight + UiKit.TouchGap), (UiKit.MinTouch - HeaderHeight) / 2f, 76) + 12f;
 
             var close = UiKit.Rect("Close", bar).Place(1f, 0.5f, -(CloseRight - UiKit.MinTouch / 2f), (UiKit.MinTouch - HeaderHeight) / 2f, UiKit.MinTouch, UiKit.MinTouch);
+            _sheetClose = close;
             Image closeImage = close.AddImage(null, new Color(0, 0, 0, 0));
             closeImage.raycastTarget = true;
             UiKit.Rect("Face", close).Place(0.5f, 0.5f, 0, 0, CloseFace, CloseFace).AddImage(catalog.Round, Palette.Track);
@@ -8234,6 +8262,7 @@ namespace VuonTra.Game.UI
                 .AddText(L10n.T("layout.store.count", 0), UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft);
             BestFit(_layoutStoreCount, 18, UiKit.TextSmall);
             var done = UiKit.Rect("Done", bar).Place(1f, 0.5f, -150, 9, 260, UiKit.MinTouch);
+            _layoutDone = done;
             ChunkyButton doneButton = UiKit.Chunky(done, catalog.Panel, () => { Sfx.Click(); ExitLayoutMode(); });
             Text doneText = UiKit.Rect("Text", doneButton.FaceRect).Stretch(0, 0, 1, 1, 12, 0, 12, 0)
                 .AddText(L10n.T("layout.done"), UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
