@@ -12,6 +12,8 @@ namespace VuonTra.Core.Tests
 {
     public partial class TextAndTouchSizeTests
     {
+        const float OneFrame = 1f / 30f;
+
         const string LightPicture = "Assets/VuonTra/Art/Ui/huong-dan_den-roi.png";
 
         static readonly Rect PhoneScreen = Rect.MinMaxRect(-540f, -960f, 540f, 960f);
@@ -107,6 +109,7 @@ namespace VuonTra.Core.Tests
             if (station >= 0) screen.SelectStation(station);
             screen.Refresh();
             Step(1.2f);
+            Step(OneFrame);
             string where = "step " + step + " " + control + size;
             if (runner.State.TutorialStep != step) found.Add(where + ": the tutorial moved on to step " + runner.State.TutorialStep);
             if (Guide.Find("Plate/Text").GetComponent<Text>().text != L10n.T("tut." + step)) found.Add(where + ": the plate tells another step");
