@@ -1756,19 +1756,19 @@ namespace VuonTra.Game.UI
             return Rect.MinMaxRect(spot.x - 160f * size, spot.y - 215f * size, spot.x + 178f * size, spot.y + 196f * size);
         }
 
-        Rect PlateBox(int i)
+        Rect PlateBox(int i, float height = StationActorView.PlateH)
         {
             float size = StationSize(i);
             Vector2 spot = StationSpot(i);
             float x = spot.x + StationActorView.PlateX * size + PlateNudge(spot, size), y = spot.y + (StationActorView.PlateY - 26f) * size;
-            float halfW = StationActorView.PlateW * PlateScale / 2f, halfH = StationActorView.PlateH * PlateScale / 2f;
+            float halfW = StationActorView.PlateW * PlateScale / 2f, halfH = height * PlateScale / 2f;
             return Rect.MinMaxRect(x - halfW, y - halfH, x + halfW, y + halfH);
         }
 
-        bool OnAPlate(Vector2 foot, int stations)
+        bool OnAPlate(Vector2 foot, int stations, float plateHeight)
         {
             var tuft = new Rect(foot.x - TuftW / 2f, foot.y, TuftW, TuftH);
-            for (int i = 0; i < stations; i++) if (PlateBox(i).Overlaps(tuft)) return true;
+            for (int i = 0; i < stations; i++) if (PlateBox(i, plateHeight).Overlaps(tuft)) return true;
             return false;
         }
 
@@ -3978,19 +3978,21 @@ namespace VuonTra.Game.UI
                 TextAnchor.MiddleLeft, heading ? FontStyle.Bold : FontStyle.Normal).OneLineBetween(UiKit.TextFloor, size);
         }
 
+        public const float ModePad = 8f, ModeGap = 6f, ModePill = UiKit.MinTouch - ModeGap, ModeMilestonePill = 138f;
+        public static float ModeTrackWidth => ModePad * 2f + ModeGap * 3f + (ModePill * 3f + ModeMilestonePill) * UiKit.TextScale;
+
         /// <summary>
         /// The four buy modes in one plate, its right edge at <paramref name="right"/> of the parent: ×1, ×10,
         /// to the next milestone, and as many as the purse allows. The same plate is on the sheet and the card.
         /// </summary>
         float BuildModeBar(RectTransform parent, GameCatalog catalog, float right, float y, float height)
         {
-            const float Pad = 8f, Gap = 6f;
+            const float Pad = ModePad;
             int[] modes = { Simulation.BuyOne, Simulation.BuyTen, Simulation.BuyToMilestone, Simulation.BuyMax };
             string[] labels = { "×1", "×10", L10n.T("mode.milestone"), L10n.T("mode.max") };
-            float[] widths = { UiKit.MinTouch - Gap, UiKit.MinTouch - Gap, 138f, UiKit.MinTouch - Gap };
+            float[] widths = { ModePill, ModePill, ModeMilestonePill, ModePill };
             for (int i = 0; i < widths.Length; i++) widths[i] *= UiKit.TextScale; // large text: wider pills, never a second line
-            float width = Pad * 2f + Gap * (modes.Length - 1);
-            foreach (float w in widths) width += w;
+            float width = ModeTrackWidth;
             var track = UiKit.Rect("Track", parent).Place(1f, 0.5f, right - width / 2f, y, width, height);
             track.AddImage(catalog.Panel, Palette.Track, true);
             float x = right - width + Pad;
@@ -4011,7 +4013,7 @@ namespace VuonTra.Game.UI
                 });
                 _modeLabels.Add(new KeyValuePair<int, Text>(mode, UiKit.Rect("Text", rt).Stretch(0, 0, 1, 1).AddText(labels[i], UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold)));
                 _modeButtons.Add(new KeyValuePair<int, Image>(mode, img));
-                x += widths[i] + Gap;
+                x += widths[i] + ModeGap;
             }
             return width;
         }
@@ -4470,13 +4472,15 @@ namespace VuonTra.Game.UI
             _energyAction.color = boosting ? Palette.Ink : (can ? Palette.CarrotInk : Palette.InkSoft);
         }
 
-        public bool EnergyDocked => _hud != null && _hud.rect.width < HudEnergyRowAt;
+        public bool EnergyDocked => _hud != null && _hud.rect.width < HudEnergyRowAt && TabFloor() + UiKit.TouchGap + UiKit.MinTouch <= _canvas.rect.height / 2f;
 
         bool TrayWanted(GameState s) => Shell.State == ShellState.Playing && !SheetOpen && Selected < 0 && !PhotoMode && (s.Tray.Count > 0 || Tray.IsFull(s));
 
+        float TabFloor() => SafeBottom() + TabBarGap + Mathf.Max(TabBarHeight, TabLiftY + TabLiftSize / 2f);
+
         float DockFloor()
         {
-            float floor = SafeBottom() + TabBarGap + Mathf.Max(TabBarHeight, TabLiftY + TabLiftSize / 2f);
+            float floor = TabFloor();
             if (ProductTray != null && TrayWanted(Runner.State)) floor = Mathf.Max(floor, ProductTray.Root.anchoredPosition.y + TrayView.Height);
             return floor;
         }
@@ -7657,7 +7661,7 @@ namespace VuonTra.Game.UI
         /// </summary>
         const float TuftW = 80f, TuftH = 50f;
 
-        List<Vector2> RingGrassSpots(int segment, int stations)
+        List<Vector2> RingGrassSpots(int segment, int stations, float plateHeight)
         {
             var spots = new List<Vector2>();
             GardenSide band = GardenGrid.SideOf(segment);
@@ -7665,7 +7669,7 @@ namespace VuonTra.Game.UI
             void Add(Vector2 at)
             {
                 if (aside ? Mathf.Abs(at.y - Heart.y) > StripHalfH - RingGrassBand : at.y < RingGrassBand || at.y > WorldH - RingGrassBand) return;
-                if (OnAPlate(at, stations)) return;
+                if (OnAPlate(at, stations, plateHeight)) return;
                 foreach (Vector2 other in spots) if (Vector2.Distance(other, at) < 60f) return;
                 spots.Add(at);
             }
@@ -7771,9 +7775,10 @@ namespace VuonTra.Game.UI
             _ringGrass.Clear();
             _ringShown = _signPlots = -1;
             _mist.Clear();
+            float plateHeight = StationActorView.SignMostHeight();
             for (int n = 1; n <= Expansion.LastSegments(Runner.Defs); n++)
             {
-                _ringGrass.Add(BuildRingGrass(catalog, n, stations));
+                _ringGrass.Add(BuildRingGrass(catalog, n, stations, plateHeight));
                 _mist.Add(BuildMist(catalog, n));
             }
 
@@ -7920,14 +7925,14 @@ namespace VuonTra.Game.UI
         public CanvasGroup MistOf(int segment) => segment >= 1 && segment <= _mist.Count ? _mist[segment - 1] : null;
 
         /// <summary>A few blades of fresh grass and now and then a flower on each of a segment's grass spots: hidden until the segment opens, and then they stay.</summary>
-        CanvasGroup BuildRingGrass(GameCatalog catalog, int segment, int stations)
+        CanvasGroup BuildRingGrass(GameCatalog catalog, int segment, int stations, float plateHeight)
         {
             var ring = UiKit.Rect("Segment Grass " + segment, _street).Stretch(0, 0, 1, 1);
             CanvasGroup group = ring.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             Color[] blades = { Palette.Alpha(Palette.Moss, 0.8f), Palette.Alpha(Palette.Mix(Palette.Moss, Palette.Paper, 0.3f), 0.75f), Palette.Alpha(Palette.Mix(Palette.Moss, Palette.Grass, 0.4f), 0.85f) };
             Color[] petals = { Palette.Blush, Palette.Lantern, Palette.Paper };
-            List<Vector2> spots = RingGrassSpots(segment, stations);
+            List<Vector2> spots = RingGrassSpots(segment, stations, plateHeight);
             for (int n = 0; n < spots.Count; n++)
             {
                 Vector2 at = spots[n];

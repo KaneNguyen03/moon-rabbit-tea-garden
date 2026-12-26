@@ -349,6 +349,28 @@ namespace VuonTra.Game.UI
             return _label.cachedTextGeneratorForLayout.GetPreferredHeight(text, settings) / Mathf.Max(0.0001f, _label.pixelsPerUnit);
         }
 
+        public const int SignLinesMost = 3;
+
+        public static float SignMostHeight()
+        {
+            var settings = new TextGenerationSettings
+            {
+                font = UiKit.FontFor(UiKit.TextSmall),
+                fontSize = UiKit.TextSmall,
+                fontStyle = FontStyle.Bold,
+                lineSpacing = 1f,
+                scaleFactor = 1f,
+                richText = true,
+                textAnchor = TextAnchor.MiddleCenter,
+                pivot = new Vector2(0.5f, 0.5f),
+                generationExtents = new Vector2(PlateW - SignSlack, 0f),
+                horizontalOverflow = HorizontalWrapMode.Wrap,
+                verticalOverflow = VerticalWrapMode.Overflow,
+            };
+            string lines = string.Join("\n", System.Linq.Enumerable.Repeat("0", SignLinesMost));
+            return Mathf.Max(PlateH, Mathf.Ceil(new TextGenerator().GetPreferredHeight(lines, settings)) + SignPad);
+        }
+
         const float GuestBox = 256f;
 
         public void SetWorker(Sprite art, Sprite hat, Sprite charm, bool halo, Vector2 hatNudge = default, float hatLift = 0f, Color? fur = null, Sprite tool = null, RabbitTrade trade = RabbitTrade.None)
