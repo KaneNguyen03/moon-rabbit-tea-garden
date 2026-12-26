@@ -53,19 +53,20 @@ Builder viết tay như story-221, theo lệnh của coordinator ngày 26/12 (is
 ## QA Test Cases
 
 - **AC-1, AC-3**: `The_Guide_Leads_From_The_Open_Rabbits_Sheet_To_The_Last_Step_By_Taps_On_Its_Light` ở ba cỡ màn; ảnh `221-1920-6-dong-tam`, `221-1920-6-xep-tho`, `221-2400-6-dong-tam`, `221-2400-6-xep-tho`
-- **AC-2**: `At_Every_Step_Taps_On_The_Light_Clear_Whatever_The_Player_Opened` ở 1080×1920 và 1080×2400; ba ca `The_Guide_Puts_Its_Light_Out_*`
+- **AC-2**: `At_Every_Step_Taps_On_The_Light_Clear_Whatever_The_Player_Opened` ở 1080×1920 và 1080×2400; ba ca `The_Guide_Puts_Its_Light_Out_*`; `A_Card_Opened_From_The_Rabbit_Card_Is_On_Top_Of_It`
 
 ## Test Evidence
 
-**Status**: NOT ASSESSED. Viết ở chế độ nhẹ: chưa biên dịch, chưa chạy test Unity, chưa có ảnh.
+**Status**: test và ảnh dưới đây chạy trên c8f4f833 ngày 26/12. Visual gate, `tools/test.sh --changed` và `tools/verify.sh --fast`: NOT ASSESSED.
 
-**Lệnh Unity còn lại** (qua gate):
-- `tools/test.sh 'The_Guide_|The_Guidance_|At_Every_Step_Taps_On|A_Card_Opened_From|AllocationTests'`
-- `tools/test.sh GardenScreenTests` (cả lớp: test bắt đầu khi hướng dẫn đang mở và có mở thẻ trạm)
-- `tools/test.sh --changed`
-- `tools/test.sh 'AccessibilityTests.*(No_Decoration_On_Any_Tile_By_A_Station|After_Any_Station_Move|No_Decoration_On_Any_Droppable_Tile)'`
-- `tools/shot.sh guide-221`
-- `tools/verify.sh --fast`
+| Lệnh | Exit | Kết quả |
+|---|---|---|
+| `tools/test.sh 'The_Guide_\|The_Guidance_\|At_Every_Step_Taps_On\|A_Card_Opened_From\|AllocationTests'` | 0 | 38/38 |
+| `tools/shot.sh guide-221` | 0 | 23 ảnh; sáu ảnh bước 6 ở `docs/anh/po-306/` |
+| `tools/test.sh 'GardenScreenTests\|CardFramesTests\|StationSoundTests\|RecipeBookScreenTests\|AwaySheetFeelTests'` | 0 | 329/329 |
+| Ba ca Slow của `AccessibilityTests` | 0 | 3/3 |
+
+Trên 56fa0420 lệnh đầu ra exit 1 (31/36). `A_Card_Opened_From_The_Rabbit_Card_Is_On_Top_Of_It` chạy với code cũ thì hỏng cả hai ca (0/2), đúng như mong đợi.
 
 ## Dependencies
 
