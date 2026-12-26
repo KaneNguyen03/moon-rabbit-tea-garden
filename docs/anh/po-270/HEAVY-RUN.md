@@ -139,7 +139,15 @@ Write the numbers into `production/epics/do-hoa-va-giao-dien/story-270-den-theo-
 
 Independent Opus QA takes its own shots into `docs/anh/qa/270/` and runs `visual-critic-gate`. The Art director line is design's. The builder does not grade its own shots.
 
-## 6. Open questions for design (no code change)
+## 6. Decisions (coordinator, 26 Dec)
+
+The coordinator decided these on PR #271 under the owner's standing go-ahead for the garden's graphics; no design session was active, so this is the coordinator's decision, not an art director's signature.
+
+- Measured area accepted: a box counts only where nothing covers the pool at any hour, which gives +28.1 % at 18:00 and +16.6 % at 17:00 against 15:00 (QA's own figure with all four boxes and only the mushrooms cut out: +26.3 % at 18:00). Beside it, the four boxes with the mushrooms left in give +24.0 % at 18:00, just under 25 %, because they partly measure mushrooms and not light.
+- The two questions below stay as built; both can change later without touching saves.
+
+The questions as they were raised:
+
 
 - The pool grows in height as well as width (`Lamp.PaintPool` scales both by `Daylight.LampPoolScale`), while the 29 Nov comment names only the width.
 - A rank 3 station's halo and its two small lanterns, the bunting and the firefly jar keep the same light at every hour; only the lanterns, their glows and their pools follow the lamp curve.
