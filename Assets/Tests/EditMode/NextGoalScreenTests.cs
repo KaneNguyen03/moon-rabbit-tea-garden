@@ -127,6 +127,7 @@ namespace VuonTra.Core.Tests
         public void The_Chip_Waits_While_The_Tutorial_Lights_Its_Target_And_Then_Reads_At_32_With_A_126_Touch()
         {
             Button chip = Chip();
+            screen.Advance(0.1f);
             Assert.IsTrue(root.transform.Find("Canvas/Tutorial").gameObject.activeSelf, "a new garden starts in the tutorial");
             Assert.IsFalse(chip.gameObject.activeSelf, "the tutorial's own plate shows the step; the chip covers neither it nor the lit target");
             Assert.AreEqual(0, log.Count(AnalyticsEvents.GoalShown));
@@ -211,6 +212,8 @@ namespace VuonTra.Core.Tests
             s.Coins = BigNum.Zero;
             for (int i = 0; i < s.Plots; i++) s.Levels[i] = 5;
             screen.Refresh();
+            Assert.IsTrue(screen.GoalShown.Kind == GoalKind.Station && screen.GoalShown.Index == 1, "the station just opened holds its done mark first");
+            for (int i = 0; i < 17; i++) screen.Advance(0.1f);
             Assert.AreEqual(GoalKind.Segment, screen.GoalShown.Kind);
             screen.LookAt(screen.StationSpot(0) + new Vector2(0f, -2400f));
             screen.Advance(1f / 30f);
