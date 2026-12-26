@@ -79,6 +79,7 @@ namespace VuonTra.Core.Tests
             { "DishIcon", "the dish icon with its roman level, measured inside the new dish card and the recipe book" },
             { "Ease", "easing curves with no UI" },
             { "GardenMapView", "built only on the 2.5D island, which the sweep's garden does not raise; Garden25DMapPillTouchTests measures its pill" },
+            { "GuideLight", "draws the tutorial's dark layer and its light, with no text" },
             { "Haul", "a value type with no UI" },
             { "LanternSwatch", "sprite rectangles with no UI" },
             { "Motion", "the reduced motion switch with no UI" },
