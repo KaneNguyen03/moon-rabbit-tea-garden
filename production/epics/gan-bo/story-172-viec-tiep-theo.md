@@ -7,9 +7,9 @@
 > **Type**: UI
 > **Estimate**: M (Core xong; còn lượt Unity: test màn hình, ảnh vi/en, visual gate)
 > **Manifest Version**: none — `docs/architecture/control-manifest.md` chưa có
-> **Last Updated**: 2026-12-22
+> **Last Updated**: 2026-12-26
 
-Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Viết theo khuôn `/create-stories gan-bo` khi #172 vào sprint 2. PR: PR #265 (nháp; gộp sau PR #288 của #222).
+Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Viết theo khuôn `/create-stories gan-bo` khi #172 vào sprint 2. PR: PR #265 (nháp; #222 đã gộp ngày 26/12, PR giữ nháp tới khi qua lượt Unity).
 
 ## Context
 
@@ -23,7 +23,7 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 **Engine Notes**: Không có API engine mới; viên dựng bằng code như các chip HUD hiện có, không đụng scene.
 
 **Control Manifest Rules (this layer)** — `docs/architecture/control-manifest.md` chưa có; tạm lấy từ `CLAUDE.md`:
-- Required: dữ liệu từ ScriptableObject; phản hồi UI bằng tween sẵn có; chữ phụ ≥ 24 đơn vị canvas; vùng chạm ≥ 88
+- Required: dữ liệu từ ScriptableObject; phản hồi UI bằng tween sẵn có; chữ ≥ 32 đơn vị canvas (`UiKit.TextFloor`); vùng chạm ≥ 126 (`UiKit.MinTouch`)
 - Forbidden: comment trong code; toán hoạt ảnh `Mathf.Sin`/`Lerp` trong `Game`; `GameObject.Find`/`FindObjectOfType`; `Update()` mới; workaround (deferred frame, `Invoke` theo tên, `SendMessage`, `catch {}` rỗng, tắt cảnh báo)
 - Guardrail: `python3 -I tools/conventions.py` không tăng baseline; không đổi kinh tế (viên không thưởng)
 
@@ -36,7 +36,7 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 - [ ] Test Core: save mới trả bước hướng dẫn; xong hướng dẫn trả việc Tuần đầu; save cấp 7 có 6 thỏ trả "cấp vườn 10" với tiến độ đúng `XpForLevel`; save đã mở hết đất trả bộ sổ gần đủ nhất
 - [ ] Test Core: `NextGoal.Pick` luôn trả một mục tiêu với 17 seed của mô phỏng, ở mọi phút của 30 phút đầu và mỗi giờ trong 7 ngày
 - [ ] Test Core: thứ tự ưu tiên giữ đúng khi nhiều mục cùng thoả (7 mục của issue, rồi điều ước đang mở, cấp vườn kế, nghỉ)
-- [ ] Test màn hình: viên không che chữ HUD và không đè chip sự kiện (tối đa 2 chip, theo #170 và `hud.md` §3.2); chữ ≥ 24 đơn vị canvas
+- [ ] Test màn hình: viên không che chữ HUD và không đè chip sự kiện (tối đa 2 chip, theo #170 và `hud.md` §3.2); chữ ≥ 32, vùng chạm ≥ 126 (sàn của #222); không đè thẻ cà rốt, thẻ Trà lực (kể cả khi nằm trên thanh tab ở màn cao hơn 16:9), quầy tiệm của khung mở đầu (#303), ở 720×1600, 750×1334, 1080×2340, 1080×2400; ẩn suốt hướng dẫn nên không che chỗ đèn chỉ (#302)
 - [ ] Test màn hình: chạm viên "trạm kế" thì camera tới trạm đó; chạm "đoạn đất" thì tới biển mở rộng
 - [ ] Analytics: `goal_shown`, `goal_tapped`, `goal_done` (qua `Analytics.cs`)
 - [ ] Ảnh trước/sau vi/en (`tools/shot.sh`), qua `visual-critic-gate`
@@ -46,32 +46,36 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 ## Implementation Notes
 
 - Thứ tự: hướng dẫn → việc Tuần đầu → trạm kế (≤ 120 giây thu nhập) → điều kiện đoạn đất thiếu nhiều nhất → bộ sổ gần đủ → mốc trạm thu nhiều nhất → nhiệm vụ ngày → điều ước đang mở (#177) → cấp vườn kế → nghỉ. Đèn may mắn (#173) không là mục tiêu: nó an ủi lượt gọi trùng, chỉ vào nó là bảo người chơi tiêu cỏ.
-- Viên ở partial `Game/UI/GardenScreen.NextGoal.cs`; `GardenScreen.cs` chỉ có hai dòng móc. Không đụng `UiKit.cs` (PR #288 đang sửa); sau khi #288 gộp, nhánh này lấy main và đổi sang hằng số chữ và vùng chạm của #288.
-- Vùng B: mép phải thẳng chip sự kiện, đỉnh -146 hoặc dưới chip sự kiện cuối 8; đáy thấp nhất -372, trên thẻ quà của #170 (đỉnh -471).
+- Viên ở partial `Game/UI/GardenScreen.NextGoal.cs`; `GardenScreen.cs` chỉ có hai dòng móc; `UiKit.cs` không đổi. Từ 26/12 dùng sàn của #222 (`UiKit.TextFloor` 32, `UiKit.MinTouch` 126, `UiKit.TouchGap` 21).
+- Vùng B: cột viên bên phải (`NewcomerView.PillX`, rộng 370; chip trái dừng ở `PillZoneLeft`), ô `PillY − k·147`, ô đầu dưới viên sự kiện thấp nhất (khách, Tuần đầu, Mừng trở lại); bỏ ô chạm nút máy ảnh ở hàng gọn, thẻ Trà lực nằm dưới hay khay; hết ô thì ẩn.
+- Ẩn suốt hướng dẫn: thẻ hướng dẫn (#302) trải ngang ngay dưới hàng chip và đã ghi bước, còn đèn chỉ vào thanh tab, thẻ trạm, nút trong bảng; viên không được che chỗ nào trong đó. Mục tiêu "bước hướng dẫn" vẫn ở Core (tiêu chí của issue) nhưng viên không hiện nó.
+- Kiểm sẵn trong `TextAndTouchSizeTests`: `NextGoal` có trong `HudChildren` và `MustShow` cả ba trạng thái, nên `Every_Hud_Chip_Shows_Together_Clear_Of_The_Others` (6 cỡ × vi/en × chữ to) và `On_A_Tall_Phone_The_Tea_Power_Card_…` (720×1600, 1080×2340, 1080×2400) đo viên. Viên thuộc view `GardenScreen` (`^Canvas/Hud/` đã có trong `SweptViews`); không có lớp view mới nên `NotViews` không đổi. Viên không vào `ChipArea` vì chữ được xuống hai dòng.
 
 ---
 
 ## Unity Run Order (one slot, one pass)
 
-Chạy theo thứ tự trong một lượt gate, trên worktree `D:` (`/mnt/d/Projects/mrtg-wt/<tên>`), ngoài sandbox; sau mỗi bước `git status` rồi `git checkout --` các file Unity tự ghi lại (CLAUDE.md, "Files Unity rewrites").
+Chạy theo thứ tự trong một lượt gate, trên worktree `D:` (`git -C /mnt/d/Projects/moon-rabbit-tea-garden worktree add --detach /mnt/d/Projects/mrtg-wt/pr265 origin/KaneNguyen03/issue-172-next-goal`), ngoài sandbox, đúng head cuối của PR. Sau mỗi bước: `git status`, rồi `git checkout --` các file Unity tự ghi lại (CLAUDE.md, "Files Unity rewrites").
 
-1. `UNITY_GATE_MAX_WAIT=1800 tools/test.sh "NextGoalScreenTests|NextGoalTests|AnalyticsTests|L10nTests|NewcomerScreenTests|WelcomeBackScreenTests|WishScreenTests|AccessibilityTests|AllocationTests"`
+1. Các nhóm test có thể vỡ, một lệnh:
+   `UNITY_GATE_MAX_WAIT=1800 tools/test.sh "NextGoal|TextAndTouchSizeTests|AccessibilityTests|TutorialTests|FirstSession|EarlyGardenLayoutScreenTests|GardenScreenTests|FeelLaneScreenTests|LayoutModeTests|JuiceTests|L10nTests|AnalyticsTests|AnalyticsFunnelScreenTests|WishScreenTests|WishesTests|NewcomerScreenTests|WelcomeBackScreenTests|MoonPassScreenTests|AllocationTests|IntrosScreenTests"`
+   (`NextGoal` gồm `NextGoalTests` và `NextGoalScreenTests`; `TextAndTouchSizeTests` gồm `Guide221`, `HudChips`, `Dock`, `Views`; `TutorialTests` và `FirstSession` là đèn hướng dẫn; `EarlyGardenLayoutScreenTests` là quầy tiệm #303.)
 2. `UNITY_GATE_MAX_WAIT=1800 tools/test.sh --changed`
-3. `tools/shot.sh --seed` — ba bảng chữ viết tay phải ra y nguyên (`git diff --exit-code Assets/Localization/Tables`)
-4. Ảnh trước/sau: trên `main` và trên nhánh này, `L10n` vi rồi en, `tools/shot.sh <khung vườn>` (`tools/shot.sh --list` cho tên khung), gồm một khung có chip khách và Tuần đầu cùng hiện; ghép tấm trước/sau rồi `visual-critic-gate`, lưu ở `docs/anh/qa/172/`
-5. `UNITY_GATE_MAX_WAIT=1800 tools/verify.sh --fast`
+3. `tools/shot.sh --seed`, rồi `git diff --exit-code Assets/Localization/Tables` (ba bảng chữ viết tay phải ra y nguyên)
+4. Ảnh trước/sau vi/en ở 4 cỡ. "Trước" trên worktree `origin/main`, "sau" trên head, cùng lệnh:
+   `tools/shot.sh '222b-phone-*' '222b-w720-*' '222b-n2340-*' '222b-n2400-*' '169g-cap-1-*' '222d-*-vuon' '222d-*-huong-dan-*' 102-vien 102-vien-en 108-vien-ngay-3-7 108-vien-ngay-3-7-en`
+   (`phone` là 1080×1920, cùng canvas với 750×1334; `w720` là 720×1600; `n2340`, `n2400` là 1080×2340, 1080×2400; `222b-*-tat-ca` và `-quay-lai` có đủ viên sự kiện; `169g` là quầy tiệm; `222d` là thẻ Trà lực nằm dưới và hướng dẫn.) Ghép tấm trước/sau, chạy `visual-critic-gate`, lưu ở `docs/anh/qa/172/`.
+5. `UNITY_GATE_MAX_WAIT=1800 tools/verify.sh --fast` trên đúng head cuối, sau mọi sửa của bước 1–4.
 
 Không mô phỏng Slow nào bị chạm (kinh tế không đổi).
 
 ---
 
-## Size Rules After #288
+## Size Rules (#222, áp dụng từ 26/12)
 
-Áp dụng khi PR #288 (#222) đã gộp; **chưa đổi hằng số** trước đó. Khi đó nhánh này lấy main và:
-
-- Vùng chạm của viên ≥ 126 đơn vị (hiện 88), chữ ≥ 32 (hiện 26, tối thiểu 24); dùng hằng số chữ và vùng chạm của #288, không đặt số riêng trong `GardenScreen.NextGoal.cs`.
-- Viên không đè thẻ cà rốt (purse) và thanh trà lực ở bề ngang 720 và 750 px, và ở 1080×2340, 1080×2400; thêm các cỡ này vào `NextGoalScreenTests` (ca che chữ HUD) và vào ảnh của bước 4.
-- Kiểm lại đáy viên vẫn trên thẻ quà của #170 sau khi cao lên.
+- Vùng chạm ≥ 126 (`UiKit.MinTouch`; viên cao 136), chữ ≥ 32 (`UiKit.TextFloor`; chữ chính 36 co tới 32, tối đa hai dòng; số tiến độ 32). Không có hằng số cỡ chữ riêng trong `GardenScreen.NextGoal.cs`.
+- Không đè thẻ cà rốt, thẻ Trà lực (hàng trên ở 16:9, nằm trên thanh tab ở màn cao hơn) và quầy tiệm của khung mở đầu, ở 720×1600, 750×1334, 1080×2340, 1080×2400 (test bước 1, ảnh bước 4).
+- Đáy viên ở ô 1 (dưới viên Tuần đầu) là −459, ở ô 2 là −606; thẻ quà #170 không bị viên chặn.
 
 ---
 
@@ -89,7 +93,7 @@ Không mô phỏng Slow nào bị chạm (kinh tế không đổi).
 - Assets/VuonTra/Game/UI/GardenScreen.NextGoal.cs
 - Assets/VuonTra/Game/UI/GardenScreen.cs (hai dòng móc)
 - Assets/VuonTra/Editor/L10nStrings.cs, Assets/Localization/Tables/Game*.asset
-- Assets/Tests/EditMode/NextGoalTests.cs, NextGoalScreenTests.cs, AnalyticsTests.cs
+- Assets/Tests/EditMode/NextGoalTests.cs, NextGoalScreenTests.cs, AnalyticsTests.cs, TextAndTouchSizeTests.HudChips.cs
 - design/ux/hud.md, tools/test-areas.tsv
 
 ---
@@ -103,8 +107,8 @@ Không mô phỏng Slow nào bị chạm (kinh tế không đổi).
   - Verify: `NextGoalTests`
   - Pass condition: không ca nào hỏng
 - **AC-4, AC-5**
-  - Setup: `tools/test.sh NextGoalScreenTests` (qua gate)
-  - Verify: viên dưới chip sự kiện, không che chữ HUD, chữ ≥ 24 ở vi/en và Chữ to; chạm trạm/đất thì camera tới đó
+  - Setup: bước 1 của "Unity Run Order" (qua gate)
+  - Verify: viên ẩn suốt hướng dẫn; dưới chip sự kiện, không che chữ HUD, thẻ cà rốt, thẻ Trà lực hay quầy tiệm, chữ ≥ 32 và chạm ≥ 126 ở vi/en, Chữ to và 4 cỡ; chạm trạm/đất thì camera tới đó
   - Pass condition: không ca nào hỏng
 - **AC-7**
   - Setup: `tools/shot.sh` khung vườn, vi và en, trước (main) và sau; một khung có chip khách và Tuần đầu cùng hiện
@@ -125,5 +129,5 @@ Không mô phỏng Slow nào bị chạm (kinh tế không đổi).
 
 ## Dependencies
 
-- Depends on: #288 (#222) gộp trước; #170 không chặn (viên đã chừa chỗ)
+- Depends on: #222 (đã gộp), #302 và #303 (đã gộp); #170 không chặn (viên đã chừa chỗ)
 - Unlocks: Không

@@ -88,26 +88,40 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
-        public void The_Chip_Shows_The_Guidance_Step_In_Zone_B_With_Text_Of_24_Or_More()
+        public void The_Chip_Waits_While_The_Tutorial_Lights_Its_Target_And_Then_Reads_At_32_With_A_126_Touch()
         {
             Button chip = Chip();
-            Assert.IsTrue(chip.gameObject.activeSelf, "a new garden already has a goal");
-            Assert.AreEqual(GoalKind.Tutorial, screen.GoalShown.Kind);
-            Assert.AreEqual("Hướng dẫn · bước 1/6", screen.GoalText.text);
-            Assert.GreaterOrEqual(screen.GoalText.fontSize, 24);
-            Assert.GreaterOrEqual(screen.GoalCount.fontSize, 24);
+            Assert.IsTrue(root.transform.Find("Canvas/Tutorial").gameObject.activeSelf, "a new garden starts in the tutorial");
+            Assert.IsFalse(chip.gameObject.activeSelf, "the tutorial's own plate shows the step; the chip covers neither it nor the lit target");
+            Assert.AreEqual(0, log.Count(AnalyticsEvents.GoalShown));
+            for (int step = 0; step < Tutorial.Steps; step++)
+            {
+                runner.State.TutorialStep = step;
+                screen.Refresh();
+                screen.Advance(0.2f);
+                Assert.IsFalse(chip.gameObject.activeSelf, "hidden at tutorial step " + step);
+            }
+
+            TutorialDone();
+            screen.Refresh();
+            Assert.IsTrue(chip.gameObject.activeSelf);
+            Assert.AreEqual(GoalKind.Newcomer, screen.GoalShown.Kind);
+            Assert.AreEqual(1, log.Count(AnalyticsEvents.GoalShown));
+            Canvas.ForceUpdateCanvases();
+            Assert.GreaterOrEqual(screen.GoalText.cachedTextGenerator.fontSizeUsedForBestFit, UiKit.TextFloor);
+            Assert.GreaterOrEqual(screen.GoalCount.fontSize, UiKit.TextFloor);
             var rt = (RectTransform)chip.transform;
             Assert.AreEqual(new Vector2(1f, 1f), rt.anchorMin, "zone B hangs from the top right");
-            Rect box = InHud(rt);
-            Assert.LessOrEqual(box.yMax, -146f + 0.01f, "under zone A");
-            Assert.LessOrEqual(box.xMax, 0f, "inside the screen on the right");
-            Assert.GreaterOrEqual(box.height, UiKit.MinTouch, "one touch high");
-            Assert.AreEqual(1, log.Count(AnalyticsEvents.GoalShown));
-            Assert.AreEqual(0f, screen.GoalFill.anchorMax.x, 0.001f, "step 1 of 6 not yet done");
+            Assert.AreEqual(NewcomerView.PillX, rt.anchoredPosition.x, 0.01f, "in the pill column");
+            Rect hit = WorldRect(rt);
+            Transform extra = rt.Find("Hit");
+            if (extra != null) hit = Rect.MinMaxRect(Mathf.Min(hit.xMin, WorldRect((RectTransform)extra).xMin), Mathf.Min(hit.yMin, WorldRect((RectTransform)extra).yMin), Mathf.Max(hit.xMax, WorldRect((RectTransform)extra).xMax), Mathf.Max(hit.yMax, WorldRect((RectTransform)extra).yMax));
+            float perUnit = WorldRect((RectTransform)root.transform.Find("Canvas")).height / ((RectTransform)root.transform.Find("Canvas")).rect.height;
+            Assert.GreaterOrEqual(hit.height / perUnit + 0.5f, UiKit.MinTouch, "one touch high");
         }
 
         [Test]
-        public void The_Chip_Stands_Under_The_Two_Event_Chips_And_Covers_No_HUD_Text()
+        public void The_Chip_Stands_Under_The_Two_Event_Chips_And_Covers_No_HUD_Text_Nor_The_Shop()
         {
             TutorialDone();
             Assert.IsNotNull(runner.PlaceOrder());
@@ -117,29 +131,23 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(order.gameObject.activeSelf);
             Assert.IsTrue(newcomer.gameObject.activeSelf);
             var chip = (RectTransform)Chip().transform;
+            Assert.AreEqual(2, screen.GoalSlot, "two event pills above, the chip in the third slot");
             Rect goal = InHud(chip);
             Assert.Less(goal.yMax, InHud(order).yMin, "under the guest pill");
             Assert.Less(goal.yMax, InHud(newcomer).yMin, "under the first-week pill");
             AssertClearOfHudText(chip);
 
+            for (int f = 0; f < 120; f++) screen.Advance(1f / 30f);
+            var shop = (RectTransform)root.transform.Find("Canvas/Garden/Content/Shop");
+            Assert.IsNotNull(shop);
+            Assert.IsFalse(WorldRect(chip).Overlaps(WorldRect(shop)), "the opening view's shop stall stays in view");
+
             UiKit.SetLargeText(true);
             L10n.SetLocale("en");
             screen.Refresh();
-            Assert.GreaterOrEqual(screen.GoalText.fontSize, 24);
-            Assert.LessOrEqual(chip.sizeDelta.x, GardenScreen.GoalChipMaxWidth);
+            Canvas.ForceUpdateCanvases();
+            Assert.GreaterOrEqual(screen.GoalText.cachedTextGenerator.fontSizeUsedForBestFit, UiKit.TextFloor);
             AssertClearOfHudText(chip);
-        }
-
-        void AssertClearOfHudText(RectTransform chip)
-        {
-            Rect mine = WorldRect(chip);
-            Transform hud = root.transform.Find("Canvas/Hud");
-            var texts = new List<Text>(hud.GetComponentsInChildren<Text>(false));
-            foreach (Text t in texts)
-            {
-                if (t.transform.IsChildOf(chip) || string.IsNullOrEmpty(t.text)) continue;
-                Assert.IsFalse(mine.Overlaps(WorldRect(t.rectTransform)), "the goal chip covers " + t.name + " under " + t.transform.parent.name);
-            }
         }
 
         [Test]
@@ -163,6 +171,7 @@ namespace VuonTra.Core.Tests
             Assert.That(at.y, Is.InRange(200f, ScreenH - 160f));
             Assert.AreEqual(1, log.Count(AnalyticsEvents.GoalTapped));
 
+            s.Levels[1] = 5;
             s.Coins = BigNum.Zero;
             for (int i = 0; i < s.Plots; i++) s.Levels[i] = 5;
             screen.Refresh();
@@ -180,19 +189,28 @@ namespace VuonTra.Core.Tests
         [Test]
         public void A_Reached_Goal_Holds_With_A_Full_Bar_For_One_And_A_Half_Seconds_Then_Moves_On()
         {
-            Assert.AreEqual(0, screen.GoalShown.Index);
-            runner.State.TutorialStep = 1;
+            GameState s = runner.State;
+            TutorialDone();
+            s.Newcomer.Closed = true;
+            s.GardenXp = Garden.XpForLevel(3);
+            s.Levels[0] = 5;
+            s.Coins = Economy.CostOfNext(runner.Defs[1], 0, 1);
+            screen.Refresh();
+            Assert.AreEqual(GoalKind.Station, screen.GoalShown.Kind);
+            Assert.AreEqual(1, screen.GoalShown.Index);
+            s.Levels[1] = 1;
+            s.Coins = BigNum.Zero;
             screen.Refresh();
             Assert.AreEqual(1, log.Count(AnalyticsEvents.GoalDone));
             StringAssert.StartsWith("Xong: ", screen.GoalText.text);
             Assert.AreEqual(1f, screen.GoalFill.anchorMax.x, 0.001f);
-            Assert.AreEqual(0, screen.GoalShown.Index, "still the step just done");
+            Assert.AreEqual(1, screen.GoalShown.Index, "still the station just opened");
 
             for (int i = 0; i < 12; i++) screen.Advance(0.1f);
-            Assert.AreEqual(0, screen.GoalShown.Index, "1.2 s in, still celebrating");
+            Assert.AreEqual(GoalKind.Station, screen.GoalShown.Kind, "1.2 s in, still celebrating");
             for (int i = 0; i < 5; i++) screen.Advance(0.1f);
-            Assert.AreEqual(1, screen.GoalShown.Index);
-            Assert.AreEqual("Hướng dẫn · bước 2/6", screen.GoalText.text);
+            Assert.IsFalse(screen.GoalShown.Kind == GoalKind.Station && screen.GoalShown.Index == 1, "1.7 s in, the next goal");
+            Assert.IsFalse(screen.GoalText.text.StartsWith("Xong: "));
             Assert.AreEqual(2, log.Count(AnalyticsEvents.GoalShown));
             Assert.AreEqual(0, log.Count(AnalyticsEvents.GoalTapped), "the chip gives no reward and logs no tap by itself");
         }

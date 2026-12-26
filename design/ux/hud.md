@@ -53,7 +53,7 @@
 | Vùng | Neo | Kích thước (canvas 1080×1920) | Nội dung | Luật |
 |---|---|---|---|---|
 | A | trên, trong safe area | cao ~150 | cấp, cà rốt, trà lực, nhóm nút góc | nền thẻ kem đặc, không bán trong suốt |
-| B | trên-phải, dưới A | chip cao 64 | chip sự kiện xếp dọc, tối đa 2 | chỉ hiện khi có việc; viên "Việc tiếp theo" (#172, cao 88, rộng 300–460) đứng ngay dưới chip sự kiện cuối, không tính vào 2 chip |
+| B | trên-phải, dưới A | chip cao 64 | chip sự kiện xếp dọc, tối đa 2 | chỉ hiện khi có việc; viên "Việc tiếp theo" (#172, rộng 370 như viên sự kiện, cao 136) đứng ở ô kế dưới viên sự kiện cuối của cột phải, không tính vào 2 chip |
 | C | giữa | phần còn lại | cảnh 2.5D | `ClampView` chừa A + 24 và D + 24 (#120) |
 | D | dưới, trong safe area | cao ~200 | thanh tab | tab đang mở có đĩa nâng, chữ đậm |
 
@@ -68,7 +68,7 @@
 | Huy hiệu cấp | A | 3 | ≥ 88 |
 | Máy ảnh, tìm, cài đặt | A | 4 | mỗi nút ≥ 88 |
 | Chip sự kiện | B | 3 | ≥ 88 chiều cao vùng chạm |
-| Viên "Việc tiếp theo" | B | 3 | cao 88, chữ ≥ 24 |
+| Viên "Việc tiếp theo" | B | 3 | cao 136 (≥ 126), chữ ≥ 32 |
 | Thanh tab | D | 1 | mỗi tab ≥ 88 |
 
 ### 4.2 Element Detail Blocks
@@ -77,7 +77,7 @@
 - **Trà lực:** thanh Moss trên nền Track; "Tăng tốc!" chữ CarrotInk; khi đang tăng tốc, mép màn sáng nhẹ (đã có), không thêm lớp phủ toàn màn.
 - **Nhóm nút góc:** nền thẻ kem đặc với `CardLip` (#134 đã đổi từ Paper 0,55).
 - **Chip sự kiện:** thẻ kem nhỏ, biểu tượng + chữ ngắn + chấm cam đếm; tối đa 2 chip, còn lại gom vào tab Nhiệm vụ.
-- **Viên "Việc tiếp theo" (#172):** thẻ Card, một dòng chữ Ink đậm 26 (tối thiểu 24) kèm số tiến độ, thanh Moss mảnh 8 ở đáy; luôn hiện khi đang chơi (trừ chụp ảnh và Bố trí), mép phải thẳng mép chip sự kiện, đỉnh ở -146 hoặc dưới chip sự kiện cuối 8. Đáy thấp nhất -372, trên thẻ quà (#170, đỉnh -471) và lệch phải khỏi số nổi của thẻ cà rốt. Đạt mục tiêu thì thanh đổi Lantern, "Xong: …", tiếng và hạt nhỏ, 1,5 giây sau sang mục tiêu mới. Không thưởng.
+- **Viên "Việc tiếp theo" (#172):** thẻ Card 370×136 trong cột viên bên phải (`PillZoneLeft`, chip trái không vào cột này); chữ Ink đậm 36 co tới 32, xuống tối đa hai dòng; hàng dưới là thanh Moss 10 và số tiến độ cỡ 32. Đứng ở ô `PillY − k·(126 + 21)`: ô 0 khi không có viên sự kiện, ô ngay dưới viên sự kiện thấp nhất khi có, bỏ qua ô nào chạm nút máy ảnh xuống hàng gọn (màn hẹp), thẻ Trà lực nằm dưới (màn cao hơn 16:9) hay khay hàng; không ô nào trống thì ẩn. Ẩn suốt hướng dẫn (thẻ hướng dẫn đã ghi bước, và không che chỗ đèn chỉ), khi chụp ảnh và Bố trí. Cột phải nằm ngoài quầy tiệm của khung mở đầu (#303). Đạt mục tiêu thì thanh đổi Lantern, "Xong: …", tiếng và hạt nhỏ, 1,5 giây sau sang mục tiêu mới. Không thưởng.
 - **Thanh tab:** biểu tượng 84 → 108 khi mở, đĩa nâng, chữ đậm Ink; chấm đếm cà rốt.
 
 ## 5. HUD States by Gameplay Context

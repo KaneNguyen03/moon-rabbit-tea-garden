@@ -7,14 +7,14 @@ namespace VuonTra.Game.UI
 {
     public sealed partial class GardenScreen
     {
-        public const float GoalChipRight = -19f, GoalChipTop = -146f, GoalChipGap = 8f;
-        public const float GoalChipMinWidth = 300f, GoalChipMaxWidth = 460f, GoalChipHeight = 88f;
-        public const float GoalBarHeight = 8f, GoalPadX = 20f, GoalCountGap = 12f;
-        public const int GoalTextSize = UiKit.TextBody, GoalTextLeast = 24;
+        public const float GoalChipWidth = NewcomerView.PillWidth, GoalChipHeight = 136f, GoalSlotStep = UiKit.MinTouch + UiKit.TouchGap;
+        public const float GoalPadX = 22f, GoalTextTop = 8f, GoalRowHeight = 40f, GoalRowFoot = 8f, GoalBarHeight = 10f, GoalCountGap = 14f;
+        public const int GoalTextSize = UiKit.TextBody, GoalSlots = 4;
         static readonly Color[] GoalBits = { Palette.Lantern, Palette.Moss, Palette.Paper };
 
         readonly GoalWatch _goalWatch = new GoalWatch();
-        RectTransform _goalChip, _goalFill;
+        readonly List<Rect> _goalBlocks = new List<Rect>();
+        RectTransform _goalChip, _goalFill, _goalTrack;
         Text _goalText, _goalCount;
         Image _goalFillImage;
         string _goalTextShown, _goalCountShown;
@@ -25,10 +25,11 @@ namespace VuonTra.Game.UI
         public Text GoalCount => _goalCount;
         public RectTransform GoalFill => _goalFill;
         public Goal GoalShown => _goalWatch.Current;
+        public int GoalSlot { get; private set; } = -1;
 
         void BuildGoalChip(GameCatalog catalog)
         {
-            _goalChip = UiKit.Rect("NextGoal", _hud).Place(1f, 1f, GoalChipRight - GoalChipMinWidth / 2f, GoalChipTop - GoalChipHeight / 2f, GoalChipMinWidth, GoalChipHeight);
+            _goalChip = UiKit.Rect("NextGoal", _hud).Place(1f, 1f, NewcomerView.PillX, NewcomerView.PillY, GoalChipWidth, GoalChipHeight);
             _goalChip.AddShadow(10f, 6f, 0.25f);
             Image face = _goalChip.AddImage(catalog.Panel, Palette.Card, true);
             face.raycastTarget = true;
@@ -36,26 +37,34 @@ namespace VuonTra.Game.UI
             button.transition = Selectable.Transition.None;
             button.targetGraphic = face;
             button.onClick.AddListener(OnGoalTap);
-            _goalText = UiKit.Rect("Text", _goalChip).Stretch(0, 0, 1, 1, GoalPadX, GoalBarHeight + 14f, GoalPadX, 8f)
-                .AddText("", GoalTextSize, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _goalCount = UiKit.Rect("Count", _goalChip).Stretch(0, 0, 1, 1, GoalPadX, GoalBarHeight + 14f, GoalPadX, 8f)
-                .AddText("", GoalTextLeast, Palette.InkSoft, TextAnchor.MiddleRight, FontStyle.Bold);
+            UiKit.Touchable(_goalChip, GoalChipWidth, GoalChipHeight);
+            _goalText = UiKit.Rect("Text", _goalChip).Stretch(0, 0, 1, 1, GoalPadX, GoalRowFoot + GoalRowHeight, GoalPadX, GoalTextTop)
+                .AddText("", GoalTextSize, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).FitBetween(UiKit.TextFloor, GoalTextSize);
+            _goalText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _goalCount = UiKit.Rect("Count", _goalChip).Stretch(0, 0, 1, 0, GoalPadX, GoalRowFoot, GoalPadX, -(GoalRowFoot + GoalRowHeight))
+                .AddText("", UiKit.TextFloor, Palette.InkSoft, TextAnchor.MiddleRight, FontStyle.Bold);
             _goalCount.horizontalOverflow = HorizontalWrapMode.Overflow;
-            RectTransform track = UiKit.Rect("Track", _goalChip).Stretch(0, 0, 1, 0, GoalPadX, 12f, GoalPadX, -(12f + GoalBarHeight));
-            track.AddImage(catalog.Round, Palette.Track, true);
-            _goalFill = UiKit.Rect("Fill", track).Stretch(0, 0, 0, 1);
+            float barFoot = GoalRowFoot + (GoalRowHeight - GoalBarHeight) / 2f;
+            _goalTrack = UiKit.Rect("Track", _goalChip).Stretch(0, 0, 1, 0, GoalPadX, barFoot, GoalPadX, -(barFoot + GoalBarHeight));
+            _goalTrack.AddImage(catalog.Round, Palette.Track, true);
+            _goalFill = UiKit.Rect("Fill", _goalTrack).Stretch(0, 0, 0, 1);
             _goalFillImage = _goalFill.AddImage(catalog.Round, Palette.Moss, true);
             _goalChip.gameObject.SetActive(false);
             _goalWatch.Forget();
             _goalTextShown = _goalCountShown = null;
+            GoalSlot = -1;
         }
 
         void RefreshGoal(GameState s)
         {
             if (_goalChip == null) return;
-            bool show = Shell != null && Shell.State == ShellState.Playing && !PhotoMode && !LayoutMode;
-            if (_goalChip.gameObject.activeSelf != show) _goalChip.gameObject.SetActive(show);
-            if (!show) return;
+            bool show = Shell != null && Shell.State == ShellState.Playing && !PhotoMode && !LayoutMode && Tutorial.IsDone(s);
+            if (!show)
+            {
+                if (_goalChip.gameObject.activeSelf) _goalChip.gameObject.SetActive(false);
+                GoalSlot = -1;
+                return;
+            }
             IReadOnlyList<StationDef> defs = Runner.Defs;
             IReadOnlyList<QuestDef> quests = Runner.QuestDefs;
             Goal picked = NextGoal.Pick(defs, quests, s, Runner.Mods);
@@ -87,36 +96,48 @@ namespace VuonTra.Game.UI
             _goalScaleShown = UiKit.TextScale;
             _goalTextShown = text;
             _goalCountShown = count;
-            _goalCount.fontSize = UiKit.Scaled(GoalTextLeast);
+            _goalText.FitBetween(UiKit.TextFloor, GoalTextSize);
+            _goalText.text = text;
+            _goalCount.fontSize = UiKit.Scaled(UiKit.TextFloor);
             _goalCount.text = count;
             float countWidth = count.Length > 0 ? _goalCount.preferredWidth + GoalCountGap : 0f;
-            _goalText.fontSize = UiKit.Scaled(GoalTextSize);
-            _goalText.text = text;
-            _goalText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            float want = _goalText.preferredWidth + countWidth + 2f * GoalPadX;
-            float width = Mathf.Clamp(want, GoalChipMinWidth, GoalChipMaxWidth);
-            _goalChip.sizeDelta = new Vector2(width, GoalChipHeight);
-            RectTransform textRect = _goalText.rectTransform;
-            textRect.offsetMax = new Vector2(-GoalPadX - countWidth, textRect.offsetMax.y);
-            float room = width - 2f * GoalPadX - countWidth;
-            _goalText.FitOneLine(room, GoalTextLeast);
-            if (_goalText.preferredWidth > room) _goalText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _goalTrack.offsetMax = new Vector2(-GoalPadX - countWidth, _goalTrack.offsetMax.y);
         }
 
         void PlaceGoalChip()
         {
-            float top = GoalChipTop;
-            top = Mathf.Min(top, BottomOf(_orderBadge != null ? (RectTransform)_orderBadge.transform : null) - GoalChipGap);
-            top = Mathf.Min(top, BottomOf(FirstWeek?.Pill) - GoalChipGap);
-            top = Mathf.Min(top, BottomOf(WelcomeCard?.Pill) - GoalChipGap);
-            var at = new Vector2(GoalChipRight - _goalChip.sizeDelta.x / 2f, top - GoalChipHeight / 2f);
+            float width = _hud.rect.width;
+            if (width < HudLeastWidth) width = ReferenceWidth;
+            int first = 0;
+            first = Mathf.Max(first, SlotUnder(_orderBadge != null ? (RectTransform)_orderBadge.transform : null));
+            first = Mathf.Max(first, SlotUnder(FirstWeek?.Pill));
+            first = Mathf.Max(first, SlotUnder(WelcomeCard?.Pill));
+            _goalBlocks.Clear();
+            if (_camera != null && _camera.gameObject.activeInHierarchy && _camera.anchorMin.x == 0.5f) _goalBlocks.Add(HudBox(_camera));
+            if (_energyButton != null && EnergyDocked && _energyButton.Root.gameObject.activeInHierarchy) _goalBlocks.Add(HudBox(_energyButton.Root));
+            if (ProductTray != null && ProductTray.Root.gameObject.activeInHierarchy) _goalBlocks.Add(HudBox(ProductTray.Root));
+            int slot = -1;
+            for (int k = first; k < first + GoalSlots && slot < 0; k++)
+                if (!Hits(GoalHit(width, k), _goalBlocks)) slot = k;
+            GoalSlot = slot;
+            bool show = slot >= 0;
+            if (_goalChip.gameObject.activeSelf != show) _goalChip.gameObject.SetActive(show);
+            if (!show) return;
+            var at = new Vector2(NewcomerView.PillX, NewcomerView.PillY - slot * GoalSlotStep);
             if (_goalChip.anchoredPosition != at) _goalChip.anchoredPosition = at;
         }
 
-        static float BottomOf(RectTransform pill)
+        public static Rect GoalHit(float hudWidth, int slot)
         {
-            if (pill == null || !pill.gameObject.activeSelf) return float.MaxValue;
-            return pill.anchoredPosition.y - pill.sizeDelta.y * pill.pivot.y;
+            float x = hudWidth + NewcomerView.PillX, y = NewcomerView.PillY - slot * GoalSlotStep;
+            float h = Mathf.Max(GoalChipHeight, UiKit.MinTouch);
+            return new Rect(x - GoalChipWidth / 2f, y - h / 2f, GoalChipWidth, h);
+        }
+
+        static int SlotUnder(RectTransform pill)
+        {
+            if (pill == null || !pill.gameObject.activeSelf) return 0;
+            return Mathf.Max(0, Mathf.RoundToInt((NewcomerView.PillY - pill.anchoredPosition.y) / GoalSlotStep) + 1);
         }
 
         string GoalLine(Goal g)
