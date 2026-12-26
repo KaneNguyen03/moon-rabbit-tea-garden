@@ -20,4 +20,4 @@ mkdir -p obj
   echo '</ItemGroup></Project>'
 } > obj/pure-tests.props
 echo "core-tests: $(grep -c Compile obj/pure-tests.props) test files without Unity references"
-"$DOTNET" test CoreTests.csproj --nologo -v q "$@"
+"$DOTNET" test CoreTests.csproj --nologo -v q --logger "console;verbosity=minimal" "$@"
