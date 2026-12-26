@@ -55,7 +55,7 @@ Lớp màu toàn màn (#212, xong); ánh sáng 2.5D (#147); quầng đèn màu (
 
 ## Test Evidence
 
-PENDING: chưa có số đo nào cho giá trị mới. Ảnh trong `docs/anh/po-270/` là của giá trị cũ (0,25 / 18:30) trên Mac, gate REJECTED theo tiêu chí cũ; không dùng làm bằng chứng cho head mới. Lệnh chạy nặng ghi đủ ở [docs/anh/po-270/HEAVY-RUN.md](../../../docs/anh/po-270/HEAVY-RUN.md), theo `main` `8459d3ff` (#288, #266, #299): test ánh sáng, đèn, ngày đêm, cụm đèn đá và 2.5D (gồm `TextAndTouchSizeTests`), `verify --fast` chạy tách khỏi lệnh gọi, ảnh trước/sau cùng seed 2D và 2.5D ở ngày/chiều/đêm (`146-chieu` 2.5D 17:00 đã lên main cùng #266; thêm ảnh cụm đèn của #266 ngày và đêm), đo vũng sáng theo tiêu chí 29/11. Chỉ chạy khi coordinator giao heavy slot.
+Đo trên PC 26/12, code `72680f1c` (chi tiết và lệnh ở [docs/anh/po-270/pc/README.md](../../../docs/anh/po-270/pc/README.md)): số quyết định (hộp 1, 2 theo luật HEAVY-RUN §4) 18:00 +28,1 %, 17:00 +16,6 % so với 15:00, đạt; giá trị cũ +15,8 % và +6,0 %. Bốn hộp cho 18:00 +24,0 %, nửa giữa vũng +20,5 %, cả vũng +7,8 %: kết quả phụ thuộc vùng đo. Test 860/860 và `TextAndTouchSizeTests` 262/262 thoát 0; `verify --fast` chờ head cuối sau QA.
 
 ## Dependencies
 
