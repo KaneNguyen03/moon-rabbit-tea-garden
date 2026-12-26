@@ -58,14 +58,12 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 Chạy theo thứ tự trong một lượt gate, trên worktree `D:` (`git -C /mnt/d/Projects/moon-rabbit-tea-garden worktree add --detach /mnt/d/Projects/mrtg-wt/pr265 origin/KaneNguyen03/issue-172-next-goal`), ngoài sandbox, đúng head cuối của PR. Sau mỗi bước: `git status`, rồi `git checkout --` các file Unity tự ghi lại (CLAUDE.md, "Files Unity rewrites").
 
 1. Các nhóm test có thể vỡ, một lệnh:
-   `UNITY_GATE_MAX_WAIT=1800 tools/test.sh "NextGoal|TextAndTouchSizeTests|AccessibilityTests|TutorialTests|FirstSession|EarlyGardenLayoutScreenTests|GardenScreenTests|FeelLaneScreenTests|LayoutModeTests|JuiceTests|L10nTests|AnalyticsTests|AnalyticsFunnelScreenTests|WishScreenTests|WishesTests|NewcomerScreenTests|WelcomeBackScreenTests|MoonPassScreenTests|AllocationTests|IntrosScreenTests"`
-   (`NextGoal` gồm `NextGoalTests` và `NextGoalScreenTests`; `TextAndTouchSizeTests` gồm `Guide221`, `HudChips`, `Dock`, `Views`; `TutorialTests` và `FirstSession` là đèn hướng dẫn; `EarlyGardenLayoutScreenTests` là quầy tiệm #303.)
-2. `UNITY_GATE_MAX_WAIT=1800 tools/test.sh --changed`
-3. `tools/shot.sh --seed`, rồi `git diff --exit-code Assets/Localization/Tables` (ba bảng chữ viết tay phải ra y nguyên)
-4. Ảnh trước/sau vi/en ở 4 cỡ. "Trước" trên worktree `origin/main`, "sau" trên head, cùng lệnh:
+   `UNITY_GATE_MAX_WAIT=1800 tools/test.sh "NextGoal|TextAndTouchSizeTests|AccessibilityTests|TutorialTests|FirstSession|EarlyGardenLayoutScreenTests|GardenScreenTests|FeelLaneScreenTests|LayoutModeTests|JuiceTests|L10nTests|AnalyticsTests|AnalyticsFunnelScreenTests|WishScreenTests|WishesTests|NewcomerScreenTests|WelcomeBackScreenTests|MoonPassScreenTests|AllocationTests|IntrosScreenTests|GardenLightScreenTests|Garden25DScreenTests|MapViewScreenTests|AwaySheetFeelTests|PreviewLanguageCheckTests"`
+   (`NextGoal` gồm `NextGoalTests` và `NextGoalScreenTests`; `TextAndTouchSizeTests` gồm `Guide221`, `HudChips`, `Dock`, `Views`; `TutorialTests` và `FirstSession` là đèn hướng dẫn; `EarlyGardenLayoutScreenTests` là quầy tiệm #303; `GardenLightScreenTests`, `Garden25DScreenTests`, `MapViewScreenTests`, `AwaySheetFeelTests`, `PreviewLanguageCheckTests` đọc HUD hay chữ của khung xem trước.) Không chạy `tools/test.sh --changed`: với `GardenScreen*.cs` nó ra mọi `*ScreenTests`, mà `verify --fast` ở bước 3 đã chạy lại.
+2. Ảnh trước/sau vi/en ở 4 cỡ. "Trước" trên worktree `origin/main` với lệnh dưới đây, "sau" trên head với cùng lệnh thêm `--seed` ngay sau `tools/shot.sh` (nạp lại nội dung và bảng chữ), rồi `git diff --exit-code Assets/Localization/Tables` (ba bảng chữ viết tay phải ra y nguyên):
    `tools/shot.sh '222b-phone-*' '222b-w720-*' '222b-n2340-*' '222b-n2400-*' '169g-cap-1-*' '222d-*-vuon' '222d-*-huong-dan-*' 102-vien 102-vien-en 108-vien-ngay-3-7 108-vien-ngay-3-7-en`
    (`phone` là 1080×1920, cùng canvas với 750×1334; `w720` là 720×1600; `n2340`, `n2400` là 1080×2340, 1080×2400; `222b-*-tat-ca` và `-quay-lai` có đủ viên sự kiện; `169g` là quầy tiệm; `222d` là thẻ Trà lực nằm dưới và hướng dẫn.) Ghép tấm trước/sau, chạy `visual-critic-gate`, lưu ở `docs/anh/qa/172/`.
-5. `UNITY_GATE_MAX_WAIT=1800 tools/verify.sh --fast` trên đúng head cuối, sau mọi sửa của bước 1–4.
+3. `UNITY_GATE_MAX_WAIT=1800 tools/verify.sh --fast` trên đúng head cuối, sau mọi sửa của bước 1–2, rồi lại `git diff --exit-code Assets/Localization/Tables`.
 
 Không mô phỏng Slow nào bị chạm (kinh tế không đổi).
 
@@ -73,9 +71,9 @@ Không mô phỏng Slow nào bị chạm (kinh tế không đổi).
 
 ## Size Rules (#222, áp dụng từ 26/12)
 
-- Vùng chạm ≥ 126 (`UiKit.MinTouch`; viên cao 136), chữ ≥ 32 (`UiKit.TextFloor`; chữ chính 36 co tới 32, tối đa hai dòng; số tiến độ 32). Không có hằng số cỡ chữ riêng trong `GardenScreen.NextGoal.cs`.
-- Không đè thẻ cà rốt, thẻ Trà lực (hàng trên ở 16:9, nằm trên thanh tab ở màn cao hơn) và quầy tiệm của khung mở đầu, ở 720×1600, 750×1334, 1080×2340, 1080×2400 (test bước 1, ảnh bước 4).
-- Đáy viên ở ô 1 (dưới viên Tuần đầu) là −459, ở ô 2 là −606; thẻ quà #170 không bị viên chặn.
+- Vùng chạm ≥ 126 (`UiKit.MinTouch`; viên cao 144), chữ ≥ 32 (`UiKit.TextFloor`; chữ chính 36 co tới 32 trong hộp 330×92, đủ hai dòng Nunito ở 32 (87); mọi câu `goal.*` vi/en ở 32 vừa hai dòng; số tiến độ 32; khi xong, ô số ghi "Xong!"/"Done!"). Không có hằng số cỡ chữ riêng trong `GardenScreen.NextGoal.cs`.
+- Không đè thẻ cà rốt, thẻ Trà lực (hàng trên ở 16:9, nằm trên thanh tab ở màn cao hơn) và quầy tiệm của khung mở đầu, ở 720×1600, 750×1334, 1080×2340, 1080×2400 (test bước 1, ảnh bước 2).
+- Đáy viên ở ô 1 (dưới viên Tuần đầu) là −463, ở ô 2 là −610; thẻ quà #170 không bị viên chặn.
 
 ---
 

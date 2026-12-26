@@ -81,6 +81,42 @@ namespace VuonTra.Core.Tests
             runner.State.HintSeen = true;
         }
 
+        void AssertClearOfHudText(RectTransform chip)
+        {
+            Rect mine = WorldRect(chip);
+            Transform hud = root.transform.Find("Canvas/Hud");
+            var texts = new List<Text>(hud.GetComponentsInChildren<Text>(false));
+            foreach (Text t in texts)
+            {
+                if (t.transform.IsChildOf(chip) || string.IsNullOrEmpty(t.text)) continue;
+                Assert.IsFalse(mine.Overlaps(WorldRect(t.rectTransform)), "the goal chip covers " + t.name + " under " + t.transform.parent.name);
+            }
+        }
+
+        void AssertGoalTextWhole()
+        {
+            Canvas.ForceUpdateCanvases();
+            Text text = screen.GoalText;
+            TextGenerator gen = text.cachedTextGenerator;
+            Assert.GreaterOrEqual(gen.fontSizeUsedForBestFit / text.pixelsPerUnit + 0.5f, UiKit.TextFloor, "goal text at or above the floor: " + text.text);
+            Assert.GreaterOrEqual(gen.characterCountVisible, text.text.TrimEnd().Length, "no goal text cut: " + text.text);
+            Assert.LessOrEqual(gen.lineCount, 2, "two lines at most: " + text.text);
+        }
+
+        RectTransform SizeLikeAPhone()
+        {
+            var canvas = (RectTransform)root.transform.Find("Canvas");
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            canvas.GetComponent<CanvasScaler>().enabled = false;
+            canvas.localScale = Vector3.one;
+            canvas.sizeDelta = new Vector2(ScreenW, ScreenH);
+            Canvas.ForceUpdateCanvases();
+            screen.Advance(0f);
+            screen.Refresh();
+            Canvas.ForceUpdateCanvases();
+            return canvas;
+        }
+
         Vector2 OnScreen(int station)
         {
             RectTransform street = root.GetComponentInChildren<ScrollRect>(true).content;
@@ -107,8 +143,7 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(chip.gameObject.activeSelf);
             Assert.AreEqual(GoalKind.Newcomer, screen.GoalShown.Kind);
             Assert.AreEqual(1, log.Count(AnalyticsEvents.GoalShown));
-            Canvas.ForceUpdateCanvases();
-            Assert.GreaterOrEqual(screen.GoalText.cachedTextGenerator.fontSizeUsedForBestFit, UiKit.TextFloor);
+            AssertGoalTextWhole();
             Assert.GreaterOrEqual(screen.GoalCount.fontSize, UiKit.TextFloor);
             var rt = (RectTransform)chip.transform;
             Assert.AreEqual(new Vector2(1f, 1f), rt.anchorMin, "zone B hangs from the top right");
@@ -138,6 +173,8 @@ namespace VuonTra.Core.Tests
             AssertClearOfHudText(chip);
 
             for (int f = 0; f < 120; f++) screen.Advance(1f / 30f);
+            SizeLikeAPhone();
+            Assert.AreEqual(2, screen.GoalSlot, "still the third slot on a 1080 by 1920 canvas");
             var shop = (RectTransform)root.transform.Find("Canvas/Garden/Content/Shop");
             Assert.IsNotNull(shop);
             Assert.IsFalse(WorldRect(chip).Overlaps(WorldRect(shop)), "the opening view's shop stall stays in view");
@@ -145,8 +182,7 @@ namespace VuonTra.Core.Tests
             UiKit.SetLargeText(true);
             L10n.SetLocale("en");
             screen.Refresh();
-            Canvas.ForceUpdateCanvases();
-            Assert.GreaterOrEqual(screen.GoalText.cachedTextGenerator.fontSizeUsedForBestFit, UiKit.TextFloor);
+            AssertGoalTextWhole();
             AssertClearOfHudText(chip);
         }
 
@@ -202,7 +238,9 @@ namespace VuonTra.Core.Tests
             s.Coins = BigNum.Zero;
             screen.Refresh();
             Assert.AreEqual(1, log.Count(AnalyticsEvents.GoalDone));
-            StringAssert.StartsWith("Xong: ", screen.GoalText.text);
+            Assert.AreEqual("Xong!", screen.GoalCount.text);
+            string opened = screen.GoalText.text;
+            Assert.IsFalse(opened.StartsWith("Xong"), "the goal line stays whole; the mark sits in the count slot");
             Assert.AreEqual(1f, screen.GoalFill.anchorMax.x, 0.001f);
             Assert.AreEqual(1, screen.GoalShown.Index, "still the station just opened");
 
@@ -210,7 +248,8 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(GoalKind.Station, screen.GoalShown.Kind, "1.2 s in, still celebrating");
             for (int i = 0; i < 5; i++) screen.Advance(0.1f);
             Assert.IsFalse(screen.GoalShown.Kind == GoalKind.Station && screen.GoalShown.Index == 1, "1.7 s in, the next goal");
-            Assert.IsFalse(screen.GoalText.text.StartsWith("Xong: "));
+            Assert.AreNotEqual("Xong!", screen.GoalCount.text);
+            Assert.AreNotEqual(opened, screen.GoalText.text);
             Assert.AreEqual(2, log.Count(AnalyticsEvents.GoalShown));
             Assert.AreEqual(0, log.Count(AnalyticsEvents.GoalTapped), "the chip gives no reward and logs no tap by itself");
         }

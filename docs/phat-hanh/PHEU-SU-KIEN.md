@@ -27,6 +27,7 @@ Khi cờ bán hàng tắt (`Features.Monetization`, mặc định, #144), các s
 | `overnight_story` | `kind` (`leaves`, `clover`, `stranger`, `bond`, `doze`), `claimed` (1 = chạm nhận, 0 = bị chuyện mới đẩy đi khi chưa nhận) | Chuyện "Đêm qua…" (#174) nào được kể, người chơi có chạm nhận không? |
 | `trunk_open` / `trunk_buy` | `window`, `items` / `item`, `price`, `sale` | Rương xe đẩy: bao nhiêu người mở, món nào bán? |
 | `pass_bought` / `pass_day_claimed` | `product_id`, `price`, `late` / `day`, `days` | Vé trăng: bao nhiêu người mua, nhận quà ngày đủ không? |
+| `goal_shown` / `goal_tapped` / `goal_done` | `id`, `kind`, `share` | Viên "Việc tiếp theo" (#172): mục tiêu nào hiện (ghi khi viên đã có chỗ đứng), được chạm, được làm xong? |
 
 ## Vòng 2 (#117)
 

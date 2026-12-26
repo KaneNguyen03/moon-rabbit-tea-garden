@@ -7,8 +7,8 @@ namespace VuonTra.Game.UI
 {
     public sealed partial class GardenScreen
     {
-        public const float GoalChipWidth = NewcomerView.PillWidth, GoalChipHeight = 136f, GoalSlotStep = UiKit.MinTouch + UiKit.TouchGap;
-        public const float GoalPadX = 22f, GoalTextTop = 8f, GoalRowHeight = 40f, GoalRowFoot = 8f, GoalBarHeight = 10f, GoalCountGap = 14f;
+        public const float GoalChipWidth = NewcomerView.PillWidth, GoalChipHeight = 144f, GoalSlotStep = UiKit.MinTouch + UiKit.TouchGap;
+        public const float GoalPadX = 20f, GoalTextTop = 6f, GoalRowHeight = 40f, GoalRowFoot = 6f, GoalBarHeight = 10f, GoalCountGap = 14f;
         public const int GoalTextSize = UiKit.TextBody, GoalSlots = 4;
         static readonly Color[] GoalBits = { Palette.Lantern, Palette.Moss, Palette.Paper };
 
@@ -17,7 +17,11 @@ namespace VuonTra.Game.UI
         RectTransform _goalChip, _goalFill, _goalTrack;
         Text _goalText, _goalCount;
         Image _goalFillImage;
-        string _goalTextShown, _goalCountShown;
+        Goal _goalDrawnAs;
+        int _goalPercentShown;
+        long _goalHaveShown, _goalTargetShown;
+        bool _goalDoneShown, _goalDrawn, _goalLogPending;
+        string _goalCodeShown;
         float _goalScaleShown;
 
         public RectTransform GoalChip => _goalChip;
@@ -51,7 +55,7 @@ namespace VuonTra.Game.UI
             _goalFillImage = _goalFill.AddImage(catalog.Round, Palette.Moss, true);
             _goalChip.gameObject.SetActive(false);
             _goalWatch.Forget();
-            _goalTextShown = _goalCountShown = null;
+            _goalDrawn = _goalLogPending = false;
             GoalSlot = -1;
         }
 
@@ -72,7 +76,7 @@ namespace VuonTra.Game.UI
             switch (_goalWatch.Note(picked, reached, _clock))
             {
                 case GoalChange.Shown:
-                    Runner.Analytics.LogGoal(AnalyticsEvents.GoalShown, _goalWatch.Current);
+                    _goalLogPending = true;
                     break;
                 case GoalChange.Done:
                     Runner.Analytics.LogGoal(AnalyticsEvents.GoalDone, _goalWatch.Current);
@@ -81,23 +85,36 @@ namespace VuonTra.Game.UI
             }
             ShowGoal(_goalWatch.Current, _goalWatch.Holding);
             PlaceGoalChip();
+            if (_goalLogPending && GoalSlot >= 0)
+            {
+                _goalLogPending = false;
+                Runner.Analytics.LogGoal(AnalyticsEvents.GoalShown, _goalWatch.Current);
+            }
         }
 
         void ShowGoal(Goal g, bool done)
         {
-            string text = done ? L10n.T("goal.done", GoalLine(g)) : GoalLine(g);
-            string count = done ? "" : GoalCountText(g);
             float share = (float)g.Share;
             Vector2 fill = _goalFill.anchorMax;
             if (!Mathf.Approximately(fill.x, share)) _goalFill.anchorMax = new Vector2(share, 1f);
             Color tint = done ? Palette.Lantern : Palette.Moss;
             if (_goalFillImage.color != tint) _goalFillImage.color = tint;
-            if (text == _goalTextShown && count == _goalCountShown && _goalScaleShown == UiKit.TextScale) return;
+            int percent = Mathf.FloorToInt(share * 100f);
+            long have = (long)g.Have, target = (long)g.Target;
+            string code = L10n.Code;
+            if (_goalDrawn && g.SameAs(_goalDrawnAs) && percent == _goalPercentShown && have == _goalHaveShown && target == _goalTargetShown && done == _goalDoneShown
+                && ReferenceEquals(code, _goalCodeShown) && _goalScaleShown == UiKit.TextScale) return;
+            _goalDrawn = true;
+            _goalDrawnAs = g;
+            _goalPercentShown = percent;
+            _goalHaveShown = have;
+            _goalTargetShown = target;
+            _goalDoneShown = done;
+            _goalCodeShown = code;
             _goalScaleShown = UiKit.TextScale;
-            _goalTextShown = text;
-            _goalCountShown = count;
+            string count = done ? L10n.T("goal.done") : GoalCountText(g);
             _goalText.FitBetween(UiKit.TextFloor, GoalTextSize);
-            _goalText.text = text;
+            _goalText.text = GoalLine(g);
             _goalCount.fontSize = UiKit.Scaled(UiKit.TextFloor);
             _goalCount.text = count;
             float countWidth = count.Length > 0 ? _goalCount.preferredWidth + GoalCountGap : 0f;

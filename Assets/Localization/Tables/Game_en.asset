@@ -5642,7 +5642,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498190
-    m_Localized: "{2} {1} set \xB7 kinds missing: {0}"
+    m_Localized: "{2} {1} set: {0} kinds to go"
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498191
@@ -5650,7 +5650,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498192
-    m_Localized: "Daily quest \xB7 {0}"
+    m_Localized: "Daily: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498193
@@ -5662,11 +5662,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498195
-    m_Localized: "The garden is complete \xB7 time to rest"
+    m_Localized: "Garden complete \xB7 rest a while"
     m_Metadata:
       m_Items: []
   - m_Id: 2288796746498196
-    m_Localized: "Done: {0}"
+    m_Localized: Done!
     m_Metadata:
       m_Items: []
   references:
