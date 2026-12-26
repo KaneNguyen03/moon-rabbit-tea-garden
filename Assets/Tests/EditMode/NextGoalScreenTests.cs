@@ -103,13 +103,15 @@ namespace VuonTra.Core.Tests
             Assert.LessOrEqual(gen.lineCount, 2, "two lines at most: " + text.text);
         }
 
-        RectTransform SizeLikeAPhone()
+        RectTransform SizeLikeAPhone() => SizeLikeAPhone(ScreenW, ScreenH);
+
+        RectTransform SizeLikeAPhone(float width, float height)
         {
             var canvas = (RectTransform)root.transform.Find("Canvas");
             canvas.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             canvas.GetComponent<CanvasScaler>().enabled = false;
             canvas.localScale = Vector3.one;
-            canvas.sizeDelta = new Vector2(ScreenW, ScreenH);
+            canvas.sizeDelta = new Vector2(width, height);
             Canvas.ForceUpdateCanvases();
             screen.Advance(0f);
             screen.Refresh();
@@ -185,6 +187,29 @@ namespace VuonTra.Core.Tests
             screen.Refresh();
             AssertGoalTextWhole();
             AssertClearOfHudText(chip);
+        }
+
+        [TestCase(1080f, 1920f)]
+        [TestCase(966f, 2147f)]
+        [TestCase(978f, 2120f)]
+        public void The_Chip_Steps_Down_Past_A_Guest_Waiting_At_The_Counter_With_Its_Order(float width, float height)
+        {
+            TutorialDone();
+            Assert.IsNotNull(runner.PlaceOrder());
+            SizeLikeAPhone(width, height);
+            for (int f = 0; f < 120; f++) screen.Advance(1f / 30f);
+            screen.Refresh();
+            Canvas.ForceUpdateCanvases();
+            Assert.IsTrue(screen.GuestAtCounter, "the guest has walked to the counter");
+            var chip = (RectTransform)Chip().transform;
+            if (!chip.gameObject.activeSelf) return;
+            var guest = (RectTransform)root.transform.Find("Canvas/Garden/Content/Guest");
+            Assert.IsNotNull(guest);
+            Rect mine = WorldRect(chip);
+            Assert.IsFalse(mine.Overlaps(WorldRect(guest)), "the chip covers the waiting guest at " + width + "x" + height);
+            Transform bubble = guest.Find("Bubble");
+            if (bubble != null && bubble.gameObject.activeInHierarchy)
+                Assert.IsFalse(mine.Overlaps(WorldRect((RectTransform)bubble)), "the chip covers the guest's order bubble at " + width + "x" + height);
         }
 
         [Test]

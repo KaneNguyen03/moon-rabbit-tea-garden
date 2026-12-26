@@ -133,6 +133,11 @@ namespace VuonTra.Game.UI
             if (_camera != null && _camera.gameObject.activeInHierarchy && _camera.anchorMin.x == 0.5f) _goalBlocks.Add(HudBox(_camera));
             if (_energyButton != null && EnergyDocked && _energyButton.Root.gameObject.activeInHierarchy) _goalBlocks.Add(HudBox(_energyButton.Root));
             if (ProductTray != null && ProductTray.Root.gameObject.activeInHierarchy) _goalBlocks.Add(HudBox(ProductTray.Root));
+            if (GuestShown && GuestAtCounter)
+            {
+                _goalBlocks.Add(HudBox(_guest));
+                if (_bubble != null && _bubble.gameObject.activeInHierarchy) _goalBlocks.Add(HudBox(_bubble));
+            }
             int slot = -1;
             for (int k = first; k < first + GoalSlots && slot < 0; k++)
                 if (!Hits(GoalHit(width, k), _goalBlocks)) slot = k;
