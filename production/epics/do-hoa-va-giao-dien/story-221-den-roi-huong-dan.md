@@ -49,6 +49,7 @@ AC-3 (bàn tay thỏ theo thỏ B thay `icon_hand`) đã chuyển sang [#305](ht
 
 - `Assets/VuonTra/Game/UI/TutorialView.cs`: mỗi loại thứ cần chạm có một `Look` (lề, góc, chỗ đặt ngón tay); `RimFor`, `HandFor` là hàm thuần để test đo được; `Breathe` giữ hai tween. `GuideLight.cs` vẽ lớp tối và lỗ.
 - Hai ảnh trắng có alpha do `docs/anh/asset-spec/cong-cu/den_roi.py` vẽ, game tô màu.
+- Khi một tấm vừa mở, đèn có thể lệch đúng một khung rồi tự về chỗ: `UpdateGuide` chạy trước khi Unity xếp các hàng mới (đọc code, chưa đo trong game; main cũng đọc vị trí ở chỗ này). Test và ảnh chụp chờ thêm một khung nên không thấy khung đó.
 - Trước đây bốn tấm tối cũng không chặn chạm (test cũ: "but nothing is locked"); giữ nguyên.
 - Bàn tay (việc của #305): `docs/anh/po-221/scripts/ban_tay.py`; chép ảnh chọn vào `Assets/VuonTra/Art/Final/icon_hand.png`, seeder tự lấy.
 
