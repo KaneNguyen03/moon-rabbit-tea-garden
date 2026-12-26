@@ -10,16 +10,16 @@ namespace VuonTra.Core.Tests
 {
     public partial class TextAndTouchSizeTests
     {
-        static readonly string[] HudChildren = { "Level", "Season", "Golden", "Purse", "Energy", "Corner", "Camera", "Zoom", "Settings", "Order", "Jars", "RecipeLeaves", "MoonPass", "Fair", "Newcomer", "WelcomeBack" };
+        static readonly string[] HudChildren = { "Level", "Season", "Golden", "Purse", "Energy", "Corner", "Camera", "Zoom", "Settings", "Order", "Jars", "RecipeLeaves", "MoonPass", "Fair", "Newcomer", "WelcomeBack", "NextGoal" };
         static readonly HashSet<string> ChipArea = new HashSet<string> { "Season", "Golden", "Jars", "RecipeLeaves", "MoonPass", "Fair", "Order", "Newcomer", "WelcomeBack" };
         static readonly HashSet<string> CornerButtons = new HashSet<string> { "Camera", "Zoom", "Settings" };
         static readonly string[] GainSources = { "Purse", "Energy", "Golden", "Jars", "RecipeLeaves", "Fair" };
 
         static readonly Dictionary<HudState, string[]> MustShow = new Dictionary<HudState, string[]>
         {
-            { HudState.Usual, new[] { "Level", "Golden", "Purse", "Energy", "Corner", "Camera", "Zoom", "Settings", "Newcomer" } },
-            { HudState.Newcomer, new[] { "Season", "Golden", "Jars", "RecipeLeaves", "MoonPass", "Fair", "Order", "Newcomer" } },
-            { HudState.Returning, new[] { "Season", "Golden", "Jars", "RecipeLeaves", "MoonPass", "Fair", "Order", "WelcomeBack" } },
+            { HudState.Usual, new[] { "Level", "Golden", "Purse", "Energy", "Corner", "Camera", "Zoom", "Settings", "Newcomer", "NextGoal" } },
+            { HudState.Newcomer, new[] { "Season", "Golden", "Jars", "RecipeLeaves", "MoonPass", "Fair", "Order", "Newcomer", "NextGoal" } },
+            { HudState.Returning, new[] { "Season", "Golden", "Jars", "RecipeLeaves", "MoonPass", "Fair", "Order", "WelcomeBack", "NextGoal" } },
         };
 
         enum HudState { Usual, Newcomer, Returning }
