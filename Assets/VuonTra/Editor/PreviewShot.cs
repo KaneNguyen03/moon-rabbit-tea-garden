@@ -835,19 +835,38 @@ namespace VuonTra.EditorTools
 
         static void SayUntil(GardenScreen screen, GameState s, System.Func<string, bool> want, bool resting)
         {
-            for (int i = 0; i < 600; i++)
+            var heard = new System.Text.StringBuilder();
+            int tries = 0, spoke = 0;
+            for (int i = 0; i < 3000; i++)
             {
                 screen.Advance(0.01f);
                 WakeEveryone(screen, s);
-                if (!screen.ChatterNow()) continue;
+                tries++;
+                if (!SayOne(screen, s, resting, i)) continue;
+                spoke++;
                 Rabbit r = Rabbits.Find(s, screen.ChatRabbitId);
-                if (r == null || (r.Station < 0) != resting || !want(screen.ChatKey)) continue;
+                if (r == null || (r.Station < 0) != resting) continue;
+                if (!want(screen.ChatKey))
+                {
+                    if (heard.Length < 400) heard.Append(screen.ChatKey).Append(' ');
+                    continue;
+                }
                 var line = (RectTransform)screen.transform.Find("Canvas/Garden/Content/ChatLine");
                 screen.LookAt(line.anchoredPosition + new Vector2(0f, -120f));
                 Step(screen, 0.5f);
                 return;
             }
-            throw new System.Exception("Preview: no " + (resting ? "resting" : "working") + " rabbit said the wanted line");
+            int restingCount = s.Rabbits.FindAll(r => r.Station < 0).Count;
+            throw new System.Exception("Preview: no " + (resting ? "resting" : "working") + " rabbit said the wanted line in " + tries + " tries (" + spoke
+                + " lines said, " + restingCount + " rabbits resting, heard: " + heard + ")");
+        }
+
+        static bool SayOne(GardenScreen screen, GameState s, bool resting, int turn)
+        {
+            if (!resting) return screen.ChatterNow();
+            System.Collections.Generic.List<Rabbit> resters = s.Rabbits.FindAll(r => r.Station < 0);
+            if (resters.Count == 0) return false;
+            return screen.ChatterBy(resters[turn % resters.Count].Id) || screen.ChatterNow();
         }
 
         static void WakeEveryone(GardenScreen screen, GameState s)
