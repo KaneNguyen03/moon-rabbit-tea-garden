@@ -117,7 +117,13 @@ cp Logs/shot/270-den-1900.pools.txt docs/anh/po-270/pc/sau/
 for side in truoc sau; do echo "== $side"; python3 -I docs/anh/po-270/do_vung.py docs/anh/po-270/pc/$side docs/anh/po-270/pc/sau/270-den-1900.pools.txt "814,1306;266,1306" ""; done
 ```
 
-The third argument is the feet of boxes 3 and 4 (box 3 first), the fourth the pools to leave out, both separated by `;`.
+The third argument is the feet of boxes 3 and 4 (box 3 first), the fourth the pools to leave out, the fifth the boxes to drop from the deciding figure, each separated by `;`. The script prints the deciding figure and, beside it, the figure of all four boxes.
+
+**Check on the head's 19:00 frame (26 Dec, before any number was read).** A pool is centred on its lantern's feet, and `270-den-1900.pools.txt` puts the two cluster pools' centres at (814, 1291) and (266, 1291): the feet are there, 15 above QA's estimate. So box 3 is (744, 1276, 884, 1306) and box 4 is (191, 1270, 341, 1295). Each cluster's red and purple mushrooms stand on the right end of its box at every hour (about x 855–905 and 305–357, y 1278–1313), so boxes 3 and 4 are dropped from the deciding figure, which rests on boxes 1 and 2; the four-box figure is reported beside it. The lantern's own stone base is part of the lamp, as on the old boxes, and does not count as a cover. In view with their whole box: the pools of the two lamp posts (`LanternPool#258`, `#259`) and of the two clusters; the third post's pool (`#261`) is cut by the left edge and left out. On each, what stands in it (post, planter, mushrooms, the picnic table's name plate over the top left of `#259`) stands there at every hour.
+
+```sh
+for side in truoc sau; do echo "== $side"; python3 -I docs/anh/po-270/do_vung.py docs/anh/po-270/pc/$side docs/anh/po-270/pc/sau/270-den-1900.pools.txt "814,1291;266,1291" "" "3;4"; done
+```
 
 | Criterion (comment on #270, 29 Nov) | Pass when |
 |---|---|

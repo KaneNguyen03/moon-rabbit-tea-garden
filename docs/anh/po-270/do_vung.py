@@ -58,14 +58,16 @@ def main():
     pools_file = sys.argv[2]
     feet = [tuple(int(v) for v in p.split(",")) for p in sys.argv[3].split(";")] if len(sys.argv) > 3 and sys.argv[3] else [f for f, _ in FOOT_BOXES]
     skip = set(sys.argv[4].split(";")) if len(sys.argv) > 4 and sys.argv[4] else set()
-    boxes = decisive_boxes(feet)
+    dropped = {int(v) for v in sys.argv[5].split(";")} if len(sys.argv) > 5 and sys.argv[5] else set()
+    every = decisive_boxes(feet)
+    boxes = [b for i, b in enumerate(every, 1) if i not in dropped]
     pools = read_pools(pools_file, skip)
     frames = {hour: grey(folder / f"270-den-{hour}.png") for hour in HOURS}
-    print("boxes", boxes)
-    decisive = {hour: sum(box_mean(frames[hour], b) for b in boxes) / len(boxes) for hour in HOURS}
-    print("decisive (mean grey of the four boxes)")
-    for hour in HOURS:
-        print(f"  {hour} {decisive[hour]:.1f} {(decisive[hour] / decisive[BASE] - 1) * 100:+.1f}%")
+    for label, chosen in (("decisive", boxes), ("all four boxes", every)):
+        means = {hour: sum(box_mean(frames[hour], b) for b in chosen) / len(chosen) for hour in HOURS}
+        print(label, chosen)
+        for hour in HOURS:
+            print(f"  {hour} {means[hour]:.1f} {(means[hour] / means[BASE] - 1) * 100:+.1f}%")
     for label, share in SHARES:
         print(f"pools, centre {label}" if share < 1 else "pools, whole")
         per = {hour: [ellipse_mean(frames[hour], rect, share) for _, rect in pools] for hour in HOURS}
