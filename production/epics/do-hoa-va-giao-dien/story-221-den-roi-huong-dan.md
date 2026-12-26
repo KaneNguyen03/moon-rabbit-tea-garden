@@ -51,6 +51,8 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 - Trước đây bốn tấm tối cũng không chặn chạm (test cũ: "but nothing is locked"); giữ nguyên.
 - Bàn tay: `docs/anh/po-221/scripts/ban_tay.py`; chép ảnh chọn vào `Assets/VuonTra/Art/Final/icon_hand.png`, seeder tự lấy.
 
+- ComfyUI chạy bằng `docs/anh/po-221/scripts/mo_comfy.py`: tự thoát khi có tệp dừng, khi có `.pc-busy`, hoặc sau 20 phút; mọi thứ nó ghi nằm ngoài bản cài.
+
 ---
 
 ## Out of Scope

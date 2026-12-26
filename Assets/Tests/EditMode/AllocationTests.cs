@@ -248,6 +248,27 @@ namespace VuonTra.Core.Tests
             TestContext.WriteLine("one second standing still: " + AllocationsIn(second) + " allocations, " + HeapBytesPerCall(second, 3) + " B");
         }
 
+        [Test, MonetizationOn]
+        public void The_Guidance_Follows_Its_Target_Without_Allocating()
+        {
+            GardenScreen screen = RoundTwoGarden();
+            var target = (UnityEngine.RectTransform)root.transform.Find("Canvas/Hud/Golden");
+            screen.Guide.Show(Tutorial.TapRabbit);
+            screen.Guide.Follow(target);
+            Assert.IsTrue(root.transform.Find("Canvas/Tutorial/Light").gameObject.activeInHierarchy, "the light shows");
+            float x = target.anchoredPosition.x;
+            Action second = () =>
+            {
+                for (int f = 0; f < 60; f++)
+                {
+                    target.anchoredPosition = new UnityEngine.Vector2(x + f, target.anchoredPosition.y);
+                    screen.Guide.Follow(target);
+                }
+            };
+            second();
+            Assert.That(() => second(), AllocIs.Not.AllocatingGCMemory(), "sixty frames of the light, the ring and the hand after a moving target");
+        }
+
         UnityEngine.UI.Text TextAt(string path)
         {
             UnityEngine.Transform t = root.transform.Find(path);

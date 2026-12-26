@@ -63,6 +63,10 @@ namespace VuonTra.Core.Tests
             Rect hand = Bounds((RectTransform)Guide.Find("Hand/Art"));
             if (hand.xMin < canvas.xMin - 1f || hand.xMax > canvas.xMax + 1f || hand.yMin < canvas.yMin - 1f || hand.yMax > canvas.yMax + 1f) found.Add(where + ": the hand leaves the screen, " + hand);
 
+            string[] order = { "Light", "Ring", "Hand", "Plate" };
+            for (int i = 1; i < order.Length; i++)
+                if (Guide.Find(order[i - 1]).GetSiblingIndex() > Guide.Find(order[i]).GetSiblingIndex()) found.Add(where + ": " + order[i - 1] + " is drawn over " + order[i]);
+
             var skip = Guide.Find("Plate/Skip").GetComponent<Selectable>();
             Rect tap = TouchArea(skip);
             if (tap.width < UiKit.MinTouch - 0.5f || tap.height < UiKit.MinTouch - 0.5f) found.Add(where + ": Skip takes taps on only " + tap.size);
