@@ -91,20 +91,104 @@ namespace VuonTra.Core.Tests
 
         float TrayTop => screen.ProductTray.Root.anchoredPosition.y + TrayView.Height;
 
-        [Test]
-        public void The_Opening_Frame_Puts_The_Bought_Stations_Middle_At_45_Percent_And_Shows_At_Most_A_Quarter_Of_Locked_Land()
+        float TabTop()
         {
-            foreach (int level in EarlyLevels)
+            var canvas = (RectTransform)root.transform.Find("Canvas");
+            var corners = new Vector3[4];
+            float top = 0f;
+            foreach (RectTransform part in canvas.Find("TabBar").GetComponentsInChildren<RectTransform>(true))
+            {
+                if (part.name != "TabBar" && part.name != "Lift") continue;
+                if (part.name == "Lift" && part.GetComponent<CanvasGroup>().alpha <= 0f) continue;
+                part.GetWorldCorners(corners);
+                top = Mathf.Max(top, canvas.InverseTransformPoint(corners[1]).y - canvas.rect.yMin);
+            }
+            return top;
+        }
+
+        float Floor => screen.ProductTray.Root.gameObject.activeInHierarchy ? TrayTop : TabTop();
+
+        float LockedBand(int level) => ScreenY(GardenScreen.LawnEdgeY(SegmentsAt(level), GardenSide.Down) + GardenScreen.LockedBandOverreach) - Floor;
+
+        void AssertBandFits(int level, string when)
+        {
+            float band = Mathf.Max(0f, LockedBand(level)), play = ScreenH - GardenScreen.HudHeight - Floor;
+            Assert.LessOrEqual(band, (float)GardenDressing.LockedBandMost + 1f, "level " + level + when + ": locked land in view above the " + (screen.ProductTray.Root.gameObject.activeInHierarchy ? "tray" : "tab bar"));
+            Assert.LessOrEqual(band, play * (float)GardenDressing.LockedBandShare + 1f, "level " + level + when + ": a quarter of the play area at most");
+        }
+
+        [Test]
+        public void The_Opening_Frame_Puts_The_Bought_Stations_Middle_At_45_Percent_Or_Lower_Where_The_Locked_Land_Would_Pass_360()
+        {
+            for (int level = 1; level <= 7; level++)
             {
                 BuildAt(level);
+                Assert.IsFalse(screen.ProductTray.Root.gameObject.activeInHierarchy, "level " + level + ": a new game opens with an empty tray");
                 Rect box = screen.BoughtStationsBox;
                 for (int i = 0; i < runner.State.Plots; i++) Assert.IsTrue(box.Contains(screen.StationSpot(i)), "level " + level + ": station " + i + " is in the box");
-                float middleFromTop = ScreenH - ScreenY(box.center.y);
-                Assert.AreEqual(ScreenH * (float)GardenDressing.OpeningShare, middleFromTop, 2f, "level " + level + ": the stations' middle at 45% of the height");
-                float edge = ScreenY(GardenScreen.LawnEdgeY(SegmentsAt(level), GardenSide.Down) + GardenScreen.LockedBandOverreach);
-                float band = Mathf.Max(0f, edge - TrayTop), play = ScreenH - GardenScreen.HudHeight - TrayTop;
-                Assert.LessOrEqual(band, (float)GardenDressing.LockedBandMost, "level " + level + ": locked land in view");
-                Assert.LessOrEqual(band, play * (float)GardenDressing.LockedBandShare, "level " + level + ": a quarter of the play area at most");
+                float middleFromTop = ScreenH - ScreenY(box.center.y), share = ScreenH * (float)GardenDressing.OpeningShare;
+                Assert.GreaterOrEqual(middleFromTop, share - 2f, "level " + level + ": the stations' middle never above 45% of the height");
+                AssertBandFits(level, ", tray empty");
+                if (middleFromTop > share + 2f)
+                    Assert.AreEqual((float)GardenDressing.LockedBandMost, LockedBand(level), 2f, "level " + level + ": below 45% only as far as the locked land needs");
+                Vector2 framed = Street.anchoredPosition;
+
+                Assert.IsTrue(Tray.Add(runner.State, 0, false), "level " + level + ": goods for the tray");
+                screen.Shell.StartGame();
+                for (int f = 0; f < 120; f++) screen.Advance(1f / 30f);
+                Assert.IsTrue(screen.ProductTray.Root.gameObject.activeInHierarchy, "level " + level + ": the tray shows its goods");
+                Assert.AreEqual(framed.y, Street.anchoredPosition.y, 1f, "level " + level + ": the tray does not move the opening frame");
+                AssertBandFits(level, ", tray with goods");
+            }
+        }
+
+        RectTransform SizeLikeAPhone()
+        {
+            var canvas = (RectTransform)root.transform.Find("Canvas");
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            canvas.GetComponent<CanvasScaler>().enabled = false;
+            canvas.localScale = Vector3.one;
+            canvas.sizeDelta = new Vector2(ScreenW, ScreenH);
+            Canvas.ForceUpdateCanvases();
+            screen.Advance(0f);
+            Canvas.ForceUpdateCanvases();
+            return canvas;
+        }
+
+        static Rect InCanvas(RectTransform canvas, RectTransform rt)
+        {
+            var corners = new Vector3[4];
+            rt.GetWorldCorners(corners);
+            Vector2 a = canvas.InverseTransformPoint(corners[0]), b = canvas.InverseTransformPoint(corners[2]);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+
+        [Test]
+        public void The_Shop_Stall_And_Its_Badge_Come_Out_From_Under_The_Top_Cards_In_The_Opening_Frame()
+        {
+            for (int level = 1; level <= 7; level++)
+            {
+                BuildAt(level);
+                screen.Shell.StartGame();
+                for (int f = 0; f < 120; f++) screen.Advance(1f / 30f);
+                RectTransform canvas = SizeLikeAPhone();
+                Transform hud = canvas.Find("Hud");
+                Assert.IsTrue(hud.gameObject.activeInHierarchy, "level " + level + ": the game has started and the top cards are up");
+                var shop = (RectTransform)Street.Find("Shop");
+                Rect stall = InCanvas(canvas, shop), badge = InCanvas(canvas, (RectTransform)shop.Find("Badge"));
+                float cover = canvas.rect.yMax;
+                string coveredBy = "nothing";
+                foreach (Graphic g in canvas.GetComponentsInChildren<Graphic>(false))
+                {
+                    if (!g.enabled || g.color.a <= 0f || g.name == "Shadow" || g.transform.IsChildOf(Street)) continue;
+                    Rect card = InCanvas(canvas, g.rectTransform);
+                    if (card.yMin < canvas.rect.yMax - 500f || card.xMax <= stall.xMin || card.xMin >= stall.xMax || card.yMin >= cover) continue;
+                    cover = card.yMin;
+                    coveredBy = g.transform.IsChildOf(hud) ? "Hud/" + g.name : g.transform.parent.name + "/" + g.name;
+                }
+                Assert.IsTrue(coveredBy.StartsWith("Hud/"), "level " + level + ": the lowest cover over the stall is a top card, not " + coveredBy);
+                Assert.GreaterOrEqual(Mathf.Min(stall.yMax, cover) - stall.yMin, UiKit.MinTouch, "level " + level + ": the shop stall shows a full touch target below the top cards, cover at " + cover + " by " + coveredBy + ", stall " + stall);
+                Assert.LessOrEqual(badge.yMax, cover + 0.5f, "level " + level + ": the shop's badge is below the top cards, badge " + badge);
             }
         }
 
