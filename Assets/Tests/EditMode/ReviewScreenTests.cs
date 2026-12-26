@@ -197,8 +197,8 @@ namespace VuonTra.Core.Tests
         {
             runner.State.FirstDaySeen = Today;
             screen.Profile.Open(runner.Defs, runner.State, runner.Account);
-            Assert.AreEqual(L10n.T("review.rate"), Find<Text>("Canvas/Profile/Card/Rate/Text").text);
-            Find<Button>("Canvas/Profile/Card/Rate").onClick.Invoke();
+            Assert.AreEqual(L10n.T("review.rate"), Find<Text>("Canvas/Profile/View/Card/Rate/Text").text);
+            Find<Button>("Canvas/Profile/View/Card/Rate").onClick.Invoke();
             Assert.AreEqual(1, prompt.StorePages);
             Assert.AreEqual(0, prompt.Requests);
             Assert.IsNull(opened);

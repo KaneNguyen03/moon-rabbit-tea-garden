@@ -68,6 +68,10 @@ namespace VuonTra.EditorTools
             new Group("juice", RenderJuice) { Standalone = true },
             new Group("intros", RenderIntros),
             new Group("first-session", RenderFirstSession) { Standalone = true },
+            new Group("early-garden", RenderEarlyGarden) { Standalone = true },
+            new Group("early-opening", RenderEarlyOpening) { Standalone = true },
+            new Group("opening-grade", RenderOpeningGrade) { Standalone = true },
+            new Group("teapot-speaks", RenderTeapotSpeaks) { Standalone = true },
             new Group("round-two-large-text", RenderRoundTwoLargeText) { Standalone = true },
             new Group("qa-nits-2", RenderQaNits2),
             new Group("reserved-props", RenderReservedProps),
@@ -84,6 +88,16 @@ namespace VuonTra.EditorTools
             new Group("stands-25d", RenderStandsShots) { OnlyByName = true },
             new Group("feel-lane", RenderFeelLane) { Standalone = true },
             new Group("overnight", RenderOvernight) { Standalone = true },
+            new Group("sizes-222", RenderSizes) { Standalone = true },
+            new Group("blockers-222", RenderBlockers222) { Standalone = true },
+            new Group("compare-222", RenderCompare222) { Standalone = true },
+            new Group("dock-222", RenderDock222) { Standalone = true },
+            new Group("views-222", RenderViews222) { Standalone = true },
+            new Group("fix-222", RenderFix222) { Standalone = true },
+            new Group("data-222", RenderData222) { Standalone = true },
+            new Group("spots-222", RenderSpots222) { Standalone = true },
+            new Group("gate-222", RenderGate222) { Standalone = true },
+            new Group("guide-221", RenderGuide221) { Standalone = true },
         };
 
         static string _shotFolder;

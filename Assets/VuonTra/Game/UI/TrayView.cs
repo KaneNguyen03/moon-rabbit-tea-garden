@@ -9,7 +9,7 @@ namespace VuonTra.Game.UI
     public sealed class TrayView
     {
         public RectTransform Root { get; private set; }
-        public const float Height = 112f;
+        public const float Height = UiKit.MinTouch + 8f, Width = 1040f, SlotStart = 72f, SideRoom = 16f;
         public const float SweepDistance = 120f;
 
         readonly RectTransform[] _slots = new RectTransform[Tray.MaxSlots];
@@ -18,13 +18,13 @@ namespace VuonTra.Game.UI
         readonly Text[] _countTexts = new Text[Tray.MaxSlots];
         readonly GameObject _full;
         readonly GameCatalog _catalog;
-        float _sweepStart;
+        float _sweepStart, _fitWidth = -1f;
         bool _sweeping;
 
         public TrayView(RectTransform canvas, GameCatalog catalog, Action<int> onSell, Action onSellAll)
         {
             _catalog = catalog;
-            Root = UiKit.Rect("Tray", canvas).Place(0.5f, 0f, 0, 0, 1040, Height);
+            Root = UiKit.Rect("Tray", canvas).Place(0.5f, 0f, 0, 0, Width, Height);
             Root.pivot = new Vector2(0.5f, 0f);
             Root.AddShadow(18f, 10f, 0.3f);
             UiKit.Rect("Lip", Root).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
@@ -45,7 +45,8 @@ namespace VuonTra.Game.UI
             for (int i = 0; i < Tray.MaxSlots; i++)
             {
                 int slot = i;
-                var rt = UiKit.Rect("Slot " + i, Root).Place(0f, 0.5f, 72 + i * 118f, 4, 96, 96);
+                var rt = UiKit.Rect("Slot " + i, Root).Place(0f, 0.5f, 72 + i * UiKit.MinTouch, 4, 96, 96);
+                UiKit.Touchable(rt, 96, 96);
                 _slots[i] = rt;
                 Image back = rt.AddImage(catalog.TrayWood != null ? catalog.TrayWood : catalog.Round, catalog.TrayWood != null ? Color.white : Palette.Track);
                 back.preserveAspect = true;
@@ -62,13 +63,13 @@ namespace VuonTra.Game.UI
                 _icons[i].preserveAspect = true;
                 var count = UiKit.Rect("Count", rt).Place(1f, 0f, -14, 14, 48, 34);
                 count.AddImage(catalog.Panel, Palette.CarrotLip, true);
-                _countTexts[i] = UiKit.Rect("Text", count).Stretch(0, 0, 1, 1).AddText("", 20, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+                _countTexts[i] = UiKit.Rect("Text", count).Stretch(0, 0, 1, 1).AddText("", UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
                 _counts[i] = count.gameObject;
             }
 
-            var full = UiKit.Rect("Full", Root).Place(1f, 0.5f, -70, 4, 112, 44);
+            var full = UiKit.Rect("Full", Root).Place(1f, 1f, -70, 28, 112, 44);
             full.AddImage(catalog.Panel, Palette.Tiers[5], true);
-            UiKit.Rect("Text", full).Stretch(0, 0, 1, 1).AddText(L10n.T("tray.full"), 20, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UiKit.Rect("Text", full).Stretch(0, 0, 1, 1).AddText(L10n.T("tray.full"), UiKit.TextSmall, Palette.Card, TextAnchor.MiddleCenter, FontStyle.Bold);
             _full = full.gameObject;
             _full.SetActive(false);
         }
@@ -85,6 +86,16 @@ namespace VuonTra.Game.UI
             StationData data = station >= 0 && station < _catalog.Stations.Length ? _catalog.Stations[station] : null;
             if (data == null) return null;
             return data.Product != null ? data.Product : data.Prop;
+        }
+
+        public void Fit(float canvasWidth)
+        {
+            float width = Mathf.Min(Width, canvasWidth - 2f * SideRoom);
+            if (Mathf.Approximately(width, _fitWidth)) return;
+            _fitWidth = width;
+            Root.sizeDelta = new Vector2(width, Height);
+            float step = Mathf.Min(UiKit.MinTouch, (width - 2f * SlotStart) / (Tray.MaxSlots - 1));
+            for (int i = 0; i < _slots.Length; i++) _slots[i].anchoredPosition = new Vector2(SlotStart + i * step, _slots[i].anchoredPosition.y);
         }
 
         public RectTransform Slot(int index) => _slots[Mathf.Clamp(index, 0, _slots.Length - 1)];

@@ -1,0 +1,78 @@
+{
+  "gl-dpr2": {
+    "name": "gl-dpr2",
+    "dpr": 2,
+    "mode": "gl",
+    "steps": [
+      {
+        "name": "quests",
+        "x": 0.68,
+        "y": 0.953
+      },
+      {
+        "name": "close",
+        "x": 0.5,
+        "y": 0.25
+      },
+      {
+        "name": "pause",
+        "x": 0.927,
+        "y": 0.04
+      }
+    ],
+    "browser": "Edg/158.0.4370.45",
+    "garden": {
+      "dpr": 2,
+      "canvas": [
+        862,
+        1534
+      ],
+      "css": [
+        431.4375,
+        767,
+        25.78125,
+        0
+      ],
+      "renderer": "Renderer: WebGL 2 (fallback)",
+      "errors": []
+    }
+  },
+  "gl-dpr3": {
+    "name": "gl-dpr3",
+    "dpr": 3,
+    "mode": "gl",
+    "steps": [
+      {
+        "name": "quests",
+        "x": 0.68,
+        "y": 0.953
+      },
+      {
+        "name": "close",
+        "x": 0.5,
+        "y": 0.25
+      },
+      {
+        "name": "pause",
+        "x": 0.927,
+        "y": 0.04
+      }
+    ],
+    "browser": "Edg/158.0.4370.45",
+    "garden": {
+      "dpr": 3,
+      "canvas": [
+        1294,
+        2301
+      ],
+      "css": [
+        431.4375,
+        767,
+        24.28125,
+        0
+      ],
+      "renderer": "Renderer: WebGL 2 (fallback)",
+      "errors": []
+    }
+  }
+}

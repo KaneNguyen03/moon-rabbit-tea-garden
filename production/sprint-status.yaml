@@ -14,7 +14,7 @@ goal: "Năm việc còn lại đều cần Unity hoặc trình duyệt: test Pla
 start: "2026-11-30"
 end: "2026-12-06"
 generated: "2026-11-28"
-updated: "2026-12-01"
+updated: "2026-12-26"
 
 stories:
   - id: "harness-191"
@@ -80,6 +80,24 @@ stories:
     estimate_days: 1.5
     blocker: "cần build web qua gate và trình duyệt; light mode"
     completed: ""
+  - id: "do-hoa-222"
+    name: "Cỡ chữ và vùng chạm theo pt thật (Q6: sàn 32, thân 36, số HUD 48, chạm 126)"
+    file: "production/epics/do-hoa-va-giao-dien/story-222-co-chu-vung-cham.md"
+    priority: should-have
+    status: done
+    owner: "builder issue-222-sizes"
+    estimate_days: 3
+    blocker: "cần Unity cho test màn hình và tools/shot.sh; light mode"
+    completed: "2026-12-26"
+  - id: "do-hoa-221"
+    name: "Khung hướng dẫn: đèn rọi tròn và vòng sáng thở"
+    file: "production/epics/do-hoa-va-giao-dien/story-221-den-roi-huong-dan.md"
+    priority: should-have
+    status: in-progress
+    owner: "builder spotlight-221"
+    estimate_days: 1
+    blocker: "test màn hình và ảnh cần Unity; chờ lượt heavy"
+    completed: ""
   - id: "2.5d-146"
     name: "Trạm, đồ và thỏ dựng đứng có bóng, bảng tỉ lệ, vòng làm việc ba trạm mẫu"
     file: "production/epics/vuon-2-5d/story-146-dung-dung-billboard.md"
@@ -115,4 +133,21 @@ stories:
     owner: ""
     estimate_days: 1.5
     blocker: ""
+    completed: ""
+  - id: "do-hoa-169"
+    name: "Bố cục vườn đầu game"
+    file: "production/epics/do-hoa-va-giao-dien/story-169-bo-cuc-vuon-dau.md"
+    priority: should-have
+    status: in-progress
+    owner: "builder adoption PR #266"
+    estimate_days: 1
+    blocker: "Home chưa nhả heavy slot; visual PENDING"
+  - id: "do-hoa-270"
+    name: "Đèn bật dần lúc chiều, tắt dần lúc sáng"
+    file: "production/epics/do-hoa-va-giao-dien/story-270-den-theo-gio.md"
+    priority: should-have
+    status: in-progress
+    owner: "builder adoption PR #271"
+    estimate_days: 0.5
+    blocker: "Home chưa nhả heavy slot; số đo vũng sáng PENDING"
     completed: ""

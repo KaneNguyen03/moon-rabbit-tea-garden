@@ -9,6 +9,7 @@ namespace VuonTra.Game.UI
     {
         public const float Fling = 1100f;
 
+        public const float HandleWidth = 300f;
         public readonly GameObject Root;
         public readonly RectTransform Card;
         readonly Tweens _tweens;
@@ -44,8 +45,9 @@ namespace VuonTra.Game.UI
             Image face = UiFrames.AddCard(Card, FrameKind.Card, catalog.Panel, 12f, "Face", lipScale);
             face.raycastTarget = true;
 
-            var handle = UiKit.Rect("Handle", Card).Place(0.5f, 1f, 0, -24, 300, 48);
+            var handle = UiKit.Rect("Handle", Card).Place(0.5f, 1f, 0, -24, HandleWidth, 48);
             handle.AddTapCatcher();
+            UiKit.Touchable(handle, HandleWidth, 48);
             UiKit.Rect("Bar", handle).Place(0.5f, 0.5f, 0, 0, 96, 12).AddImage(catalog.Round, Palette.Track);
             var grab = handle.gameObject.AddComponent<EventTrigger>();
             Add(grab, EventTriggerType.BeginDrag, _ => _dragSpeed = 0f);

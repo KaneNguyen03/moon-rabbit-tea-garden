@@ -40,7 +40,7 @@ namespace VuonTra.Game.UI
             scrimButton.transition = Selectable.Transition.None;
             scrimButton.onClick.AddListener(Close);
 
-            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, 0, 980, 1000);
+            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, 0, 940, 1000);
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
             UiKit.Rect("Title", _card).Stretch(0, 1, 1, 1, 40, -110, 130, 20)
@@ -54,9 +54,9 @@ namespace VuonTra.Game.UI
             closeButton.onClick.AddListener(Close);
             UiKit.Rect("Text", close).Stretch(0, 0, 1, 1).AddText("×", 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
 
-            UiKit.Rect("KeepLabel", _card).Stretch(0, 1, 0.42f, 1, 40, -186, 0, 126)
+            UiKit.Rect("KeepLabel", _card).Stretch(0, 1, 0.4f, 1, 40, -186, 0, 126)
                 .AddText(L10n.T("upgradeall.keep"), UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleLeft);
-            var track = UiKit.Rect("Shares", _card).Place(1f, 1f, -230, -156, 400, 64);
+            var track = UiKit.Rect("Shares", _card).Place(1f, 1f, -351, -156, 400, 64);
             track.AddImage(catalog.Panel, Palette.Track, true);
             for (int i = 0; i < Shares.Length; i++)
             {
@@ -92,10 +92,10 @@ namespace VuonTra.Game.UI
             scroll.content = _content;
             scroll.viewport = scrollRt;
 
-            _total = UiKit.Rect("Total", _card).Stretch(0, 0, 1, 0, 40, 160, 40, -60)
+            _total = UiKit.Rect("Total", _card).Stretch(0, 0, 1, 0, 40, 152, 40, -228)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _total.resizeTextForBestFit = true;
-            _total.resizeTextMinSize = 20;
+            _total.resizeTextMinSize = UiKit.TextFloor;
             _total.resizeTextMaxSize = UiKit.TextTitle;
 
             var cancel = UiKit.Rect("Cancel", _card).Place(0f, 0f, 190, 86, 260, UiKit.MinTouch);
@@ -152,7 +152,7 @@ namespace VuonTra.Game.UI
             if (Plan.Count == 0)
             {
                 var note = UiKit.Rect("Empty", _content);
-                note.gameObject.AddComponent<LayoutElement>().preferredHeight = 100;
+                note.gameObject.AddComponent<LayoutElement>().minHeight = 100;
                 string empty = UpgradePlan.Unlocked(s) ? L10n.T("upgradeall.empty") : L10n.T("upgradeall.locked", UpgradePlan.UnlockLevel);
                 note.AddText(empty, UiKit.TextBody, Palette.InkSoft, TextAnchor.MiddleLeft);
                 _rows.Add(note.gameObject);
@@ -174,7 +174,7 @@ namespace VuonTra.Game.UI
             Text name = UiKit.Rect("Name", root).Stretch(0, 0, 0.5f, 1, 100, 0, 0, 0)
                 .AddText(L10n.Station(defs[step.Station].Id), UiKit.TextBody, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             name.resizeTextForBestFit = true;
-            name.resizeTextMinSize = 16;
+            name.resizeTextMinSize = UiKit.TextFloor;
             name.resizeTextMaxSize = UiKit.TextBody;
             UiKit.Rect("Levels", root).Stretch(0.5f, 0, 0.75f, 1, 0, 0, 0, 0)
                 .AddText(L10n.T("upgradeall.levels", step.Levels), UiKit.TextBody, Palette.MossInk, TextAnchor.MiddleRight, FontStyle.Bold);

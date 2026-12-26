@@ -388,10 +388,10 @@ namespace VuonTra.EditorTools
             Capture(screen, "10-pause");
             {
                 Sfx.Tune tuneBefore = Sfx.CurrentTune;
-                for (int i = 0; i < 4 && Sfx.CurrentTune != Sfx.Tune.Dawn; i++) Press(screen, "Canvas/Pause/Card/Tune");
+                for (int i = 0; i < 4 && Sfx.CurrentTune != Sfx.Tune.Dawn; i++) Press(screen, "Canvas/Pause/Card/Rows/Content/Tune");
                 Step(screen, 0.1f);
                 Capture(screen, "63-tieng-tram");
-                for (int i = 0; i < 4 && Sfx.CurrentTune != tuneBefore; i++) Press(screen, "Canvas/Pause/Card/Tune");
+                for (int i = 0; i < 4 && Sfx.CurrentTune != tuneBefore; i++) Press(screen, "Canvas/Pause/Card/Rows/Content/Tune");
             }
             Press(screen, "Canvas/Pause/Card/Profile");
             Step(screen, 0.4f);
@@ -1077,7 +1077,7 @@ namespace VuonTra.EditorTools
             Press(screen, "Canvas/Garden/Content/Shop");
             Step(screen, 0.5f);
             Capture(screen, "9-tiem-mua-them");
-            Press(screen, "Canvas/Shop/Card/Have/BuyMore");
+            Press(screen, "Canvas/Shop/Card/Body/Rows/Have/BuyMore");
             Step(screen, 0.4f);
             Capture(screen, "9-goi-ca-rot-vang");
             Press(screen, "Canvas/GoldenPacks/Card/Pack 1");
@@ -1112,6 +1112,16 @@ namespace VuonTra.EditorTools
                 screen.ClockHours = () => 7.0 - 1e-6;
                 Step(screen, 0.5f);
                 Capture(screen, "62-binh-minh-7h");
+                VuonTra.Game.UI.Motion.Reduced = true;
+                foreach (double lampHour in new[] { 12.0, 15.0, 17.0, 17.5, 18.0, 19.0, 5.5, 6.0, 7.0 })
+                {
+                    screen.ClockHours = () => lampHour;
+                    Step(screen, 0.5f);
+                    string lampFrame = "270-den-" + ((int)lampHour).ToString("00") + ((int)System.Math.Round(lampHour % 1d * 60d)).ToString("00");
+                    Capture(screen, lampFrame);
+                    WriteLampPools(screen, lampFrame);
+                }
+                VuonTra.Game.UI.Motion.Reduced = false;
                 screen.ClockHours = () => 10.5;
                 screen.Raining = () => true;
                 Step(screen, 2f);
@@ -1155,7 +1165,20 @@ namespace VuonTra.EditorTools
         static void Step(GardenScreen screen, float seconds)
         {
             HoldFrame(screen.Cam);
+            SizeCanvas(screen);
             for (float t = 0f; t < seconds; t += 1f / 30f) screen.Advance(1f / 30f);
+        }
+
+        static void SizeCanvas(GardenScreen screen)
+        {
+            Transform found = screen.transform.Find("Canvas");
+            Canvas canvas = found != null ? found.GetComponent<Canvas>() : null;
+            if (canvas == null || screen.Cam == null || canvas.renderMode == RenderMode.WorldSpace) return;
+            Vector2 pixels = ((RectTransform)found).rect.size * canvas.scaleFactor;
+            if (Mathf.RoundToInt(pixels.x) == Width && Mathf.RoundToInt(pixels.y) == Height) return;
+            screen.Cam.Render();
+            Canvas.ForceUpdateCanvases();
+            screen.Refresh();
         }
 
         static void HoldFrame(Camera cam)
@@ -1318,7 +1341,7 @@ namespace VuonTra.EditorTools
             Press(screen, "Canvas/Pause/Card/Mail");
             Step(screen, 0.4f);
             Capture(screen, "68-hop-thu");
-            Press(screen, "Canvas/Mail/Card/Letter 0/Claim");
+            Press(screen, "Canvas/Mail/Card/List/Content/Letter 0/Claim");
             Step(screen, 0.3f);
             Capture(screen, "68-hop-thu-da-nhan");
             screen.Mail.Close();
@@ -1444,7 +1467,7 @@ namespace VuonTra.EditorTools
             screen.Refresh();
             Step(screen, 0.5f);
             Capture(screen, "66-tiem-xem");
-            Press(screen, "Canvas/Shop/Card/Have/BuyMore");
+            Press(screen, "Canvas/Shop/Card/Body/Rows/Have/BuyMore");
             Step(screen, 0.4f);
             Capture(screen, "66-ve-bo-quang-cao");
             screen.GoldenPacks.Close();
@@ -1492,7 +1515,7 @@ namespace VuonTra.EditorTools
 
             screen.OpenShop();
             Step(screen, 0.4f);
-            Press(screen, "Canvas/Shop/Card/Have/BuyMore");
+            Press(screen, "Canvas/Shop/Card/Body/Rows/Have/BuyMore");
             Step(screen, 0.4f);
             Capture(screen, "106-tiem-ve-trang");
             Press(screen, "Canvas/GoldenPacks/Card/MoonPass");
@@ -1515,7 +1538,7 @@ namespace VuonTra.EditorTools
             Capture(screen, "106-vien-dem-ngay-en");
             screen.OpenShop();
             Step(screen, 0.4f);
-            Press(screen, "Canvas/Shop/Card/Have/BuyMore");
+            Press(screen, "Canvas/Shop/Card/Body/Rows/Have/BuyMore");
             Step(screen, 0.4f);
             Capture(screen, "106-tiem-ve-trang-en");
             screen.GoldenPacks.Close();
@@ -1530,7 +1553,7 @@ namespace VuonTra.EditorTools
             Capture(screen, "106-vien-dem-ngay-chu-to");
             screen.OpenShop();
             Step(screen, 0.4f);
-            Press(screen, "Canvas/Shop/Card/Have/BuyMore");
+            Press(screen, "Canvas/Shop/Card/Body/Rows/Have/BuyMore");
             Step(screen, 0.4f);
             Capture(screen, "106-tiem-ve-trang-chu-to");
             screen.GoldenPacks.Close();
@@ -3074,7 +3097,7 @@ namespace VuonTra.EditorTools
                 {
                     screen.Profile.Open(runner.Defs, s, runner.Account, runner.CloudStatus);
                     Step(screen, 0.4f);
-                    Press(screen, "Canvas/Profile/Card/Intros");
+                    Press(screen, "Canvas/Profile/View/Card/Intros");
                     Step(screen, 0.5f);
                     Capture(screen, "104-da-mo-ho-so");
                     screen.IntroList.Close();

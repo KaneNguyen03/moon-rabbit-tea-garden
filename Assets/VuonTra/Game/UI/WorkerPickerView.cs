@@ -8,6 +8,7 @@ namespace VuonTra.Game.UI
 {
     public sealed class WorkerPickerView
     {
+        const float RowHeight = 236f, NameBottom = 112f;
         readonly GameObject _root;
         readonly RectTransform _card, _content;
         readonly GameCatalog _catalog;
@@ -33,7 +34,7 @@ namespace VuonTra.Game.UI
             _title = UiKit.Rect("Title", _card).Stretch(0, 1, 1, 1, 40, -120, 130, 20)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             _title.resizeTextForBestFit = true;
-            _title.resizeTextMinSize = 22;
+            _title.resizeTextMinSize = UiKit.TextFloor;
             _title.resizeTextMaxSize = UiKit.TextTitle;
 
             var close = UiKit.Rect("Close", _card).Place(1f, 1f, -70, -70, UiKit.MinTouch, UiKit.MinTouch);
@@ -136,7 +137,7 @@ namespace VuonTra.Game.UI
             bool here = r.Station == _station, suits = Rabbits.Suits(defs, r, _station);
             var root = UiKit.Rect("Rabbit " + r.Id, _content);
             root.AddImage(_catalog.Panel, Palette.Mix(tier, Palette.Ink, 0.25f), true);
-            root.gameObject.AddComponent<LayoutElement>().preferredHeight = 150;
+            root.gameObject.AddComponent<LayoutElement>().preferredHeight = RowHeight;
             UiKit.Rect("Card", root).Stretch(0, 0, 1, 1, 0, 8, 0, 0)
                 .AddImage(_catalog.Panel, here ? Palette.Mix(Palette.Moss, Palette.Paper, 0.45f) : (suits ? Palette.Mix(Palette.Lantern, Palette.Paper, 0.55f) : Palette.Card), true);
 
@@ -145,20 +146,22 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Art", tile).Stretch(0, 0, 1, 1, 10, 8, 10, 8).AddImage(_catalog.RabbitArt(r), Color.white).preserveAspect = true;
             UiKit.Stars(tile, r.Tier, 0.5f, 0f, 0, -4, 14);
 
-            Text name = UiKit.Rect("Name", root).Stretch(0, 0.5f, 1, 1, 164, 0, 290, 22)
+            Text name = UiKit.Rect("Name", root).Stretch(0, 1, 1, 1, 164, -NameBottom, 290, 10)
                 .AddText(r.Name + " · " + L10n.Kind(r), UiKit.TextTitle, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
             name.resizeTextForBestFit = true;
-            name.resizeTextMinSize = 18;
+            name.resizeTextMinSize = UiKit.TextFloor;
             name.resizeTextMaxSize = UiKit.TextTitle;
+            name.verticalOverflow = VerticalWrapMode.Truncate;
 
             string where = here ? L10n.T("worker.here")
                 : (r.Station >= 0 && r.Station < defs.Count ? L10n.T("detail.working", L10n.Station(defs[r.Station].Id)) : L10n.T("worker.resting"));
             string worth = L10n.Trade(Rabbits.TradeOf(r)) + (suits ? L10n.T("rabbits.intrade", UiKit.Times(Rabbits.TradeBonus)) : "");
-            Text sub = UiKit.Rect("Sub", root).Stretch(0, 0.12f, 1, 0.5f, 164, 0, 290, 4)
+            Text sub = UiKit.Rect("Sub", root).Stretch(0, 0, 1, 1, 164, 18, 290, NameBottom + 4)
                 .AddText(worth + " · " + where, UiKit.TextBody, suits ? Palette.MossInk : (here ? Palette.Ink : Palette.InkSoft), TextAnchor.UpperLeft, suits ? FontStyle.Bold : FontStyle.Normal);
             sub.resizeTextForBestFit = true;
-            sub.resizeTextMinSize = 14;
+            sub.resizeTextMinSize = UiKit.TextFloor;
             sub.resizeTextMaxSize = UiKit.TextBody;
+            sub.verticalOverflow = VerticalWrapMode.Truncate;
 
             long id = r.Id;
             int station = _station;

@@ -12,11 +12,17 @@ namespace VuonTra.Game.UI
         readonly int _index;
         Text _level, _main, _sub, _milestoneText, _buyTop, _buyCost;
         Image _levelChip, _face;
+        Text _name;
+        LayoutElement _layout;
+        float _laidWidth = -1f, _laidScale;
+        bool? _subLow;
         RectTransform _milestoneFill;
         GameObject _milestone, _feeds;
         float _shownMilestone;
 
-        const float IncomeCarrot = 40f;
+        const float IncomeCarrot = 40f, RowHeight = 214f, NameLeft = 212f, NameRight = 338f, NameTop = 6f, NameDrop = 68f, NameLineStep = 1.25f;
+        const float IconX = 106f, IconY = 4f, IconSize = 164f, LevelLift = 20f, LevelHeight = 52f;
+        const float SubFrom = 0.275f, SubTo = 0.495f, MilestoneBottom = 17f, MilestoneHeight = 44f;
 
         public RectTransform Root { get; private set; }
         public ChunkyButton Buy { get; private set; }
@@ -38,34 +44,33 @@ namespace VuonTra.Game.UI
                 open.targetGraphic = lip;
                 open.onClick.AddListener(() => onOpen(_index));
             }
-            var layout = Root.gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight = 214;
-            layout.minHeight = 214;
+            _layout = Root.gameObject.AddComponent<LayoutElement>();
+            _layout.preferredHeight = RowHeight;
+            _layout.minHeight = RowHeight;
             var face = UiKit.Rect("Card", Root).Stretch(0, 0, 1, 1, 0, 8, 0, 0);
             _face = face.AddImage(catalog.Panel, Palette.Card, true);
 
-            var icon = UiKit.Rect("Icon", Root).Place(0f, 0.5f, 106, 4, 164, 164);
+            var icon = UiKit.Rect("Icon", Root).Place(0f, 0.5f, IconX, IconY, IconSize, IconSize);
             icon.AddImage(catalog.Panel, Palette.Mix(data.Accent, Palette.Paper, 0.62f), true);
             UiKit.Rect("Prop", icon).Stretch(0, 0, 1, 1, 12, 12, 12, 12).AddImage(data.Prop, Color.white).preserveAspect = true;
 
-            const float left = 212f, right = 330f;
-            Text name = UiKit.Rect("Name", Root).Stretch(0, 0.70f, 1, 1, left, 0, 480, 16)
-                .AddText(L10n.Station(data.Id), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold);
-            name.horizontalOverflow = HorizontalWrapMode.Overflow;
+            const float left = NameLeft, right = 330f, FeedsAfterWords = 224f;
+            _name = UiKit.Rect("Name", Root).Stretch(0, 1, 1, 1, left, -NameDrop, NameRight, NameTop)
+                .AddText(L10n.Station(data.Id), UiKit.TextBody, Palette.Ink, TextAnchor.LowerLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextBody);
 
             bool earns = data.Kind == StationKind.Brew;
             if (earns)
-                UiKit.Rect("Carrot", Root).Stretch(0, 0.44f, 0, 0.72f, left, 0, -left - IncomeCarrot, 0)
+                Low(UiKit.Rect("Carrot", Root).Stretch(0, 0, 0, 0, left, 0, -left - IncomeCarrot, 0), 0.46f, 0.68f, 0f)
                     .AddImage(catalog.Currency, Color.white).preserveAspect = true;
-            _main = UiKit.Rect("PerSec", Root).Stretch(0, 0.44f, 1, 0.72f, earns ? left + IncomeCarrot + 8f : left, 0, right, 0)
+            _main = Low(UiKit.Rect("PerSec", Root).Stretch(0, 0, 1, 0, earns ? left + IncomeCarrot + 8f : left, 0, right, 0), 0.44f, 0.78f, 2f)
                 .AddText("", UiKit.TextTitle, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
-            _main.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _main.OneLineBetween(UiKit.TextFloor, UiKit.TextTitle);
 
-            _sub = UiKit.Rect("Sub", Root).Stretch(0, 0.26f, 1, 0.46f, left, 0, right, 0)
-                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft);
+            _sub = Low(UiKit.Rect("Sub", Root).Stretch(0, 0, 1, 0, left, 0, right, 0), SubFrom, SubTo, 0f)
+                .AddText("", UiKit.TextSmall, Palette.InkSoft, TextAnchor.MiddleLeft).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
             if (data.Kind == StationKind.Ingredient)
             {
-                var feeds = UiKit.Rect("Feeds", Root).Stretch(0, 0.26f, 1, 0.46f, left + 150f, 0, right, 0);
+                var feeds = Low(UiKit.Rect("Feeds", Root).Stretch(0, 0, 1, 0, left + FeedsAfterWords, 0, right, 0), 0.26f, 0.46f, 0f);
                 _feeds = feeds.gameObject;
                 int n = 0;
                 foreach (StationData fed in data.Boosts)
@@ -78,25 +83,25 @@ namespace VuonTra.Game.UI
                 }
             }
 
-            var chip = UiKit.Rect("Level", Root).Place(1f, 1f, -392, -52, 152, 46);
+            var chip = UiKit.Rect("Level", Root).Place(0f, 0.5f, IconX, IconY - IconSize / 2f + LevelLift, IconSize, LevelHeight);
             _levelChip = chip.AddImage(catalog.Panel, Palette.Moss, true);
             _level = UiKit.Rect("Text", chip).Stretch(0, 0, 1, 1, 8, 0, 8, 0).AddText("", UiKit.TextBody, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             _level.resizeTextForBestFit = true;
-            _level.resizeTextMinSize = 14;
+            _level.resizeTextMinSize = UiKit.TextFloor;
             _level.resizeTextMaxSize = _level.fontSize;
             _level.verticalOverflow = VerticalWrapMode.Truncate;
 
-            var track = UiKit.Rect("Milestone", Root).Band(left, right, 21, 36);
+            var track = UiKit.Rect("Milestone", Root).Band(left, right, MilestoneBottom, MilestoneHeight);
             track.AddImage(catalog.Panel, Palette.Track, true);
             _milestone = track.gameObject;
             _milestoneFill = UiKit.Rect("Fill", track).Stretch(0, 0, 0, 1);
             _milestoneFill.AddImage(catalog.Panel, Palette.Mix(Palette.Moss, Palette.Paper, 0.35f), true);
             _milestoneText = UiKit.Rect("Text", track).Stretch(0, 0, 1, 1, 14, 0, 14, 0)
-                .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+                .AddText("", UiKit.TextSmall, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).OneLineBetween(UiKit.TextFloor, UiKit.TextSmall);
 
             var buy = UiKit.Rect("Buy", Root).Place(1f, 0.5f, -166, 4, 284, 132);
             Buy = UiKit.Chunky(buy, catalog.Panel, () => onBuy(_index));
-            _buyTop = UiKit.Rect("Top", Buy.FaceRect).Stretch(0, 0.62f, 1, 1, 8, 0, 8, 9)
+            _buyTop = UiKit.Rect("Top", Buy.FaceRect).Stretch(0, 0.58f, 1, 1, 16, 0, 16, 3)
                 .AddText("", UiKit.TextSmall, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
             _buyCost = UiKit.Rect("Cost", Buy.FaceRect).Stretch(0, 0, 1, 0.64f, 8, 12, 8, 0)
                 .AddText("", UiKit.TextTitle, Palette.OnCarrot, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -107,6 +112,7 @@ namespace VuonTra.Game.UI
             StationDef d = defs[_index];
             int level = s.Levels[_index];
             bool locked = level <= 0;
+            FitName();
             bool canAfford, lacksCarrots, next = false;
             float milestone;
 
@@ -146,6 +152,11 @@ namespace VuonTra.Game.UI
                 _milestoneText.text = toNext > 0 ? L10n.T("row.tonext", toNext - level) : L10n.T("row.topmilestone");
             }
             if (_milestone.activeSelf == locked) _milestone.SetActive(!locked);
+            if (_subLow != locked)
+            {
+                _subLow = locked;
+                _sub.rectTransform.offsetMin = new Vector2(_sub.rectTransform.offsetMin.x, locked ? MilestoneBottom : SubFrom * RowHeight);
+            }
             bool feeds = _feeds != null && (!locked || next);
             if (_feeds != null && _feeds.activeSelf != feeds) _feeds.SetActive(feeds);
 
@@ -159,6 +170,30 @@ namespace VuonTra.Game.UI
 
             _shownMilestone = deltaTime < 0f ? milestone : Mathf.Lerp(_shownMilestone, milestone, Mathf.Clamp01(deltaTime * 8f));
             _milestoneFill.anchorMax = new Vector2(Mathf.Clamp01(_shownMilestone), 1f);
+        }
+
+        static RectTransform Low(RectTransform rt, float from, float to, float top)
+        {
+            rt.offsetMin = new Vector2(rt.offsetMin.x, from * RowHeight);
+            rt.offsetMax = new Vector2(rt.offsetMax.x, to * RowHeight - top);
+            return rt;
+        }
+
+        void FitName()
+        {
+            float width = Root.rect.width;
+            if (width < 1f || (width == _laidWidth && _laidScale == UiKit.TextScale)) return;
+            _laidWidth = width;
+            _laidScale = UiKit.TextScale;
+            TextGenerationSettings settings = _name.GetGenerationSettings(Vector2.zero);
+            settings.resizeTextForBestFit = false;
+            settings.fontSize = UiKit.TextFloor;
+            settings.horizontalOverflow = HorizontalWrapMode.Overflow;
+            float line = _name.cachedTextGeneratorForLayout.GetPreferredWidth(_name.text, settings) / Mathf.Max(0.0001f, _name.pixelsPerUnit);
+            float extra = line > width - NameLeft - NameRight ? Mathf.Ceil(UiKit.Scaled(UiKit.TextBody) * NameLineStep) : 0f;
+            _name.rectTransform.offsetMin = new Vector2(NameLeft, -(NameDrop + extra));
+            _layout.preferredHeight = RowHeight + extra;
+            _layout.minHeight = RowHeight + extra;
         }
 
         public static string LockedReason(IReadOnlyList<StationDef> defs, GameState s, int index)

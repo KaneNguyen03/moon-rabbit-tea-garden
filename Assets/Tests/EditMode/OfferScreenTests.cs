@@ -113,8 +113,8 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(screen.Shop.OfferShown);
             Assert.AreEqual(L10n.T("offer.starter.title"), screen.Shop.OfferText);
             Assert.AreEqual(L10n.T("offer.left", "71:00:00"), screen.Shop.OfferLeft);
-            Assert.AreEqual(L10n.T("offer.once"), root.transform.Find("Canvas/Shop/Card/Offer/Face/Once/Text").GetComponent<Text>().text);
-            Press("Canvas/Shop/Card/Offer");
+            Assert.AreEqual(L10n.T("offer.once"), root.transform.Find("Canvas/Shop/Card/Body/Rows/Offer/Face/Once/Text").GetComponent<Text>().text);
+            Press("Canvas/Shop/Card/Body/Rows/Offer");
             Assert.IsTrue(screen.OfferCard.IsOpen, "the shop's row opens the card");
             Assert.AreEqual(1, mem.Count(AnalyticsEvents.OfferShown), "seen already");
 

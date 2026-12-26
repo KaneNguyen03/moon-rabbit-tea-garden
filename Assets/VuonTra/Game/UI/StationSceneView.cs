@@ -7,9 +7,7 @@ namespace VuonTra.Game.UI
     public sealed class StationSceneView
     {
         public const float Height = 72f, Art = 64f, Gap = 16f;
-        const float ModePills = 434f, ModeChrome = 34f;
-
-        public static float WidthBeside(float inner) => inner - (ModeChrome + ModePills * UiKit.TextScale) - Gap;
+        public static float WidthBeside(float inner) => inner - GardenScreen.ModeTrackWidth - Gap;
 
         public readonly RectTransform Root;
         public readonly Image Plate, Prop, Dish, Worker;

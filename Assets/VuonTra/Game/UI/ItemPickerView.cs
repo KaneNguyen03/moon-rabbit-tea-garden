@@ -34,7 +34,7 @@ namespace VuonTra.Game.UI
             _root = Sheet.Root;
             _card = Sheet.Card;
             _title = UiKit.Rect("Title", _card).Stretch(0, 1, 1, 1, 40, -120, 130, 20)
-                .AddText("", 42, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
+                .AddText("", 42, Palette.Ink, TextAnchor.MiddleLeft, FontStyle.Bold).FitBetween(UiKit.TextFloor, 42);
 
             var close = UiKit.Rect("Close", _card).Place(1f, 1f, -70, -70, UiKit.MinTouch, UiKit.MinTouch);
             Image closeImage = close.AddImage(catalog.Round, Palette.Track);
@@ -161,7 +161,7 @@ namespace VuonTra.Game.UI
                 .AddText(L10n.T("picker.name", L10n.Rarity(item.Tier), Describe(item)) + where, UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperLeft);
             sub.resizeTextForBestFit = true;
             sub.verticalOverflow = VerticalWrapMode.Truncate;
-            sub.resizeTextMinSize = 16;
+            sub.resizeTextMinSize = UiKit.TextFloor;
             sub.resizeTextMaxSize = UiKit.TextBody;
 
             long itemId = item.Id;

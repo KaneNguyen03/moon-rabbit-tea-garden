@@ -89,9 +89,11 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(At("Buy").gameObject.activeSelf);
             StringAssert.Contains("Mở Vé tháng", At("Buy/Face/Text").GetComponent<Text>().text);
             StringAssert.Contains("129.000 ₫", At("Buy/Face/Text").GetComponent<Text>().text);
-            Assert.IsNotNull(At("Free/Tier 10/Bonus"));
-            Assert.IsTrue(At("Free/Tier 10/Bonus").gameObject.activeSelf, "tier 10 shows its five golden carrots");
-            Assert.IsFalse(At("Free/Tier 9/Bonus").gameObject.activeSelf);
+            for (int page = 0; page < (10 - 1) / MonthPassView.PerPage; page++) At("Next").GetComponent<Button>().onClick.Invoke();
+            string tenth = "Free/Tier " + ((10 - 1) % MonthPassView.PerPage + 1), ninth = "Free/Tier " + ((9 - 1) % MonthPassView.PerPage + 1);
+            Assert.IsNotNull(At(tenth + "/Bonus"));
+            Assert.IsTrue(At(tenth + "/Bonus").gameObject.activeSelf, "tier 10 shows its five golden carrots");
+            Assert.IsFalse(At(ninth + "/Bonus").gameObject.activeSelf);
         }
 
         [Test]
@@ -141,12 +143,11 @@ namespace VuonTra.Core.Tests
             Points(30);
             MonthPass.Buy(s, Tuesday);
             screen.Refresh();
-            At("Next").GetComponent<Button>().onClick.Invoke();
-            At("Next").GetComponent<Button>().onClick.Invoke();
-            Assert.AreEqual(2, screen.MonthPassRows.Page);
-            Assert.IsTrue(At("Premium/Tier 10/Badge").gameObject.activeSelf, "the tenth cell on the last page is tier 30");
+            for (int page = 0; page < MonthPassView.Pages - 1; page++) At("Next").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual(MonthPassView.Pages - 1, screen.MonthPassRows.Page);
+            Assert.IsTrue(At("Premium/Tier " + MonthPassView.PerPage + "/Badge").gameObject.activeSelf, "the last cell on the last page is tier 30");
             int rabbits = s.Rabbits.Count;
-            Tap("Premium/Tier 10");
+            Tap("Premium/Tier " + MonthPassView.PerPage);
             Assert.IsTrue(screen.KindChooser.IsOpen);
             Assert.AreEqual(rabbits, s.Rabbits.Count, "nothing comes before the choice");
             Assert.IsTrue(screen.ReviewBusy, "the review card waits while the choice is open");

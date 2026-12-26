@@ -1,0 +1,4 @@
+Every_Text_Fits (vi, normal, 1080x2400) with the rabbit tile of a1428872 (Level box 42 tall) and the sharpened line check
+test: FAIL (0/1 passed, see Logs/TestResults-filter.xml)
+cover 1 Canvas/Sheet/Panel/Rabbits/Content/Row #/Rabbit #/Level truncates lines in #x# "…"
+    e.g. VuonTra.Core.Tests.TextAndTouchSizeTests | tab 3: Canvas/Sheet/Panel/Rabbits/Content/Row 0/Rabbit 1/Level truncates lines in 294x42 "Cấp 1"

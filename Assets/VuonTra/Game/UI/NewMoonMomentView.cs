@@ -47,7 +47,7 @@ namespace VuonTra.Game.UI
             _words = words.gameObject.AddComponent<CanvasGroup>();
             _title = UiKit.Rect("Title", words).Place(0.5f, 1f, 0, 0, 900, 120).AddText("", 84, Palette.Lantern, TextAnchor.MiddleCenter, FontStyle.Bold);
             _title.AddShadow(0.6f, 6f);
-            UiKit.Rect("Sub", words).Place(0.5f, 1f, 0, -130, 900, 70).AddText(L10n.T("newmoon.moment.sub"), UiKit.TextTitle, Palette.Paper, TextAnchor.MiddleCenter);
+            UiKit.Rect("Sub", words).Place(0.5f, 1f, 0, -150, 900, 120).AddText(L10n.T("newmoon.moment.sub"), UiKit.TextTitle, Palette.Paper, TextAnchor.MiddleCenter).FitBetween(UiKit.TextFloor, UiKit.TextTitle);
             UiKit.Rect("Hint", overlay).Place(0.5f, 0f, 0, 160, 700, 50).AddText(L10n.T("newmoon.moment.hint"), UiKit.TextBody, Palette.Alpha(Palette.Paper, 0.7f));
             _root.SetActive(false);
         }

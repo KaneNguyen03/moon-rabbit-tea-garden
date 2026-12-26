@@ -116,3 +116,11 @@ Bảy story này đã gộp trên `main` trước 30/11. File story vẫn ghi `I
 - [ ] Code reviewed and merged
 
 > **Scope check:** sprint gồm 5 story của bốn epic mới cộng carryover của Vườn 2.5D; chạy `/scope-check gan-bo` nếu #172 hoặc #177 bị kéo vào giữa sprint.
+
+## Adoption bổ sung 01/12: #169
+
+Coordinator yêu cầu nhận PR #266, story [169](../epics/do-hoa-va-giao-dien/story-169-bo-cuc-vuon-dau.md), Should Have, 1 ngày chưa gồm hàng Unity; giữ nguyên các story khác. PR-SPRINT bỏ qua (lean); QA plan hiện có, AC của story là đầu vào QA. Chỉ đọc/sửa/git khi QA #288 giữ heavy slot; ảnh và Unity PENDING. Không cam kết hoàn tất trong sprint nếu Home chưa nhả lượt.
+
+## Adoption bổ sung 02/12: #270
+
+Coordinator yêu cầu nhận PR #271, story [270](../epics/do-hoa-va-giao-dien/story-270-den-theo-gio.md), Should Have, 0,5 ngày chưa gồm hàng Unity; giữ nguyên các story khác. Tiêu chí theo comment design trên #270 ngày 29/11. PR-SPRINT bỏ qua (lean). Unity và ảnh PENDING tới khi Home nhả heavy slot.

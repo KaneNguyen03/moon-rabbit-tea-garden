@@ -91,11 +91,21 @@ namespace VuonTra.Core.Tests
             Assert.IsTrue(Layer("Hud").activeSelf);
         }
 
-        [Test]
-        public void With_The_Switch_On_Nothing_On_The_Canvas_Covers_The_Middle_Of_The_Screen_So_Taps_Reach_The_Island()
+        [TestCase(1080, 1920)]
+        [TestCase(1080, 2400)]
+        [TestCase(1536, 2048)]
+        public void With_The_Switch_On_Nothing_On_The_Canvas_Covers_The_Middle_Of_The_Screen_So_Taps_Reach_The_Island(int width, int height)
         {
             Open(true);
             RectTransform canvas = (RectTransform)ScreenCanvas.transform;
+            float scale = Mathf.Sqrt(width / 1080f * (height / 1920f));
+            ScreenCanvas.renderMode = RenderMode.WorldSpace;
+            canvas.GetComponent<CanvasScaler>().enabled = false;
+            canvas.localScale = Vector3.one;
+            canvas.sizeDelta = new Vector2(width / scale, height / scale);
+            Canvas.ForceUpdateCanvases();
+            _screen.Advance(0f);
+            Canvas.ForceUpdateCanvases();
             Vector2 middle = canvas.rect.center;
             var corners = new Vector3[4];
             foreach (Graphic g in canvas.GetComponentsInChildren<Graphic>(false))
@@ -104,7 +114,7 @@ namespace VuonTra.Core.Tests
                 g.rectTransform.GetWorldCorners(corners);
                 Vector2 a = canvas.InverseTransformPoint(corners[0]), b = canvas.InverseTransformPoint(corners[2]);
                 Rect area = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
-                Assert.IsFalse(area.Contains(middle), g.name + " under " + g.transform.parent.name + " would take the taps meant for the island");
+                Assert.IsFalse(area.Contains(middle), g.name + " under " + g.transform.parent.name + " would take the taps meant for the island at " + width + "x" + height);
             }
         }
 
