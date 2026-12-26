@@ -35,7 +35,7 @@ namespace VuonTra.Game.UI
             scrim.transition = Selectable.Transition.None;
             scrim.onClick.AddListener(Close);
 
-            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, 0, 900, 1180);
+            _card = UiKit.Rect("Card", overlay).Place(0.5f, 0.5f, 0, 0, 900, CardHeight);
             _card.AddShadow(26f, 16f, 0.45f);
             UiKit.Rect("Lip", _card).Stretch(0, 0, 1, 1).AddImage(catalog.Panel, Palette.CardLip, true);
             UiKit.Rect("Face", _card).Stretch(0, 0, 1, 1, 0, 12, 0, 0).AddImage(catalog.Panel, Palette.Paper, true).raycastTarget = true;
@@ -175,7 +175,7 @@ namespace VuonTra.Game.UI
 
         public void Close() => _root.SetActive(false);
 
-        public const float CardHeight = 1180f, PassExtra = 150f, PassY = -870f, StatusY = -846f, StatusHeight = 122f, CloseY = UiKit.MinTouch / 2f, RestoreY = CloseY + UiKit.MinTouch + UiKit.TouchGap;
+        public const float StatusGap = 16f, CardHeight = -StatusY + StatusHeight / 2f + StatusGap + RestoreY + UiKit.MinTouch / 2f, PassExtra = 150f, PassY = -870f, StatusY = -846f, StatusHeight = 122f, CloseY = UiKit.MinTouch / 2f, RestoreY = CloseY + UiKit.MinTouch + UiKit.TouchGap;
         RectTransform _passRow;
         ChunkyButton _passButton;
         Text _passLabel, _passPrice;
