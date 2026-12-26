@@ -120,15 +120,14 @@ AC-3 (bàn tay thỏ theo thỏ B thay `icon_hand`) đã chuyển sang [#305](ht
 | AC-5 | `GuideLight` không nhận chạm (QA). Trên web mỗi chạm tới đúng chỗ qua sáu bước: lên cấp 2, mở trạm thứ hai, nhận nhiệm vụ, gọi thỏ, chạm đệm mở bảng chọn thỏ | Đạt |
 | AC-6 | Test từng bước ở 1080×1920, 1080×2400 và 1536×2048, vòng trong màn, bàn tay không che chữ hay huy hiệu; QA @ 047d6ad7 mục 2 và 7 | Đạt |
 | AC-7 | Trước `docs/anh/po-221/truoc/`, sau `docs/anh/po-221/sau/`; QA `VERDICT: APPROVED` @ 047d6ad7 trên 22 khung của builder | Đạt |
-| AC-8 | `verify --fast` trên `32d16a2d` thoát 0 (gồm `TutorialTests` và test hướng dẫn); `tools/conventions.py` xanh trên CI | Đạt |
+| AC-8 | `verify --fast` trên `32d16a2d` thoát 0 (gồm `TutorialTests` và test hướng dẫn); `tools/conventions.py` xanh trên CI. Ba ca Slow `AccessibilityTests` chạy khi hướng dẫn mở ở bước 1 (`No_Decoration_On_Any_Tile_By_A_Station`, `After_Any_Station_Move`, `No_Decoration_On_Any_Droppable_Tile`) chạy lại sau bản sửa: 3/3, thoát 0, 342 s trong Unity, trên `b1e0a91b`, có #302 ở 047d6ad7; sau đó #302 chỉ thêm một dòng vào danh sách view của test (276788a2). Log `D:\Projects\mrtg-wt\heavy-266\joint-slow.log` và `joint-slow.exit`; lịch sử gate 26/12 19:01:31, worktree `adopt-266` | Đạt |
 
 Ảnh bản web: `/mnt/d/Projects/mrtg-wt/sizes222-tools/web1723/report/` trên PC (không đưa vào repo), và bản đang chạy kiểm lại trên https://kanenguyen03.github.io/moon-rabbit-tea-garden/ ở gh-pages `c0293d0b`.
 
 Còn lại, không chặn đóng story:
-- Ba ca Slow `AccessibilityTests` chạy khi hướng dẫn mở ở bước 1 xanh lần cuối ở 802e91b7, trước bản sửa 072c55ea, và chưa chạy lại; `verify --fast` bỏ qua Slow. Lệnh: `tools/test.sh 'AccessibilityTests.*(No_Decoration_On_Any_Tile_By_A_Station|After_Any_Station_Move|No_Decoration_On_Any_Droppable_Tile)'`.
 - Bước 6 rọi đệm nằm dưới tấm Thỏ còn mở: [#306](https://github.com/KaneNguyen03/moon-rabbit-tea-garden/issues/306), có từ trước #302.
 - Bàn tay thỏ: [#305](https://github.com/KaneNguyen03/moon-rabbit-tea-garden/issues/305).
-- Không có `/smoke-check` ghi lại và không có `docs/anh/qa/221/`: QA chấm trên ảnh của builder. Tiêu chí của story này không đòi hai thứ đó.
+- Không có `docs/anh/qa/221/`: QA chấm trên ảnh của builder; tiêu chí không đòi. Smoke check của cây này ghi ở [production/qa/smoke-2026-12-26.md](../../../production/qa/smoke-2026-12-26.md) (NOT ASSESSED vì vài mục chưa ai kiểm; tiêu chí của story này không đòi smoke).
 
 ## Completion Notes
 **Completed**: 2026-12-26

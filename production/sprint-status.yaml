@@ -141,17 +141,17 @@ stories:
     status: in-progress
     owner: "builder adoption PR #266, PR #303"
     estimate_days: 1
-    blocker: "tiêu chí 4: chưa có /smoke-check ghi lại cho #266 hay #303; gate APPROVED ở #301"
+    blocker: "tiêu chí 4: smoke-2026-12-26 là NOT ASSESSED; còn B1.3, B2.2, B2.3, B2.4, mưa, phạm vi sprint 1–4, A5"
     completed: ""
   - id: "do-hoa-270"
     name: "Đèn bật dần lúc chiều, tắt dần lúc sáng"
     file: "production/epics/do-hoa-va-giao-dien/story-270-den-theo-gio.md"
     priority: should-have
-    status: in-progress
+    status: done
     owner: "builder adoption PR #271"
     estimate_days: 0.5
-    blocker: "tiêu chí 4: dòng Art director trong docs/anh/po-270/VERDICT.md còn trống"
-    completed: ""
+    blocker: ""
+    completed: "2026-12-26"
   - id: "do-hoa-306"
     name: "Bước 6 hướng dẫn: đèn rọi đệm nằm dưới tấm Thỏ còn mở"
     file: ""

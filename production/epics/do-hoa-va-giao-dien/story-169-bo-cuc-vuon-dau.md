@@ -70,14 +70,14 @@ Story chưa đóng: hai tiêu chí chưa đủ bằng chứng, nên Status giữ
 
 ## Đối chiếu tiêu chí lần hai (26/12, sau PR #303, main `32d16a2d`)
 
-Story chưa đóng: tiêu chí 4 thiếu smoke check ghi lại, nên Status giữ nguyên. Ba tiêu chí đầu nay đạt và được tick.
+Story chưa đóng: smoke check của tiêu chí 4 đã ghi nhưng là NOT ASSESSED, nên Status giữ nguyên. Ba tiêu chí đầu nay đạt và được tick.
 
 | Tiêu chí | Bằng chứng | Kết luận |
 |---|---|---|
 | Tâm 45 % hoặc thấp hơn nơi dải đất khoá sẽ quá 360; dải ≤360 và ≤1/4; không vùng trống > 1/4 | `The_Opening_Frame_Puts_The_Bought_Stations_Middle_At_45_Percent_Or_Lower_Where_The_Locked_Land_Would_Pass_360` đỏ trên game của main (469,3 > 361) và xanh trên `de83e51d`; đo trong Unity: cấp 1–5 tâm 50,7 %, dải 360,0 (trước 469,3), cấp 6–7 tâm 45,0 %, dải 327,7 ([docs/anh/po-169/mo-dau-303](../../../docs/anh/po-169/mo-dau-303/README.md)). QA `visual-critic-gate` APPROVED @ e37c84cb ([VERDICT-e37c84cb.md](../../../docs/anh/qa/169/VERDICT-e37c84cb.md)). `verify --fast` trên `32d16a2d` thoát 0. Bản web: quầy tiệm lộ trọn dưới thẻ trên cùng ở 412×732 và 412×915, DPR 2 và 3 | Đạt |
 | Cụm đèn 2–3 món, cách ≤180, inset 120, lấn ≤100; đèn viền; thứ tự mở đất | Như lần đối chiếu đầu; #303 không đổi phần này, test xanh lại trong `verify --fast` trên `32d16a2d` | Đạt |
 | Đế chung, chênh ≤10 %; preview cấp 6–7 không bị thẻ che | Như lần đối chiếu đầu; cấp 6–7 không đổi theo QA (so từng điểm ảnh) | Đạt |
-| Core, test vùng, fast verify, smoke; ảnh trước/sau 2D và 2.5D, cấp 2/4/7 vi/en, 115-phut-15; QA `visual-critic-gate` APPROVED trước gộp | Core xanh trên CI; danh sách test vùng trên `de83e51d` thoát 0 (507/529, 22 bỏ qua theo thiết kế); `verify --fast` trên `32d16a2d` thoát 0 (2573 qua, 0 đỏ); ảnh ở `docs/anh/po-169/pc/` và `docs/anh/po-169/mo-dau-303/`; QA xem cấp 2/4/7, đêm, en, chữ to, 2.5D chiều và đêm, phút 15; gate APPROVED @ e37c84cb trước khi gộp | **Chưa đạt**: không có `/smoke-check` nào ghi lại (`production/qa/smoke-*.md` không có) cho #266 hay #303 |
+| Core, test vùng, fast verify, smoke; ảnh trước/sau 2D và 2.5D, cấp 2/4/7 vi/en, 115-phut-15; QA `visual-critic-gate` APPROVED trước gộp | Core xanh trên CI; danh sách test vùng trên `de83e51d` thoát 0 (507/529, 22 bỏ qua theo thiết kế); `verify --fast` trên `32d16a2d` thoát 0 (2573 qua, 0 đỏ); ảnh ở `docs/anh/po-169/pc/` và `docs/anh/po-169/mo-dau-303/`; QA xem cấp 2/4/7, đêm, en, chữ to, 2.5D chiều và đêm, phút 15; gate APPROVED @ e37c84cb trước khi gộp | **Chưa đạt**: smoke check ghi ở [production/qa/smoke-2026-12-26.md](../../../production/qa/smoke-2026-12-26.md) trên `1723c9c2` cho kết quả NOT ASSESSED, không phải xanh. Tự động đạt (A1, A2, A4 `verify --fast` thoát 0); chưa ai kiểm: B1.3 lưu và mở lại, B2.2 zoom, B2.3 quay lại sau khi vắng, B2.4 tiệm, mưa trong B2.5, mục 1–4 của phạm vi sprint 2, và A5 `tools/verify.sh` đầy đủ |
 
 Việc sau, không thuộc tiêu chí ở 1080×1920: 4:3 và 1080×2400 có hàng ([#304](https://github.com/KaneNguyen03/moon-rabbit-tea-garden/issues/304)); thanh hướng dẫn che thân quầy trong lúc hướng dẫn (QA: không chặn).
 
