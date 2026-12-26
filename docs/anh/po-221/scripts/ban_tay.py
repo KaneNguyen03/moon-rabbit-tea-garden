@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 PHA1 = Path(r"D:\AI\poc-2026-11-28\14-pha1")
 sys.path.insert(0, str(PHA1 / "scripts"))
@@ -17,26 +17,70 @@ SIZE = 256
 TIP = (0.62, 0.03)
 TALL = 240
 
-HAND = {
-    "spec": "UI-K-20 (docs/anh/asset-spec/ui-khung.md)",
-    "content": "(one chubby cream bunny paw pointing straight up with one soft raised index finger:1.35), (the other fingers curled into a round mochi fist:1.2), a small blush pink paw pad, soft cream fur #FFF4E0 with honey-beige shading #F2D8A8, a short rounded wrist at the bottom, simple readable silhouette, one object, at most 3 colour areas",
-    "neg_extra": ", whole rabbit, face, ears, eyes, body, human hand, fingernails, claws, several fingers raised, two paws, glove, sleeve",
-    "size": (1024, 1024),
-    "qwen_size": (1024, 1024),
-    "qwen_input": "raw",
-    "rabbits": 0.53,
-    "seeds": [221001, 221002, 221003, 221004, 221005, 221006],
-}
+SEEDS = [221011, 221012, 221013, 221014, 221015, 221016]
+FRAME = 1024
+FUR, SHADE, PINK, LINE, GROUND = "#FFF4E0", "#F2D8A8", "#F2B8B5", "#7E3F3C", "#8C96A8"
+INK = 12
+PAINT = (
+    "Picture 1 is a simple drawing of one small rabbit paw pointing straight up. Picture 2 is a painted rabbit. "
+    "Paint the paw of picture 1 as if it were the hand of the rabbit in picture 2: the same soft cream fur with warm honey-beige watercolor shading, light from the upper left, visible paper grain, "
+    "and the same thin warm brown-plum ink line around it. Keep exactly the shape, size and place of the paw in picture 1: one raised chubby index finger, three curled fingers beside it, one folded thumb, a short rounded wrist. "
+    "No claws, no fingernails, no extra fingers, no face, no ears, no body, no white border, no shadow on the ground. Plain flat muted blue-grey #8C96A8 background, nothing else."
+)
 
 
-def ready():
-    ROOT.mkdir(parents=True, exist_ok=True)
-    (ROOT / "ref").mkdir(exist_ok=True)
-    shutil.copy(PHA1 / "ref" / gen2.IP["ref"], ROOT / "ref" / gen2.IP["ref"])
+def blockout():
+    k = 2
+    size = (FRAME * k, FRAME * k)
+
+    def shape(boxes, grow=0):
+        mask = Image.new("L", size, 0)
+        pen = ImageDraw.Draw(mask)
+        for x0, y0, x1, y1, r in boxes:
+            pen.rounded_rectangle([(x0 - grow) * k, (y0 - grow) * k, (x1 + grow) * k, (y1 + grow) * k], (r + grow) * k, fill=255)
+        return mask
+
+    index = [(505, 170, 700, 700, 97)]
+    curled = [(400, 430, 540, 760, 70), (300, 455, 430, 760, 65), (225, 505, 335, 760, 55)]
+    palm = [(225, 560, 715, 880, 150), (330, 740, 620, 945, 95)]
+    out = Image.new("RGB", size, GROUND)
+    out.paste(LINE, (0, 0), shape(index + curled + palm, INK))
+    out.paste(FUR, (0, 0), shape(palm))
+    for part in (index, curled[2:], curled[1:2], curled[:1]):
+        out.paste(LINE, (0, 0), shape(part, INK // 2))
+        out.paste(FUR, (0, 0), shape(part))
+    fold = Image.new("L", size, 0)
+    ImageDraw.Draw(fold).rectangle([0, 610 * k, FRAME * k, FRAME * k], fill=255)
+    out.paste(FUR, (0, 0), ImageChops.multiply(shape(palm), fold))
+    thumb = Image.new("RGBA", size, (0, 0, 0, 0))
+    pen = ImageDraw.Draw(thumb)
+    pen.rounded_rectangle([(520 - INK) * k, (650 - INK) * k, (745 + INK) * k, (790 + INK) * k], (70 + INK) * k, fill=LINE)
+    pen.rounded_rectangle([520 * k, 650 * k, 745 * k, 790 * k], 70 * k, fill=FUR)
+    thumb = thumb.rotate(28, Image.BICUBIC, center=(632 * k, 720 * k))
+    out.paste(thumb, (0, 0), thumb)
+    folder = ROOT / "blockout"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "ban-tay.png"
+    out.resize((FRAME, FRAME), Image.LANCZOS).save(path)
+    print(path)
+    return path
+
+
+def paint(seeds):
     pha1.ROOT = ROOT
-    pha1.ASSETS[NAME] = HAND
-    gen2.BG_TEXT = "muted blue-grey #8C96A8"
-    gen2.NEG = gen2.NEG.replace(", animal, rabbit, cream colored object", "")
+    pose, rabbit = pha1.upload(blockout()), pha1.upload(PHA1 / "ref" / gen2.IP["ref"])
+    for seed in seeds:
+        pha1.guard()
+        tag = f"{NAME}_B_{seed}"
+        wf = pha1.qwen_edit(pose, PAINT, seed, tag, (FRAME, FRAME))
+        wf["12"] = {"class_type": "LoadImage", "inputs": {"image": rabbit}}
+        for node in ("7", "8"):
+            wf[node]["inputs"]["image2"] = ["12", 0]
+        seconds, _, files = pha1.run(wf)
+        pha1.save(ROOT / "B" / NAME, tag, wf, files, "30", "42", {
+            "asset": NAME, "spec": "UI-K-20 (docs/anh/asset-spec/ui-khung.md)", "step": "Qwen-Image-Edit-2511 + Lightning 4 steps paints blockout/ban-tay.png after rabbit B",
+            "qwen_seed": seed, "prompt": PAINT, "cut": "BiRefNet General"}, seconds)
+        print(tag, round(seconds, 1), flush=True)
 
 
 def finish(seed):
@@ -87,11 +131,11 @@ if __name__ == "__main__":
     if sys.argv[1] == "bang":
         sheet(Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else None)
         sys.exit(0)
-    ready()
-    seeds = [int(s) for s in sys.argv[2:]] or HAND["seeds"]
-    if sys.argv[1] == "ve":
-        pha1.standing_a(NAME, seeds)
-        pha1.standing_b(NAME, seeds)
+    seeds = [int(s) for s in sys.argv[2:]] or SEEDS
+    if sys.argv[1] == "phac":
+        blockout()
+    elif sys.argv[1] == "ve":
+        paint(seeds)
     elif sys.argv[1] == "cat":
         for one in seeds:
             finish(one)
