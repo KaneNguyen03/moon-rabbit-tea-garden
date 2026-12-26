@@ -51,8 +51,13 @@ namespace VuonTra.Game.UI
 
         public Vector2 OpeningSpot => OpeningSpotAt(_zoom);
 
-        Vector2 OpeningSpotAt(float zoom) =>
-            new Vector2(StationSpot(0).x, BoughtStationsBox.center.y + ScreenH * (CentredAt - (1f - (float)GardenDressing.OpeningShare)) / zoom);
+        Vector2 OpeningSpotAt(float zoom)
+        {
+            float centred = BoughtStationsBox.center.y + ScreenH * (CentredAt - (1f - (float)GardenDressing.OpeningShare)) / zoom;
+            int segments = Runner != null && Runner.State != null ? Expansion.Segments(Runner.State) : 0;
+            float strip = ScreenH * CentredAt - (centred - LawnEdgeY(segments, GardenSide.Down) - LockedBandOverreach) * zoom - TabBarTop();
+            return new Vector2(StationSpot(0).x, centred + Mathf.Max(0f, strip - (float)GardenDressing.LockedBandMost) / zoom);
+        }
 
         public Vector2 OpeningView => ClampView(new Vector2(ScreenW / 2f, ScreenH * CentredAt) - OpeningSpotAt(ZoomDefault) * ZoomDefault, ZoomDefault);
 
