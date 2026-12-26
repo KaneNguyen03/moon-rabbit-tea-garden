@@ -24,9 +24,9 @@
 
 Cơ sở: [quyết định trên PR #266](https://github.com/KaneNguyen03/moon-rabbit-tea-garden/pull/266#issuecomment-7250564810).
 
-- [ ] Cấp 2–7: tâm cụm trạm ở 45% chiều cao, hoặc thấp hơn nơi dải đất khoá sẽ quá 360; dải đất khoá ≤360 và ≤1/4 vùng chơi; không vùng trống liền lớn hơn 1/4 màn ở zoom mặc định. *(Sửa 26/12/2026: ở zoom mặc định, khay trống, cấp 1–5, 45% và 360 không thể cùng đúng; dải đất khoá trên mép thanh tab vẽ ra (186) cao khoảng 469 và quầy tiệm nằm dưới thẻ trên cùng; khung mở đầu vì thế hạ khoảng 109, tâm cụm trạm khoảng 50,7%, cấp 6–7 không đổi ([phiếu visual-critic-gate ở PR #301](../../../docs/anh/qa/169/VERDICT.md)). Coordinator quyết định theo sự đồng ý chung của chủ dự án cho phần hình của vườn, và báo lại cho chủ dự án.)*
-- [ ] Cụm đèn gồm 2–3 món, cách nhau ≤180, mép bãi cỏ inset 120, lấn đất khoá tối đa 100; đèn viền chỉ ẩn khi bị cắt ở khung mở đầu, giữ đèn nằm trọn. Không đổi thứ tự mở đất hoặc bắt ô khoá kế tiếp ở dải dưới.
-- [ ] Đế chung 0,7 × FloorSize, chênh cỡ ≤10%, cùng bóng và họ độ sáng; preview cấp 6–7 không bị thẻ lên cấp che.
+- [x] Cấp 2–7: tâm cụm trạm ở 45% chiều cao, hoặc thấp hơn nơi dải đất khoá sẽ quá 360; dải đất khoá ≤360 và ≤1/4 vùng chơi; không vùng trống liền lớn hơn 1/4 màn ở zoom mặc định. *(Sửa 26/12/2026: ở zoom mặc định, khay trống, cấp 1–5, 45% và 360 không thể cùng đúng; dải đất khoá trên mép thanh tab vẽ ra (186) cao khoảng 469 và quầy tiệm nằm dưới thẻ trên cùng; khung mở đầu vì thế hạ khoảng 109, tâm cụm trạm khoảng 50,7%, cấp 6–7 không đổi ([phiếu visual-critic-gate ở PR #301](../../../docs/anh/qa/169/VERDICT.md)). Coordinator quyết định theo sự đồng ý chung của chủ dự án cho phần hình của vườn, và báo lại cho chủ dự án.)*
+- [x] Cụm đèn gồm 2–3 món, cách nhau ≤180, mép bãi cỏ inset 120, lấn đất khoá tối đa 100; đèn viền chỉ ẩn khi bị cắt ở khung mở đầu, giữ đèn nằm trọn. Không đổi thứ tự mở đất hoặc bắt ô khoá kế tiếp ở dải dưới.
+- [x] Đế chung 0,7 × FloorSize, chênh cỡ ≤10%, cùng bóng và họ độ sáng; preview cấp 6–7 không bị thẻ lên cấp che.
 - [ ] Core, test vùng, fast verify và smoke xanh; ảnh trước/sau cùng seed/giờ 2D và 2.5D ngày/chiều/đêm, cấp 2/4/7 vi/en và 115-phut-15; QA độc lập visual-critic-gate APPROVED trước gộp.
 
 ## Implementation Notes
@@ -67,6 +67,19 @@ Story chưa đóng: hai tiêu chí chưa đủ bằng chứng, nên Status giữ
 | Cụm đèn 2–3 món, cách ≤180, inset 120, lấn ≤100; đèn viền chỉ ẩn khi bị cắt; không đổi thứ tự mở đất | `GardenDressingTests` (cụm 2–3 món ≤180, ≤100 qua mép, chỗ trang trí) và `EarlyGardenLayoutScreenTests` (đèn viền, nhường trạm và đồ trang trí) xanh; QA @ d1512c5a: không cụm nào chồng trạm, đồ trang trí hay chỗ ngồi ở cấp 2, 4, 7, 20; thứ tự mở đất không đổi (`The_Early_Garden_Opens_Its_Land_At_Levels_Three_And_Six`) | Đạt |
 | Đế chung 0,7 × FloorSize, chênh ≤10 %, cùng bóng và độ sáng; preview cấp 6–7 không bị thẻ lên cấp che | `Every_Station_Stands_On_One_Pad_Style_Whatever_Its_Kind_Or_Size`; `docs/anh/po-169/VERDICT.md` (đế ±10 %, APPROVED); `bbbaa738` sửa thẻ lên cấp che preview (`docs/anh/po-169/pc/README.md`) | Đạt |
 | Core, test vùng, fast verify, smoke xanh; ảnh trước/sau; QA độc lập `visual-critic-gate` APPROVED trước gộp | Core xanh trên CI; test vùng xanh (`docs/anh/po-169/pc/README.md`); `verify --fast` trên 3ed20e80 thoát 0 (2539/2561, bỏ Slow); ảnh trước/sau ở `docs/anh/po-169/pc/`. QA ở PR #266: FAIL @ d1512c5a, rồi PASS WITH CONDITIONS @ 3ed20e80, một lượt đọc nhẹ không chạy Unity | **Chưa đạt**: không có `/smoke-check` ghi lại, không có `docs/anh/qa/169/`, và chưa có phiếu `visual-critic-gate` APPROVED của QA độc lập cho bố cục |
+
+## Đối chiếu tiêu chí lần hai (26/12, sau PR #303, main `32d16a2d`)
+
+Story chưa đóng: tiêu chí 4 thiếu smoke check ghi lại, nên Status giữ nguyên. Ba tiêu chí đầu nay đạt và được tick.
+
+| Tiêu chí | Bằng chứng | Kết luận |
+|---|---|---|
+| Tâm 45 % hoặc thấp hơn nơi dải đất khoá sẽ quá 360; dải ≤360 và ≤1/4; không vùng trống > 1/4 | `The_Opening_Frame_Puts_The_Bought_Stations_Middle_At_45_Percent_Or_Lower_Where_The_Locked_Land_Would_Pass_360` đỏ trên game của main (469,3 > 361) và xanh trên `de83e51d`; đo trong Unity: cấp 1–5 tâm 50,7 %, dải 360,0 (trước 469,3), cấp 6–7 tâm 45,0 %, dải 327,7 ([docs/anh/po-169/mo-dau-303](../../../docs/anh/po-169/mo-dau-303/README.md)). QA `visual-critic-gate` APPROVED @ e37c84cb ([VERDICT-e37c84cb.md](../../../docs/anh/qa/169/VERDICT-e37c84cb.md)). `verify --fast` trên `32d16a2d` thoát 0. Bản web: quầy tiệm lộ trọn dưới thẻ trên cùng ở 412×732 và 412×915, DPR 2 và 3 | Đạt |
+| Cụm đèn 2–3 món, cách ≤180, inset 120, lấn ≤100; đèn viền; thứ tự mở đất | Như lần đối chiếu đầu; #303 không đổi phần này, test xanh lại trong `verify --fast` trên `32d16a2d` | Đạt |
+| Đế chung, chênh ≤10 %; preview cấp 6–7 không bị thẻ che | Như lần đối chiếu đầu; cấp 6–7 không đổi theo QA (so từng điểm ảnh) | Đạt |
+| Core, test vùng, fast verify, smoke; ảnh trước/sau 2D và 2.5D, cấp 2/4/7 vi/en, 115-phut-15; QA `visual-critic-gate` APPROVED trước gộp | Core xanh trên CI; danh sách test vùng trên `de83e51d` thoát 0 (507/529, 22 bỏ qua theo thiết kế); `verify --fast` trên `32d16a2d` thoát 0 (2573 qua, 0 đỏ); ảnh ở `docs/anh/po-169/pc/` và `docs/anh/po-169/mo-dau-303/`; QA xem cấp 2/4/7, đêm, en, chữ to, 2.5D chiều và đêm, phút 15; gate APPROVED @ e37c84cb trước khi gộp | **Chưa đạt**: không có `/smoke-check` nào ghi lại (`production/qa/smoke-*.md` không có) cho #266 hay #303 |
+
+Việc sau, không thuộc tiêu chí ở 1080×1920: 4:3 và 1080×2400 có hàng ([#304](https://github.com/KaneNguyen03/moon-rabbit-tea-garden/issues/304)); thanh hướng dẫn che thân quầy trong lúc hướng dẫn (QA: không chặn).
 
 ## Dependencies
 

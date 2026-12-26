@@ -93,11 +93,11 @@ stories:
     name: "Khung hướng dẫn: đèn rọi tròn và vòng sáng thở"
     file: "production/epics/do-hoa-va-giao-dien/story-221-den-roi-huong-dan.md"
     priority: should-have
-    status: in-progress
+    status: done
     owner: "builder spotlight-221"
     estimate_days: 1
-    blocker: "test màn hình và ảnh cần Unity; chờ lượt heavy"
-    completed: ""
+    blocker: ""
+    completed: "2026-12-26"
   - id: "2.5d-146"
     name: "Trạm, đồ và thỏ dựng đứng có bóng, bảng tỉ lệ, vòng làm việc ba trạm mẫu"
     file: "production/epics/vuon-2-5d/story-146-dung-dung-billboard.md"
@@ -139,9 +139,10 @@ stories:
     file: "production/epics/do-hoa-va-giao-dien/story-169-bo-cuc-vuon-dau.md"
     priority: should-have
     status: in-progress
-    owner: "builder adoption PR #266"
+    owner: "builder adoption PR #266, PR #303"
     estimate_days: 1
-    blocker: "Home chưa nhả heavy slot; visual PENDING"
+    blocker: "tiêu chí 4: chưa có /smoke-check ghi lại cho #266 hay #303; gate APPROVED ở #301"
+    completed: ""
   - id: "do-hoa-270"
     name: "Đèn bật dần lúc chiều, tắt dần lúc sáng"
     file: "production/epics/do-hoa-va-giao-dien/story-270-den-theo-gio.md"
@@ -149,5 +150,14 @@ stories:
     status: in-progress
     owner: "builder adoption PR #271"
     estimate_days: 0.5
-    blocker: "Home chưa nhả heavy slot; số đo vũng sáng PENDING"
+    blocker: "tiêu chí 4: dòng Art director trong docs/anh/po-270/VERDICT.md còn trống"
+    completed: ""
+  - id: "do-hoa-306"
+    name: "Bước 6 hướng dẫn: đèn rọi đệm nằm dưới tấm Thỏ còn mở"
+    file: ""
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 0.5
+    blocker: "chưa có story file; cần /create-stories"
     completed: ""

@@ -2,7 +2,7 @@
 
 > **GitHub**: KaneNguyen03/moon-rabbit-tea-garden#221
 > **Epic**: Đồ hoạ và giao diện
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M (1 ngày)
@@ -33,13 +33,13 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 
 *Từ thân issue #221, comment của art director, quyết định Q7 (29/11) và brief ngày 26/12:*
 
-- [ ] AC-1: Một ảnh đèn rọi mép mềm thay bốn hình chữ nhật: `Palette.Night` alpha 0,55; đèn tròn cho trạm, tấm đệm và tab, chữ nhật bo góc mềm rộng hơn 40 đơn vị cho nút; thứ cần chạm sáng trọn, hàng xóm vẫn tối (coordinator bỏ giới hạn elip 1,4:1 ngày 26/12 theo lỗi QA tìm ra)
-- [ ] AC-2: Vòng `#FFC866` trên mép lỗ, nhịp thở bằng DOTween, không thêm `Update()`; Giảm chuyển động tắt nhịp thở, cả khi bật giữa chừng
-- [ ] AC-4: Nút "Bỏ qua" có vùng chạm ≥ 126 × 126 (`UiKit.MinTouch`; con số 112 của issue đã cũ)
-- [ ] AC-5: Chạm vẫn tới đúng chỗ như trước: đèn, vòng, bàn tay không nhận chạm; chỉ "Bỏ qua" nhận
-- [ ] AC-6: Mọi bước đúng chỗ ở 1080×1920, 1080×2400 và 4:3, kể cả thứ cần chạm sát mép; vòng và bàn tay không ra ngoài màn, không che tên hay số đếm của thứ cần chạm
-- [ ] AC-7: `tools/shot.sh 30-buoc-1 30-buoc-2 30-buoc-3` trước/sau; `visual-critic-gate` APPROVED do QA chấm
-- [ ] AC-8: Test hướng dẫn hiện có xanh; `tools/conventions.py` không tăng baseline; `tools/verify.sh --fast` xanh trên head cuối
+- [x] AC-1: Một ảnh đèn rọi mép mềm thay bốn hình chữ nhật: `Palette.Night` alpha 0,55; đèn tròn cho trạm, tấm đệm và tab, chữ nhật bo góc mềm rộng hơn 40 đơn vị cho nút; thứ cần chạm sáng trọn, hàng xóm vẫn tối (coordinator bỏ giới hạn elip 1,4:1 ngày 26/12 theo lỗi QA tìm ra)
+- [x] AC-2: Vòng `#FFC866` trên mép lỗ, nhịp thở bằng DOTween, không thêm `Update()`; Giảm chuyển động tắt nhịp thở, cả khi bật giữa chừng
+- [x] AC-4: Nút "Bỏ qua" có vùng chạm ≥ 126 × 126 (`UiKit.MinTouch`; con số 112 của issue đã cũ)
+- [x] AC-5: Chạm vẫn tới đúng chỗ như trước: đèn, vòng, bàn tay không nhận chạm; chỉ "Bỏ qua" nhận
+- [x] AC-6: Mọi bước đúng chỗ ở 1080×1920, 1080×2400 và 4:3, kể cả thứ cần chạm sát mép; vòng và bàn tay không ra ngoài màn, không che tên hay số đếm của thứ cần chạm
+- [x] AC-7: `tools/shot.sh 30-buoc-1 30-buoc-2 30-buoc-3` trước/sau; `visual-critic-gate` APPROVED do QA chấm
+- [x] AC-8: Test hướng dẫn hiện có xanh; `tools/conventions.py` không tăng baseline; `tools/verify.sh --fast` xanh trên head cuối
 
 AC-3 (bàn tay thỏ theo thỏ B thay `icon_hand`) đã chuyển sang [#305](https://github.com/KaneNguyen03/moon-rabbit-tea-garden/issues/305): coordinator quyết định ngày 26/12, vì hai vòng vẽ, 12 hình, không hình nào đạt. Game vẫn dùng hình giữ chỗ như hiện nay, nay luôn nằm trong màn. Các AC còn lại giữ nguyên số.
 
@@ -108,7 +108,34 @@ AC-3 (bàn tay thỏ theo thỏ B thay `icon_hand`) đã chuyển sang [#305](ht
 
 **Bàn tay**: hai vòng, 12 hình, không hình nào dùng được: sáu hình là cả con thỏ, sáu hình là bàn tay người có móng (`docs/anh/po-221/bang-ban-tay.png`). Làm tiếp ở #305.
 
-**Status**: [ ] Còn thiếu: `verify --fast` chung với #271 và #303, QA và `visual-critic-gate`, bản web
+**Status**: [x] Đủ: `verify --fast` chung trên main `32d16a2d` (cùng cây với `1723c9c2`), QA và `visual-critic-gate` APPROVED, bản web xem trong Edge.
+
+## Đối chiếu tiêu chí khi đóng (26/12, PR #302 gộp, main `32d16a2d`)
+
+| Tiêu chí | Bằng chứng | Kết luận |
+|---|---|---|
+| AC-1 | Ca `The_Guide_*` của `TextAndTouchSizeTests` (hình đèn kiểm cả `CardButton`) xanh trong `verify --fast` trên `32d16a2d`: thoát 0, 2573 qua, 0 đỏ, 22 Slow bỏ qua. QA @ 047d6ad7 mục 1 và 7 của gate: đèn theo nút cả góc, hàng xóm tối. Bản web `1723c9c2` trong Edge, DPR 2 và 3: tròn trên thỏ và ba tab, chữ nhật mềm trên "Nâng +1", "Mở 120", "Nhận" và "Gọi · 1" | Đạt |
+| AC-2 | `Breathe` dùng `DOSizeDelta` yoyo 0,6 s, không thêm `Update()` (QA, conventions xanh). Bản web: bán kính vòng 158–162 px, đỉnh cách nhau khoảng 1,1–1,2 s; bật Giảm chuyển động trong cài đặt khi hướng dẫn đang mở thì vòng đứng ở 158 px suốt 30 khung trong 2,7 s | Đạt |
+| AC-4 | Ca vùng chạm "Bỏ qua" ≥ 126 trong `TextAndTouchSizeTests`, xanh trong `verify --fast`; "Bỏ qua" chạy trên web ở cả hai chiều cao | Đạt |
+| AC-5 | `GuideLight` không nhận chạm (QA). Trên web mỗi chạm tới đúng chỗ qua sáu bước: lên cấp 2, mở trạm thứ hai, nhận nhiệm vụ, gọi thỏ, chạm đệm mở bảng chọn thỏ | Đạt |
+| AC-6 | Test từng bước ở 1080×1920, 1080×2400 và 1536×2048, vòng trong màn, bàn tay không che chữ hay huy hiệu; QA @ 047d6ad7 mục 2 và 7 | Đạt |
+| AC-7 | Trước `docs/anh/po-221/truoc/`, sau `docs/anh/po-221/sau/`; QA `VERDICT: APPROVED` @ 047d6ad7 trên 22 khung của builder | Đạt |
+| AC-8 | `verify --fast` trên `32d16a2d` thoát 0 (gồm `TutorialTests` và test hướng dẫn); `tools/conventions.py` xanh trên CI | Đạt |
+
+Ảnh bản web: `/mnt/d/Projects/mrtg-wt/sizes222-tools/web1723/report/` trên PC (không đưa vào repo), và bản đang chạy kiểm lại trên https://kanenguyen03.github.io/moon-rabbit-tea-garden/ ở gh-pages `c0293d0b`.
+
+Còn lại, không chặn đóng story:
+- Ba ca Slow `AccessibilityTests` chạy khi hướng dẫn mở ở bước 1 xanh lần cuối ở 802e91b7, trước bản sửa 072c55ea, và chưa chạy lại; `verify --fast` bỏ qua Slow. Lệnh: `tools/test.sh 'AccessibilityTests.*(No_Decoration_On_Any_Tile_By_A_Station|After_Any_Station_Move|No_Decoration_On_Any_Droppable_Tile)'`.
+- Bước 6 rọi đệm nằm dưới tấm Thỏ còn mở: [#306](https://github.com/KaneNguyen03/moon-rabbit-tea-garden/issues/306), có từ trước #302.
+- Bàn tay thỏ: [#305](https://github.com/KaneNguyen03/moon-rabbit-tea-garden/issues/305).
+- Không có `/smoke-check` ghi lại và không có `docs/anh/qa/221/`: QA chấm trên ảnh của builder. Tiêu chí của story này không đòi hai thứ đó.
+
+## Completion Notes
+**Completed**: 2026-12-26
+**Criteria**: 7/7 passing (AC-3 chuyển sang #305)
+**Deviations**: Bỏ giới hạn elip 1,4:1 (coordinator, 26/12); AC-3 sang #305
+**Test Evidence**: `Assets/Tests/EditMode/TextAndTouchSizeTests.Guide221.cs`, `GardenScreenTests.cs`; `docs/anh/po-221/`
+**Reviewed by**: Opus QA (PR #302 @ 047d6ad7 APPROVED, visual gate APPROVED, điều kiện `verify --fast` chung đã xanh)
 
 ---
 
