@@ -94,7 +94,14 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 - Slow, `--changed` và `verify --fast` đều bỏ qua: `tools/test.sh 'Every_State_The_Game_Data_Makes_Fits_And_Covers_Nothing|AccessibilityTests.*(No_Decoration_On_Any_Tile_By_A_Station|After_Any_Station_Move|No_Decoration_On_Any_Droppable_Tile)'`. Ba ca `AccessibilityTests` chạy khi hướng dẫn đang mở ở bước 1; ca `TextAndTouchSizeTests` chạy khi hướng dẫn đã xong, nên chỉ kiểm phần còn lại của màn hình.
 - Bản web: mở và nhìn vòng thở.
 
-**Status**: [ ] NOT ASSESSED: chưa chạy Unity; bàn tay còn là hình giữ chỗ
+**Đã chạy ngày 26/12** (Unity trên PC, qua gate):
+- Test hướng dẫn, `DOTweenInstallTests`, `CardFramesTests`, `AnalyticsRunnerTests`, `AllocationTests`, `TutorialTests`, `GardenScreenTests` ở a254858b: 338/342. Bốn ca đỏ là test từng bước đo trước khi hàng trong tấm được xếp chỗ; sửa test ở 589c5c7a, chạy lại nhóm hướng dẫn: 25/25.
+- Các ca Slow ở trên, ở 802e91b7: 11/11 (1661 s).
+- Ảnh: trước ở `docs/anh/po-221/truoc/` (acb63ddc), sau ở `docs/anh/po-221/sau/`. Ba ảnh `30-buoc` chụp ở 802e91b7, nhóm `guide-221` chụp ở 878761f0.
+
+**Bàn tay (AC-3) chưa đạt**: hai vòng, 12 hình, không hình nào dùng được (`docs/anh/po-221/bang-ban-tay.png`); còn hình giữ chỗ.
+
+**Status**: [ ] Còn thiếu: bàn tay thỏ, `verify --fast` chung với #271 và #303, QA và `visual-critic-gate`, bản web
 
 ---
 
