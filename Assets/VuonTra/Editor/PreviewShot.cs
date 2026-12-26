@@ -858,15 +858,19 @@ namespace VuonTra.EditorTools
             }
             int restingCount = s.Rabbits.FindAll(r => r.Station < 0).Count;
             throw new System.Exception("Preview: no " + (resting ? "resting" : "working") + " rabbit said the wanted line in " + tries + " tries (" + spoke
-                + " lines said, " + restingCount + " rabbits resting, heard: " + heard + ")");
+                + " lines said, " + restingCount + " rabbits resting, " + s.RestSpots + " rest spots, heard: " + heard + ")");
         }
 
         static bool SayOne(GardenScreen screen, GameState s, bool resting, int turn)
         {
             if (!resting) return screen.ChatterNow();
             System.Collections.Generic.List<Rabbit> resters = s.Rabbits.FindAll(r => r.Station < 0);
-            if (resters.Count == 0) return false;
-            return screen.ChatterBy(resters[turn % resters.Count].Id) || screen.ChatterNow();
+            int spots = Mathf.Min(resters.Count, Mathf.Clamp(s.RestSpots, 0, RestSpots.Max));
+            if (spots == 0) return false;
+            screen.LookAt(screen.RestSpot(turn % spots));
+            foreach (Rabbit r in resters)
+                if (screen.ChatterBy(r.Id)) return true;
+            return false;
         }
 
         static void WakeEveryone(GardenScreen screen, GameState s)
