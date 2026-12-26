@@ -2245,6 +2245,8 @@ guide-221	221-1920-4-nhan-thuong
 guide-221	221-1920-5-tab-tho
 guide-221	221-1920-5-goi-tho
 guide-221	221-1920-6-tam-dem
+guide-221	221-1920-6-dong-tam
+guide-221	221-1920-6-xep-tho
 guide-221	221-2400-1-cham-tho
 guide-221	221-2400-2-nang-am
 guide-221	221-2400-3-tab-tram
@@ -2254,4 +2256,6 @@ guide-221	221-2400-4-nhan-thuong
 guide-221	221-2400-5-tab-tho
 guide-221	221-2400-5-goi-tho
 guide-221	221-2400-6-tam-dem
+guide-221	221-2400-6-dong-tam
+guide-221	221-2400-6-xep-tho
 guide-221	221-4x3-4-nhan-thuong

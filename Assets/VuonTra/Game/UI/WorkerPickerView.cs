@@ -10,7 +10,7 @@ namespace VuonTra.Game.UI
     {
         const float RowHeight = 236f, NameBottom = 112f;
         readonly GameObject _root;
-        readonly RectTransform _card, _content;
+        readonly RectTransform _card, _content, _list;
         readonly GameCatalog _catalog;
         readonly Tweens _tweens;
         readonly Action<long, int> _onAssign;
@@ -20,6 +20,8 @@ namespace VuonTra.Game.UI
         string _signature;
 
         public bool IsOpen => Sheet.IsOpen;
+        public RectTransform CloseButton { get; }
+        public RectTransform PutResting { get; private set; }
         public BottomSheet Sheet { get; private set; }
 
         public WorkerPickerView(RectTransform canvas, GameCatalog catalog, Tweens tweens, Action<long, int> onAssign)
@@ -38,6 +40,7 @@ namespace VuonTra.Game.UI
             _title.resizeTextMaxSize = UiKit.TextTitle;
 
             var close = UiKit.Rect("Close", _card).Place(1f, 1f, -70, -70, UiKit.MinTouch, UiKit.MinTouch);
+            CloseButton = close;
             Image closeImage = close.AddImage(catalog.Round, Palette.Track);
             closeImage.raycastTarget = true;
             var closeButton = close.gameObject.AddComponent<Button>();
@@ -46,6 +49,7 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Text", close).Stretch(0, 0, 1, 1).AddText("×", 48, Palette.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
 
             var scrollRt = UiKit.Rect("Scroll", _card).Stretch(0, 0, 1, 1, 0, 28, 0, 130);
+            _list = scrollRt;
             scrollRt.AddTapCatcher();
             var scroll = scrollRt.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;
@@ -81,6 +85,9 @@ namespace VuonTra.Game.UI
 
         void OnClosed() { }
 
+        public bool InList(RectTransform row) =>
+            _list.rect.Contains(_list.InverseTransformPoint(row.TransformPoint(row.rect.min))) && _list.rect.Contains(_list.InverseTransformPoint(row.TransformPoint(row.rect.max)));
+
         public void Refresh(IReadOnlyList<StationDef> defs, GameState s)
         {
             if (IsOpen) Redraw(defs, s);
@@ -110,6 +117,8 @@ namespace VuonTra.Game.UI
                 else UnityEngine.Object.DestroyImmediate(go);
             }
             _rows.Clear();
+            PutResting = null;
+            bool empty = !s.Rabbits.Exists(r => r.Station == _station);
 
             if (s.Rabbits.Count == 0)
             {
@@ -128,10 +137,14 @@ namespace VuonTra.Game.UI
                 double wa = Rabbits.MultiplierAt(defs, s, a, _station), wb = Rabbits.MultiplierAt(defs, s, b, _station);
                 return wa != wb ? wb.CompareTo(wa) : a.Id.CompareTo(b.Id);
             });
-            foreach (Rabbit r in rabbits) AddRow(defs, s, r);
+            foreach (Rabbit r in rabbits)
+            {
+                RectTransform put = AddRow(defs, s, r);
+                if (empty && PutResting == null && r.Station < 0) PutResting = put;
+            }
         }
 
-        void AddRow(IReadOnlyList<StationDef> defs, GameState s, Rabbit r)
+        RectTransform AddRow(IReadOnlyList<StationDef> defs, GameState s, Rabbit r)
         {
             Color tier = Palette.Tiers[r.Tier];
             bool here = r.Station == _station, suits = Rabbits.Suits(defs, r, _station);
@@ -175,6 +188,7 @@ namespace VuonTra.Game.UI
             UiKit.Rect("Text", chunky.FaceRect).Stretch(0, 0, 1, 1)
                 .AddText(here ? L10n.T("worker.here") : L10n.T("worker.put"), UiKit.TextBody, ChunkyButton.InkFor(!here), TextAnchor.MiddleCenter, FontStyle.Bold);
             _rows.Add(root.gameObject);
+            return button;
         }
     }
 }

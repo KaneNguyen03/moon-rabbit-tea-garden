@@ -34,7 +34,7 @@ Chưa có TR-ID (`docs/architecture/tr-registry.yaml` chưa dựng). Yêu cầu 
 | [story-169](story-169-bo-cuc-vuon-dau.md) | #169 | Bố cục vườn đầu game | Visual/Feel | In Progress |
 | [story-270](story-270-den-theo-gio.md) | #270 | Đèn bật dần lúc chiều, tắt dần lúc sáng | Visual/Feel | Complete |
 | [story-221](story-221-den-roi-huong-dan.md) | #221 | Khung hướng dẫn: đèn rọi tròn và vòng sáng thở | UI | Complete |
-| chưa có story file | #306 | Bước 6 hướng dẫn: đèn rọi đệm nằm dưới tấm Thỏ còn mở | UI | Not Started |
+| [story-306](story-306-den-roi-khi-bi-che.md) | #306 | Đèn hướng dẫn chỉ đường ra khi thứ cần chạm bị che | UI | In Progress |
 
 Issue còn lại của epic chưa có story file: chỉ tạo khi vào sprint (`docs/studio/HUONG-DAN-STUDIO.md` §3).
 

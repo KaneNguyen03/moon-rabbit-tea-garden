@@ -71,6 +71,7 @@ namespace VuonTra.Core.Tests
                 CheckLit(where, picture, control + "/Tag/Text", 0f, Lit, found);
                 CheckLit(where, picture, control + "/Tag/Plus", -1f, Lit, found);
             }
+            else if (control.EndsWith("/Close")) CheckLit(where, picture, control, -1f, Lit, found);
             else if (control.StartsWith("Garden/"))
             {
                 CheckLit(where, picture, control + "/Rabbit", -1f, Lit, found);
@@ -209,6 +210,11 @@ namespace VuonTra.Core.Tests
             screen.Refresh();
             Step(1.2f);
             Step(OneFrame);
+            GuideLooks(step, control, size, picture, hand, found);
+        }
+
+        void GuideLooks(int step, string control, string size, Texture2D picture, Texture2D hand, ICollection<string> found)
+        {
             string where = "step " + step + " " + control + size;
             if (runner.State.TutorialStep != step) found.Add(where + ": the tutorial moved on to step " + runner.State.TutorialStep);
             if (Guide.Find("Plate/Text").GetComponent<Text>().text != L10n.T("tut." + step)) found.Add(where + ": the plate tells another step");
@@ -245,6 +251,9 @@ namespace VuonTra.Core.Tests
                 GuideStep(Tutorial.CallRabbit, -1, -1, "TabBar/Open Thỏ", size, picture, hand, found);
                 GuideStep(Tutorial.CallRabbit, 3, -1, "Sheet/Panel/Rabbits/Content/Summon/Button", size, picture, hand, found);
                 GuideStep(Tutorial.PlaceRabbit, -1, -1, "Garden/Content/Station gio-la Front/Pad", size, picture, hand, found);
+                foreach (int step in new[] { Tutorial.TapRabbit, Tutorial.PlaceRabbit })
+                    GuideStep(step, 3, -1, ClearOfTheSheet(pixelsW, pixelsH) ? OpenGround[step] : "Sheet/Panel/Bar/Close", size, picture, hand, found);
+                GuideCovers(size, picture, hand, found);
                 Assert.IsEmpty(found, found.Count + " guidance faults:\n" + string.Join("\n", found));
             }
             finally
