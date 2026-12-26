@@ -55,7 +55,6 @@ namespace VuonTra.Game.UI
         public string DoubleLabel => _doubleLabel.text;
         public bool DoubleEnabled => _double.Button.interactable;
         public RectTransform CarrotIcon { get; }
-        public RectTransform OkButton { get; }
         public int Ticks { get; private set; }
         public RectTransform Stories => _stories;
         public IReadOnlyList<StoryRowView> StoryRows => _storyRows;
@@ -123,7 +122,6 @@ namespace VuonTra.Game.UI
             }
 
             var ok = UiKit.Rect("Ok", card).Place(0f, 0f, 220, 150, 320, UiKit.MinTouch + 20);
-            OkButton = ok;
             UiKit.Secondary(ok, catalog.Panel, L10n.T("away.ok"), () =>
             {
                 ShowAmount(Report.Paid);

@@ -2502,8 +2502,7 @@ namespace VuonTra.Game.UI
 
         TutorialView.Aim GuideAim(int step)
         {
-            if (Rename.IsOpen || CloudChoice.IsOpen) return default;
-            if (AwayCard.IsOpen) return new TutorialView.Aim(AwayCard.OkButton, TutorialView.Button);
+            if (Rename.IsOpen || CloudChoice.IsOpen || AwayCard.IsOpen) return default;
             if (UpgradeAll.IsOpen) return new TutorialView.Aim(UpgradeAll.CloseButton, TutorialView.Close);
             if (Workers.IsOpen)
             {

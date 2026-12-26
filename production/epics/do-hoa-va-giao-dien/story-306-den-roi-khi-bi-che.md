@@ -30,12 +30,14 @@ Builder viết tay như story-221, theo lệnh của coordinator ngày 26/12 (is
 
 ## Implementation Notes
 
-- `GardenScreen.GuideAim` hỏi "có gì đang che không" trước `GuideTarget`. Thẻ vẽ dưới đèn (chi tiết thỏ, chọn đồ, chọn thỏ, nâng tất cả, lúc vắng nhà): chỉ nút đóng của thẻ trên cùng. Đang bày vườn: chỉ nút "Xong".
+- `GardenScreen.GuideAim` hỏi "có gì đang che không" trước `GuideTarget`. Thẻ vẽ dưới đèn (chi tiết thỏ, chọn đồ, chọn thỏ, nâng tất cả): chỉ nút đóng của thẻ trên cùng. Đang bày vườn: chỉ nút "Xong".
 - Tấm dưới đáy: chỉ nút đóng khi mép dưới của trạm hay tấm đệm thấp hơn mép trên của tấm; tab không bị tấm che nên vẫn chỉ tab.
 - Bước 6, thẻ chọn thỏ của trạm trống: chỉ nút xếp của bé đang nghỉ. Trạm đã có thỏ thì chỉ nút đóng, vì đổi thỏ không làm xong bước này.
 - Thẻ trạm không bao giờ tự đóng: khi nó che chỗ đầu ngón tay thì tắt đèn, giữ dòng chữ của bước (QA trả bản 97f475ab vì thẻ tự đóng).
 - Thẻ chọn thỏ: khi nút xếp của bé đang nghỉ bị cuộn ra khỏi danh sách thì tắt đèn, cuộn lại thì đèn sáng lại.
-- Thẻ đổi tên và thẻ chọn bản lưu vẽ trên đèn và chạm ra ngoài không đóng: tắt đèn, giữ dòng chữ của bước.
+- Thẻ đổi tên, thẻ chọn bản lưu và thẻ lúc vắng nhà vẽ trên đèn: tắt đèn, giữ dòng chữ của bước.
+- `RabbitDetailView` không còn tự nhảy lên trên cùng khi mở: trước đây thẻ chọn đồ và thẻ đổi tên mở từ thẻ thỏ bị chính thẻ thỏ che, và đèn trên nút đóng của nó cũng bị che.
+- Màn thấp và rộng (4:3): tấm đệm không bị tấm che nên đèn chỉ thẳng vào nó.
 - Các thẻ khác vẽ trên đèn (cửa hàng, đơn khách, ao...) không đổi: chúng che luôn đèn, và chạm ra ngoài thẻ thì đóng.
 
 ## Out of Scope
@@ -58,7 +60,7 @@ Builder viết tay như story-221, theo lệnh của coordinator ngày 26/12 (is
 **Status**: NOT ASSESSED. Viết ở chế độ nhẹ: chưa biên dịch, chưa chạy test Unity, chưa có ảnh.
 
 **Lệnh Unity còn lại** (qua gate):
-- `tools/test.sh 'The_Guide_|The_Guidance_|At_Every_Step_Taps_On|AllocationTests'`
+- `tools/test.sh 'The_Guide_|The_Guidance_|At_Every_Step_Taps_On|A_Card_Opened_From|AllocationTests'`
 - `tools/test.sh GardenScreenTests` (cả lớp: test bắt đầu khi hướng dẫn đang mở và có mở thẻ trạm)
 - `tools/test.sh --changed`
 - `tools/test.sh 'AccessibilityTests.*(No_Decoration_On_Any_Tile_By_A_Station|After_Any_Station_Move|No_Decoration_On_Any_Droppable_Tile)'`

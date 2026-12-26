@@ -81,7 +81,6 @@ namespace VuonTra.Game.UI
         {
             _signature = null;
             Sheet.Open();
-            _root.transform.SetAsLastSibling();
             Refresh(defs, s);
         }
 

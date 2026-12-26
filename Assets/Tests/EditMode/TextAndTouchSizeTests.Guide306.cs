@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using VuonTra.Game.UI;
 
 namespace VuonTra.Core.Tests
@@ -38,6 +39,8 @@ namespace VuonTra.Core.Tests
             screen.Refresh();
             screen.LookAt(screen.StationSpot(step == Tutorial.PlaceRabbit ? 1 : 0));
         }
+
+        static bool ClearOfTheSheet(float pixelsW, float pixelsH) => pixelsH / pixelsW < 1.5f;
 
         string LightAt() => screen.Guide.Target == null ? "nothing" : Path(screen.Guide.Target).Substring("Canvas/".Length);
 
@@ -105,12 +108,15 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(Tutorial.PlaceRabbit, runner.State.TutorialStep);
             Assert.IsTrue(screen.SheetOpen, "the Rabbits sheet stays open after the call");
 
-            Assert.AreEqual("Sheet/Panel/Bar/Close", LightAt(), "the pad is under the sheet: first the way out of it");
-            TapTheLight("step 6, sheet open");
-            Settle();
-            Assert.IsFalse(screen.SheetOpen);
+            if (!ClearOfTheSheet(pixelsW, pixelsH))
+            {
+                Assert.AreEqual("Sheet/Panel/Bar/Close", LightAt(), "the pad is under the sheet: first the way out of it");
+                TapTheLight("step 6, sheet open");
+                Settle();
+                Assert.IsFalse(screen.SheetOpen);
+            }
             Assert.AreEqual(OpenGround[Tutorial.PlaceRabbit], LightAt());
-            TapTheLight("step 6, sheet closed");
+            TapTheLight("step 6, the pad in view");
             Settle();
             Assert.IsTrue(screen.Workers.IsOpen);
             Assert.AreEqual("WorkerPicker/Card/Scroll/Content/Rabbit " + Resting() + "/Put", LightAt());
@@ -135,7 +141,6 @@ namespace VuonTra.Core.Tests
             }, new[] { "Picker/Card/Close", Detail }));
             opened.Add(("upgrade all", 0, () => screen.UpgradeAll.Open(runner.Defs, runner.State), new[] { "UpgradeAll/Card/Close" }));
             opened.Add(("worker picker", -1, () => screen.Workers.Open(runner.Defs, runner.State, 0), new[] { "WorkerPicker/Card/Close" }));
-            opened.Add(("away card", -1, () => screen.AwayCard.Open(new AwayReport { Paid = new BigNum(50), Seconds = 3600 }, runner.State), new[] { "Away/Card/Ok" }));
             opened.Add(("station card", -1, () => screen.SelectStation(2), new string[0]));
             opened.Add(("arranging mode", -1, () => screen.EnterLayoutMode(), new[] { "LayoutBar/Done" }));
 
@@ -211,7 +216,7 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
-        public void The_Guide_Puts_Its_Light_Out_Under_The_Rename_Card()
+        public void The_Guide_Puts_Its_Light_Out_Under_The_Rename_And_Away_Cards()
         {
             Build("vi", false, 1080f, 1920f);
             Learn(Tutorial.PlaceRabbit);
@@ -219,12 +224,42 @@ namespace VuonTra.Core.Tests
             screen.Detail.Open(runner.Defs, runner.State, Resting());
             screen.Rename.Open(runner.State, Resting());
             Settle();
-            Assert.IsNull(screen.Guide.Target);
-            Assert.IsFalse(Guide.Find("Light").gameObject.activeSelf);
-            Assert.IsTrue(Guide.Find("Plate").gameObject.activeInHierarchy, "the step's words stay");
+            CheckLightOut("rename card");
             screen.Rename.Close();
             Settle();
             Assert.AreEqual("RabbitSheet/Card/Close", LightAt());
+
+            Learn(Tutorial.PlaceRabbit);
+            screen.Detail.Close();
+            screen.AwayCard.Open(new AwayReport { Paid = new BigNum(50), Seconds = 3600 }, runner.State);
+            Settle();
+            CheckLightOut("away card");
+            screen.AwayCard.Close();
+            Settle();
+            Assert.AreEqual(OpenGround[Tutorial.PlaceRabbit], LightAt());
+        }
+
+        void CheckLightOut(string where)
+        {
+            Assert.IsNull(screen.Guide.Target, where);
+            Assert.IsFalse(Guide.Find("Light").gameObject.activeSelf, where);
+            Assert.IsTrue(Guide.Find("Plate").gameObject.activeInHierarchy, where + ": the step's words stay");
+        }
+
+        [TestCase("Hat", "Picker/Card/Close")]
+        [TestCase("Rename", "Rename/Card/Save")]
+        public void A_Card_Opened_From_The_Rabbit_Card_Is_On_Top_Of_It(string button, string control)
+        {
+            Build("vi", false, 1080f, 1920f);
+            screen.OpenSheet(3);
+            screen.Detail.Open(runner.Defs, runner.State, runner.State.Rabbits[0].Id);
+            Settle();
+            Frame.Find("RabbitSheet/Card/Body/" + button).GetComponentInChildren<Button>().onClick.Invoke();
+            Settle();
+            var wanted = (RectTransform)Frame.Find(control);
+            Assert.IsTrue(wanted.gameObject.activeInHierarchy, control);
+            GameObject hit = GardenTop(CanvasRect(wanted).center, Frame);
+            Assert.IsTrue(hit.transform.IsChildOf(wanted), "a tap on " + control + " lands on " + Path(hit.transform));
         }
     }
 }

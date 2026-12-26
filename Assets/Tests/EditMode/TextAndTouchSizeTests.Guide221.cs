@@ -251,8 +251,8 @@ namespace VuonTra.Core.Tests
                 GuideStep(Tutorial.CallRabbit, -1, -1, "TabBar/Open Thỏ", size, picture, hand, found);
                 GuideStep(Tutorial.CallRabbit, 3, -1, "Sheet/Panel/Rabbits/Content/Summon/Button", size, picture, hand, found);
                 GuideStep(Tutorial.PlaceRabbit, -1, -1, "Garden/Content/Station gio-la Front/Pad", size, picture, hand, found);
-                GuideStep(Tutorial.TapRabbit, 3, -1, "Sheet/Panel/Bar/Close", size, picture, hand, found);
-                GuideStep(Tutorial.PlaceRabbit, 3, -1, "Sheet/Panel/Bar/Close", size, picture, hand, found);
+                foreach (int step in new[] { Tutorial.TapRabbit, Tutorial.PlaceRabbit })
+                    GuideStep(step, 3, -1, ClearOfTheSheet(pixelsW, pixelsH) ? OpenGround[step] : "Sheet/Panel/Bar/Close", size, picture, hand, found);
                 GuideCovers(size, picture, hand, found);
                 Assert.IsEmpty(found, found.Count + " guidance faults:\n" + string.Join("\n", found));
             }

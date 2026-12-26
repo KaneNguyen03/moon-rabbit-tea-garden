@@ -2924,9 +2924,6 @@ namespace VuonTra.Core.Tests
             screen.Arrival.Close();
             screen.Advance(1f / 30f);
             Assert.AreEqual(L10n.T("tut.5"), text.text);
-            screen.LookAt(screen.StationSpot(1));
-            screen.Advance(1f / 30f);
-            Assert.AreEqual("Close", screen.Guide.Target.name, "the Rabbits sheet still covers the pad: the hand points at its close button");
             screen.CloseSheet();
             screen.Advance(1f / 30f);
             Assert.AreEqual("Pad", screen.Guide.Target.name, "the empty pad of the open station");
