@@ -14,7 +14,7 @@ goal: "Năm việc còn lại đều cần Unity hoặc trình duyệt: test Pla
 start: "2026-11-30"
 end: "2026-12-06"
 generated: "2026-11-28"
-updated: "2026-12-27"
+updated: "2026-12-28"
 
 stories:
   - id: "harness-191"
@@ -165,8 +165,8 @@ stories:
     name: "Viên Việc tiếp theo: lúc nào cũng có một mục tiêu nhìn thấy, kèm thanh tiến độ"
     file: "production/epics/gan-bo/story-172-viec-tiep-theo.md"
     priority: should-have
-    status: review
+    status: done
     owner: "builder PR #265"
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-28"
