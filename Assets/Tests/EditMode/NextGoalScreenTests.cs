@@ -222,14 +222,14 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(GoalKind.Newcomer, screen.GoalShown.Kind);
             Assert.AreEqual(0, screen.GoalShown.Index);
             Assert.IsTrue(screen.GoalClaimable);
-            Assert.AreEqual("Việc Tuần đầu đã xong", screen.GoalText.text);
+            Assert.AreEqual("Việc Tuần đầu đã\u00A0xong", screen.GoalText.text, "the last word stays with the one before");
             Assert.AreEqual("Nhận!", screen.GoalCount.text);
             Assert.AreEqual(Palette.Lantern, screen.GoalFill.GetComponent<Image>().color);
             AssertGoalTextWhole();
 
             L10n.SetLocale("en");
             screen.Refresh();
-            Assert.AreEqual("First-week task done", screen.GoalText.text);
+            Assert.AreEqual("First-week task\u00A0done", screen.GoalText.text);
             Assert.AreEqual("Claim!", screen.GoalCount.text);
             L10n.SetLocale("vi");
             screen.Refresh();
@@ -346,7 +346,7 @@ namespace VuonTra.Core.Tests
             Wishes.RecordOf(s).Open.Add(new Wish { Rabbit = s.Rabbits[0].Id, Kind = WishKind.Pets, Count = 1, Day = today });
             screen.Refresh();
             Assert.AreEqual(GoalKind.Wish, screen.GoalShown.Kind);
-            Assert.AreEqual("Bông đang có một điều ước", screen.GoalText.text);
+            Assert.AreEqual("Bông đang có một điều\u00A0ước", screen.GoalText.text);
             Assert.AreEqual("1/3", screen.GoalCount.text);
             Chip().onClick.Invoke();
             Assert.IsTrue(screen.Detail.IsOpen);

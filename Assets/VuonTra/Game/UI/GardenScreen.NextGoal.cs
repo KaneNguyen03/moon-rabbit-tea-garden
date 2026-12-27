@@ -119,7 +119,7 @@ namespace VuonTra.Game.UI
             _goalScaleShown = UiKit.TextScale;
             string count = done ? L10n.T("goal.done") : claim ? L10n.T("goal.claim.tap") : GoalCountText(g);
             _goalText.FitBetween(UiKit.TextFloor, GoalTextSize);
-            _goalText.text = claim ? L10n.T("goal.claim") : KeepTail(GoalLine(g));
+            _goalText.text = KeepTail(claim ? L10n.T("goal.claim") : GoalLine(g));
             _goalCount.fontSize = UiKit.Scaled(UiKit.TextFloor);
             _goalCount.text = count;
             if (count.Length > 0) _goalCount.FitOneLine(_goalCount.rectTransform.rect.size, UiKit.TextFloor);
@@ -218,9 +218,7 @@ namespace VuonTra.Game.UI
         {
             if (string.IsNullOrEmpty(line)) return line;
             int space = line.LastIndexOf(' ');
-            if (space <= 0 || space == line.Length - 1 || !char.IsDigit(line[space + 1])) return line;
-            for (int i = space + 1; i < line.Length; i++)
-                if (!char.IsDigit(line[i]) && line[i] != '.' && line[i] != ',' && line[i] != '%') return line;
+            if (space <= 0 || space == line.Length - 1) return line;
             return line.Substring(0, space) + GoalKeep + line.Substring(space + 1);
         }
 
