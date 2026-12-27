@@ -122,6 +122,7 @@ namespace VuonTra.Game.UI
             _goalText.text = claim ? L10n.T("goal.claim") : KeepTail(GoalLine(g));
             _goalCount.fontSize = UiKit.Scaled(UiKit.TextFloor);
             _goalCount.text = count;
+            if (count.Length > 0) _goalCount.FitOneLine(_goalCount.rectTransform.rect.size, UiKit.TextFloor);
             float countWidth = count.Length > 0 ? _goalCount.preferredWidth + GoalCountGap : 0f;
             _goalTrack.offsetMax = new Vector2(-GoalPadX - countWidth, _goalTrack.offsetMax.y);
         }

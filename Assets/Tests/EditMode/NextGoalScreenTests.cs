@@ -98,7 +98,7 @@ namespace VuonTra.Core.Tests
             Canvas.ForceUpdateCanvases();
             Text text = screen.GoalText;
             TextGenerator gen = text.cachedTextGenerator;
-            Assert.GreaterOrEqual(gen.fontSizeUsedForBestFit / text.pixelsPerUnit + 0.5f, UiKit.TextFloor, "goal text at or above the floor: " + text.text);
+            Assert.GreaterOrEqual(gen.fontSizeUsedForBestFit, Mathf.FloorToInt(UiKit.TextFloor * text.pixelsPerUnit), "goal text at or above the floor: " + text.text);
             Assert.GreaterOrEqual(gen.characterCountVisible, text.text.TrimEnd().Length, "no goal text cut: " + text.text);
             Assert.LessOrEqual(gen.lineCount, 2, "two lines at most: " + text.text);
         }
