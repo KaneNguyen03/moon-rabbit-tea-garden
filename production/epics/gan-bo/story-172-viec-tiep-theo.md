@@ -2,12 +2,12 @@
 
 > **GitHub**: KaneNguyen03/moon-rabbit-tea-garden#172
 > **Epic**: Gắn bó và gameplay
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Feature
 > **Type**: UI
 > **Estimate**: M (Core xong; còn lượt Unity: test màn hình, ảnh vi/en, visual gate)
 > **Manifest Version**: none — `docs/architecture/control-manifest.md` chưa có
-> **Last Updated**: 2026-12-26
+> **Last Updated**: 2026-12-27
 
 Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Viết theo khuôn `/create-stories gan-bo` khi #172 vào sprint 2. PR: PR #265 (nháp; #222 đã gộp ngày 26/12, PR giữ nháp tới khi qua lượt Unity).
 
@@ -33,13 +33,20 @@ Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và P
 
 *Từ thân issue #172:*
 
-- [ ] Test Core: save mới trả bước hướng dẫn; xong hướng dẫn trả việc Tuần đầu; save cấp 7 có 6 thỏ trả "cấp vườn 10" với tiến độ đúng `XpForLevel`; save đã mở hết đất trả bộ sổ gần đủ nhất
-- [ ] Test Core: `NextGoal.Pick` luôn trả một mục tiêu với 17 seed của mô phỏng, ở mọi phút của 30 phút đầu và mỗi giờ trong 7 ngày
-- [ ] Test Core: thứ tự ưu tiên giữ đúng khi nhiều mục cùng thoả (7 mục của issue, rồi điều ước đang mở, cấp vườn kế, nghỉ)
-- [ ] Test màn hình: viên không che chữ HUD và không đè chip sự kiện (tối đa 2 chip, theo #170 và `hud.md` §3.2); chữ ≥ 32, vùng chạm ≥ 126 (sàn của #222); không đè thẻ cà rốt, thẻ Trà lực (kể cả khi nằm trên thanh tab ở màn cao hơn 16:9), quầy tiệm của khung mở đầu (#303), ở 720×1600, 750×1334, 1080×2340, 1080×2400; ẩn suốt hướng dẫn nên không che chỗ đèn chỉ (#302)
-- [ ] Test màn hình: chạm viên "trạm kế" thì camera tới trạm đó; chạm "đoạn đất" thì tới biển mở rộng
-- [ ] Analytics: `goal_shown`, `goal_tapped`, `goal_done` (qua `Analytics.cs`)
-- [ ] Ảnh trước/sau vi/en (`tools/shot.sh`), qua `visual-critic-gate`
+- [x] Test Core: save mới trả bước hướng dẫn; xong hướng dẫn trả việc Tuần đầu; save cấp 7 có 6 thỏ trả "cấp vườn 10" với tiến độ đúng `XpForLevel`; save đã mở hết đất trả bộ sổ gần đủ nhất
+- [x] Test Core: `NextGoal.Pick` luôn trả một mục tiêu với 17 seed của mô phỏng, ở mọi phút của 30 phút đầu và mỗi giờ trong 7 ngày
+- [x] Test Core: thứ tự ưu tiên giữ đúng khi nhiều mục cùng thoả (7 mục của issue, rồi điều ước đang mở, cấp vườn kế, nghỉ)
+- [x] Test màn hình: viên không che chữ HUD và không đè chip sự kiện (tối đa 2 chip, theo #170 và `hud.md` §3.2); chữ ≥ 32, vùng chạm ≥ 126 (sàn của #222); không đè thẻ cà rốt, thẻ Trà lực (kể cả khi nằm trên thanh tab ở màn cao hơn 16:9), quầy tiệm của khung mở đầu (#303), ở 720×1600, 750×1334, 1080×2340, 1080×2400; ẩn suốt hướng dẫn nên không che chỗ đèn chỉ (#302)
+- [x] Test màn hình: chạm viên "trạm kế" thì camera tới trạm đó; chạm "đoạn đất" thì tới biển mở rộng
+- [x] Analytics: `goal_shown`, `goal_tapped`, `goal_done` (qua `Analytics.cs`)
+- [x] Ảnh trước/sau vi/en (`tools/shot.sh`), qua `visual-critic-gate`
+
+
+*Kết quả thật:*
+- AC-1..3: `NextGoalTests` 20/20 pass trong `tools/verify.sh --fast` trên head 22adf534 (28/12): `tests ok (2613/2635, Slow skipped)`, `RESULT GREEN`; CI chạy lại Core tests (`tools/ci/core-tests.sh`) trên mỗi lần push.
+- AC-4, AC-5: `NextGoalScreenTests` 10/10, `TextAndTouchSizeTests` 272/272, `L10nTests` 19/19 trong cùng lượt verify. Bảng chữ: `git diff --exit-code Assets/Localization/Tables` exit 0.
+- AC-6: `AnalyticsTests` 7/7 trong cùng lượt verify.
+- AC-7: 80 khung trước/sau ở bba7ff17, cộng 3 khung chụp lại trên 22adf534 (`tools/shot.sh --seed 222b-phone-vi-tat-ca 102-vien 222b-n2400-en-large-tat-ca` → `shot: ok (3 frames, Unity ran 438s)`, bảng chữ exit 0). `visual-critic-gate` APPROVED, xem `docs/anh/qa/172/README.md`.
 
 ---
 
@@ -71,7 +78,7 @@ Không mô phỏng Slow nào bị chạm (kinh tế không đổi).
 
 ## Size Rules (#222, áp dụng từ 26/12)
 
-- Vùng chạm ≥ 126 (`UiKit.MinTouch`; viên cao 144), chữ ≥ 32 (`UiKit.TextFloor`; chữ chính 36 co tới 32 trong hộp 330×92, đủ hai dòng Nunito ở 32 (87); mọi câu `goal.*` vi/en ở 32 vừa hai dòng; số tiến độ 32; khi xong, ô số ghi "Xong!"/"Done!"; việc Tuần đầu đủ mà chưa nhận thì câu "Việc Tuần đầu đã xong"/"First-week task done", ô số "Nhận!"/"Claim!", thanh Lantern, chạm mở Tuần đầu ở ngày của việc; tên trạm trong "Mở trạm …" và số cuối câu giữ trên một dòng). Không có hằng số cỡ chữ riêng trong `GardenScreen.NextGoal.cs`.
+- Vùng chạm ≥ 126 (`UiKit.MinTouch`; viên cao 144), chữ ≥ 32 (`UiKit.TextFloor`; chữ chính 36 co tới 32 trong hộp 330×92, đủ hai dòng Nunito ở 32 (87); mọi câu `goal.*` vi/en ở 32 vừa hai dòng; số tiến độ 32; khi xong, ô số ghi "Xong!"/"Done!"; việc Tuần đầu đủ mà chưa nhận thì câu "Việc Tuần đầu đã xong"/"First-week task done", ô số "Nhận!"/"Claim!", thanh Lantern, chạm mở Tuần đầu ở ngày của việc; tên trạm trong "Mở trạm …" giữ trên một dòng, từ cuối câu đi cùng từ trước nó). Không có hằng số cỡ chữ riêng trong `GardenScreen.NextGoal.cs`.
 - Không đè thẻ cà rốt, thẻ Trà lực (hàng trên ở 16:9, nằm trên thanh tab ở màn cao hơn) và quầy tiệm của khung mở đầu, ở 720×1600, 750×1334, 1080×2340, 1080×2400 (test bước 1, ảnh bước 2).
 - Đáy viên ở ô 1 (dưới viên Tuần đầu) là −463, ở ô 2 là −610; thẻ quà #170 không bị viên chặn.
 
@@ -121,7 +128,7 @@ Không mô phỏng Slow nào bị chạm (kinh tế không đổi).
 **Required evidence**:
 - UI: test Core `NextGoalTests` + test giao diện EditMode `NextGoalScreenTests` + ảnh trước/sau vi/en qua `visual-critic-gate` APPROVED
 
-**Status**: [ ] Not yet created (Core đã có và xanh trên CI; test màn hình và ảnh chờ lượt Unity)
+**Status**: [x] Created: `NextGoalTests`, `NextGoalScreenTests` xanh trong verify --fast @ 22adf534; ảnh ở `docs/anh/qa/172/` qua `visual-critic-gate` APPROVED
 
 ---
 

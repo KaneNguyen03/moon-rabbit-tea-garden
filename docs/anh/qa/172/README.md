@@ -19,7 +19,17 @@ Bảng kiểm: viên không che chữ hay chip HUD nào; không che khách đang
 | 222d-en-large-huong-dan-2 | Hướng dẫn đang chạy: không có viên, đèn và thẻ hướng dẫn y như main |
 | 102-vien, 108-vien-ngay-3-7-en | Viên Tuần đầu/Mừng về như main; viên mục tiêu nằm dưới |
 
-"Nâng Ấm trà lên cấp 25 · 25/25" là việc Tuần đầu đã đủ nhưng chưa nhận quà. Mục tiêu Tuần đầu chỉ xong khi đã nhận, và chạm viên sẽ mở bảng Tuần đầu. Điều này đã được một test dò tạm xác nhận, test đó không commit.
+"Nâng Ấm trà lên cấp 25 · 25/25" là việc Tuần đầu đã đủ nhưng chưa nhận quà. QA cuối @ bba7ff17 (C1) yêu cầu đổi chỗ này. Từ 22adf534 viên ghi "Việc Tuần đầu đã xong"/"First-week task done", ô số ghi "Nhận!"/"Claim!", thanh màu Lantern, và chạm vào thì mở Tuần đầu ở ngày của việc đó.
+
+## Chụp lại sau C1 (head 22adf534)
+
+Ba tấm `222b-phone-vi-tat-ca`, `102-vien`, `222b-n2400-en-large-tat-ca` được ghép lại. Bên trái là nửa "trước" giữ nguyên từ bba7ff17, bên phải là khung mới chụp trên 22adf534:
+`tools/shot.sh --seed 222b-phone-vi-tat-ca 102-vien 222b-n2400-en-large-tat-ca` cho `shot: ok (3 frames, Unity ran 438s)`, sau đó `git diff --exit-code Assets/Localization/Tables` ra exit 0.
+
+| Khung | Kết quả |
+|---|---|
+| 222b-phone-vi-tat-ca, 102-vien | "Việc Tuần đầu / đã xong", hai dòng, không còn chữ nào nằm một mình ở dòng cuối; "Nhận!" vừa hàng số; thanh Lantern |
+| 222b-n2400-en-large-tat-ca | "First-week task done" một dòng, "Claim!", thanh Lantern; không che chip nào |
 
 Bong bóng ×3 của khách nằm sát mép dưới viên "Mừng về" thì main cũng vậy, không do #172.
 
