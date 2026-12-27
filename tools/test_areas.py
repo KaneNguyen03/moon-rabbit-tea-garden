@@ -45,7 +45,7 @@ def read(path):
 
 def fixtures(path):
     text = read(path)
-    if "[Test" not in text:
+    if "[Test" not in text and "[UnityTest" not in text:
         return []
     return sorted(set(FIXTURE.findall(text)))
 

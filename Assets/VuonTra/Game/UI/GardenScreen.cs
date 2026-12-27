@@ -349,7 +349,7 @@ namespace VuonTra.Game.UI
             Runner.StateChanged += RefreshNow;
             Runner.Payout += OnPayout;
             Runner.ProductMade += OnProductMade;
-            Runner.AwayClaimed += ShowAway;
+            Runner.AwayClaimed += OnAwayClaimed;
             Runner.IntroRewarded += OnIntroRewarded;
             Runner.WishGranted += OnWishGranted;
             L10n.Changed += RebuildUi;
@@ -367,7 +367,7 @@ namespace VuonTra.Game.UI
             Runner.StateChanged -= RefreshNow;
             Runner.Payout -= OnPayout;
             Runner.ProductMade -= OnProductMade;
-            Runner.AwayClaimed -= ShowAway;
+            Runner.AwayClaimed -= OnAwayClaimed;
             Runner.IntroRewarded -= OnIntroRewarded;
             Runner.WishGranted -= OnWishGranted;
             if (_onOfferDelivered != null) Runner.OfferDelivered -= _onOfferDelivered;
@@ -1833,12 +1833,12 @@ namespace VuonTra.Game.UI
             _cardLevel.resizeTextMinSize = UiKit.TextFloor;
             _cardLevel.resizeTextMaxSize = _cardLevel.fontSize;
             _cardLevel.verticalOverflow = VerticalWrapMode.Truncate;
-            _cardInfo = UiKit.Rect("Info", _card).Stretch(0, 1, 1, 1, 32, -138, 32, 74)
+            _cardInfo = UiKit.Rect("Info", _card).Stretch(0, 1, 1, 1, 32, -(CardInfoTop + CardInfoHeight), 32, CardInfoTop)
                 .AddText("", UiKit.TextBody, Palette.InkSoft, TextAnchor.UpperLeft);
             // The same buy modes as the Stations tab; one choice, remembered in both places.
-            _cardModes = UiKit.Rect("Modes", _card).Stretch(0, 1, 1, 1, 0, -202, 0, 142);
+            _cardModes = UiKit.Rect("Modes", _card).Stretch(0, 1, 1, 1, 0, -CardModesFoot, 0, CardModesTop);
             BuildModeBar(_cardModes, catalog, -32, 0, 60);
-            CardScene = new StationSceneView(_card, catalog, 32f, 140f, StationSceneView.WidthBeside(CardWidth - 64f));
+            CardScene = new StationSceneView(_card, catalog, 32f, CardSceneTop, StationSceneView.WidthBeside(CardWidth - 64f));
 
             // Who works here: the rabbit's face, its name, and its kind and trade.
             _cardWorker = UiKit.Rect("Worker", _card).Place(0f, 0f, 262, 74, CardWorkerWidth, UiKit.MinTouch);
@@ -1878,6 +1878,7 @@ namespace VuonTra.Game.UI
             carrot.AddImage(catalog.Currency, Color.white).preserveAspect = true;
             _cardBuyCarrot = carrot.gameObject;
             BuildCardDish(catalog);
+            _cardInfoLaid = null;
 
             _card.gameObject.SetActive(false);
         }
@@ -1978,13 +1979,14 @@ namespace VuonTra.Game.UI
             bool changed = Selected != index;
             Selected = index;
             _card.gameObject.SetActive(true);
+            RefreshCard(Runner.Defs, Runner.State, Runner.Mods);
             if (changed)
             {
                 // Slide the garden so the station stands in the open strip between the HUD and the card.
                 Rect station = StationBox(index);
                 Vector2 from = _street.anchoredPosition;
                 float top = station.yMax * _zoom + from.y, bottom = station.yMin * _zoom + from.y;
-                float x = StationSpot(index).x * _zoom + from.x, floor = TabCover + CardHeight + 14f;
+                float x = StationSpot(index).x * _zoom + from.x, floor = TabCover + _card.sizeDelta.y + 14f;
                 var move = new Vector2(Mathf.Clamp(x, 290f, ScreenW - 290f) - x, 0f);
                 if (bottom < floor) move.y = floor - bottom;
                 else if (top > ScreenH - HudCover) move.y = ScreenH - HudCover - top;
@@ -1995,7 +1997,6 @@ namespace VuonTra.Game.UI
                 Tweens.Add(Motion.Time(Motion.Panel), t => { if (_street != null) _street.anchoredPosition = Vector2.LerpUnclamped(from, target, t); }, Ease.InOutCubic);
                 Tweens.Add(0.22f, t => { if (_card != null) _card.localScale = Vector3.one * Mathf.LerpUnclamped(0.92f, 1f, t); }, Ease.OutBack);
             }
-            RefreshCard(Runner.Defs, Runner.State, Runner.Mods);
         }
 
         void RefreshCard(IReadOnlyList<StationDef> defs, GameState s, Modifiers m)
@@ -2077,6 +2078,7 @@ namespace VuonTra.Game.UI
                 if (_cardInfoShown.Changes(_cardInfo, infoFirst, infoSecond, defs[i].Id, next))
                     _cardInfo.text = StationRowView.Describe(defs, s, i, level, m) + (next > 0 ? L10n.T("row.milestone", next) : "");
             }
+            LayCard();
             // Short of carrots and nothing else: the plate says how many are missing.
             bool shortOnly = !capped && !can && s.Coins < cost && (needsPlot ? Expansion.Missing(defs, s) == ExpandNeed.Carrots : (level > 0 || Economy.CanUnlock(defs, s, i)));
             if (!needsPlot && level > 0)
@@ -4443,6 +4445,7 @@ namespace VuonTra.Game.UI
             }
             UpgradeAll.Refresh(defs, s);
             Shop.Refresh(s);
+            ShowWaitingAway();
             RefreshWelcomeBack();
             RefreshFair();
             RefreshTrunk();
@@ -4873,7 +4876,12 @@ namespace VuonTra.Game.UI
         /// </summary>
         public void ShowAway(AwayReport away)
         {
-            if (away.WorthTelling) { AwayCard.Open(away, Runner.State); return; }
+            if (away.WorthTelling)
+            {
+                Runner.SeeAway();
+                AwayCard.Open(away, Runner.State);
+                return;
+            }
             if (away.Paid < BigNum.One || Feel == null) return;
             Feel.FloatBelow(UnderHud(_purse), "+" + away.Paid.Short(), Palette.Carrot, 40);
             PopChip(_purse, 0.08f);
@@ -5416,7 +5424,7 @@ namespace VuonTra.Game.UI
 
         public ReviewView ReviewCard { get; private set; }
 
-        public bool ReviewBusy => Shell.State != ShellState.Playing || Pound.IsOpen || Basket.IsOpen || Jar.IsOpen || FishingCard.IsOpen
+        public bool ReviewBusy => Shell.State != ShellState.Playing || Runner.AwayWaiting || Pound.IsOpen || Basket.IsOpen || Jar.IsOpen || FishingCard.IsOpen
             || Arrival.IsOpen || Feel.BannerVisible || Profile.IsOpen || Rename.IsOpen || Shop.IsOpen || GoldenPacks.IsOpen || NewMoonCard.IsOpen
             || NewMoonMoment.IsOpen || CloudChoice.IsOpen || ReviewCard.IsOpen || OfferCard.IsOpen || FirstWeek.IsOpen || Prizes.IsOpen || KindChooser.IsOpen || WelcomeCard.IsOpen || FairCard.IsOpen || TrunkCard.IsOpen || IntroShowing || TankPanelsOpen
             || NewDishCard.IsOpen || Book.IsOpen || !CardsRested;
@@ -8948,7 +8956,7 @@ namespace VuonTra.Game.UI
         }
 
         public bool IntroBlocked =>
-            Shell.State != ShellState.Playing || PhotoMode || LayoutMode || !Tutorial.IsDone(Runner.State)
+            Shell.State != ShellState.Playing || Runner.AwayWaiting || PhotoMode || LayoutMode || !Tutorial.IsDone(Runner.State)
             || Pound.IsOpen || Basket.IsOpen || Jar.IsOpen || FishingCard.IsOpen
             || Arrival.IsOpen || NewMoonMoment.IsOpen || NewMoonCard.IsOpen
             || SheetOpen || Selected >= 0 || Shop.IsOpen || OrderCard.IsOpen || AwayCard.IsOpen || Income.IsOpen

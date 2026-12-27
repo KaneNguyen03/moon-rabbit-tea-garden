@@ -92,6 +92,24 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
+        public void After_Four_Days_Away_The_Waiting_Sheet_Comes_After_The_Title_And_The_Card_Only_After_It()
+        {
+            Open(4, start: false);
+            runner.ShowAwayForTest(new AwayReport { Paid = new BigNum(5000), Seconds = 3 * Hour, Capped = true });
+            screen.Shell.StartGame();
+            for (int i = 0; i < 60; i++)
+            {
+                screen.Advance(1f / 30f);
+                Assert.IsFalse(screen.WelcomeCard.IsOpen, "the away sheet first");
+            }
+            Assert.IsTrue(screen.AwayCard.IsOpen);
+            screen.AwayCard.Close();
+            for (float t = 0f; t < CardPacer.GapSeconds + 1d && !screen.WelcomeCard.IsOpen; t += 1f / 30f) screen.Advance(1f / 30f);
+            Assert.IsTrue(screen.WelcomeCard.IsOpen, "then the gifts");
+            Assert.IsFalse(screen.AwayCard.IsOpen);
+        }
+
+        [Test]
         public void After_Four_Days_Away_The_Card_Follows_The_Away_Sheet_With_The_Most_Loved_Rabbit_And_Three_Gifts()
         {
             GameState s = Open(4, start: false);

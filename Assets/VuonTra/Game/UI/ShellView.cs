@@ -18,6 +18,7 @@ namespace VuonTra.Game.UI
         const float FadeSeconds = 0.3f;
 
         public ShellState State { get; private set; } = ShellState.Title;
+        public bool TitleGone => !_title.activeSelf;
         public event Action<ShellState> Changed;
 
         readonly Tweens _tweens;

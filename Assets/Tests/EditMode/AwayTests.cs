@@ -108,6 +108,22 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
+        public void Two_Absences_Before_The_Sheet_Was_Seen_Are_Told_As_One()
+        {
+            var night = new AwayReport { Paid = new BigNum(5000), Seconds = 3 * 3600, Capped = true, TrayAdded = 4, GuestsMissed = Orders.PerDay, SleepiestId = 1 };
+            var nap = new AwayReport { Paid = new BigNum(300), Seconds = 600, TrayAdded = 1, TrayFull = true, GuestsMissed = 2, SleepiestId = 2 };
+            AwayReport both = Away.Join(night, nap);
+            Assert.AreEqual(5300d, both.Paid.ToDouble(), 1e-9);
+            Assert.AreEqual(3 * 3600 + 600, both.Seconds, 1e-9);
+            Assert.IsFalse(both.Capped, "the joined time is no longer the cap");
+            Assert.AreEqual(5, both.TrayAdded);
+            Assert.IsTrue(both.TrayFull);
+            Assert.AreEqual(Orders.PerDay, both.GuestsMissed);
+            Assert.AreEqual(2, both.SleepiestId);
+            Assert.IsTrue(both.WorthTelling);
+        }
+
+        [Test]
         public void The_Free_Doubling_Day_Is_Saved_And_An_Old_Save_Has_None()
         {
             s.AwayDoubleDay = 77;

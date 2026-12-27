@@ -32,7 +32,7 @@ Lịch sử: [docs/bao-cao-po.md](../../docs/bao-cao-po.md) mục "#69 — Màn 
 
 ### 3.1 Khi nào tính vắng mặt
 
-- **Mở game với save hợp lệ** (`GameRunner.Awake` đường `LoadStatus.Ok`): `Modifiers.From` rồi `ClaimAway()`; báo cáo được giữ (`_pendingAway`) và gửi trong `Start()` nếu `Paid ≥ 1`.
+- **Mở game với save hợp lệ** (`GameRunner.Awake` đường `LoadStatus.Ok`): `Modifiers.From` rồi `ClaimAway()`; báo cáo được giữ (`_pendingAway`) và gửi trong `Start()` nếu `Paid ≥ 1`. Báo cáo đáng kể (≥ 5 phút) còn được giữ ở `GameRunner.AwayWaiting`/`LastAway` tới khi màn hình mở tấm và gọi `SeeAway()`, nên không phụ thuộc `Start()` nào chạy trước (#310).
 - **Khung dài** (`GameRunner.Update`): nếu `Time.unscaledDeltaTime > LongFrameSeconds` (2 giây) thì gọi `ClaimAway()` thay vì `Simulation.Tick`.
 - **Tạm nghỉ trong game** (`Runner.Paused`, đặt khi `ShellState.Paused`): không tick, `LastSeenUnixSeconds = Now` mỗi khung.
 - `LastSeenUnixSeconds` được ghi ở `Save()` (tự lưu mỗi `AutosaveSeconds = 5` giây, khi `OnApplicationPause(true)`, khi thoát) và trong mỗi lần `ClaimAway`.
@@ -109,6 +109,8 @@ Ví dụ: vắng 10 giờ không bùa, `IncomePerSecond = R` → `paid = R × 10
 - Khay chỉ đầy tới sức chứa (`TrayTests.Time_Away_Fills_The_Tray_To_What_It_Holds_And_No_Further`).
 - Trà lực hồi nhưng cú tăng tốc không trả thêm (`GrowthTests.Time_Away_Refills_Energy_But_Pays_No_Burst`).
 - Hũ trăng quà quay lại dừng ở trần kệ (`WelcomeBackTests.Jars_Stop_At_The_Shelf_Cap`); chỉnh giờ tới lui không kích hoạt hai lần (`Moving_The_Clock_Forward_And_Back_Never_Makes_Two`).
+- Tấm đợi màn tiêu đề mờ hẳn rồi mới mở, một lần; trong lúc đợi không thẻ nào khác mở (#79, #310, `AwayReopenTests`, `GardenScreenTests.The_Welcome_Back_Sheet_Waits_For_The_Title_To_Go_And_Comes_Up_Once`).
+- Vắng lần hai khi tấm trước chưa được xem (để máy ở màn tiêu đề): hai báo cáo gộp làm một, ×2 trả cả hai (`AwayTests.Two_Absences_Before_The_Sheet_Was_Seen_Are_Told_As_One`).
 - Một lần vắng ngắn khi tấm còn mở không thay báo cáo đang hiện (#89, `AwaySheetFeelTests.A_Second_Time_Away_Paid_While_The_Video_Plays_Floats_The_Amount_Actually_Paid`).
 
 **Phát hiện khi đọc code (chưa có test)**

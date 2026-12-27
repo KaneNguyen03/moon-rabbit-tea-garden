@@ -98,6 +98,8 @@ namespace VuonTra.EditorTools
             new Group("spots-222", RenderSpots222) { Standalone = true },
             new Group("gate-222", RenderGate222) { Standalone = true },
             new Group("guide-221", RenderGuide221) { Standalone = true },
+            new Group("return-310", RenderReturn310) { Standalone = true },
+            new Group("card-311", RenderCard311) { Standalone = true },
         };
 
         static string _shotFolder;

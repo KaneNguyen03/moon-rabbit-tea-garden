@@ -43,6 +43,17 @@ namespace VuonTra.Core
             };
         }
 
+        public static AwayReport Join(AwayReport earlier, AwayReport later)
+        {
+            AwayReport both = later;
+            both.Paid = earlier.Paid + later.Paid;
+            both.Seconds = earlier.Seconds + later.Seconds;
+            both.Capped = false;
+            both.TrayAdded = earlier.TrayAdded + later.TrayAdded;
+            both.GuestsMissed = Math.Min(Orders.PerDay, earlier.GuestsMissed + later.GuestsMissed);
+            return both;
+        }
+
         public static int GuestsWhileAway(double seconds)
         {
             if (!(seconds > 0d)) return 0;

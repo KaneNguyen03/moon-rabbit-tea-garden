@@ -618,6 +618,7 @@ namespace VuonTra.Game
         void Adopt(GameState state)
         {
             State = state;
+            AwayWaiting = false;
             if (State.UpgradeLevels == null || State.UpgradeLevels.Length != UpgradeDefs.Count)
                 Array.Resize(ref State.UpgradeLevels, UpgradeDefs.Count);
             Mods = Modifiers.From(UpgradeDefs, State);
@@ -875,6 +876,7 @@ namespace VuonTra.Game
         {
             int buyMode = State.BuyMode;
             State = GameState.NewGame(Defs, UpgradeDefs.Count);
+            AwayWaiting = false;
             _setsDone.Clear();
             Rabbits.GiftFirst(State, PickName());
             State.BuyMode = buyMode;
@@ -939,16 +941,6 @@ namespace VuonTra.Game
             foreach (int milestone in reached)
                 if (tell && (milestone == AlbumSets.HatMilestone || milestone == AlbumSets.FrameMilestone))
                     AlbumMilestoneReached?.Invoke(milestone, milestone == AlbumSets.HatMilestone ? golden : 0);
-        }
-
-        void TellAway(AwayReport away)
-        {
-            if (away.WorthTelling)
-            {
-                LastAway = away;
-                LastAwayDoubled = false;
-            }
-            AwayClaimed?.Invoke(away);
         }
 
         public int AwayDoubleCost => Away.DoubleCostToday(State, TodayNumber);
