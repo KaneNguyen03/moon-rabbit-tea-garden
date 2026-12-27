@@ -274,6 +274,8 @@ namespace VuonTra.Core.Tests
             screen.Refresh();
             Assert.AreEqual(GoalKind.Station, screen.GoalShown.Kind);
             Assert.AreEqual(1, screen.GoalShown.Index);
+            string name = L10n.Station(runner.Defs[1].Id).Replace(' ', '\u00A0');
+            StringAssert.EndsWith(" " + name, screen.GoalText.text, "a station line still breaks before the name, never inside it");
             screen.LookAt(screen.StationSpot(0) + new Vector2(0f, 2400f));
             screen.Advance(1f / 30f);
             Chip().onClick.Invoke();

@@ -218,7 +218,7 @@ namespace VuonTra.Game.UI
         {
             if (string.IsNullOrEmpty(line)) return line;
             int space = line.LastIndexOf(' ');
-            if (space <= 0 || space == line.Length - 1) return line;
+            if (space <= 0 || space == line.Length - 1 || line.IndexOf(GoalKeep, space) >= 0) return line;
             return line.Substring(0, space) + GoalKeep + line.Substring(space + 1);
         }
 
