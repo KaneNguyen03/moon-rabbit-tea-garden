@@ -202,7 +202,7 @@ namespace VuonTra.Core.Tests
             Canvas.ForceUpdateCanvases();
             Assert.IsTrue(screen.GuestAtCounter, "the guest has walked to the counter");
             var chip = (RectTransform)Chip().transform;
-            if (!chip.gameObject.activeSelf) return;
+            Assert.IsTrue(chip.gameObject.activeSelf, "the chip finds a free slot under the guest at " + width + "x" + height);
             var guest = (RectTransform)root.transform.Find("Canvas/Garden/Content/Guest");
             Assert.IsNotNull(guest);
             Rect mine = WorldRect(chip);
@@ -210,6 +210,56 @@ namespace VuonTra.Core.Tests
             Transform bubble = guest.Find("Bubble");
             if (bubble != null && bubble.gameObject.activeInHierarchy)
                 Assert.IsFalse(mine.Overlaps(WorldRect((RectTransform)bubble)), "the chip covers the guest's order bubble at " + width + "x" + height);
+        }
+
+        [Test]
+        public void A_Finished_First_Week_Task_Asks_To_Be_Claimed_And_The_Tap_Opens_Its_Day()
+        {
+            GameState s = runner.State;
+            TutorialDone();
+            s.Levels[0] = 25;
+            screen.Refresh();
+            Assert.AreEqual(GoalKind.Newcomer, screen.GoalShown.Kind);
+            Assert.AreEqual(0, screen.GoalShown.Index);
+            Assert.IsTrue(screen.GoalClaimable);
+            Assert.AreEqual("Việc Tuần đầu đã xong", screen.GoalText.text);
+            Assert.AreEqual("Nhận!", screen.GoalCount.text);
+            Assert.AreEqual(Palette.Lantern, screen.GoalFill.GetComponent<Image>().color);
+            AssertGoalTextWhole();
+
+            L10n.SetLocale("en");
+            screen.Refresh();
+            Assert.AreEqual("First-week task done", screen.GoalText.text);
+            Assert.AreEqual("Claim!", screen.GoalCount.text);
+            L10n.SetLocale("vi");
+            screen.Refresh();
+
+            Chip().onClick.Invoke();
+            Assert.IsTrue(screen.FirstWeek.IsOpen, "the tap opens the first week");
+            Assert.AreEqual(Newcomer.All[0].Day, screen.FirstWeek.Day, "at the day of the task to claim");
+            Assert.AreEqual(1, log.Count(AnalyticsEvents.GoalTapped));
+            screen.FirstWeek.Close();
+
+            s.Newcomer.Claimed |= Newcomer.All[0].Bit;
+            screen.Refresh();
+            Assert.IsFalse(screen.GoalClaimable);
+            Assert.AreEqual("Xong!", screen.GoalCount.text, "claiming it finishes the goal");
+        }
+
+        [Test]
+        public void A_Rank_Goal_Keeps_Its_Number_On_The_Line_Of_The_Word_Before()
+        {
+            GameState s = runner.State;
+            TutorialDone();
+            s.Newcomer.Closed = true;
+            s.Plots = runner.Defs.Count;
+            s.Grid.Segments = Expansion.LastSegments(runner.Defs);
+            for (int i = 0; i < runner.Defs.Count; i++) s.Levels[i] = 24;
+            foreach (RabbitKind k in RabbitKinds.All) Rabbits.See(s, k.Id);
+            screen.Refresh();
+            Assert.AreEqual(GoalKind.StationRank, screen.GoalShown.Kind);
+            StringAssert.EndsWith("\u00A025", screen.GoalText.text, "the rank number stays with its word");
+            AssertGoalTextWhole();
         }
 
         [Test]

@@ -5627,6 +5627,14 @@ MonoBehaviour:
     m_Key: goal.done
     m_Metadata:
       m_Items: []
+  - m_Id: 2288796746498197
+    m_Key: goal.claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498198
+    m_Key: goal.claim.tap
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

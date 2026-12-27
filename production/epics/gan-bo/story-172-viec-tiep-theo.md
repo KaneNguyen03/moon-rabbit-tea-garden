@@ -71,7 +71,7 @@ Không mô phỏng Slow nào bị chạm (kinh tế không đổi).
 
 ## Size Rules (#222, áp dụng từ 26/12)
 
-- Vùng chạm ≥ 126 (`UiKit.MinTouch`; viên cao 144), chữ ≥ 32 (`UiKit.TextFloor`; chữ chính 36 co tới 32 trong hộp 330×92, đủ hai dòng Nunito ở 32 (87); mọi câu `goal.*` vi/en ở 32 vừa hai dòng; số tiến độ 32; khi xong, ô số ghi "Xong!"/"Done!"). Không có hằng số cỡ chữ riêng trong `GardenScreen.NextGoal.cs`.
+- Vùng chạm ≥ 126 (`UiKit.MinTouch`; viên cao 144), chữ ≥ 32 (`UiKit.TextFloor`; chữ chính 36 co tới 32 trong hộp 330×92, đủ hai dòng Nunito ở 32 (87); mọi câu `goal.*` vi/en ở 32 vừa hai dòng; số tiến độ 32; khi xong, ô số ghi "Xong!"/"Done!"; việc Tuần đầu đủ mà chưa nhận thì câu "Việc Tuần đầu đã xong"/"First-week task done", ô số "Nhận!"/"Claim!", thanh Lantern, chạm mở Tuần đầu ở ngày của việc; tên trạm trong "Mở trạm …" và số cuối câu giữ trên một dòng). Không có hằng số cỡ chữ riêng trong `GardenScreen.NextGoal.cs`.
 - Không đè thẻ cà rốt, thẻ Trà lực (hàng trên ở 16:9, nằm trên thanh tab ở màn cao hơn) và quầy tiệm của khung mở đầu, ở 720×1600, 750×1334, 1080×2340, 1080×2400 (test bước 1, ảnh bước 2).
 - Đáy viên ở ô 1 (dưới viên Tuần đầu) là −463, ở ô 2 là −610; thẻ quà #170 không bị viên chặn.
 

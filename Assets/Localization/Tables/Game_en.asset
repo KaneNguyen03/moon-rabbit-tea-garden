@@ -5669,6 +5669,14 @@ MonoBehaviour:
     m_Localized: Done!
     m_Metadata:
       m_Items: []
+  - m_Id: 2288796746498197
+    m_Localized: First-week task done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498198
+    m_Localized: Claim!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

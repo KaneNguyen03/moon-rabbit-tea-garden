@@ -5342,6 +5342,14 @@ MonoBehaviour:
     m_Localized: Xong!
     m_Metadata:
       m_Items: []
+  - m_Id: 2288796746498197
+    m_Localized: "Vi\u1EC7c Tu\u1EA7n \u0111\u1EA7u \u0111\xE3 xong"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498198
+    m_Localized: "Nh\u1EADn!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

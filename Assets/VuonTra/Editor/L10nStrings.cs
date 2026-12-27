@@ -776,6 +776,8 @@ namespace VuonTra.EditorTools
             { "goal.level", "Đạt cấp vườn {0}", "Reach garden level {0}" },
             { "goal.rest", "Vườn đủ đầy rồi · nghỉ chút nhé", "Garden complete · rest a while" },
             { "goal.done", "Xong!", "Done!" },
+            { "goal.claim", "Việc Tuần đầu đã xong", "First-week task done" },
+            { "goal.claim.tap", "Nhận!", "Claim!" },
             { "wish.story.new", "Kỷ niệm mới với {0}", "A new memory with {0}" },
             { "wish.story.where", "Xem trong thẻ của bé, mục Kỷ niệm", "See its card, under Memories" },
             { "wish.thanks.Sleepy", "Cảm ơn nha… giờ mình mơ đẹp rồi.", "Thank you… now I'll dream sweetly." },

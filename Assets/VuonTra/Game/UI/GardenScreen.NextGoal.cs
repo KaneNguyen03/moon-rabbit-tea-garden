@@ -20,7 +20,7 @@ namespace VuonTra.Game.UI
         Goal _goalDrawnAs;
         int _goalPercentShown;
         long _goalHaveShown, _goalTargetShown;
-        bool _goalDoneShown, _goalDrawn, _goalLogPending;
+        bool _goalDoneShown, _goalClaimShown, _goalDrawn, _goalLogPending;
         string _goalCodeShown;
         float _goalScaleShown;
 
@@ -28,6 +28,8 @@ namespace VuonTra.Game.UI
         public Text GoalText => _goalText;
         public Text GoalCount => _goalCount;
         public RectTransform GoalFill => _goalFill;
+        public bool GoalClaimable { get; private set; }
+        const char GoalKeep = '\u00A0';
         public Goal GoalShown => _goalWatch.Current;
         public int GoalSlot { get; private set; } = -1;
 
@@ -97,12 +99,14 @@ namespace VuonTra.Game.UI
             float share = (float)g.Share;
             Vector2 fill = _goalFill.anchorMax;
             if (!Mathf.Approximately(fill.x, share)) _goalFill.anchorMax = new Vector2(share, 1f);
-            Color tint = done ? Palette.Lantern : Palette.Moss;
+            bool claim = !done && GoalCanClaim(g);
+            GoalClaimable = claim;
+            Color tint = done || claim ? Palette.Lantern : Palette.Moss;
             if (_goalFillImage.color != tint) _goalFillImage.color = tint;
             int percent = Mathf.FloorToInt(share * 100f);
             long have = (long)g.Have, target = (long)g.Target;
             string code = L10n.Code;
-            if (_goalDrawn && g.SameAs(_goalDrawnAs) && percent == _goalPercentShown && have == _goalHaveShown && target == _goalTargetShown && done == _goalDoneShown
+            if (_goalDrawn && g.SameAs(_goalDrawnAs) && percent == _goalPercentShown && have == _goalHaveShown && target == _goalTargetShown && done == _goalDoneShown && claim == _goalClaimShown
                 && ReferenceEquals(code, _goalCodeShown) && _goalScaleShown == UiKit.TextScale) return;
             _goalDrawn = true;
             _goalDrawnAs = g;
@@ -110,11 +114,12 @@ namespace VuonTra.Game.UI
             _goalHaveShown = have;
             _goalTargetShown = target;
             _goalDoneShown = done;
+            _goalClaimShown = claim;
             _goalCodeShown = code;
             _goalScaleShown = UiKit.TextScale;
-            string count = done ? L10n.T("goal.done") : GoalCountText(g);
+            string count = done ? L10n.T("goal.done") : claim ? L10n.T("goal.claim.tap") : GoalCountText(g);
             _goalText.FitBetween(UiKit.TextFloor, GoalTextSize);
-            _goalText.text = GoalLine(g);
+            _goalText.text = claim ? L10n.T("goal.claim") : KeepTail(GoalLine(g));
             _goalCount.fontSize = UiKit.Scaled(UiKit.TextFloor);
             _goalCount.text = count;
             float countWidth = count.Length > 0 ? _goalCount.preferredWidth + GoalCountGap : 0f;
@@ -171,7 +176,11 @@ namespace VuonTra.Game.UI
                 case GoalKind.Newcomer: return L10n.T(g.Key, g.Mark);
                 case GoalKind.Station:
                 case GoalKind.StationRank:
-                    return g.Index >= 0 && g.Index < defs.Count ? L10n.T(g.Key, L10n.Station(defs[g.Index].Id), g.Mark) : L10n.T(g.Key, "", g.Mark);
+                {
+                    if (g.Index < 0 || g.Index >= defs.Count) return L10n.T(g.Key, "", g.Mark);
+                    string station = L10n.Station(defs[g.Index].Id);
+                    return L10n.T(g.Key, g.Kind == GoalKind.Station ? Keep(station) : station, g.Mark);
+                }
                 case GoalKind.Segment:
                     return g.Need == ExpandNeed.Carrots || g.Need == ExpandNeed.Nothing ? L10n.T(g.Key, g.Index) : L10n.T(g.Key, g.Mark);
                 case GoalKind.AlbumSet:
@@ -194,6 +203,24 @@ namespace VuonTra.Game.UI
                 case GoalKind.GardenLevel: return L10n.T(g.Key, g.Mark);
                 default: return L10n.T(g.Key);
             }
+        }
+
+        bool GoalCanClaim(Goal g)
+        {
+            if (g.Kind != GoalKind.Newcomer || g.Index < 0 || g.Index >= Newcomer.All.Count) return false;
+            return Newcomer.CanClaim(Newcomer.All[g.Index], Runner.Defs, Runner.State);
+        }
+
+        static string Keep(string words) => string.IsNullOrEmpty(words) ? words : words.Replace(' ', GoalKeep);
+
+        static string KeepTail(string line)
+        {
+            if (string.IsNullOrEmpty(line)) return line;
+            int space = line.LastIndexOf(' ');
+            if (space <= 0 || space == line.Length - 1 || !char.IsDigit(line[space + 1])) return line;
+            for (int i = space + 1; i < line.Length; i++)
+                if (!char.IsDigit(line[i]) && line[i] != '.' && line[i] != ',' && line[i] != '%') return line;
+            return line.Substring(0, space) + GoalKeep + line.Substring(space + 1);
         }
 
         static string GoalCountText(Goal g)
@@ -236,7 +263,11 @@ namespace VuonTra.Game.UI
             SelectStation(-1);
             switch (tap)
             {
-                case GoalTap.FirstWeek: FirstWeek?.Open(); break;
+                case GoalTap.FirstWeek:
+                    if (FirstWeek == null) break;
+                    FirstWeek.Open();
+                    if (g.Index >= 0 && g.Index < Newcomer.All.Count) FirstWeek.Select(Newcomer.All[g.Index].Day);
+                    break;
                 case GoalTap.Station: ZoomToStation(g.Index, !Motion.Reduced); break;
                 case GoalTap.Land: ZoomToStation(Runner.State.Plots, !Motion.Reduced); break;
                 case GoalTap.Album: OpenAlbum(); break;
