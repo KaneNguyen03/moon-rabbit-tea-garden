@@ -77,8 +77,8 @@ class TestAreas(unittest.TestCase):
             env = handle.read()
         self.assertIn("tools/test_areas.py", script)
         self.assertIn("unity_categories $FAST", script)
-        self.assertRegex(env, r'\[ "\$1" -eq 1 \] && skip="!Slow"')
-        self.assertIn('CATEGORY=(-testCategory "$skip")', env)
+        self.assertRegex(env, r'\[ "\$1" -eq 1 \] && pick="\$pick;!Slow"')
+        self.assertIn('CATEGORY=(-testCategory "$pick")', env)
 
 
 if __name__ == "__main__":

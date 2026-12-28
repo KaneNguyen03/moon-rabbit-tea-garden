@@ -690,7 +690,7 @@ class GentleUnityTest(unittest.TestCase):
         self.root = tempfile.mkdtemp(prefix="gentle-test-")
         tools = os.path.join(self.root, "tools")
         os.makedirs(os.path.join(tools, "windows"))
-        for name in ("unity-gate.sh", "unity-env.sh", "test.sh", "gpu_tests.py", "test_areas.py",
+        for name in ("unity-gate.sh", "unity-env.sh", "test.sh", "gpu_tests.py", "play_tests.py", "test_areas.py",
                      os.path.join("windows", "gentle-unity.ps1")):
             shutil.copy2(os.path.join(ROOT, "tools", name), os.path.join(tools, name))
         tests = os.path.join(self.root, "Assets", "Tests", "EditMode")
@@ -743,7 +743,7 @@ class GentleUnityTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         args = self.unity_args()
         self.assertIn("-nographics", args)
-        self.assertEqual(args[args.index("-testCategory") + 1], "!Slow;!Graphics")
+        self.assertEqual(args[args.index("-testCategory") + 1], "!PlayMode;!Slow;!Graphics")
         self.assertIn("skips 2 tests marked [Category(\"Graphics\")]", result.stdout)
         self.assertIn("  skipped: VuonTra.Core.Tests.MapTests.The_Map_Renders", result.stdout)
         self.assertIn("  skipped: VuonTra.Core.Tests.PhotoTests", result.stdout)
@@ -754,7 +754,7 @@ class GentleUnityTest(unittest.TestCase):
         self.run_tool("unity-gate.sh", "busy", "--gentle")
         result = self.run_tool("test.sh", "SaveStoreTests")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(self.unity_args()[self.unity_args().index("-testCategory") + 1], "!Graphics")
+        self.assertEqual(self.unity_args()[self.unity_args().index("-testCategory") + 1], "!PlayMode;!Graphics")
         self.assertIn("no test in this run needs the GPU", result.stdout)
 
     def test_free_pc_runs_unity_as_before(self):
@@ -762,7 +762,7 @@ class GentleUnityTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         args = self.unity_args()
         self.assertNotIn("-nographics", args)
-        self.assertEqual(args[args.index("-testCategory") + 1], "!Slow")
+        self.assertEqual(args[args.index("-testCategory") + 1], "!PlayMode;!Slow")
         self.assertNotIn("gentle", result.stdout)
         self.assertFalse(os.path.exists(self.ps_args))
 
@@ -843,7 +843,7 @@ class GentleUnityTest(unittest.TestCase):
         self.run_tool("unity-gate.sh", "busy", "--gentle")
         result = self.run_tool("test.sh", "Map(")
         self.assertIn("cannot name them: gpu_tests: 'Map(' is not a regular expression", result.stdout)
-        self.assertIn("!Graphics", self.lines(self.args))
+        self.assertIn("!PlayMode;!Graphics", self.lines(self.args))
 
 
 class GpuTestsTest(unittest.TestCase):

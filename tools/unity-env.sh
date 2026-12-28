@@ -90,11 +90,54 @@ player_dir() {
 }
 
 unity_categories() {
-  local skip=
-  [ "$1" -eq 1 ] && skip="!Slow"
-  [ "${UNITY_GENTLE:-0}" = 1 ] && skip="${skip:+$skip;}!Graphics"
-  CATEGORY=()
-  [ -z "$skip" ] || CATEGORY=(-testCategory "$skip")
+  local pick="!PlayMode"
+  [ "${2:-}" = play ] && pick="PlayMode"
+  [ "$1" -eq 1 ] && pick="$pick;!Slow"
+  [ "${UNITY_GENTLE:-0}" = 1 ] && pick="$pick;!Graphics"
+  CATEGORY=(-testCategory "$pick")
+}
+
+test_counts() {
+  local sum
+  sum=$(grep -o 'total="[0-9]*" passed="[0-9]*" failed="[0-9]*"' "$1" 2>/dev/null | head -1)
+  TOTAL=$(sed -E 's/.*total="([0-9]+)".*/\1/' <<<"$sum"); PASSED=$(sed -E 's/.*passed="([0-9]+)".*/\1/' <<<"$sum"); FAILED=$(sed -E 's/.*failed="([0-9]+)".*/\1/' <<<"$sum")
+  TOTAL=${TOTAL:-0}; PASSED=${PASSED:-0}; FAILED=${FAILED:-1}
+}
+
+failed_names() {
+  grep -o 'name="[^"]*" fullname="[^"]*" methodname[^>]*result="Failed"' "$1" | sed -E 's/.*fullname="([^"]*)".*/  failed: \1/' | head -20
+}
+
+play_mode_due() {
+  local fast=$1 filter=$2 names answer
+  local ask=()
+  PLAY_TOTAL=0; PLAY_PASSED=0; PLAY_PROBLEM=; PLAY_EXPECTED=0
+  [ "$fast" -eq 1 ] && ask+=(--skip Slow)
+  [ "${UNITY_GENTLE:-0}" = 1 ] && ask+=(--skip Graphics)
+  [ -z "$filter" ] || ask+=(-- "$filter")
+  names=$(python3 -I "$UNITY_TOOLS/play_tests.py" ${ask[@]+"${ask[@]}"}); answer=$?
+  case $answer in
+    0) PLAY_EXPECTED=$(printf '%s\n' "$names" | wc -l | tr -d ' ') ;;
+    4) return 1 ;;
+    3) ;;
+    *) PLAY_PROBLEM="tools/play_tests.py could not list the play-mode tests"; return 1 ;;
+  esac
+  unity_categories "$fast" play
+}
+
+play_mode_result() {
+  local code=$1 results=$2 log=$3 refusal
+  if [ ! -f "$results" ]; then
+    if refusal=$(gentle_refusal); then PLAY_PROBLEM="play mode: $refusal"; else PLAY_PROBLEM="play mode: no results, Unity exit $code, see ${log#"$PWD/"}"; fi
+    return 1
+  fi
+  test_counts "$results"
+  PLAY_TOTAL=$TOTAL; PLAY_PASSED=$PASSED
+  if [ "$TOTAL" -lt "$PLAY_EXPECTED" ]; then PLAY_PROBLEM="play mode: Unity ran $TOTAL tests, at least $PLAY_EXPECTED were expected"
+  elif [ "$FAILED" -ne 0 ]; then failed_names "$results" >&2; PLAY_PROBLEM="play mode: $FAILED failed, see ${results#"$PWD/"}"
+  elif [ $code -ne 0 ]; then PLAY_PROBLEM="play mode: Unity exit $code, see ${log#"$PWD/"}"
+  fi
+  [ -z "$PLAY_PROBLEM" ]
 }
 
 gentle_skips() {

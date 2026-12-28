@@ -6,6 +6,7 @@
 #                             sims, exhaustive sweeps) and without preview shots; for agents iterating on a branch.
 #                             Add --preview to take the preview shots too. The full verify (no flag) runs everything
 #                             and is what main needs after each round of merges.
+# Tests marked [Category("PlayMode")] run in a second Unity process after the others and count in the same "tests" line.
 # Close the Unity Editor first: batch mode cannot open a project that an editor holds.
 set -u
 cd "$(dirname "$0")/.."
@@ -55,6 +56,7 @@ SAVE_BEFORE=$(save_stamp)
 echo "== 0/4 project rules"
 if python3 -I tools/conventions.py >Logs/conventions.log 2>&1; then note "rules" "ok"; else cat Logs/conventions.log >&2; note "rules" "FAIL (see Logs/conventions.log)"; fi
 if python3 -I tools/test_test_areas.py >Logs/test-areas.log 2>&1; then note "areas" "ok"; else tail -20 Logs/test-areas.log >&2; note "areas" "FAIL (tools/test-areas.tsv, see Logs/test-areas.log)"; fi
+if python3 -I tools/play_tests.py --check >Logs/play-tests.log 2>&1; then note "play" "ok"; else cat Logs/play-tests.log >&2; note "play" "FAIL (see Logs/play-tests.log)"; fi
 
 echo "== 1/4 seed content and string tables"
 run_unity "seed" Logs/seed.log -executeMethod VuonTra.EditorTools.ContentSeeder.Seed -quit && note "seed" "ok"
@@ -74,7 +76,7 @@ fi
 fi
 
 echo "== 3/4 compile + EditMode tests"
-rm -f TestResults.xml Logs/test.log
+rm -f TestResults.xml TestResults-play.xml Logs/test.log Logs/test-play.log
 unity_categories $FAST
 gentle_skips verify
 "$UNITY" -batchmode -projectPath "$PWD" -runTests -testPlatform EditMode ${CATEGORY[@]+"${CATEGORY[@]}"} -testResults "$PWD/TestResults.xml" -logFile "$PWD/Logs/test.log" >/dev/null 2>&1
@@ -84,12 +86,17 @@ elif [ -n "$cs" ]; then printf '%s\n' "$cs" >&2; note "compile" "FAIL"; note "te
 else
   note "compile" "ok"
   if [ -f TestResults.xml ]; then
-    sum=$(grep -o 'total="[0-9]*" passed="[0-9]*" failed="[0-9]*"' TestResults.xml | head -1)
-    total=$(sed -E 's/.*total="([0-9]+)".*/\1/' <<<"$sum"); passed=$(sed -E 's/.*passed="([0-9]+)".*/\1/' <<<"$sum"); failed=$(sed -E 's/.*failed="([0-9]+)".*/\1/' <<<"$sum")
-    if [ "${failed:-1}" = "0" ] && [ "${total:-0}" -gt 0 ]; then note "tests" "ok ($passed/$total$([ $FAST -eq 1 ] && echo ", Slow skipped")$([ "${UNITY_GENTLE:-0}" = 1 ] && echo ", Graphics skipped, gentle"))"
-    else
-      grep -o 'name="[^"]*" fullname="[^"]*" methodname[^>]*result="Failed"' TestResults.xml | sed -E 's/.*fullname="([^"]*)".*/  failed: \1/' | head -20 >&2
-      note "tests" "FAIL ($passed/$total passed, $failed failed)"
+    test_counts TestResults.xml
+    total=$TOTAL; passed=$PASSED; failed=$FAILED; main=$TOTAL
+    [ "$failed" = 0 ] || failed_names TestResults.xml >&2
+    if play_mode_due $FAST ""; then
+      "$UNITY" -batchmode -projectPath "$PWD" -runTests -testPlatform EditMode "${CATEGORY[@]}" -testResults "$PWD/TestResults-play.xml" -logFile "$PWD/Logs/test-play.log" >/dev/null 2>&1
+      play_mode_result $? "$PWD/TestResults-play.xml" "$PWD/Logs/test-play.log"
+    fi
+    total=$((total + PLAY_TOTAL)); passed=$((passed + PLAY_PASSED))
+    if [ "$failed" != 0 ] || [ "$main" -eq 0 ]; then note "tests" "FAIL ($passed/$total passed, $failed failed${PLAY_PROBLEM:+; $PLAY_PROBLEM})"
+    elif [ -n "$PLAY_PROBLEM" ]; then note "tests" "FAIL ($passed/$total passed; $PLAY_PROBLEM)"
+    else note "tests" "ok ($passed/$total, $PLAY_TOTAL of them in a play-mode process$([ $FAST -eq 1 ] && echo ", Slow skipped")$([ "${UNITY_GENTLE:-0}" = 1 ] && echo ", Graphics skipped, gentle"))"
     fi
   else note "tests" "FAIL (no TestResults.xml, see Logs/test.log)"; fi
 fi
