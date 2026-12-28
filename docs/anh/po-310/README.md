@@ -14,3 +14,5 @@ Mô tả dài hai dòng bị hàng ảnh món và hàng ×1/×10 đè lên. Nay 
 | `311-truoc-sau-1920-en-chu-lon.jpg`, `311-truoc-sau-2400-en-chu-lon.jpg` | Moon Grape Trellis, chữ lớn. Trái: trước. Phải: sau |
 
 Chụp lại: `tools/shot.sh return-310` và `tools/shot.sh card-311`.
+
+Hai lỗi còn thấy trong ảnh, đã có trên `main`, không sửa ở đây: nút "Về tiệm trà" đè lên hàng dưới của thẻ trạm; ở chữ lớn, tấm "Mừng bạn quay lại" có hai dòng "Đêm qua" chạm nhau và nút "Nhận cà rốt" chạm nút "Nhận ×2".

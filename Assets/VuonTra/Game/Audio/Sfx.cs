@@ -198,46 +198,46 @@ namespace VuonTra.Game
         {
             switch (tune)
             {
-                case Tune.Dawn: return _dawn ?? (_dawn = Daybreak());
-                case Tune.Rain: return _rain ?? (_rain = Rain());
-                case Tune.MidAutumn: return _midAutumn ?? (_midAutumn = MidAutumn());
-                case Tune.Tet: return _tet ?? (_tet = Tet());
-                case Tune.Christmas: return _christmas ?? (_christmas = Christmas());
+                case Tune.Dawn: return _dawn != null ? _dawn : (_dawn = Daybreak());
+                case Tune.Rain: return _rain != null ? _rain : (_rain = Rain());
+                case Tune.MidAutumn: return _midAutumn != null ? _midAutumn : (_midAutumn = MidAutumn());
+                case Tune.Tet: return _tet != null ? _tet : (_tet = Tet());
+                case Tune.Christmas: return _christmas != null ? _christmas : (_christmas = Christmas());
                 default: return Melody();
             }
         }
 
-        public static void Blip() => Play("blip", _blip ?? (_blip = MakeBlip()), 0.55f, 0.08f);
-        public static void Click() => Play("click", _click ?? (_click = MakeClick()), 0.5f, 0.05f);
-        public static void Sting() => Play("sting", _sting ?? (_sting = MakeSting()), 0.6f, 0f);
+        public static void Blip() => Play("blip", _blip != null ? _blip : (_blip = MakeBlip()), 0.55f, 0.08f);
+        public static void Click() => Play("click", _click != null ? _click : (_click = MakeClick()), 0.5f, 0.05f);
+        public static void Sting() => Play("sting", _sting != null ? _sting : (_sting = MakeSting()), 0.6f, 0f);
 
         public static void Summon(int tier)
         {
             tier = Mathf.Clamp(tier, 0, _summon.Length - 1);
             int made = tier;
-            Moment(SoundMoment.Summon, "summon-" + tier, () => _summon[made] ?? (_summon[made] = MakeSummon(made)), 0.6f, 0f, SoundBank.TierPitch(tier));
+            Moment(SoundMoment.Summon, "summon-" + tier, () => _summon[made] != null ? _summon[made] : (_summon[made] = MakeSummon(made)), 0.6f, 0f, SoundBank.TierPitch(tier));
         }
 
-        public static void Pet() => Moment(SoundMoment.Pet, "pet", () => _pet ?? (_pet = MakePet()), 0.5f, 0.1f);
-        public static void GardenLevel() => Moment(SoundMoment.GardenLevel, "sting", () => _sting ?? (_sting = MakeSting()), 0.6f, 0f);
-        public static void Plot() => Moment(SoundMoment.Plot, "unlock", () => _sting ?? (_sting = MakeSting()), 0.6f, 0f);
-        public static void Gift() => Moment(SoundMoment.Gift, "reward", () => _reward ?? (_reward = MakeReward()), 0.55f, 0.03f);
-        public static void Chest() => Moment(SoundMoment.Gift, "unlock", () => _sting ?? (_sting = MakeSting()), 0.6f, 0f);
-        public static void Collect() => Moment(SoundMoment.Tray, "reward", () => _reward ?? (_reward = MakeReward()), 0.55f, 0.03f);
-        public static void Upgrade() => Play("upgrade", _blip ?? (_blip = MakeBlip()), 0.55f, 0.08f);
-        public static void Milestone() => Play("milestone", _milestone ?? (_milestone = MakeMilestone()), 0.6f, 0f);
-        public static void Unlock() => Play("unlock", _sting ?? (_sting = MakeSting()), 0.6f, 0f);
-        public static void Reward() => Play("reward", _reward ?? (_reward = MakeReward()), 0.55f, 0.03f);
-        public static void SheetUp() => Play("sheet-up", _sheetUp ?? (_sheetUp = MakeSwish(true)), 0.4f, 0.04f);
-        public static void SheetDown() => Play("sheet-down", _sheetDown ?? (_sheetDown = MakeSwish(false)), 0.34f, 0.04f);
-        public static void Shutter() => Play("shutter", _click ?? (_click = MakeClick()), 0.6f, 0f);
-        public static void Deny() => Play("deny", _deny ?? (_deny = MakeDeny()), 0.5f, 0f);
+        public static void Pet() => Moment(SoundMoment.Pet, "pet", () => _pet != null ? _pet : (_pet = MakePet()), 0.5f, 0.1f);
+        public static void GardenLevel() => Moment(SoundMoment.GardenLevel, "sting", () => _sting != null ? _sting : (_sting = MakeSting()), 0.6f, 0f);
+        public static void Plot() => Moment(SoundMoment.Plot, "unlock", () => _sting != null ? _sting : (_sting = MakeSting()), 0.6f, 0f);
+        public static void Gift() => Moment(SoundMoment.Gift, "reward", () => _reward != null ? _reward : (_reward = MakeReward()), 0.55f, 0.03f);
+        public static void Chest() => Moment(SoundMoment.Gift, "unlock", () => _sting != null ? _sting : (_sting = MakeSting()), 0.6f, 0f);
+        public static void Collect() => Moment(SoundMoment.Tray, "reward", () => _reward != null ? _reward : (_reward = MakeReward()), 0.55f, 0.03f);
+        public static void Upgrade() => Play("upgrade", _blip != null ? _blip : (_blip = MakeBlip()), 0.55f, 0.08f);
+        public static void Milestone() => Play("milestone", _milestone != null ? _milestone : (_milestone = MakeMilestone()), 0.6f, 0f);
+        public static void Unlock() => Play("unlock", _sting != null ? _sting : (_sting = MakeSting()), 0.6f, 0f);
+        public static void Reward() => Play("reward", _reward != null ? _reward : (_reward = MakeReward()), 0.55f, 0.03f);
+        public static void SheetUp() => Play("sheet-up", _sheetUp != null ? _sheetUp : (_sheetUp = MakeSwish(true)), 0.4f, 0.04f);
+        public static void SheetDown() => Play("sheet-down", _sheetDown != null ? _sheetDown : (_sheetDown = MakeSwish(false)), 0.34f, 0.04f);
+        public static void Shutter() => Play("shutter", _click != null ? _click : (_click = MakeClick()), 0.6f, 0f);
+        public static void Deny() => Play("deny", _deny != null ? _deny : (_deny = MakeDeny()), 0.5f, 0f);
 
         public static void Tick()
         {
             if (Time.unscaledTime - _lastTick < 0.35f) return;
             _lastTick = Time.unscaledTime;
-            Play("tick", _tick ?? (_tick = MakeTick()), 0.22f, 0.1f);
+            Play("tick", _tick != null ? _tick : (_tick = MakeTick()), 0.22f, 0.1f);
         }
 
         static SoundBank _bank;
