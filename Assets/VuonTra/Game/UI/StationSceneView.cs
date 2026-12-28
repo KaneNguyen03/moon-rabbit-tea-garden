@@ -30,6 +30,8 @@ namespace VuonTra.Game.UI
             _row = new[] { Worker, Prop, Dish };
         }
 
+        public void MoveTo(float top) => Root.anchoredPosition = new Vector2(Root.anchoredPosition.x, -top - Height / 2f);
+
         Image Picture(string name)
         {
             Image picture = UiKit.Rect(name, Root).Place(0f, 0.5f, 0, 0, Art, Art).AddImage(null, Color.white);

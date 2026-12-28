@@ -2421,14 +2421,12 @@ namespace VuonTra.EditorTools
             s.OrdersToday = Orders.PerDay;
             long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             s.LastSeenUnixSeconds = now - 3 * 3600;
-            AwayReport away = Away.Claim(runner.Defs, s, now, runner.Mods);
-            runner.ShowAwayForTest(away);
-            screen.ShowAway(away);
+            runner.ShowAwayForTest(Away.Claim(runner.Defs, s, now, runner.Mods));
             Step(screen, 0.5f);
             Capture(screen, "79-di-vang-tren-tieu-de");
-            screen.AwayCard.Close();
-            Step(screen, 0.4f);
             screen.Shell.StartGame();
+            Step(screen, 1f);
+            screen.AwayCard.Close();
             Step(screen, 0.5f);
 
             Rabbit lantern = s.Rabbits[0];

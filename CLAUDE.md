@@ -40,7 +40,7 @@ Measured on this Mac on 26 Nov 2026, unless a row says otherwise.
 | Area tests | `tools/test.sh --changed` | The Unity tests `tools/test-areas.tsv` maps to the files changed since `main` (or to paths you name), without the Slow ones. It prints the area and the Unity seconds | Recorded test time 0–106 s for a narrow area, 309 s for `text`, 960 s for `ui`, on top of the Unity start below |
 | One test group | `tools/test.sh <filter>` | Unity EditMode tests whose full name matches the regular expression, e.g. `tools/test.sh SaveStoreTests`; `--fast` leaves the Slow ones out | Unity start plus the tests |
 | One screen's picture | `tools/shot.sh <frame>` | One named preview frame as `Logs/shot/<frame>.png`, e.g. `tools/shot.sh 113-ruong-mo`; `--list` and `--groups` print the names without Unity. Its own test: `python3 -I tools/test_shot.py` (30 s, no Unity, outside the sandbox) | 113 s of Unity for `113-ruong-mo`, whose group starts alone; 521 s when the groups before it had to play first (one run each, 26 Nov) |
-| Fast verify | `tools/verify.sh --fast` | Rules, content seed, compile of every assembly, EditMode tests except `[Category("Slow")]`, player save untouched | Not measured. Its tests took 496 s and 986 s in two recorded full runs, plus two Unity starts |
+| Fast verify | `tools/verify.sh --fast` | Rules, content seed, compile of every assembly, EditMode tests except `[Category("Slow")]`, player save untouched | About 90 min on the PC in the run of 29 Dec. On the Mac its tests took 496 s and 986 s in two recorded full runs. Three Unity starts: seed, tests, play-mode tests |
 | Full verify | `tools/verify.sh` | Fast verify plus preview shots and the Slow tests; `--build` adds a Mac build that is opened | Test step alone took 31, 39, 71 and 76 min in four recorded runs (24–26 Nov). The 32 Slow tests are three quarters of it |
 
 Of the four Unity rows only the area tests ran for this table: `tools/test.sh --changed` on the `content` area took 316 s of Unity in a fresh worktree (275 s first import, 21 s for its 47 tests), after two earlier waits of 45 minutes without a slot. Test times are sums of per-test durations in the `TestResults.xml` of two full runs (24 and 26 Nov; the second shared the Mac with other runs). A Unity start took 6–12 s in a checkout that has a `Library` folder and 144–275 s for the first import in a fresh worktree (logs of three fresh worktrees and four warm starts, 26 Nov). Waiting for a slot is extra: `tools/unity-gate.sh status`.
@@ -54,7 +54,7 @@ Of the four Unity rows only the area tests ran for this table: `tools/test.sh --
 | `tools/unity-gate.sh` or a tool that starts Unity | Rules and `python3 -I tools/test_unity_gate.py` (24 s, no Unity, outside the sandbox) |
 | `tools/unity-env.sh`, `tools/unity.sh` or `tools/ci/core-tests.sh` | Rules and `python3 -I tools/test_unity_env.py` (1 s, no Unity) |
 | `Assets/VuonTra/Core` or a pure test | Rules and Core tests |
-| `tools/test.sh` or `tools/test-areas.tsv` | Rules and `python3 -I tools/test_test_areas.py` (1 s) |
+| `tools/test.sh`, `tools/verify.sh`, `tools/play_tests.py` or `tools/test-areas.tsv` | Rules, `python3 -I tools/test_test_areas.py` (1 s) and `python3 -I tools/test_play_tests.py` (a few seconds, no Unity, a fake editor) |
 | `tools/worktree.py` | Rules and `python3 -I tools/test_worktree.py` (2 s, no Unity) |
 | `docs/anh/asset-spec/cong-cu/do_net.py` (the art line gate) | Rules and `python3 -I docs/anh/asset-spec/cong-cu/test_do_net.py` (about 2 s, no Unity) |
 | `docs/anh/asset-spec/cong-cu/den_roi.py` or its two pictures in `Assets/VuonTra/Art/Ui` | Rules and `python3 -I docs/anh/asset-spec/cong-cu/test_den_roi.py` (under 1 s, no Unity) |
@@ -62,6 +62,8 @@ Of the four Unity rows only the area tests ran for this table: `tools/test.sh --
 | A round of merges on `main`, or a release | Full verify |
 
 CI (`.github/workflows/checks.yml`) runs only the first three rows, the layer check and the CodeRabbit schema check. Nothing in CI compiles `Game` or `Editor`.
+
+**Tests that enter play mode run in a Unity process of their own.** Play mode leaves the editor changed for the tests after it: a Game view that resizes the canvas, destroyed sounds, stale sprites (#310). Mark such a test class `[Category("PlayMode")]`; that mark is the only thing to add. `tools/test.sh` (by name, `--changed`, `.` for everything) and `tools/verify.sh` (with and without `--fast`) leave marked tests out of the first process, run them in a second one after it in the same gate slot, and add both counts. The run fails when the second process fails, crashes or runs fewer tests than `python3 -I tools/play_tests.py` lists. A class that enters play mode without the mark fails the `play` step of `tools/verify.sh` (`python3 -I tools/play_tests.py --check`). Results: `TestResults-play.xml` (`Logs/TestResults-play.xml` for `tools/test.sh`), log `Logs/test-play.log`.
 
 Traps:
 - `tools/ci/core-tests.sh` fails inside the Claude Code sandbox with `SocketException (13): Permission denied`, because the .NET test host binds a local socket. Run it outside the sandbox.

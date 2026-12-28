@@ -3416,21 +3416,45 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
-        public void The_Welcome_Back_Sheet_Comes_Up_Over_The_Title_And_Its_Tap_To_Start_Line()
+        public void The_Welcome_Back_Sheet_Waits_For_The_Title_To_Go_And_Comes_Up_Once()
         {
             Assert.AreEqual(ShellState.Title, screen.Shell.State);
-            var away = new AwayReport { Paid = new BigNum(5000), Seconds = 3 * 3600, Capped = true, GuestsMissed = 3 };
-            runner.ShowAwayForTest(away);
-            screen.ShowAway(away);
-            Transform canvas = root.transform.Find("Canvas");
-            Transform title = canvas.Find("Title"), sheet = canvas.Find("Away");
-            Assert.IsTrue(title.gameObject.activeSelf && title.Find("Prompt").gameObject.activeSelf, "the title and its blinking line are still up");
-            Assert.IsTrue(sheet.gameObject.activeSelf);
-            Assert.Greater(sheet.GetSiblingIndex(), title.GetSiblingIndex(), "the sheet draws over the title, so \"tap to start\" is under it");
+            runner.ShowAwayForTest(new AwayReport { Paid = new BigNum(5000), Seconds = 3 * 3600, Capped = true, GuestsMissed = 3 });
+            for (int i = 0; i < 30; i++) screen.Advance(1f / 30f);
+            GameObject title = root.transform.Find("Canvas/Title").gameObject;
+            Assert.IsTrue(title.activeSelf);
+            Assert.IsFalse(screen.AwayCard.IsOpen, "never over the title and its tap to start line");
+
+            screen.RebuildUi();
+            title = root.transform.Find("Canvas/Title").gameObject;
+            Find("Canvas/Title").onClick.Invoke();
+            for (int i = 0; i < 60 && !screen.AwayCard.IsOpen; i++)
+            {
+                Assert.IsFalse(screen.OfferCardFree, "no other card opens before the sheet");
+                Assert.IsTrue(screen.IntroBlocked);
+                screen.Advance(1f / 30f);
+            }
+            Assert.IsTrue(screen.AwayCard.IsOpen, "a rebuilt screen has not lost it");
+            Assert.IsFalse(title.activeSelf);
+            Assert.AreEqual(5000d, screen.AwayCard.Report.Paid.ToDouble(), 1e-9);
 
             Find("Canvas/Away/Card/Ok").onClick.Invoke();
+            for (int i = 0; i < 60; i++) screen.Advance(1f / 30f);
+            Assert.IsFalse(screen.AwayCard.IsOpen, "once");
+        }
+
+        [Test]
+        public void A_Second_Absence_On_The_Title_Joins_The_One_Still_Waiting_And_A_New_Garden_Drops_It()
+        {
+            runner.ShowAwayForTest(new AwayReport { Paid = new BigNum(5000), Seconds = 3 * 3600, Capped = true });
+            runner.ShowAwayForTest(new AwayReport { Paid = new BigNum(300), Seconds = 600 });
+            Assert.IsTrue(runner.AwayWaiting);
+            Assert.AreEqual(5300d, runner.LastAway.Paid.ToDouble(), 1e-9, "the times two covers both");
+            runner.ResetGame();
+            Assert.IsFalse(runner.AwayWaiting);
+            screen.Shell.StartGame();
+            for (int i = 0; i < 30; i++) screen.Advance(1f / 30f);
             Assert.IsFalse(screen.AwayCard.IsOpen);
-            Assert.AreEqual(ShellState.Title, screen.Shell.State);
         }
 
         [Test]

@@ -23,7 +23,7 @@ namespace VuonTra.Game
             LocalizationSettings.SelectedLocaleChanged += _ => WhenReady(() => Changed?.Invoke());
         }
 
-        public static bool LoadsAsync =>
+        public static bool LoadsAsync { get; set; } =
 #if UNITY_WEBGL && !UNITY_EDITOR
             true;
 #else

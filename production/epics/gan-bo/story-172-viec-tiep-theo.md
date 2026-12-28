@@ -2,12 +2,12 @@
 
 > **GitHub**: KaneNguyen03/moon-rabbit-tea-garden#172
 > **Epic**: Gắn bó và gameplay
-> **Status**: In Review
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: UI
 > **Estimate**: M (Core xong; còn lượt Unity: test màn hình, ảnh vi/en, visual gate)
 > **Manifest Version**: none — `docs/architecture/control-manifest.md` chưa có
-> **Last Updated**: 2026-12-27
+> **Last Updated**: 2026-12-28
 
 Một story = một issue: thảo luận, ảnh và nghiệm thu ở issue và PR; acceptance criteria sửa ở file này ([docs/studio/HUONG-DAN-STUDIO.md](../../../docs/studio/HUONG-DAN-STUDIO.md) §3). Viết theo khuôn `/create-stories gan-bo` khi #172 vào sprint 2. PR: PR #265 (nháp; #222 đã gộp ngày 26/12, PR giữ nháp tới khi qua lượt Unity).
 
@@ -131,6 +131,13 @@ Không mô phỏng Slow nào bị chạm (kinh tế không đổi).
 **Status**: [x] Created: `NextGoalTests`, `NextGoalScreenTests` xanh trong verify --fast @ 22adf534; ảnh ở `docs/anh/qa/172/` qua `visual-critic-gate` APPROVED
 
 ---
+
+## Completion Notes
+**Completed**: 2026-12-28
+**Criteria**: 7/7 passing (kết quả thật ở mục Acceptance Criteria)
+**Deviations**: None. Việc nhỏ QA để lại, không chặn: Chữ to không làm viên lớn lên; viên nhảy ô khi kéo vườn mà khách đang chờ nằm dưới nó; "Nhận!" nên dùng mực ấm hơn
+**Test Evidence**: `Assets/Tests/EditMode/NextGoalTests.cs`, `NextGoalScreenTests.cs`; `docs/anh/qa/172/`; bản web chơi thật ở `docs/anh/qa/169/smoke-b5e9eeaf/`
+**Reviewed by**: Opus QA (PR #265 @ bba7ff17 PASS WITH CONDITIONS, @ 32c14244 PASS sau khi đủ hai điều kiện). Gộp ở b5e9eeaf, `verify` đầy đủ trên b5e9eeaf GREEN, web chạy ở gh-pages f7d12a96
 
 ## Dependencies
 

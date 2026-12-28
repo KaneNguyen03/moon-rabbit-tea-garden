@@ -23,7 +23,7 @@ namespace VuonTra.Game.UI
         }
 
         public bool OfferCardFree =>
-            Shell != null && Shell.State == ShellState.Playing && !PhotoMode && !LayoutMode && !SheetOpen && Selected < 0
+            Shell != null && Shell.State == ShellState.Playing && !Runner.AwayWaiting && !PhotoMode && !LayoutMode && !SheetOpen && Selected < 0
             && Tutorial.IsDone(Runner.State) && !OfferCard.IsOpen
             && !Shop.IsOpen && !GoldenPacks.IsOpen && !Pound.IsOpen && !Basket.IsOpen && !Jar.IsOpen && !FishingCard.IsOpen
             && !AwayCard.IsOpen && !Arrival.IsOpen && !NewMoonCard.IsOpen && !NewMoonMoment.IsOpen && !CloudChoice.IsOpen

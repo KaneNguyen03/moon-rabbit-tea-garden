@@ -298,6 +298,14 @@ namespace VuonTra.Core.Tests
         }
 
         [Test]
+        public void A_Tune_That_Unity_Destroyed_On_Leaving_Play_Mode_Is_Made_Again([Values(Sfx.Tune.Dawn, Sfx.Tune.Moon, Sfx.Tune.Rain)] Sfx.Tune tune)
+        {
+            Object.DestroyImmediate(Sfx.TuneClipOf(tune));
+            Assert.IsTrue(Sfx.TuneClipOf(tune) != null);
+            Assert.Greater(Sfx.TuneClipOf(tune).length, 10f);
+        }
+
+        [Test]
         public void The_Tune_Pill_Cycles_Through_The_Four_Choices_And_Is_Kept()
         {
             Sfx.SetTune(Sfx.Tune.Auto);
