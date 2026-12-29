@@ -228,6 +228,8 @@ namespace VuonTra.EditorTools
             { "overnight.done", "Xong", "Done" },
             { "overnight.leaves.gain", "+{0} lá", "+{0} leaves" },
             { "overnight.bond.gain", "+{0} ♥", "+{0} ♥" },
+            { "overnight.lantern", "Đom đóm để lại một ngọn đèn nhỏ, thắp thêm 1 đèn may mắn", "Fireflies left a little light for one more lucky lantern" },
+            { "overnight.lantern.gain", "Đèn may mắn {0}/{1}", "Lucky lanterns {0}/{1}" },
 
             { "row.locked", "Chưa mở", "Locked" },
             { "row.needplot", "Cần mua thêm ô đất", "Buy more land first" },

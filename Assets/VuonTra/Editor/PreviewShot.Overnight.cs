@@ -67,10 +67,25 @@ namespace VuonTra.EditorTools
             screen.AwayCard.Close();
             Step(screen, 0.5f);
 
+            if (s.MaxDaySeen >= 0) s.FirstDaySeen = s.MaxDaySeen - Rabbits.FavourFromDaysPlayed;
+            s.DupStreak = 4;
+            Night(runner, screen, s, new Story { Kind = StoryKind.Lantern, Amount = Overnight.LanternLamps }, new Story { Kind = StoryKind.Doze, Rabbit = bong.Id, Line = 0 });
+            Capture(screen, "174-dom-dom-" + locale);
+            Press(screen, "Canvas/Away/Card/Stories/Story0/Take");
+            Step(screen, 0.4f);
+            Capture(screen, "174-dom-dom-nhan-" + locale);
+            Step(screen, 2f);
+            screen.AwayCard.Close();
+            Step(screen, 0.5f);
+
             UiKit.SetLargeText(true);
             screen.RebuildUi();
             Night(runner, screen, s, new Story { Kind = StoryKind.Stranger, Guest = "tho-o-long" }, new Story { Kind = StoryKind.Doze, Rabbit = suong.Id, Line = 0 });
             Capture(screen, "174-chu-to-" + locale);
+            screen.AwayCard.Close();
+            Step(screen, 0.5f);
+            Night(runner, screen, s, new Story { Kind = StoryKind.Lantern, Amount = Overnight.LanternLamps });
+            Capture(screen, "174-dom-dom-chu-to-" + locale);
             screen.AwayCard.Close();
             UiKit.SetLargeText(false);
             Motion.Reduced = reduced;

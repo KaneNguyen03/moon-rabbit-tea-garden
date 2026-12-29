@@ -306,7 +306,8 @@ namespace VuonTra.Game.UI
                 return;
             }
             holder.AddImage(_catalog.Panel, Palette.Card, true);
-            Sprite art = story.Kind == StoryKind.Clover ? _catalog.Clover : story.Kind == StoryKind.Stranger ? _catalog.KindSprite(story.Guest) : _catalog.Rabbit;
+            Sprite art = story.Kind == StoryKind.Clover ? _catalog.Clover : story.Kind == StoryKind.Stranger ? _catalog.KindSprite(story.Guest)
+                : story.Kind == StoryKind.Lantern ? LanternSwatch.HeadOf(_catalog.HangingLantern) : _catalog.Rabbit;
             if (art == null) art = _catalog.Round;
             UiKit.Rect("Art", holder).Stretch(0, 0, 1, 1, 10, 10, 10, 10).AddImage(art, Color.white).preserveAspect = true;
         }
@@ -322,6 +323,7 @@ namespace VuonTra.Game.UI
             {
                 case StoryKind.Leaves: return L10n.T("overnight.leaves", name, story.Amount);
                 case StoryKind.Clover: return L10n.T("overnight.clover");
+                case StoryKind.Lantern: return L10n.T("overnight.lantern");
                 case StoryKind.Stranger: return L10n.T("overnight.stranger", L10n.T("kind." + story.Guest).Replace(' ', KeepTogether));
                 case StoryKind.Bond: return L10n.T("overnight.bond", name, friend != null ? friend.Name : L10n.T("overnight.someone"));
                 default: return L10n.T(DozeKey(first != null ? Rabbits.TradeOf(first) : RabbitTrade.None, story.Line), name);

@@ -191,6 +191,34 @@ namespace VuonTra.Core.Tests
             Assert.AreEqual(AnalyticsEvents.ViaOvernight, log.Last(AnalyticsEvents.RabbitCalled)[AnalyticsEvents.Via].Text);
         }
 
+        [Test]
+        public void The_Fireflies_Lantern_Shows_Its_Own_Picture_And_Lights_One_Lucky_Lamp()
+        {
+            GameState s = Build();
+            s.GardenXp = Garden.XpForLevel(Rabbits.FavourFromLevel);
+            long today = System.Math.Max(s.MaxDaySeen, 0);
+            Seasons.Clamp(s, today);
+            Seasons.Clamp(s, today + Rabbits.FavourFromDaysPlayed);
+            s.DupStreak = 4;
+            var lantern = new Story { Kind = StoryKind.Lantern, Amount = Overnight.LanternLamps };
+            Wait(s, lantern);
+            ComeBack(s, 2);
+            StoryRowView row = screen.AwayCard.RowOf(lantern);
+            Assert.AreEqual(L10n.T("overnight.lantern"), row.Text.text);
+            Assert.AreEqual(L10n.T("overnight.take"), row.Label.text);
+            Assert.AreEqual(LanternSwatch.HeadOf(runner.Catalog.HangingLantern), row.Root.Find("Portrait/Art").GetComponent<Image>().sprite);
+            int clovers = s.Clovers, golden = s.GoldenCarrots;
+
+            row.Button.Button.onClick.Invoke();
+            row.Button.Button.onClick.Invoke();
+            Assert.AreEqual(5, s.DupStreak, "one lamp, once");
+            Assert.AreEqual(clovers, s.Clovers);
+            Assert.AreEqual(golden, s.GoldenCarrots);
+            Assert.AreEqual(L10n.T("overnight.done"), row.Label.text);
+            Assert.AreEqual(1, log.Count(AnalyticsEvents.OvernightStory));
+            Assert.AreEqual("lantern", log.Last(AnalyticsEvents.OvernightStory)[AnalyticsEvents.Kind].Text);
+        }
+
         [TestCase("vi", false)]
         [TestCase("en", false)]
         [TestCase("vi", true)]
@@ -211,6 +239,7 @@ namespace VuonTra.Core.Tests
                 new Story { Kind = StoryKind.Clover, Amount = 1 },
                 new Story { Kind = StoryKind.Stranger, Guest = "tho-o-long" },
                 new Story { Kind = StoryKind.Bond, Rabbit = s.Rabbits[1].Id, Friend = s.Rabbits[0].Id, Amount = 10 },
+                new Story { Kind = StoryKind.Lantern, Amount = Overnight.LanternLamps },
             };
             var dozes = new System.Collections.Generic.List<Story>();
             for (int r = 0; r < s.Rabbits.Count; r++)

@@ -9,7 +9,8 @@ namespace VuonTra.Core
         Clover,
         Stranger,
         Bond,
-        Doze
+        Doze,
+        Lantern
     }
 
     public sealed class Story
@@ -47,6 +48,7 @@ namespace VuonTra.Core
         public int Clovers;
         public int Leaves;
         public int Bond;
+        public int Lamps;
         public Rabbit Arrived;
     }
 
@@ -64,14 +66,15 @@ namespace VuonTra.Core
         public const long StrangerEveryDays = 3;
         public const int BondPoints = 10;
         public const int DozeLines = 2;
+        public const int LanternLamps = 1;
 
-        public const int LeavesWeight = 30, CloverWeight = 20, StrangerWeight = 10, BondWeight = 15, DozeWeight = 25;
+        public const int LeavesWeight = 30, CloverWeight = 20, StrangerWeight = 10, BondWeight = 15, DozeWeight = 25, LanternWeight = 10;
 
         public const long DaySeconds = 86400;
         public const long WeekDays = 7;
 
-        static readonly StoryKind[] Kinds = { StoryKind.Leaves, StoryKind.Clover, StoryKind.Stranger, StoryKind.Bond, StoryKind.Doze };
-        static readonly string[] Ids = { "leaves", "clover", "stranger", "bond", "doze" };
+        static readonly StoryKind[] Kinds = { StoryKind.Leaves, StoryKind.Clover, StoryKind.Stranger, StoryKind.Bond, StoryKind.Doze, StoryKind.Lantern };
+        static readonly string[] Ids = { "leaves", "clover", "stranger", "bond", "doze", "lantern" };
 
         public static string IdOf(StoryKind kind) => Ids[(int)kind];
 
@@ -90,6 +93,7 @@ namespace VuonTra.Core
                 case StoryKind.Clover: return CloverWeight;
                 case StoryKind.Stranger: return StrangerWeight;
                 case StoryKind.Bond: return BondWeight;
+                case StoryKind.Lantern: return LanternWeight;
                 default: return DozeWeight;
             }
         }
@@ -101,6 +105,7 @@ namespace VuonTra.Core
                 case StoryKind.Leaves: return LeavesMost;
                 case StoryKind.Clover: return CloverGift;
                 case StoryKind.Bond: return BondPoints;
+                case StoryKind.Lantern: return LanternLamps;
                 default: return 0;
             }
         }
@@ -173,6 +178,7 @@ namespace VuonTra.Core
                 case StoryKind.Clover: return s.Overnight.WeekClovers + CloverGift <= WeekCloverCap;
                 case StoryKind.Stranger: return StrangerDue(s, day) && UnmetGuests(s).Count > 0;
                 case StoryKind.Bond: return Pairs(s).Count > 0;
+                case StoryKind.Lantern: return Rabbits.LuckyHasRoom(s, LampsWaiting(s));
                 default: return s.Rabbits.Count > 0;
             }
         }
@@ -202,6 +208,9 @@ namespace VuonTra.Core
                     story.Friend = pair[1];
                     story.Amount = BondPoints;
                     break;
+                case StoryKind.Lantern:
+                    story.Amount = LanternLamps;
+                    break;
                 default:
                     story.Rabbit = s.Rabbits[rng.Next(s.Rabbits.Count)].Id;
                     story.Line = rng.Next(DozeLines);
@@ -214,6 +223,13 @@ namespace VuonTra.Core
         {
             foreach (Story w in s.Overnight.Waiting) if (w.Kind == StoryKind.Stranger) return false;
             return s.Overnight.StrangerDay < 0 || day - s.Overnight.StrangerDay >= StrangerEveryDays;
+        }
+
+        public static int LampsWaiting(GameState s)
+        {
+            int lamps = 0;
+            foreach (Story w in s.Overnight.Waiting) if (w.Kind == StoryKind.Lantern) lamps += LanternLamps;
+            return lamps;
         }
 
         public static List<RabbitKind> UnmetGuests(GameState s)
@@ -274,6 +290,9 @@ namespace VuonTra.Core
                         Rabbits.AddBond(s, b, story.Amount);
                         claim.Bond = story.Amount;
                     }
+                    break;
+                case StoryKind.Lantern:
+                    claim.Lamps = Rabbits.LightLamp(s);
                     break;
             }
             return claim;

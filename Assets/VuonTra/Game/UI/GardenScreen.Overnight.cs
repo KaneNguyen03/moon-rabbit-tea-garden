@@ -31,6 +31,7 @@ namespace VuonTra.Game.UI
                 });
             }
             if (claim.Bond > 0) Feel.FloatText(from + new Vector2(0f, StoryGainRise), L10n.T("overnight.bond.gain", claim.Bond), Palette.Blush, 40);
+            if (claim.Lamps > 0) Feel.FloatText(from + new Vector2(0f, StoryGainRise), L10n.T("overnight.lantern.gain", Rabbits.LuckyLamps(Runner.State), Rabbits.LuckyAfter), Palette.Lantern, 40);
             if (claim.Kind == StoryKind.Doze) Sfx.Pet();
             if (claim.Arrived == null) return;
             Sfx.Summon(claim.Arrived.Tier);

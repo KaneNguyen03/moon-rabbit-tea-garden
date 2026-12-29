@@ -5677,6 +5677,14 @@ MonoBehaviour:
     m_Localized: Claim!
     m_Metadata:
       m_Items: []
+  - m_Id: 2288796746498199
+    m_Localized: Fireflies left a little light for one more lucky lantern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498200
+    m_Localized: Lucky lanterns {0}/{1}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
