@@ -5350,6 +5350,14 @@ MonoBehaviour:
     m_Localized: "Nh\u1EADn!"
     m_Metadata:
       m_Items: []
+  - m_Id: 2288796746498199
+    m_Localized: "\u0110om \u0111\xF3m \u0111\u1EC3 l\u1EA1i m\u1ED9t ng\u1ECDn \u0111\xE8n nh\u1ECF, th\u1EAFp th\xEAm 1 \u0111\xE8n may m\u1EAFn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2288796746498200
+    m_Localized: "\u0110\xE8n may m\u1EAFn {0}/{1}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

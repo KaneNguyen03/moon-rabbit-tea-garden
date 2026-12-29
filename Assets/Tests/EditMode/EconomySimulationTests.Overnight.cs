@@ -12,7 +12,8 @@ namespace VuonTra.Core.Tests
         const double NightSitting = 15 * 60, NightShortSitting = 10 * 60;
         const double NightGapLeast = 4 * 3600, NightGapMost = 10 * 3600;
 
-        bool nights;
+        bool nights, nightLanterns = true;
+        int lanternsTold, lampsNights;
         int storiesTold, storiesTaken, cloversNights, goldenNights, levelGoldNights, leavesNights, bondsNights, strangersNights;
         readonly Dictionary<long, int> cloversByWeek = new Dictionary<long, int>();
         readonly List<long> strangerDays = new List<long>();
@@ -21,13 +22,23 @@ namespace VuonTra.Core.Tests
         void ResetNights(int seed)
         {
             nights = false;
+            nightLanterns = true;
+            lanternsTold = lampsNights = 0;
             storiesTold = storiesTaken = cloversNights = goldenNights = levelGoldNights = leavesNights = bondsNights = strangersNights = 0;
             cloversByWeek.Clear();
             strangerDays.Clear();
             gapRng = new System.Random(unchecked(seed * 31 + 174));
         }
 
-        void TellStories(long left, long now) => storiesTold += Overnight.Roll(s, left, now).Count;
+        void TellStories(long left, long now)
+        {
+            int streak = s.DupStreak;
+            if (!nightLanterns) s.DupStreak = Rabbits.LuckyAfter;
+            OvernightRoll roll = Overnight.Roll(s, left, now);
+            s.DupStreak = streak;
+            storiesTold += roll.Count;
+            foreach (Story story in roll.Told) if (story.Kind == StoryKind.Lantern) lanternsTold++;
+        }
 
         void TakeStories()
         {
@@ -40,6 +51,7 @@ namespace VuonTra.Core.Tests
                 storiesTaken++;
                 cloversNights += claim.Clovers;
                 leavesNights += claim.Leaves;
+                lampsNights += claim.Lamps;
                 if (claim.Bond > 0) bondsNights++;
                 cloversByWeek.TryGetValue(week, out int n);
                 cloversByWeek[week] = n + claim.Clovers;
@@ -59,16 +71,17 @@ namespace VuonTra.Core.Tests
         {
             public int Seed;
             public double Level10, Plots12, ShortestGap = double.MaxValue, LongestGap;
-            public int Told, Taken, Clovers, Golden, LevelGold, Leaves, Bonds, Strangers, MostCloversInAWeek, LevelEnd, Rabbits, GoldenCalls;
+            public int Told, Taken, Clovers, Golden, LevelGold, Leaves, Bonds, Strangers, MostCloversInAWeek, LevelEnd, Rabbits, GoldenCalls, Lanterns, Lamps, Kinds;
             public long ClosestStrangers = long.MaxValue;
         }
 
         double NightGap(double least, double most) => least + gapRng.NextDouble() * (most - least);
 
-        NightWeek ThreeVisitWeek(int seed, bool tell)
+        NightWeek ThreeVisitWeek(int seed, bool tell, bool lanterns = true)
         {
             Reset(false, seed);
             nights = tell;
+            nightLanterns = lanterns;
             var w = new NightWeek { Seed = seed };
             double awayInADay = Day - NightSitting - 2 * NightShortSitting;
             for (int day = 1; day <= 7; day++)
@@ -104,6 +117,9 @@ namespace VuonTra.Core.Tests
             w.LevelEnd = Garden.Level(s);
             w.Rabbits = s.Rabbits.Count;
             w.GoldenCalls = goldenCalls + visitorsBought;
+            w.Lanterns = lanternsTold;
+            w.Lamps = lampsNights;
+            w.Kinds = AlbumSets.KindsMet(s);
             return w;
         }
 
@@ -112,10 +128,12 @@ namespace VuonTra.Core.Tests
         {
             var without = new NightWeek[Seeds.Length];
             var with = new NightWeek[Seeds.Length];
+            var unlit = new NightWeek[Seeds.Length];
             for (int i = 0; i < Seeds.Length; i++)
             {
                 without[i] = ThreeVisitWeek(Seeds[i], false);
                 with[i] = ThreeVisitWeek(Seeds[i], true);
+                unlit[i] = ThreeVisitWeek(Seeds[i], true, false);
             }
             double tenWithout = Median(without, w => Late(w.Level10)), tenWith = Median(with, w => Late(w.Level10));
             double plotsWithout = Median(without, w => Late(w.Plots12)), plotsWith = Median(with, w => Late(w.Plots12));
@@ -145,6 +163,21 @@ namespace VuonTra.Core.Tests
             report.AppendLine("Vàng từ chuyện là vàng do chính chuyện trả. Cột kế bên là vàng mốc cấp vườn (mỗi mốc 5 cấp, một lần) rơi đúng lúc nhận chuyện vì thỏ lạ cho điểm vườn: vàng đó vẫn đến khi vườn lên cấp, chuyện chỉ làm nó tới sớm. Gọi vàng + thỏ ghé tiệm cả tuần (không → có): trung vị "
                 + Median(without, w => w.GoldenCalls) + " → " + Median(with, w => w.GoldenCalls) + ".");
             report.AppendLine("Cấp vườn 10: " + Math.Round(100d * (1d - tenWith / tenWithout), 1) + " % sớm hơn (trần 10 %). 12 ô đất: " + (plotsWithout >= double.MaxValue ? "không đạt trong tuần" : Math.Round(100d * (1d - plotsWith / plotsWithout), 1) + " % sớm hơn (trần 10 %)."));
+            report.AppendLine();
+            report.AppendLine("## Đom đóm để lại đèn");
+            report.AppendLine();
+            report.AppendLine("Ba ván cùng hạt: không có chuyện; có năm loại chuyện đầu, chưa có chuyện đèn; có đủ sáu loại. Trọng số chuyện đèn " + Overnight.LanternWeight + ", mỗi chuyện thắp " + Overnight.LanternLamps + "/" + Rabbits.LuckyAfter
+                + " đèn may mắn. Loài đã gặp: trên " + AlbumSets.EveryDayKinds + " loài thường ngày trong sổ.");
+            report.AppendLine();
+            report.AppendLine("| Hạt | Chuyện đèn đã kể | Đèn thắp thêm trong tuần | Loài ngày 7: không chuyện | Loài ngày 7: chưa có đèn | Loài ngày 7: có đèn | Có đèn trừ chưa có đèn |");
+            report.AppendLine("|---|---|---|---|---|---|---|");
+            var kindsMoved = new double[Seeds.Length];
+            for (int i = 0; i < Seeds.Length; i++)
+            {
+                kindsMoved[i] = with[i].Kinds - unlit[i].Kinds;
+                report.AppendLine("| " + Seeds[i] + " | " + with[i].Lanterns + " | " + with[i].Lamps + " | " + without[i].Kinds + " | " + unlit[i].Kinds + " | " + with[i].Kinds + " | " + kindsMoved[i] + " |");
+            }
+            report.AppendLine("| **trung vị** | " + Median(with, w => w.Lanterns) + " | " + Median(with, w => w.Lamps) + " | " + Median(without, w => w.Kinds) + " | " + Median(unlit, w => w.Kinds) + " | " + Median(with, w => w.Kinds) + " | " + Median(kindsMoved) + " |");
             System.IO.Directory.CreateDirectory("Logs");
             System.IO.File.WriteAllText("Logs/economy-overnight.txt", report.ToString());
             TestContext.WriteLine(report.ToString());
@@ -157,6 +190,8 @@ namespace VuonTra.Core.Tests
             Assert.LessOrEqual(Median(with, w => w.GoldenCalls), Median(without, w => w.GoldenCalls), "nor more golden calls in the week, on the median\n" + text);
             Always(with, w => w.ClosestStrangers >= Overnight.StrangerEveryDays, "a stranger at the gate at most once in three days", text);
             Always(without, w => w.Told == 0 && w.Clovers == 0, "nothing without the stories", text);
+            Always(unlit, w => w.Told > 0 && w.Lanterns == 0 && w.Lamps == 0, "the week before the lantern story lights no lamp", text);
+            Always(with, w => w.Lamps <= w.Lanterns * Overnight.LanternLamps, "a lantern story lights one lamp at most", text);
             Assert.GreaterOrEqual(tenWith, 0.9 * tenWithout, "garden level 10 no more than 10 % sooner, on the median\n" + text);
             Assert.GreaterOrEqual(plotsWith, 0.9 * plotsWithout, "twelve plots no more than 10 % sooner, on the median\n" + text);
         }
@@ -167,11 +202,13 @@ namespace VuonTra.Core.Tests
             var weeks = new Week[Seeds.Length];
             var clovers = new int[Seeds.Length];
             var golden = new int[Seeds.Length];
+            var lamps = new int[Seeds.Length];
             for (int i = 0; i < Seeds.Length; i++)
             {
                 weeks[i] = CasualWeek(false, false, false, Seeds[i], tellNights: true);
                 clovers[i] = cloversNights;
                 golden[i] = goldenNights;
+                lamps[i] = lampsNights;
             }
             Week[] before = OverSeeds(false, false, false);
             var report = new StringBuilder();
@@ -185,7 +222,7 @@ namespace VuonTra.Core.Tests
             report.AppendLine(Row("Có chuyện", weeks));
             report.AppendLine();
             report.Append(SeedTable(weeks));
-            report.AppendLine("Cỏ từ chuyện, từng hạt: " + string.Join(", ", clovers) + "; vàng: " + string.Join(", ", golden) + ".");
+            report.AppendLine("Cỏ từ chuyện, từng hạt: " + string.Join(", ", clovers) + "; vàng: " + string.Join(", ", golden) + "; đèn may mắn thắp thêm: " + string.Join(", ", lamps) + ".");
             System.IO.Directory.CreateDirectory("Logs");
             System.IO.File.WriteAllText("Logs/economy-overnight-casual.txt", report.ToString());
             TestContext.WriteLine(report.ToString());

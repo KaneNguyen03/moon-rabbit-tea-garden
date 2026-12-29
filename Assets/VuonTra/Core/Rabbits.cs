@@ -296,6 +296,15 @@ namespace VuonTra.Core
             return -1;
         }
 
+        public static bool LuckyHasRoom(GameState s, int promised) => LuckyCanPromise(s) && Math.Max(0, s.DupStreak) + promised < LuckyAfter;
+
+        public static int LightLamp(GameState s)
+        {
+            if (!LuckyHasRoom(s, 0)) return 0;
+            s.DupStreak = Math.Max(0, s.DupStreak) + 1;
+            return 1;
+        }
+
         public static bool LuckySure(GameState s)
         {
             if (!LuckyReady(s)) return false;
