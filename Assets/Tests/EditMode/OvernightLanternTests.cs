@@ -98,20 +98,38 @@ namespace VuonTra.Core.Tests
             int total = Overnight.LeavesWeight + Overnight.CloverWeight + Overnight.StrangerWeight + Overnight.BondWeight + Overnight.DozeWeight;
             Assert.AreEqual(100, total, "the five first stories keep their weights");
             Assert.AreEqual(10, Overnight.LanternWeight);
-            for (int night = 0; night < Nights; night++)
+            for (int night = 0; night < NightsToldBefore.Length; night++)
             {
-                long left = T + night * 7919;
-                OvernightRoll full = Overnight.Roll(Garden(Rabbits.LuckyAfter), left, left + 7 * Hour);
-                OvernightRoll early = Overnight.Roll(Garden(0, daysPlayed: 0), left, left + 7 * Hour);
-                Assert.AreEqual(2, full.Count);
-                for (int i = 0; i < full.Count; i++)
-                {
-                    Assert.AreEqual(early.Told[i].Kind, full.Told[i].Kind, "night " + night);
-                    Assert.AreEqual(early.Told[i].Rabbit, full.Told[i].Rabbit, "night " + night);
-                    Assert.AreEqual(early.Told[i].Amount, full.Told[i].Amount, "night " + night);
-                }
+                Assert.AreEqual(NightsToldBefore[night], Tell(Garden(Rabbits.LuckyAfter), night), "a full lantern, night " + night);
+                Assert.AreEqual(NightsToldBefore[night], Tell(Garden(0, daysPlayed: 0), night), "a closed lantern, night " + night);
             }
         }
+
+        static string Tell(GameState s, int night)
+        {
+            long left = T + night * 7919;
+            return string.Join("|", Overnight.Roll(s, left, left + 7 * Hour).Told.ConvertAll(story => Overnight.IdOf(story.Kind) + ":" + story.Rabbit + ":" + story.Amount));
+        }
+
+        static readonly string[] NightsToldBefore =
+        {
+            "leaves:1:4|clover:0:1",
+            "clover:0:1|stranger:0:0",
+            "leaves:2:2|doze:3:0",
+            "doze:2:0|bond:2:10",
+            "leaves:3:3|doze:2:0",
+            "bond:2:10|leaves:3:4",
+            "leaves:2:2|stranger:0:0",
+            "bond:2:10|doze:3:0",
+            "clover:0:1|stranger:0:0",
+            "leaves:3:3|doze:3:0",
+            "leaves:1:2|bond:2:10",
+            "bond:2:10|clover:0:1",
+            "leaves:2:4|doze:3:0",
+            "leaves:2:3|stranger:0:0",
+            "doze:1:0|clover:0:1",
+            "leaves:2:2|clover:0:1",
+        };
 
         [Test]
         public void Taking_The_Lantern_Lights_Exactly_One_Lamp_Once_And_Gives_Nothing_Else()

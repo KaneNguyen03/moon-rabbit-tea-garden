@@ -79,7 +79,7 @@ Ví dụ: vắng 7 giờ, vườn cấp thấp chưa mở lá công thức, khô
 - **Thân nhau chạm mốc tim:** cặp bị loại nếu +10 đẩy một bé qua 5 tim (quà tim) hoặc 10 tim, để chuyện đêm không cướp khoảnh khắc nhận quà tim của người chơi. `INTENT UNKNOWN — inferred from implementation, not confirmed`.
 - **Hết loài khách:** mọi loài bậc ≤ 2 đã gặp thì khách lạ không bao giờ tới (test `No_Stranger_Comes_When_Every_Kind_Up_To_Tier_Two_Is_Met`).
 - **Đèn đầy hoặc đóng trước khi nhận:** chuyện đèn vẫn nhận được nhưng không thắp thêm đèn nào (test `A_Lantern_Taken_After_The_Last_Lamp_Was_Lit_Never_Passes_The_Full_Count`).
-- **Đèn may mắn chưa mở hoặc đã đầy:** tổng trọng số vẫn là 100 như trước, nên đêm đó kể đúng những chuyện như khi chưa có chuyện đèn (test `While_The_Lantern_Is_Closed_The_Nights_Are_The_Ones_Told_Before`).
+- **Đèn may mắn chưa mở hoặc đã đầy:** chuyện đèn không vào bảng chọn, nên các loại đang mở, trọng số và hạt gieo vẫn như trước và đêm đó kể đúng những chuyện như khi chưa có chuyện đèn (test `While_The_Lantern_Is_Closed_The_Nights_Are_The_Ones_Told_Before`).
 - **Không có hồ sơ** (`Profile == null`): hạt gieo chỉ từ `from`.
 
 ## 6. Dependencies
